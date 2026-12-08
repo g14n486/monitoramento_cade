@@ -1,0 +1,39 @@
+# Instalação local da coleta pública.
+# Caminhos relativos partem do diretório deste arquivo.
+[paths]
+data = "var/data"
+cache = "var/cache"
+logs = "var/logs"
+
+[collection]
+window_days = 13
+inventory_max_age_hours = 24
+
+[sources.sei]
+base_url = "https://sei.cade.gov.br"
+search_path = "/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php"
+allowed_hosts = ["sei.cade.gov.br"]
+min_interval_seconds = 3
+connect_timeout_seconds = 10
+read_timeout_seconds = 30
+max_attempts = 3
+retry_budget_seconds = 120
+default_retry_after_seconds = 60
+max_download_mib = 100
+
+[sources.sei.search_params]
+acao_externa = "protocolo_pesquisar"
+acao_origem_externa = "protocolo_pesquisar"
+id_orgao_acesso_externo = "0"
+
+[sources.sei.case_types]
+ordinary_merger = "100000512"
+summary_merger = "100000513"
+
+[sources.sei.headers]
+# Identificação do cliente. Um contato operacional pode ser acrescentado ao User-Agent.
+User-Agent = "CadeMonitor/0.1"
+Accept-Language = "pt-BR,pt;q=0.9"
+
+[logging]
+level = "INFO"
