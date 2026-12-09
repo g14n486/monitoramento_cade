@@ -2,6 +2,8 @@
 
 ## Pacotes (workspace `uv`)
 
+Três pacotes: `cade-core` (base comum), `sei-collector` (coleta, abaixo) e `case-timeline-builder` (linha do tempo do processo: variáveis preenchidas a partir de documentos específicos; ver [case-timeline-builder/README.md](case-timeline-builder/README.md)). O fluxo entre eles é pela base SQLite: o coletor escreve, o construtor da linha do tempo lê as tabelas do coletor e escreve tabelas próprias.
+
 ```text
 cade-core                      sei-collector  (depende de cade-core)
 ├─ config.py        TOML → dataclasses imutáveis      ├─ cli.py / commands.py        argumentos e execução
@@ -19,7 +21,7 @@ cade-core                      sei-collector  (depende de cade-core)
 └─ models.py        objetos de valor                  └─ page_cache.py / sei_dates.py / errors.py
 ```
 
-Regras (verificadas por `tests/test_package_boundaries.py`): `cade-core` não importa nenhum coletor; um coletor não importa outro; só existem os dois pacotes acima; nenhum módulo passa de 260 linhas.
+Regras (verificadas por `tests/test_package_boundaries.py`): `cade-core` não importa nenhum coletor nem `case_timeline_builder`; um coletor não importa outro nem `case_timeline_builder`; `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); só existem os três pacotes; nenhum módulo (em qualquer subpasta) passa de 260 linhas.
 
 ## Fluxo de uma execução
 
@@ -53,6 +55,6 @@ CLI ─► trava de escrita (var/data/.cade.lock) ─► abre log da execução 
 3. Reaproveitar `RunRepository` (execuções, pausas por fonte), `open_run_log`, `ProgressReporter`, `HtmlTree`, `write_file_atomically`.
 4. Tabelas novas no `schema.py` (incrementando `SCHEMA_VERSION`) ligadas a `cases.case_id` quando houver processo.
 
-## Fora do escopo desta etapa
+## Fora do escopo
 
-Triagem por 1ª página, extração de texto/OCR, classificação de peças, extração de mérito com LLM, embeddings/RAG e a tabela de atuação interna (proposta, seções 3-B, 3-C e 4). A base já traz o que essas etapas precisam: arquivos originais com hash, `document_type`, unidade, datas, cancelamento e a timeline categorizada.
+Leitura do texto das peças (extração de texto/OCR) e a tabela de atuação interna (proposta, seções 3-B, 3-C e 4). A base já traz o que essas etapas precisam: arquivos originais com hash, `document_type`, unidade, datas, cancelamento e a timeline categorizada; e `case-timeline-builder` lista, por variável e tipo de documento, as peças a ler (`to-fill`) e guarda o valor lido (`record`), sem presumir quem ou o que o lê.

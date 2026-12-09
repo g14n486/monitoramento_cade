@@ -1,0 +1,10 @@
+# Processos de referência, um por tipo (número SEI ; o que cobre). Linhas com # são ignoradas.
+08700.005422/2019-12 ; AC rito sumário
+08700.000726/2021-08 ; AC rito ordinário, declarado complexo, com ACC
+08700.003048/2021-27 ; Procedimento Preparatório (PP)
+08700.004588/2020-47 ; Inquérito Administrativo (IA), medida preventiva e TCC
+08700.009531/2022-04 ; Processo Administrativo (PA), conduta unilateral
+08700.004455/2016-94 ; Processo Administrativo (PA), cartel
+08700.001008/2019-26 ; APAC (gun jumping)
+08700.002393/2014-14 ; Consulta
+08700.006166/2023-59 ; Requerimento de TCC (apartado restrito)

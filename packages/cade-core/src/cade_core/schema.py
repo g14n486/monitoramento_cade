@@ -175,36 +175,4 @@ CREATE TABLE IF NOT EXISTS source_controls (
     suspended_reason TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL
 ) STRICT;
-
-CREATE VIEW IF NOT EXISTS v_case_overview AS
-WITH party_counts AS (
-    SELECT case_id, COUNT(*) AS party_count FROM case_interested_parties GROUP BY case_id
-),
-protocol_counts AS (
-    SELECT
-        case_id,
-        COUNT(*) AS total_protocol_count,
-        SUM(CASE WHEN access_status = 'public' THEN 1 ELSE 0 END) AS public_protocol_count,
-        SUM(CASE WHEN access_status = 'public' AND current_file_sha256 <> '' THEN 1 ELSE 0 END) AS downloaded_protocol_count,
-        SUM(CASE WHEN access_status = 'restricted' THEN 1 ELSE 0 END) AS restricted_protocol_count
-    FROM case_protocols GROUP BY case_id
-),
-movement_counts AS (
-    SELECT case_id, COUNT(*) AS movement_count FROM case_movements GROUP BY case_id
-)
-SELECT
-    c.case_id, c.normalized_number, c.formatted_number, c.sei_case_id,
-    c.sei_type_code, c.sei_type_label, c.specification, c.subjects, c.case_status,
-    c.registration_date, c.inclusion_date, c.unit, c.unit_name, c.public_url,
-    c.is_case_page_collected,
-    COALESCE(pc.party_count, 0) AS party_count,
-    COALESCE(prc.total_protocol_count, 0) AS total_protocol_count,
-    COALESCE(prc.public_protocol_count, 0) AS public_protocol_count,
-    COALESCE(prc.downloaded_protocol_count, 0) AS downloaded_protocol_count,
-    COALESCE(prc.restricted_protocol_count, 0) AS restricted_protocol_count,
-    COALESCE(mc.movement_count, 0) AS movement_count
-FROM cases c
-LEFT JOIN party_counts pc ON pc.case_id = c.case_id
-LEFT JOIN protocol_counts prc ON prc.case_id = c.case_id
-LEFT JOIN movement_counts mc ON mc.case_id = c.case_id;
 """

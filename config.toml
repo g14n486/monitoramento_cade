@@ -4,6 +4,8 @@
 data = "var/data"
 cache = "var/cache"
 logs = "var/logs"
+# Dicionários editáveis (CSV) de escritórios de direito e consultorias econômicas; ver dict/README.md.
+dict = "dict"
 
 [collection]
 window_days = 13

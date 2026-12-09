@@ -44,6 +44,18 @@ class MovementAnalyzerTests(unittest.TestCase):
             [("08700.011815/2026-86", "restricted_appendix")],
         )
 
+    def test_restricted_appendix_wordings_seen_in_the_portal_are_all_recognized(self) -> None:
+        # Real wordings: "sob nº", "sob o n.º" and "sob o nº" (the collector once matched only the last).
+        analysis = analyze_movements(newest_first(
+            "Gerado apartado de acesso restrito ao Cade e às Requerentes sob nº 08700.004007/2026-62",
+            "Gerado apartado de acesso restrito à Empresa Exemplo S.A sob o n.º 08700.008683/2026-13.",
+        ))
+        self.assertEqual(
+            sorted((r.formatted_number, r.relation_type) for r in analysis.related_cases),
+            [("08700.004007/2026-62", "restricted_appendix"), ("08700.008683/2026-13", "restricted_appendix")],
+        )
+        self.assertEqual([m.event_category for m in analysis.movements], ["restricted_appendix_created"] * 2)
+
     def test_document_references_are_extracted_for_registration_and_signature(self) -> None:
         analysis = analyze_movements(newest_first(
             "Registro de documento externo público 1862550 (Publicação no DOU)",

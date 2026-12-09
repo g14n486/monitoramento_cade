@@ -5,6 +5,8 @@ from collections.abc import Iterator
 from html.parser import HTMLParser
 from xml.etree.ElementTree import Element, SubElement
 
+from .text_decoding import LATIN1_FAMILY, decode_portal_bytes
+
 VOID_TAGS = frozenset("area base br col embed hr img input link meta param source track wbr".split())
 COMMENT_ID_ATTRIBUTE = "data-comment-id"
 _NUMERIC_COMMENT = re.compile(r"\s*(\d+)\s*")
@@ -55,16 +57,19 @@ class HtmlTree(HTMLParser):
 
 
 def decode_html(body: bytes, charset: str = "") -> str:
-    """Decode with the declared charset; without one, UTF-8 then Windows-1252."""
-    if charset:
+    """Decode a portal page: latin-1 family (declared or not UTF-8) with UTF-8 islands, else the declared charset."""
+    declared = charset.lower()
+    if declared in LATIN1_FAMILY:
+        return decode_portal_bytes(body)
+    if declared:
         try:
-            return body.decode(charset, errors="replace")
+            return body.decode(declared, errors="replace")
         except LookupError:
             pass
     try:
         return body.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return body.decode("windows-1252", errors="replace")
+        return decode_portal_bytes(body)
 
 
 def element_text(node: Element) -> str:

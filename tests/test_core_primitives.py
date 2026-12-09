@@ -45,6 +45,10 @@ class CorePrimitivesTests(unittest.TestCase):
         self.assertEqual(rows[0].get(COMMENT_ID_ATTRIBUTE), "42")
         self.assertIsNone(rows[1].get(COMMENT_ID_ATTRIBUTE))
 
+    def test_iso_8859_1_label_is_read_as_windows_1252_like_browsers_do(self) -> None:
+        tree = HtmlTree("<p>Pátria – Fundo</p>".encode("windows-1252"), "iso-8859-1").root
+        self.assertEqual(element_text(tree), "Pátria – Fundo")
+
     def test_http_response_reads_and_removes_temp_file_on_close(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             temp_file = Path(directory) / "download.part"

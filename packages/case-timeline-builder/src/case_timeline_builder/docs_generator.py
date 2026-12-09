@@ -1,0 +1,123 @@
+"""Documentation generated from the registries, so it can never drift from the code that decides.
+
+``triggers.md``, ``premises.md`` and ``variables.md`` are rendered from the trigger, premise and variable
+registries. A test (and ``case-timeline-builder docs --check``) fails when the files in the repository differ.
+"""
+
+from itertools import groupby
+from pathlib import Path
+
+from .case_profiles import PROFILES
+from .extractors import EXTRACTORS
+from .logic_fingerprint import logic_fingerprint
+from .premises import PREMISES, Coverage
+from .search_scope import OBSERVATION_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
+from .trigger import Trigger
+from .triggers import ALL_TRIGGERS
+from .variables import VARIABLES
+
+DOCS_DIR_DEFAULT = "docs/case-timeline-builder"
+_HEADER = "<!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->\n"
+_SECTION_TITLES = {"case_type": "Tipo cadastral do processo", "document_title": "Documentos pelo título do protocolo", "movement": "Andamentos"}
+
+
+def generated_documents() -> dict[str, str]:
+    return {"triggers.md": _render_triggers(), "premises.md": _render_premises(), "variables.md": _render_variables(), "extraction.md": _render_extraction()}
+
+
+def write_docs(directory: Path) -> list[str]:
+    directory.mkdir(parents=True, exist_ok=True)
+    documents = generated_documents()
+    for name, content in documents.items():
+        (directory / name).write_text(content, encoding="utf-8")
+    return sorted(documents)
+
+
+def check_docs(directory: Path) -> list[str]:
+    """Names of generated files that are missing or differ from the registries."""
+    return sorted(name for name, content in generated_documents().items()
+                  if not (directory / name).is_file() or (directory / name).read_text(encoding="utf-8") != content)
+
+
+def _code(text: str) -> str:
+    return "`" + text.replace("|", "\\|") + "`"
+
+
+def _render_triggers() -> str:
+    observed = sum(bool(trigger.real_samples) for trigger in ALL_TRIGGERS)
+    lines = [
+        _HEADER, "# Gatilhos\n",
+        f"{len(ALL_TRIGGERS)} gatilhos: {observed} **observados** (têm amostra real) e {len(ALL_TRIGGERS) - observed} **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).",
+        f"Impressão digital da lógica (gatilhos e variáveis): `{logic_fingerprint(ALL_TRIGGERS)}`.\n",
+        "O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acentos) e a linha guarda o trecho original que casou. "
+        "Um gatilho de título nomeia o **tipo de documento**; os demais gravam valores direto dos metadados. "
+        "Quando dois gatilhos casam o mesmo registro e decidem a mesma coisa, vale o que o outro lista em `supersedes`; o teste do registro rejeita sobreposição sem precedência declarada.\n",
+    ]
+    for prefix, group in groupby(ALL_TRIGGERS, key=lambda trigger: trigger.trigger_id.split(".")[0]):
+        triggers = list(group)
+        lines += [f"## {_SECTION_TITLES.get(prefix, prefix)}\n", "| Gatilho | Status | Tipo de documento | Preenche | Precedência | Premissas |", "|---|---|---|---|---|---|"]
+        lines += [_table_row(trigger) for trigger in triggers]
+        lines.append("")
+        lines += [_trigger_detail(trigger) for trigger in triggers]
+    return "\n".join(lines) + "\n"
+
+
+def _table_row(trigger: Trigger) -> str:
+    return (f"| {_code(trigger.trigger_id)} | {trigger.status.value} | {_code(trigger.document_kind) if trigger.document_kind else '—'} "
+            f"| {', '.join(_code(f.variable) for f in trigger.fills) or '—'} | {', '.join(_code(i) for i in trigger.supersedes) or '—'} | {', '.join(trigger.premises)} |")
+
+
+def _trigger_detail(trigger: Trigger) -> str:
+    lines = [f"### {trigger.trigger_id} (v{trigger.version}, {trigger.status.value})", f"- Padrão: {_code(trigger.pattern.pattern)}", f"- Por quê: {trigger.rationale}"]
+    for fill in trigger.fills:
+        parts = [f"{k}={v}" for k, v in fill.literals] + [f"{k}←{g}" for k, g in fill.captured] + ([f"{fill.unit_as}←unidade do andamento"] if fill.unit_as else [])
+        lines.append(f"- Preenche {_code(fill.variable)}: " + ", ".join(parts))
+    for title, samples in (("amostra real", trigger.real_samples), ("exemplo sintético", trigger.synthetic_positives), ("não deve casar", trigger.negatives)):
+        lines += [f"- {title}: {_code(sample)}" for sample in samples]
+    return "\n".join(lines) + "\n"
+
+
+def _render_premises() -> str:
+    cited_by_triggers = {p.premise_id: [t.trigger_id for t in ALL_TRIGGERS if p.premise_id in t.premises] for p in PREMISES}
+    cited_by_variables = {p.premise_id: [v.key for v in VARIABLES if p.premise_id in v.premises] for p in PREMISES}
+    lines = [_HEADER, "# Premissas\n",
+             "Cada premissa é uma afirmação interpretativa extraída da referência documental (seção indicada). Gatilhos e variáveis citam as premissas em que se apoiam; "
+             "a cobertura diz como a premissa é honrada: por gatilhos, pelo catálogo de variáveis, por restrição de desenho ou ainda não (lacuna).\n",
+             "| Premissa | Seção | Cobertura | Gatilhos | Variáveis |", "|---|---|---|---|---|"]
+    for premise in PREMISES:
+        triggers = ", ".join(_code(t) for t in cited_by_triggers[premise.premise_id]) or "—"
+        variables = ", ".join(_code(v) for v in cited_by_variables[premise.premise_id]) or "—"
+        lines.append(f"| **{premise.premise_id}** {premise.text} | {premise.reference_section} | {premise.coverage.value} | {triggers} | {variables} |")
+    lines += ["", "## Lacunas conhecidas\n"] + [f"- **{p.premise_id}** ainda não é honrada: {p.text}" for p in PREMISES if p.coverage is Coverage.PENDING]
+    return "\n".join(lines) + "\n"
+
+
+def _render_variables() -> str:
+    lines = [_HEADER, "# Variáveis e perfis\n",
+             "Cada variável é preenchida a partir de documentos específicos. Onde há **tipos de documento-fonte**, cada peça daquele tipo vira uma linha *a preencher* "
+             "(`to_fill`) apontando a peça; onde não há, os gatilhos já gravam o valor a partir dos metadados (`filled`). "
+             "Uma variável só gera linhas para os perfis em que se aplica (P-20).\n",
+             "## Perfis\n", "| Perfil | Descrição |", "|---|---|"]
+    lines += [f"| `{p.name}` | {p.description} |" for p in PROFILES.values()]
+    lines += ["", "## Variáveis\n", "| Variável | O que representa | Valor esperado | Perfis | Documentos-fonte (a preencher) | Premissas |", "|---|---|---|---|---|---|"]
+    lines += [f"| {_code(v.key)} | {v.description} | {v.expected_value} | {', '.join(v.applies_to)} | {', '.join(_code(k) for k in v.source_document_kinds) or '—'} | {', '.join(v.premises)} |"
+              for v in VARIABLES]
+    return "\n".join(lines) + "\n"
+
+
+def _render_extraction() -> str:
+    lines = [_HEADER, "# Extração de valores e busca de participações\n",
+             "Os documentos baixados têm o texto lido (camada de texto do PDF, sem OCR e sem IA). Um valor extraído é **sempre guardado**, mesmo sem dono provado: "
+             "fica com os candidatos (as partes citadas na mesma linha, parágrafo, documento ou, por último, as do processo).\n",
+             "## Extratores\n", "| Extrator | Tipo de valor | Status | Por quê | Amostras |", "|---|---|---|---|---|"]
+    for e in EXTRACTORS:
+        samples = ", ".join(_code(x) for x in (*e.real_samples, *e.synthetic_positives))
+        lines.append(f"| {_code(e.extractor_id)} | {_code(e.kind)} | {e.status} | {e.rationale} | {samples} |")
+    lines += ["", "## Documentos lidos para identificar as partes (CNPJ, CNAE, valores…)\n", "| Perfil | Tipos de documento |", "|---|---|"]
+    lines += [f"| `{profile}` | {', '.join(_code(k) for k in kinds)} |" for profile, kinds in OBSERVATION_DOCUMENT_KINDS.items()]
+    lines += ["", "## Documentos lidos para achar consultorias e escritórios\n",
+              "Títulos e andamentos são sempre pesquisados. O texto só é lido nos tipos abaixo, que mudam com o perfil do caso e com o tipo da entidade no dicionário.\n",
+              "| Perfil | Tipo da entidade | Tipos de documento |", "|---|---|---|"]
+    lines += [f"| `{profile}` | `{kind}` | {', '.join(_code(k) for k in kinds)} |"
+              for profile, by_kind in PARTICIPATION_DOCUMENT_KINDS.items() for kind, kinds in by_kind.items()]
+    return "\n".join(lines) + "\n"

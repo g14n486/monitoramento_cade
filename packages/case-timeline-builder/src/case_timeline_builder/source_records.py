@@ -1,0 +1,54 @@
+"""Source records: the smallest observable facts about a case (a document title, a movement, the cadastral type)."""
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import StrEnum
+
+from cade_core.models import StoredCase
+
+CASE_TYPE_REF = "case_type"
+
+
+class SourceKind(StrEnum):
+    CASE_TYPE = "case_type"
+    DOCUMENT_TITLE = "document_title"
+    MOVEMENT = "movement"
+
+
+@dataclass(frozen=True, slots=True)
+class SourceRecord:
+    """One thing the portal says about a case. The dates stay apart because they mean different things."""
+
+    kind: SourceKind
+    ref: str
+    text: str
+    document_date: str = ""
+    registration_date: str = ""
+    occurred_at: str = ""
+    collected_on: str = ""
+    document_id: str = ""
+    unit: str = ""
+
+
+def collect_source_records(case: StoredCase) -> tuple[SourceRecord, ...]:
+    """The cadastral type, every document title and every movement of a stored case, in a stable order."""
+    records: list[SourceRecord] = []
+    if case.sei_type_label:
+        records.append(SourceRecord(SourceKind.CASE_TYPE, CASE_TYPE_REF, case.sei_type_label, collected_on=_collection_day(case)))
+    records.extend(
+        SourceRecord(SourceKind.DOCUMENT_TITLE, f"protocol:{p.protocol_number}", p.document_type, document_date=p.document_date,
+                     registration_date=p.registration_date, document_id=p.sei_document_id, unit=p.unit)
+        for p in case.protocols
+    )
+    records.extend(
+        SourceRecord(SourceKind.MOVEMENT, f"movement:{m.sei_movement_id}", m.description, occurred_at=m.occurred_at,
+                     document_id=m.referenced_document_id, unit=m.unit)
+        for m in sorted(case.movements, key=lambda movement: movement.movement_order)
+    )
+    return tuple(records)
+
+
+def _collection_day(case: StoredCase) -> str:
+    if case.case_page_captured_at <= 0:
+        return ""
+    return datetime.fromtimestamp(case.case_page_captured_at, tz=timezone.utc).date().isoformat()

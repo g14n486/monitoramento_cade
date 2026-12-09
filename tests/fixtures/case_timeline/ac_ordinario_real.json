@@ -1,0 +1,5869 @@
+{
+ "case": {
+  "normalized_number": "08700003978202695",
+  "formatted_number": "08700.003978/2026-95",
+  "case_id": 1,
+  "sei_type_label": "Finalístico: Ato de Concentração Ordinário",
+  "registration_date": "2026-04-30",
+  "unit": "PROT",
+  "case_status": "active",
+  "interested_parties": [
+   "Futebol Forte União",
+   "Sports Media Entertainment S.A."
+  ]
+ },
+ "protocols": [
+  {
+   "protocol_number": "1745524",
+   "sei_document_id": "1745524",
+   "document_type": "Notificação",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-04-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c60c375d34a09adf6966c3ad76befe2e1472643f44249a423125abaaa04e2bf7"
+  },
+  {
+   "protocol_number": "1745525",
+   "sei_document_id": "1745525",
+   "document_type": "Formulário de Notificação de AC",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-04-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "12fd1ba14209cbf32f743dbfd4a0ef3a695f7e9bdfc0be1b2a42a43ffb58d6ab"
+  },
+  {
+   "protocol_number": "1745527",
+   "sei_document_id": "1745527",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-04-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "05071c104e1896d788a1ffe1dd781d7707280cef0d6775ab1c451ad0af518600"
+  },
+  {
+   "protocol_number": "1745528",
+   "sei_document_id": "1745528",
+   "document_type": "Recibo de Notificação de AC",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-04-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2ab28503908c011e3cdf2423311f3b69c8882edb59d7b02ab65c3d1292906566"
+  },
+  {
+   "protocol_number": "1745647",
+   "sei_document_id": "1745647",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4e156f74089b3b3e8da4d459242e3ad7493a514b0eb2a78c3573dbed046f4622"
+  },
+  {
+   "protocol_number": "1745649",
+   "sei_document_id": "1745649",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "b32ac1956e20b893a25a457decf053d6d42bad4d78c206d608c858bd4eb0853d"
+  },
+  {
+   "protocol_number": "1745710",
+   "sei_document_id": "1745710",
+   "document_type": "E-mail (Amazonas FC",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "cd9118bc14bd28b2018466b95668c6f526fa5fb9564e6bae2845907609c59762"
+  },
+  {
+   "protocol_number": "1745651",
+   "sei_document_id": "1745651",
+   "document_type": "Substabelecimento (Amazonas FC",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "26d99125c9a2cf6addb2c55153eb1ebe17aeb8439401bb721d3c877e04383500"
+  },
+  {
+   "protocol_number": "1745652",
+   "sei_document_id": "1745652",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "9939ff18f80f490d10e14bfcb3b6f6d1569421aa5797139789b6555b732f0eaf"
+  },
+  {
+   "protocol_number": "1745653",
+   "sei_document_id": "1745653",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "fabcfbcfe72de22cf993f8e17e60d05031c34d70f887eea06d0984114cce430d"
+  },
+  {
+   "protocol_number": "1745654",
+   "sei_document_id": "1745654",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2b66a2ec7a45e1c5738c8ea1ac224d35e1e1c3fdda2493c43b6e89d9d11083ac"
+  },
+  {
+   "protocol_number": "1745655",
+   "sei_document_id": "1745655",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2a2df957688ffa45dbe6642b58379aa52acf1925b529d91f7e6d6ee0d9d64026"
+  },
+  {
+   "protocol_number": "1745656",
+   "sei_document_id": "1745656",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0cebcb005d79ad41b75faadad9bb8007d5a4793b9f034a40029f77b5fa67b9e6"
+  },
+  {
+   "protocol_number": "1745657",
+   "sei_document_id": "1745657",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c40e5009ab064077ea786d841f9bd4810f21794dc659ff5ad873e7a8515efc59"
+  },
+  {
+   "protocol_number": "1745658",
+   "sei_document_id": "1745658",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4957493fe94dc887ec6275392b885a5efa8ef6e9f18833cb599cfac9763179d9"
+  },
+  {
+   "protocol_number": "1745660",
+   "sei_document_id": "1745660",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c24a7df27b95698f3589bcce186a194eb3fdff024daa183822c912275251d009"
+  },
+  {
+   "protocol_number": "1745661",
+   "sei_document_id": "1745661",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "eaabd3b8d3e0226513d49f58402faab02dcce4f9c8ec347c78672e4b700f97dc"
+  },
+  {
+   "protocol_number": "1745663",
+   "sei_document_id": "1745663",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "82f24828c3a653507f32e49f2666e99087f0ce48f9490ebc5347bd401b4a75b0"
+  },
+  {
+   "protocol_number": "1745665",
+   "sei_document_id": "1745665",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a48527d1994cc284946bedba7d04dd59f9e89db4246d8bbf16852cd09478d52a"
+  },
+  {
+   "protocol_number": "1745666",
+   "sei_document_id": "1745666",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f381b29bdd28b40839d3630ed60f677d6c5f55d2b981b31fa2bcb0fc693647c0"
+  },
+  {
+   "protocol_number": "1745667",
+   "sei_document_id": "1745667",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a265ab106bcd5850da6b1e829aabd67d2ace94c935ccd717395ada0b4c9bf79b"
+  },
+  {
+   "protocol_number": "1745669",
+   "sei_document_id": "1745669",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e2472241fd3f609b57f02ea2ab77db42155fc55e49d63b0643c4a3a0438b281d"
+  },
+  {
+   "protocol_number": "1745670",
+   "sei_document_id": "1745670",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2b4e0887bafe22426abd1c8d17dd3948beb62f4269475fe05b07be1bb8d80a46"
+  },
+  {
+   "protocol_number": "1745671",
+   "sei_document_id": "1745671",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "6fd33f0a5b1d2255cacaeaf1d2935b896099beda3f66a44fd70deb943f3f1c53"
+  },
+  {
+   "protocol_number": "1745672",
+   "sei_document_id": "1745672",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e8b68590066cd3ad3e72d7eca59e87d61a55c895326d54f9744766c75d907cc7"
+  },
+  {
+   "protocol_number": "1745674",
+   "sei_document_id": "1745674",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2bce6052b6592a2fefd582667bccf80816702203383e66b69a375dc6d9ad3624"
+  },
+  {
+   "protocol_number": "1745675",
+   "sei_document_id": "1745675",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0c7bd2f97d9b73921c423f681a6451cd8465053ed4f632a59a8e220800810bc0"
+  },
+  {
+   "protocol_number": "1745677",
+   "sei_document_id": "1745677",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "b3ea4fa496c3f6a0fa03c40719733f86c63b47f4baa0ecd2acbd1e383e747ea6"
+  },
+  {
+   "protocol_number": "1745678",
+   "sei_document_id": "1745678",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a51e4f240c8800812015e64a818343fa4ed3ff7b9776e75a8f56a7efebb66bf0"
+  },
+  {
+   "protocol_number": "1745684",
+   "sei_document_id": "1745684",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e48e77c05d0c2dfdb41e52581f0249dcb3775a9e7b713566f3428612b2c9eba8"
+  },
+  {
+   "protocol_number": "1745686",
+   "sei_document_id": "1745686",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5ee2d29683aa3a7ae9dbd6c967aeb1f429724162446d605af6abc9f473f80b33"
+  },
+  {
+   "protocol_number": "1745687",
+   "sei_document_id": "1745687",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "7d2516190cf5ae1d9f78d7e60aa976a6e3bca3d7ae9419936a63b3b4e1dc3fe7"
+  },
+  {
+   "protocol_number": "1745688",
+   "sei_document_id": "1745688",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "821e1bdab1283b78c2269815b4d8c9b98efb22c367b19675a35c3a1942e2b1e4"
+  },
+  {
+   "protocol_number": "1745689",
+   "sei_document_id": "1745689",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "b605bc1d30c60634069757f6ca44fb750a41d80029493f739aee3131a18a4567"
+  },
+  {
+   "protocol_number": "1745692",
+   "sei_document_id": "1745692",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a0b6e82d58862ea52713f1e2db236d3d84f8f665e5b32405f70edc1921c84745"
+  },
+  {
+   "protocol_number": "1745693",
+   "sei_document_id": "1745693",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "89622a3acebfa560217888264c9edb54024d6eead83f8db6ccde2efa2b5d50eb"
+  },
+  {
+   "protocol_number": "1745695",
+   "sei_document_id": "1745695",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "92cee2c22548c19f36cc1caf8f17326258bc803655f9f44971417b8ff81c3a01"
+  },
+  {
+   "protocol_number": "1745696",
+   "sei_document_id": "1745696",
+   "document_type": "Procuração",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "65762f98f0ad3c957e86c4a8b9d9a582ebfc2a0e454cac0560d3f9c04c426e3d"
+  },
+  {
+   "protocol_number": "1745707",
+   "sei_document_id": "1745707",
+   "document_type": "Comprovante",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "47535f52a8df44e955598dd6fc2d1f031862fe6047d29322b93d3e1b23b002b8"
+  },
+  {
+   "protocol_number": "1745714",
+   "sei_document_id": "1745714",
+   "document_type": "Anexo",
+   "document_date": "2026-04-30",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "b86e20cf59601bfe5a67beef2c5f72c22b7ac29acba99fd738a5196e2bfb58f2"
+  },
+  {
+   "protocol_number": "1745875",
+   "sei_document_id": "1745875",
+   "document_type": "Anexo",
+   "document_date": "2026-05-04",
+   "registration_date": "2026-05-04",
+   "unit": "SECONT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ff501b532984c0eb7d6fbab9aa3731ea9ab3c381cfa57ddb7803831da8de17b5"
+  },
+  {
+   "protocol_number": "1745880",
+   "sei_document_id": "1745880",
+   "document_type": "Despacho Ordinatório",
+   "document_date": "2026-05-04",
+   "registration_date": "2026-05-04",
+   "unit": "SECONT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a6f9f68af7f4983a46fb39536ed7ed43a54c57b3f5a255d80ec1383a5d646a8a"
+  },
+  {
+   "protocol_number": "1746057",
+   "sei_document_id": "1746057",
+   "document_type": "Solicitação de Acesso ao Processo Restrito",
+   "document_date": "2026-05-04",
+   "registration_date": "2026-05-04",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c83e31db098adf7d37fda86c7291b2e90986eff491a2c8209ede9208a4f98d51"
+  },
+  {
+   "protocol_number": "1746232",
+   "sei_document_id": "1746232",
+   "document_type": "Despacho Decisório 412",
+   "document_date": "2026-05-04",
+   "registration_date": "2026-05-04",
+   "unit": "SEI",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4f9edbe8c6996bd2d8640fb68dbe903f0a61543196c79942eb173fe3babce61d"
+  },
+  {
+   "protocol_number": "1751312",
+   "sei_document_id": "1751312",
+   "document_type": "Despacho SG 619",
+   "document_date": "2026-05-20",
+   "registration_date": "2026-05-20",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "fe1a816b87385aba0a3cac8f199d5a8e73fd8bd9780bc556333564c17cfe1cad"
+  },
+  {
+   "protocol_number": "1756028",
+   "sei_document_id": "1756028",
+   "document_type": "E-mail",
+   "document_date": "2026-05-20",
+   "registration_date": "2026-05-20",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "536023a16583be392d0b1f9bbb517fd9c55cf0e159950e0c67211a13027b6e6e"
+  },
+  {
+   "protocol_number": "1761674",
+   "sei_document_id": "1761674",
+   "document_type": "Comprovante",
+   "document_date": "2026-05-29",
+   "registration_date": "2026-05-29",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a6e7dbac9baa9bf310558bc1332618074536ad50b112008acbed6205e720ccd1"
+  },
+  {
+   "protocol_number": "1762031",
+   "sei_document_id": "1762031",
+   "document_type": "Certidão",
+   "document_date": "2026-06-01",
+   "registration_date": "2026-06-01",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0e9a9154da89b4fa2e375e13cca8136501ce092295cd6aef538836e4a0bf638f"
+  },
+  {
+   "protocol_number": "1775610",
+   "sei_document_id": "1775610",
+   "document_type": "Despacho SG 840",
+   "document_date": "2026-06-30",
+   "registration_date": "2026-06-30",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "7c46bd3ba08f4aa9d30d1e96723fe286e41215c674ebb64ce92ee3ca5db9a001"
+  },
+  {
+   "protocol_number": "1776052",
+   "sei_document_id": "1776052",
+   "document_type": "E-mail",
+   "document_date": "2026-06-30",
+   "registration_date": "2026-06-30",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "95d676209e710d18897beee216a0002de3a3886d63b88a861ee8d8b3f799d35b"
+  },
+  {
+   "protocol_number": "1776397",
+   "sei_document_id": "1776397",
+   "document_type": "Comprovante de recebimento",
+   "document_date": "2026-07-01",
+   "registration_date": "2026-07-01",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5a38ae52934be5e8cf943aa3410b1e04a36e42870f19c05fcf51a20d6cb9f801"
+  },
+  {
+   "protocol_number": "1777035",
+   "sei_document_id": "1777035",
+   "document_type": "Petição Futebol Forte União e Outros",
+   "document_date": "2026-07-01",
+   "registration_date": "2026-07-01",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "241f2d338fb568b1115fd086ae2264af871fdba68047e6f2c8d4006a1ea7cb74"
+  },
+  {
+   "protocol_number": "1777038",
+   "sei_document_id": "1777038",
+   "document_type": "Anexo Futebol Forte União e Outros",
+   "document_date": "2026-07-01",
+   "registration_date": "2026-07-01",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e272b89266241c7bf5ac6b08b450069242e99ab2a2f3ed1d6f3d4177741c913d"
+  },
+  {
+   "protocol_number": "1777039",
+   "sei_document_id": "1777039",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-07-01",
+   "registration_date": "2026-07-01",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "71db5dfb903f26bd9eb9604d41fb5c27f83d4ad748c10f3149fc9931dc7a6f1f"
+  },
+  {
+   "protocol_number": "1777456",
+   "sei_document_id": "1777456",
+   "document_type": "Edital 487",
+   "document_date": "2026-07-02",
+   "registration_date": "2026-07-02",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "87e8766b8a9d82a4e63bc000c09b440275823a3c4618a668ab29097e961efddf"
+  },
+  {
+   "protocol_number": "1777908",
+   "sei_document_id": "1777908",
+   "document_type": "Publicação no DOU",
+   "document_date": "2026-07-03",
+   "registration_date": "2026-07-03",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0669a0305cc2b9ffcfaed883ad1bc7a5b82c5ce80d28daeea8e2f1489a8109a7"
+  },
+  {
+   "protocol_number": "1779957",
+   "sei_document_id": "1779957",
+   "document_type": "Petição",
+   "document_date": "2026-07-07",
+   "registration_date": "2026-07-07",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1a3b12a8e40c1acc690a015615c4a3c1300e9bd59ea061db565cc75accaef9ab"
+  },
+  {
+   "protocol_number": "1779958",
+   "sei_document_id": "1779958",
+   "document_type": "Procuração",
+   "document_date": "2026-07-07",
+   "registration_date": "2026-07-07",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0d52517eaaae0488e2f9776875f72ef728630fa4ebd9c1f49c3bcd9c73de2638"
+  },
+  {
+   "protocol_number": "1779959",
+   "sei_document_id": "1779959",
+   "document_type": "Anexo 1",
+   "document_date": "2026-07-07",
+   "registration_date": "2026-07-07",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "763138bd05b2ffac2617c352e54b3d13d26c2121e2da5e8d0e17652dbf95db6b"
+  },
+  {
+   "protocol_number": "1779960",
+   "sei_document_id": "1779960",
+   "document_type": "Anexo",
+   "document_date": "2026-07-07",
+   "registration_date": "2026-07-07",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3123f0b6c34405f233f43930a51c64b4c03911bcf1c2d6ea7369638665f6a10c"
+  },
+  {
+   "protocol_number": "1779961",
+   "sei_document_id": "1779961",
+   "document_type": "Anexo",
+   "document_date": "2026-07-07",
+   "registration_date": "2026-07-07",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "d7c70e9e86b449aece5ff8d25914f4ffaafbc54286fab7eb4714a9a3dd2d8da1"
+  },
+  {
+   "protocol_number": "1779962",
+   "sei_document_id": "1779962",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-07-07",
+   "registration_date": "2026-07-07",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "8fce95f86f47c4cb0480fe8102d92753fa0d8ce58345a14b66a23df13b8a3d08"
+  },
+  {
+   "protocol_number": "1784602",
+   "sei_document_id": "1784602",
+   "document_type": "Petição",
+   "document_date": "2026-07-15",
+   "registration_date": "2026-07-15",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "803325742a9320f86ec280c98da8c899142839a64577b4ea41931e5f95688581"
+  },
+  {
+   "protocol_number": "1784603",
+   "sei_document_id": "1784603",
+   "document_type": "Anexo",
+   "document_date": "2026-07-15",
+   "registration_date": "2026-07-15",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "6e9999e47d76ea62d320731e9fe03a0b3cbed2a2f166c810a891ec840549ae3a"
+  },
+  {
+   "protocol_number": "1784604",
+   "sei_document_id": "1784604",
+   "document_type": "Anexo",
+   "document_date": "2026-07-15",
+   "registration_date": "2026-07-15",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "39e0b4b13ad95e69b5179cb8179b071efedf57d66ffbe63178cf424b98b5388d"
+  },
+  {
+   "protocol_number": "1784605",
+   "sei_document_id": "1784605",
+   "document_type": "Anexo",
+   "document_date": "2026-07-15",
+   "registration_date": "2026-07-15",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "fb3ab5ac2b9f4b15dfc31e54838691739d6863f5be1fbf294485e937c4c5e8dd"
+  },
+  {
+   "protocol_number": "1784606",
+   "sei_document_id": "1784606",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-07-15",
+   "registration_date": "2026-07-15",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "674111ae89aea408bddf6e759857643d6163bdd0aa1a5e6bee9bfae27bb00dc5"
+  },
+  {
+   "protocol_number": "1786682",
+   "sei_document_id": "1786682",
+   "document_type": "Petição ANAF / FENAPAF",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f512e9924bdd2f328a9000ae35c8a5a4cef6393fcee75cffc7a7061ff5be102d"
+  },
+  {
+   "protocol_number": "1786683",
+   "sei_document_id": "1786683",
+   "document_type": "Procuração",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "708564e5026c13e8f6061dd3fcfd0ebc2a2ec60dfeaeb5e195052707db310766"
+  },
+  {
+   "protocol_number": "1786684",
+   "sei_document_id": "1786684",
+   "document_type": "Procuração",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "7e116f5a5b4a3af0297a57c90c321ecf209b44a95d1e282b338af6d053f8201c"
+  },
+  {
+   "protocol_number": "1786685",
+   "sei_document_id": "1786685",
+   "document_type": "Procuração",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "9540823b5131d03b44a070582a1c4ce17014cfb6d77f0a2ad395d74d55594d13"
+  },
+  {
+   "protocol_number": "1786686",
+   "sei_document_id": "1786686",
+   "document_type": "Anexo",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a4b9bc86d0cdea7215f46da531a0a49b963c563271d7520ae581249bf6cd48cf"
+  },
+  {
+   "protocol_number": "1786687",
+   "sei_document_id": "1786687",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5f73abe341fc926af1b3670c26d35574459b849ac27813b96f5a83e0a72c1357"
+  },
+  {
+   "protocol_number": "1786693",
+   "sei_document_id": "1786693",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "afbd6238236b4127795bdd797d123d4c133b71537820d2af4bf41705ed36da95"
+  },
+  {
+   "protocol_number": "1786696",
+   "sei_document_id": "1786696",
+   "document_type": "Petição Sinafut",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1ef3c735cd5d2edcb642f0787991e9a07ae846fc5dfd98f970c7625cbb3e6c5a"
+  },
+  {
+   "protocol_number": "1786694",
+   "sei_document_id": "1786694",
+   "document_type": "Anexo",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f81b7cef3b958c1615429327c4bc6dd179a3ea947f0749456e11962aff181a06"
+  },
+  {
+   "protocol_number": "1786697",
+   "sei_document_id": "1786697",
+   "document_type": "Procuração",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "23b423ba8c539ef7494051816202ff1334c1f09dbde2310972cceb4ba1d2c63b"
+  },
+  {
+   "protocol_number": "1786698",
+   "sei_document_id": "1786698",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-07-20",
+   "registration_date": "2026-07-20",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "739d552a238c410b5672d928d9bb76558758798b36b798cd404f14da353d10d4"
+  },
+  {
+   "protocol_number": "1786731",
+   "sei_document_id": "1786731",
+   "document_type": "Procuração",
+   "document_date": "2026-07-21",
+   "registration_date": "2026-07-21",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "9a1f66606a0ade34a2568bcc61c60eddc01adbe337f6d3c9f12fd7e265b41259"
+  },
+  {
+   "protocol_number": "1786732",
+   "sei_document_id": "1786732",
+   "document_type": "Procuração",
+   "document_date": "2026-07-21",
+   "registration_date": "2026-07-21",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2b97e0fa867b742ac8502d267b2854472c7a3e2f0f25ccfbdd77d931ee41c736"
+  },
+  {
+   "protocol_number": "1786733",
+   "sei_document_id": "1786733",
+   "document_type": "Procuração",
+   "document_date": "2026-07-21",
+   "registration_date": "2026-07-21",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "55be07d9d9080007c29d666354b9d26702e08b7103929f03ff94e7f250986356"
+  },
+  {
+   "protocol_number": "1789096",
+   "sei_document_id": "1789096",
+   "document_type": "Certidão",
+   "document_date": "2026-07-24",
+   "registration_date": "2026-07-24",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "6ae8ae060eedc6629b1c602945d983a0df1f2af932c05fe64da2db2763f04d92"
+  },
+  {
+   "protocol_number": "1790892",
+   "sei_document_id": "1790892",
+   "document_type": "Nota Técnica 9",
+   "document_date": "2026-07-30",
+   "registration_date": "2026-07-30",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e7e38e007e5ee49f65d747a11c4e5b29114160a3dbe729971ce601a087873e52"
+  },
+  {
+   "protocol_number": "1790965",
+   "sei_document_id": "1790965",
+   "document_type": "Despacho SG 1002",
+   "document_date": "2026-07-30",
+   "registration_date": "2026-07-30",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0a918ed4160d64dcada4220e9401d55c417d54dc60d80f37b318fc839cf8240b"
+  },
+  {
+   "protocol_number": "1792199",
+   "sei_document_id": "1792199",
+   "document_type": "Publicação no DOU",
+   "document_date": "2026-07-31",
+   "registration_date": "2026-07-31",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "fbde2d0d1332764198968e251edd7b0580e1bd8aba9f2ec6360a0979417dbb10"
+  },
+  {
+   "protocol_number": "1796464",
+   "sei_document_id": "1796464",
+   "document_type": "Lista de Presença de reunião realizada em",
+   "document_date": "2026-08-06",
+   "registration_date": "2026-08-07",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "b23075c9d86c431dc44706d61bc97c914790fe9394b55ccfea76e3574e54beb7"
+  },
+  {
+   "protocol_number": "1796669",
+   "sei_document_id": "1796669",
+   "document_type": "Certidão",
+   "document_date": "2026-08-07",
+   "registration_date": "2026-08-07",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "740670c3cac114d76581ffc29e47ab808272e924bfa926ff1d6ec801016a0679"
+  },
+  {
+   "protocol_number": "1797795",
+   "sei_document_id": "1797795",
+   "document_type": "Petição ANAF e FENAPAF",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ee8e74f104b2084fd27e454ef8e986551327ddfb051a70a68b0fa03a0ae4701f"
+  },
+  {
+   "protocol_number": "1797796",
+   "sei_document_id": "1797796",
+   "document_type": "Documento",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f69e287d0754a42e8befc2200166f55b16d8c547bccee53e9650c811ff4eb50a"
+  },
+  {
+   "protocol_number": "1797797",
+   "sei_document_id": "1797797",
+   "document_type": "Documento",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "99b28c74b8a2d9b745b47311d8957dda599848f12ffa04d30a20dadcd92b67bf"
+  },
+  {
+   "protocol_number": "1797798",
+   "sei_document_id": "1797798",
+   "document_type": "Documento",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4160793a33be95fa9c10cdfd940158124668bcf67e0bd5759ede7200d77d6526"
+  },
+  {
+   "protocol_number": "1797799",
+   "sei_document_id": "1797799",
+   "document_type": "Documento",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "33b4d52ec5d826c03ebe9c08914e315e8fa075024c2d89bde12da9f1ac3e5173"
+  },
+  {
+   "protocol_number": "1797800",
+   "sei_document_id": "1797800",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "7cf0f08a9b7f5b2b7cb95b5f78202c701623adf5a4ca6f8ececb78c326be2e95"
+  },
+  {
+   "protocol_number": "1797842",
+   "sei_document_id": "1797842",
+   "document_type": "Documento",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "204c143dced497c912111aa9bd25c726caf5139ad464d1aefbd72c942a520b79"
+  },
+  {
+   "protocol_number": "1797843",
+   "sei_document_id": "1797843",
+   "document_type": "Documento",
+   "document_date": "2026-08-10",
+   "registration_date": "2026-08-10",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ce60f296fcdc6f269a15c271949f4236716f20649d3bd7e1dd65100124868be8"
+  },
+  {
+   "protocol_number": "1799391",
+   "sei_document_id": "1799391",
+   "document_type": "Questionário",
+   "document_date": "2026-08-12",
+   "registration_date": "2026-08-12",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3ff5ae0e0646651be3e3a460ae5dbf92c031279a7e1876649d25246fa27e5f79"
+  },
+  {
+   "protocol_number": "1793998",
+   "sei_document_id": "1793998",
+   "document_type": "Ofício 4866",
+   "document_date": "2026-08-13",
+   "registration_date": "2026-08-13",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5433a200f69813904df8ad3c03e73f9e5c8e59b4cdb62c241bf15e3dadde87c9"
+  },
+  {
+   "protocol_number": "1799392",
+   "sei_document_id": "1799392",
+   "document_type": "Certidão",
+   "document_date": "2026-08-14",
+   "registration_date": "2026-08-14",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c5eb226aa88a84ae1579f67e30f95863ecba989edffc3c2808ad1ae088f09075"
+  },
+  {
+   "protocol_number": "1803589",
+   "sei_document_id": "1803589",
+   "document_type": "Petição",
+   "document_date": "2026-08-19",
+   "registration_date": "2026-08-19",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "574c4a7b9a6265d9e11d733c4e17f2cc410375de122eb869d304d491cab881ee"
+  },
+  {
+   "protocol_number": "1803590",
+   "sei_document_id": "1803590",
+   "document_type": "Proposta alteração Condomínio Forte União",
+   "document_date": "2026-08-19",
+   "registration_date": "2026-08-19",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "914c79636f47b239b61402f1cf7fcf0b863f0248d87e29bcaca9448b1ab82a78"
+  },
+  {
+   "protocol_number": "1803591",
+   "sei_document_id": "1803591",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-08-19",
+   "registration_date": "2026-08-19",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "fc9c63eebf67ab3608700545ab9ff10c05a8d8e268b5fe89e0b59be3d7884e09"
+  },
+  {
+   "protocol_number": "1806078",
+   "sei_document_id": "1806078",
+   "document_type": "Petição",
+   "document_date": "2026-08-22",
+   "registration_date": "2026-08-22",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "74ad494b1f7024aece7f40237133b4e91cf217f2431ad0bc22a8a503b74fc299"
+  },
+  {
+   "protocol_number": "1806079",
+   "sei_document_id": "1806079",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-08-22",
+   "registration_date": "2026-08-22",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "754f9514ae83a16ee67d4baa389c968a85a777e588bd80a6970b8c2527ea0241"
+  },
+  {
+   "protocol_number": "1808343",
+   "sei_document_id": "1808343",
+   "document_type": "Petição Walt Disney Company",
+   "document_date": "2026-08-27",
+   "registration_date": "2026-08-27",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e2b71fc9b39750a5f8562bce0234e1339e8ca1e64c3d5c1a0a4eff7c2cd99542"
+  },
+  {
+   "protocol_number": "1808347",
+   "sei_document_id": "1808347",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-08-27",
+   "registration_date": "2026-08-27",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "8073ed7e6797ffd67a6559ba20d2d128e6762275cc05a80cb75f3f69b05b9e79"
+  },
+  {
+   "protocol_number": "1808471",
+   "sei_document_id": "1808471",
+   "document_type": "Ofício 5282",
+   "document_date": "2026-08-27",
+   "registration_date": "2026-08-27",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c9345d4c27a7af8891a2407b935bf64cd25e0a64a9cceecc5e3076d8eb3e1fda"
+  },
+  {
+   "protocol_number": "1808657",
+   "sei_document_id": "1808657",
+   "document_type": "E-mail",
+   "document_date": "2026-08-27",
+   "registration_date": "2026-08-27",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1a768e94f69b06eb9685fd555a0e72395033ffb4fe5c335ad62dce228b043e67"
+  },
+  {
+   "protocol_number": "1809320",
+   "sei_document_id": "1809320",
+   "document_type": "E-mail",
+   "document_date": "2026-08-28",
+   "registration_date": "2026-08-28",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "529476fff7a41a03d63ffd618272ad5a935ebd8adf5263cfbbff245c7cd77a52"
+  },
+  {
+   "protocol_number": "1809487",
+   "sei_document_id": "1809487",
+   "document_type": "Petição Paramount",
+   "document_date": "2026-08-28",
+   "registration_date": "2026-08-28",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4be3a3b9abd5d81a6f840b7484e8a85057053d3b302e1a116b2902fa345ff5cc"
+  },
+  {
+   "protocol_number": "1809488",
+   "sei_document_id": "1809488",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-08-28",
+   "registration_date": "2026-08-28",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "bafabc6b697cfd3b290a0333805e9107abee6831f98cce7c512f92dbb1778e3e"
+  },
+  {
+   "protocol_number": "1809551",
+   "sei_document_id": "1809551",
+   "document_type": "Petição",
+   "document_date": "2026-08-30",
+   "registration_date": "2026-08-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3c27a6476e8ad081957b908e52ececc3e5cc3eb618878f6b21d33e39421792b9"
+  },
+  {
+   "protocol_number": "1809552",
+   "sei_document_id": "1809552",
+   "document_type": "Anexo Operário",
+   "document_date": "2026-08-30",
+   "registration_date": "2026-08-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "6accf7e78fc290a9197b41a492b50bb9850d3b72e4b2a5022a41de625c578eca"
+  },
+  {
+   "protocol_number": "1809553",
+   "sei_document_id": "1809553",
+   "document_type": "Anexo Operário",
+   "document_date": "2026-08-30",
+   "registration_date": "2026-08-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "fe28c0f501240922077c2d5e7933c27f6a4b1e948bf097880b1c7c7bf610925a"
+  },
+  {
+   "protocol_number": "1809554",
+   "sei_document_id": "1809554",
+   "document_type": "Anexo Operário",
+   "document_date": "2026-08-30",
+   "registration_date": "2026-08-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "23f1f9558d786432ebd78268661b3ca6ef3257ee3fcc0ed73b2da6eba9697569"
+  },
+  {
+   "protocol_number": "1809555",
+   "sei_document_id": "1809555",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-08-30",
+   "registration_date": "2026-08-30",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "405e0b1693fdb7bee3dc4ab23f571c5acd15ea3af308675ce0228c4b4ca11f36"
+  },
+  {
+   "protocol_number": "1809907",
+   "sei_document_id": "1809907",
+   "document_type": "Certidão",
+   "document_date": "2026-08-31",
+   "registration_date": "2026-08-31",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "7507035d082fe3ed52fa4f54d16cd3a69f504dd63b8b92b10fad179fb992884d"
+  },
+  {
+   "protocol_number": "1811832",
+   "sei_document_id": "1811832",
+   "document_type": "E-mail Cade (Def. Dilação Prazo Quest. Dig - Amazon)",
+   "document_date": "2026-09-02",
+   "registration_date": "2026-09-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2af291b81e4eeab02270c81006854697cf697d5c72da1be9b4ad787a7033acc1"
+  },
+  {
+   "protocol_number": "1811854",
+   "sei_document_id": "1811854",
+   "document_type": "E-mail Cade",
+   "document_date": "2026-09-02",
+   "registration_date": "2026-09-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "17fff7f7d7ce36b4c728327ddbb96fc13b81b296dddb133d2dd1a763490f9a58"
+  },
+  {
+   "protocol_number": "1811877",
+   "sei_document_id": "1811877",
+   "document_type": "E-mail Cade (Deferimento Dilação Prazo -",
+   "document_date": "2026-09-02",
+   "registration_date": "2026-09-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4df98f09e96f5bd5ecbd2d106d2187022ff65c1db5a571b9fbe89b19099a0b6d"
+  },
+  {
+   "protocol_number": "1811879",
+   "sei_document_id": "1811879",
+   "document_type": "E-mail Cade (Deferimento Dilação Prazo -",
+   "document_date": "2026-09-02",
+   "registration_date": "2026-09-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5cfa2f1484f46ffd4dffcb162e45e4d60d2c7ac597aff262ec3c72168814882a"
+  },
+  {
+   "protocol_number": "1812607",
+   "sei_document_id": "1812607",
+   "document_type": "E-mail",
+   "document_date": "2026-09-03",
+   "registration_date": "2026-09-03",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f3467599167c7c7ba384f86f8816f6874e12d5df42b66c3878d85c2304c39aff"
+  },
+  {
+   "protocol_number": "1815957",
+   "sei_document_id": "1815957",
+   "document_type": "Petição",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "958c401c390c5dfe28a08432a0bd7e6d84a12341967a8ab1f2f17bec29855dc4"
+  },
+  {
+   "protocol_number": "1815956",
+   "sei_document_id": "1815956",
+   "document_type": "Procuração",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "702269dd0201f19264c49b077227bda72ce4de4432af51036674e8214cc0c0ca"
+  },
+  {
+   "protocol_number": "1815958",
+   "sei_document_id": "1815958",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f8bb140dcb1ce88d89afa620921abedb5cb6ba31cc1a30eb77b506f3f7a70e97"
+  },
+  {
+   "protocol_number": "1816017",
+   "sei_document_id": "1816017",
+   "document_type": "Certidão",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "62a88b8c51bd28deb578f91a62ee96e074ea0fc9ee0e7ec5e0f41a36cb8ed808"
+  },
+  {
+   "protocol_number": "1816386",
+   "sei_document_id": "1816386",
+   "document_type": "Petição Sports Media",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "097a8b3a6c164e87d1cee2a7426fc7833808aea5e9c69f31549c1e03b2f87409"
+  },
+  {
+   "protocol_number": "1816387",
+   "sei_document_id": "1816387",
+   "document_type": "Anexo Doc. 01",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ff22f920d67e7bafe4918398d86a0510b0f4c35614c8a06beb757748d48ed0d5"
+  },
+  {
+   "protocol_number": "1816388",
+   "sei_document_id": "1816388",
+   "document_type": "Anexo Doc. 02",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "7aedcabbfd20bd2e2315c78bed3484deff88f1dedb63dd0191b14ca35982b601"
+  },
+  {
+   "protocol_number": "1816389",
+   "sei_document_id": "1816389",
+   "document_type": "Anexo Doc. 03",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ed2249ec12e8d6d938e9332b8b5088829868d3d3bb0b138b0c3cda4d3401e7aa"
+  },
+  {
+   "protocol_number": "1816390",
+   "sei_document_id": "1816390",
+   "document_type": "Anexo Doc. 04",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "cc05e2783d0aee846eb31a5d45912d3059667fee8004ef906d8d5b1774ed9601"
+  },
+  {
+   "protocol_number": "1816391",
+   "sei_document_id": "1816391",
+   "document_type": "Anexo Doc. 05",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3273e5b1082637c936e6ec2079bab630b7f39b41dc802d96c86e9a7b04d56cd2"
+  },
+  {
+   "protocol_number": "1816392",
+   "sei_document_id": "1816392",
+   "document_type": "Anexo Doc. 06",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "15e6b5891c7d44e3228a78df2058c2d173dc800f752b442e5b69fd6d6198efeb"
+  },
+  {
+   "protocol_number": "1816396",
+   "sei_document_id": "1816396",
+   "document_type": "Anexo Doc. 10",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "257ae44fd8fa3f3d6a9cfabf5c9147648c4e73a0a97c62adcdfff8142dfa67a0"
+  },
+  {
+   "protocol_number": "1816398",
+   "sei_document_id": "1816398",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-09-11",
+   "registration_date": "2026-09-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "9399d16f7c62703cb3f6cb54acfa7c276506632ba1cb35059ba224b0d80082b2"
+  },
+  {
+   "protocol_number": "1817119",
+   "sei_document_id": "1817119",
+   "document_type": "Procuração (Paramount)",
+   "document_date": "2026-09-14",
+   "registration_date": "2026-09-14",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "181815bf9bee392245f3d621f4ab1226c7efa5231dbf7f53c81c60fa34f2ad58"
+  },
+  {
+   "protocol_number": "1817120",
+   "sei_document_id": "1817120",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-09-14",
+   "registration_date": "2026-09-14",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2262ef0b2041dafe9af83bcdffebfb615e5fb63c5ac56061bc0d72faea1b17f1"
+  },
+  {
+   "protocol_number": "1817191",
+   "sei_document_id": "1817191",
+   "document_type": "Petição",
+   "document_date": "2026-09-14",
+   "registration_date": "2026-09-14",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "8a06f567506e7aef5a8a9f4fe88946d6afab46684280d10e15a061855d656931"
+  },
+  {
+   "protocol_number": "1817192",
+   "sei_document_id": "1817192",
+   "document_type": "Procuração",
+   "document_date": "2026-09-14",
+   "registration_date": "2026-09-14",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1cbcbe2b9bf92575f364d0e606c314fcba547dcc21f156aa7aeb839c6391efd5"
+  },
+  {
+   "protocol_number": "1817193",
+   "sei_document_id": "1817193",
+   "document_type": "Anexo",
+   "document_date": "2026-09-14",
+   "registration_date": "2026-09-14",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c5c4e2ac173161a7bbaac3b93c96788d4344ee9f86e69d70c788262c260933df"
+  },
+  {
+   "protocol_number": "1817194",
+   "sei_document_id": "1817194",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-09-14",
+   "registration_date": "2026-09-14",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4c3252805ac16e58befb8e936a4fce1d0fc28c8bc008d69165ba646f01625446"
+  },
+  {
+   "protocol_number": "1817562",
+   "sei_document_id": "1817562",
+   "document_type": "Questionário",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ab34f6509d318145411779a9c771a783267073f0077b46735b8e6b611046316a"
+  },
+  {
+   "protocol_number": "1819091",
+   "sei_document_id": "1819091",
+   "document_type": "Questionário Apple Computer Brasil Ltda.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "24d0d762ca51cec97e3390d76b618de885d706e8c77c676e8aaf187f5281f5f3"
+  },
+  {
+   "protocol_number": "1819092",
+   "sei_document_id": "1819092",
+   "document_type": "Questionário RÁDIO E TELEVISÃO RECORD S.A.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a7709e1d56e6669753b0ab05f534754fecd7084feb63049038cc420bb0ef6e3c"
+  },
+  {
+   "protocol_number": "1819093",
+   "sei_document_id": "1819093",
+   "document_type": "Questionário Sporty Net Ltda.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "8177adf92e0f4f5e4485f68f4d55b9b4967cc2f2a265822d78787f8557f272b1"
+  },
+  {
+   "protocol_number": "1819094",
+   "sei_document_id": "1819094",
+   "document_type": "Questionário Canal Goat Ltda",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1215731d9fa5b189e2262bd6dec46bdce2c98c9461e7e46230f50371d24b4643"
+  },
+  {
+   "protocol_number": "1819095",
+   "sei_document_id": "1819095",
+   "document_type": "Questionário ID TV S.A.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "4aec6dd208106ff41108d892d8a58c65c6c689d4394e13dfca5c4b797a27d272"
+  },
+  {
+   "protocol_number": "1819096",
+   "sei_document_id": "1819096",
+   "document_type": "Questionário CAZETV PRODUCOES LTDA.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f56af06683f212d4391aac9bdcdb6f901c573ec8f1f36af4a98104cddb7decc0"
+  },
+  {
+   "protocol_number": "1819097",
+   "sei_document_id": "1819097",
+   "document_type": "Questionário NETFLIX ENTRETENIMENTO BRASIL LTDA.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "dd4c8f0833843e3b074a10030b1f3e764f738e707993877f87c49711354369bd"
+  },
+  {
+   "protocol_number": "1819098",
+   "sei_document_id": "1819098",
+   "document_type": "Questionário Amazon Serviços de Varejo do Brasil Ltda.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a653d2afaf36d9a0de7393f298983d1160846a0374e7b7c37ec932ebf9219166"
+  },
+  {
+   "protocol_number": "1819100",
+   "sei_document_id": "1819100",
+   "document_type": "Questionário RÁDIO E TELEVISÃO BANDEIRANTES S.A.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ef393abdf2a3a4a64e53fac4becf9c398fe3e57290e3404ceb350a799ffb5821"
+  },
+  {
+   "protocol_number": "1819101",
+   "sei_document_id": "1819101",
+   "document_type": "Questionário TVSBT – CANAL 4 DE SÃO PAULO S/A (“SBT”)",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "9bd60ddbe42b4a7f5be8ff518249711ba67f3293c6f0134fe1b47c8a538c2ba2"
+  },
+  {
+   "protocol_number": "1819102",
+   "sei_document_id": "1819102",
+   "document_type": "Questionário Topsports Ventures Ltda. (\"TSV\")",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "d839ee24db5545962488d743adf8c1db47a5ba83c12dd62c9a201e41a5f23f9a"
+  },
+  {
+   "protocol_number": "1819103",
+   "sei_document_id": "1819103",
+   "document_type": "Questionário Paramount Entertainment Brasil Ltda. (“Paramount",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "38c7e946d5391b6f6e1d747560855461bde0dd297f9facf4ec668fedf6a11b39"
+  },
+  {
+   "protocol_number": "1819104",
+   "sei_document_id": "1819104",
+   "document_type": "Questionário ESPN do Brasil Eventos Esportivos Ltda.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "80ef17972d49c9991450b8f4dd59f7ddcef506406158ed93ec2d2863508a335e"
+  },
+  {
+   "protocol_number": "1819105",
+   "sei_document_id": "1819105",
+   "document_type": "Questionário Globo Comunicação e Participações S.A.",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ead245b21fd1e99407aeb54ad060485b6b549ba18aac5da3deeeed6e376a1b40"
+  },
+  {
+   "protocol_number": "1819106",
+   "sei_document_id": "1819106",
+   "document_type": "Questionário TV ÔMEGA LTDA",
+   "document_date": "2026-09-15",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e426c4460a4df51fe770238edb2e888e20562b51f5ebd62acefda05a0be44dbd"
+  },
+  {
+   "protocol_number": "1817189",
+   "sei_document_id": "1817189",
+   "document_type": "Ofício 5772",
+   "document_date": "2026-09-17",
+   "registration_date": "2026-09-17",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "99c066d02356554cfd9495ddccfee93f20bdc729685799af00f389f3a54e622c"
+  },
+  {
+   "protocol_number": "1820923",
+   "sei_document_id": "1820923",
+   "document_type": "Renúncia",
+   "document_date": "2026-09-21",
+   "registration_date": "2026-09-21",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "9ec2f45c07b89be32aed70e80ca93ea6117455b8db65122b8ab7cc47af2cb502"
+  },
+  {
+   "protocol_number": "1820924",
+   "sei_document_id": "1820924",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-09-21",
+   "registration_date": "2026-09-21",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1b286b6ff5d5367f26e3737513abe2cf684079855e0bb551fe8bcbaef223c27c"
+  },
+  {
+   "protocol_number": "1822610",
+   "sei_document_id": "1822610",
+   "document_type": "Certidão",
+   "document_date": "2026-09-23",
+   "registration_date": "2026-09-23",
+   "unit": "SEI",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3de65729ade3b3ccd3b322a82b0855a4d0ae5e8f8ee06752b9a729f5eb8ac2e7"
+  },
+  {
+   "protocol_number": "1817563",
+   "sei_document_id": "1817563",
+   "document_type": "Certidão",
+   "document_date": "2026-09-25",
+   "registration_date": "2026-09-25",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0a139000b6d3ed2db25056d85cd61bcc2d896d752ce5ef7df5d0628e3884e96e"
+  },
+  {
+   "protocol_number": "1824686",
+   "sei_document_id": "1824686",
+   "document_type": "Petição Sinafut",
+   "document_date": "2026-09-28",
+   "registration_date": "2026-09-28",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "27e4c053be164970f189b4bce1ca690d2c10b56feb95c47ccd2959c71fac47a4"
+  },
+  {
+   "protocol_number": "1824687",
+   "sei_document_id": "1824687",
+   "document_type": "Parecer",
+   "document_date": "2026-09-28",
+   "registration_date": "2026-09-28",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "10521c48d2d38adb6245762cd75cd08ef793085ca1a83edf26d65f77d7053308"
+  },
+  {
+   "protocol_number": "1824688",
+   "sei_document_id": "1824688",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-09-28",
+   "registration_date": "2026-09-28",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2d8252e204afff678bc2305586d8e54480ddb5e13c32939369233ca7e7064361"
+  },
+  {
+   "protocol_number": "1824776",
+   "sei_document_id": "1824776",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-09-28",
+   "registration_date": "2026-09-28",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "09dbbd70c1a1f239001f39b9fee29c6cbe7c0b4bf5b84c17defe52cfb515b3ff"
+  },
+  {
+   "protocol_number": "1824775",
+   "sei_document_id": "1824775",
+   "document_type": "Petição Goiás Esporte Clube",
+   "document_date": "2026-09-28",
+   "registration_date": "2026-09-28",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e7eabbaac0060397b3cde9d808bae6006afe8749d4bc73b4b72bb67353f3908e"
+  },
+  {
+   "protocol_number": "1826175",
+   "sei_document_id": "1826175",
+   "document_type": "Certidão",
+   "document_date": "2026-09-30",
+   "registration_date": "2026-09-30",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a5396f8ec611d2ba2f9f77ec80d8296613c2eb0834be8d29fef1f94eef096f55"
+  },
+  {
+   "protocol_number": "1826574",
+   "sei_document_id": "1826574",
+   "document_type": "Certidão",
+   "document_date": "2026-10-02",
+   "registration_date": "2026-10-02",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0b3f56625a454cb1b6ed5b6bdb4774e66a0bd581892beae0d1871f10aade7564"
+  },
+  {
+   "protocol_number": "1828452",
+   "sei_document_id": "1828452",
+   "document_type": "Lista de Presença de reunião realizada em",
+   "document_date": "2026-10-02",
+   "registration_date": "2026-10-05",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "64b9b0a03a39449ce917077fc060ef9003e6e2846701af7bc7392a4b8bdf2c89"
+  },
+  {
+   "protocol_number": "1829338",
+   "sei_document_id": "1829338",
+   "document_type": "Certidão",
+   "document_date": "2026-10-06",
+   "registration_date": "2026-10-06",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "8cc8dbfdb283ce1e01179ce90bdbe8e1e086e738add1ca9b89830d9dc14229c8"
+  },
+  {
+   "protocol_number": "1834759",
+   "sei_document_id": "1834759",
+   "document_type": "Questionário A.C. ESPORTES SAF",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2a491b59ba557a3a8575c380a3604c447155abf0505afb8c7c25767b0e897aef"
+  },
+  {
+   "protocol_number": "1834760",
+   "sei_document_id": "1834760",
+   "document_type": "Questionário CRICIUMA ESPORTE CLUBE",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3a78dd93852c6c2c0314ebae82d1e387123bc9ae0c15042551837a135db4f3b6"
+  },
+  {
+   "protocol_number": "1834761",
+   "sei_document_id": "1834761",
+   "document_type": "Questionário CLUB ATHLETICO PARANAENSE",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "b64f1bd47ae031748c457a289072f09b4953d1affa763e7f649a32ea2e0f81b4"
+  },
+  {
+   "protocol_number": "1834762",
+   "sei_document_id": "1834762",
+   "document_type": "Questionário CORITIBA SOCIEDADE ANÔNIMA DO FUTEBOL",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3831f4b735532934b5a5def4b925f301506d2f2b78f49ceb9faee55211a5775e"
+  },
+  {
+   "protocol_number": "1834763",
+   "sei_document_id": "1834763",
+   "document_type": "Questionário AMERICA FUTEBOL CLUBE SOCIEDADE ANONIMA DO FUTEBOL",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a628c199240d0862ca3501ebbd56d50c1c933d2c836e3696b7749c6978c514b3"
+  },
+  {
+   "protocol_number": "1834764",
+   "sei_document_id": "1834764",
+   "document_type": "Questionário ASSOCIAÇÃO CHAPECOENSE DE FUTEBOL",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0ba663860734b6e9a24cac4eefe6ff095e01ef780e6ace41c3a052b66a612101"
+  },
+  {
+   "protocol_number": "1834765",
+   "sei_document_id": "1834765",
+   "document_type": "Questionário GREMIO NOVORIZONTINO SOCIEDADE ANONIMA DO FUTEBOL",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c6d4725576ba7500745dc5c73eb01fd2d863ebbfbdfc077831e7b3bc2663be0b"
+  },
+  {
+   "protocol_number": "1834766",
+   "sei_document_id": "1834766",
+   "document_type": "Questionário Avaí Futebol Clube – Em Recuperação Judicial",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "da837b8551c2a2f5ceac0ebb9461f5086303c33a1fbe6c7761ad5749dba1be06"
+  },
+  {
+   "protocol_number": "1834767",
+   "sei_document_id": "1834767",
+   "document_type": "Questionário Esporte Clube Juventude",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "ef6ba7d2f2d5aa48072d8bdb0533357c849d0b56885dc9cbe2fa91318be69317"
+  },
+  {
+   "protocol_number": "1834768",
+   "sei_document_id": "1834768",
+   "document_type": "Questionário Associação Atlética Ponte Preta",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "be74d0bf6717c8f74980eb93d1297d516b180a5b2d66e6403cc080eeb2dbcb59"
+  },
+  {
+   "protocol_number": "1834769",
+   "sei_document_id": "1834769",
+   "document_type": "Questionário Londrina Esporte Clube - Sociedade Anonima de Fute",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "bcf0fc21221512e90fbb61b0c4ff946929b7a3348d2e2672aa539f9f995380ff"
+  },
+  {
+   "protocol_number": "1834770",
+   "sei_document_id": "1834770",
+   "document_type": "Questionário Tombense Futebol Clube",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "088bcd4f35076bdf9bc3a97e352d5b8fef854a26abf682e393dc795d5656e354"
+  },
+  {
+   "protocol_number": "1834771",
+   "sei_document_id": "1834771",
+   "document_type": "Questionário ITUANO FUTEBOL CLUBE",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "049520c5f1e50823ef67b9cc728f1a8685c6fb36fc2092b1e75af8ed7feb8f22"
+  },
+  {
+   "protocol_number": "1834772",
+   "sei_document_id": "1834772",
+   "document_type": "Questionário MIRASSOL FUTEBOL CLUBE",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "e854e616d032dc80062f36513109e60b2137fa21a2b9ad43e0600fee48b2f0e7"
+  },
+  {
+   "protocol_number": "1834773",
+   "sei_document_id": "1834773",
+   "document_type": "Questionário SPORT CLUB CORINTHIANS PAULISTA",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "8e62967faa66b737c3f025f3eaa18cd6f71ddfd70d51facbe57f94de2bd1ea0b"
+  },
+  {
+   "protocol_number": "1834774",
+   "sei_document_id": "1834774",
+   "document_type": "Questionário Operário Ferroviário Esporte Clube",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "093b73ebfa72178a72b752c277fbd750cbe777c3a287f722a6b0361ff259e3ca"
+  },
+  {
+   "protocol_number": "1834775",
+   "sei_document_id": "1834775",
+   "document_type": "Questionário ATLETICO GOIANIENSE - SOCIEDADE ANONIMA DO FUTEBO",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a6fa664c7bc29c57bf578bb84b9ed7f38ee44977d6352df843bcd1be9c77a883"
+  },
+  {
+   "protocol_number": "1834776",
+   "sei_document_id": "1834776",
+   "document_type": "Questionário Cuiabá Esporte Clube - Sociedade Anônima do Fute",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "6af9028256406ef26a66a3365f2597aca9a931b27d8ca4658b64e1c39e8cd7ee"
+  },
+  {
+   "protocol_number": "1834777",
+   "sei_document_id": "1834777",
+   "document_type": "Questionário Sport Club Internacional",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "98219da04e498d1fdd1ce69d8f759ee2c5d989612dafad345cc20b4f7263d7d1"
+  },
+  {
+   "protocol_number": "1834778",
+   "sei_document_id": "1834778",
+   "document_type": "Questionário Figueirense Futebol Clube SAF",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5bef2051b1de786cc6519826e25bfb81606c710313ee27c66dee1fc42dc80e0a"
+  },
+  {
+   "protocol_number": "1834779",
+   "sei_document_id": "1834779",
+   "document_type": "Questionário FORTALEZA EC SAF",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3f04cdb9dadf9ba8297174c0bfefbe5c4f6c9549a19ca85d7df14600aa465385"
+  },
+  {
+   "protocol_number": "1834780",
+   "sei_document_id": "1834780",
+   "document_type": "Questionário S.A.F BOTAFOGO - EM RECUPERACAO JUDICIAL",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "60270afdbec72c2f11badb33df27790046784b0089ceefced95560ecc9cb4f96"
+  },
+  {
+   "protocol_number": "1834781",
+   "sei_document_id": "1834781",
+   "document_type": "Questionário CEARÁ SPORTING CLUB",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f6715b39d89de6898f50525c90ce2bcc80fbc7d610eac5ceb7930d10b10b597a"
+  },
+  {
+   "protocol_number": "1834782",
+   "sei_document_id": "1834782",
+   "document_type": "Questionário Fluminense Football Club",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "898b3d2149ab91ea56fa76b98c562bcdc810bd3a56043f7432f3b5d1c092d401"
+  },
+  {
+   "protocol_number": "1834783",
+   "sei_document_id": "1834783",
+   "document_type": "Questionário Cruzeiro Esporte Clube Sociedade Anônima do Futeb",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "0ec5812a06e5fbb436d48c9878b8f176e7cb5d2795b70ab6d5b1b869de070f06"
+  },
+  {
+   "protocol_number": "1834996",
+   "sei_document_id": "1834996",
+   "document_type": "Questionário RED BULL BRAGANTINO FUTEBOL LTDA.",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "8d6f7a3e120a5968a2416a1691e2cb2ef6c5459f131730387db97a7652102ace"
+  },
+  {
+   "protocol_number": "1834997",
+   "sei_document_id": "1834997",
+   "document_type": "Questionário Esporte Clube Bahia S.A.F.",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "7eb0cc701e33a08aebf535d918df78ac29474a9394cfea3b8de25380e96b6f47"
+  },
+  {
+   "protocol_number": "1834998",
+   "sei_document_id": "1834998",
+   "document_type": "Questionário Ferroviária SAF",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "962e34abad8c64056a126c041ce2f77925cb01a0aa0adc4edec08d9b8a5599c9"
+  },
+  {
+   "protocol_number": "1834999",
+   "sei_document_id": "1834999",
+   "document_type": "Questionário GRÊMIO FOOT-BALL PORTO ALEGRENSE",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "cb0db97f78986b647a634a023e72e63c96e84e8d43d6c112a9420de5a4718831"
+  },
+  {
+   "protocol_number": "1835000",
+   "sei_document_id": "1835000",
+   "document_type": "Questionário VOLTA REDONDA FUTEBOL CLUBE",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a8dbee34610dc1af7e759cf611bce793f7e8150eda798b71774c4689d304b9f5"
+  },
+  {
+   "protocol_number": "1835001",
+   "sei_document_id": "1835001",
+   "document_type": "Questionário ESPORTE CLUBE VITÓRIA",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5ac9fe124f4b5502a2f7ce3fd269eb33a2cf452145a49c9f9ca6cfe2299bcf23"
+  },
+  {
+   "protocol_number": "1835002",
+   "sei_document_id": "1835002",
+   "document_type": "Questionário SÃO PAULO FUTEBOL CLUBE",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f970f955c519ece2a0adfd8c5dd30c1beddb157f616cc4176e3f3a8190f11c70"
+  },
+  {
+   "protocol_number": "1835003",
+   "sei_document_id": "1835003",
+   "document_type": "Questionário Brusque Futebol Clube Sociedade Anônima do Futebo",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a2cb7236e2143271cc647de31d02707e16f1ec874f10615518c07ba4cc91a2d3"
+  },
+  {
+   "protocol_number": "1835004",
+   "sei_document_id": "1835004",
+   "document_type": "Questionário Santos Futebol Clube",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2428cc94bdf9d8f5d214053cb6906082615a82f369566e7aecf7874dccbc9a83"
+  },
+  {
+   "protocol_number": "1835005",
+   "sei_document_id": "1835005",
+   "document_type": "Questionário PAYSANDU SPORT CLUB - EM RECUPERAÇÃO JUDICIAL",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "dbc6c4d2dbc2f4d901c75e0332902885130e8b27a0df21e3a97673c624d4ec9e"
+  },
+  {
+   "protocol_number": "1835006",
+   "sei_document_id": "1835006",
+   "document_type": "Questionário Sociedade Esportiva Palmeiras",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f2717a4233a614141710f4bf7b573016ac442a130a2a2afa81a33e033c3a924a"
+  },
+  {
+   "protocol_number": "1835007",
+   "sei_document_id": "1835007",
+   "document_type": "Questionário Clube de Regatas do Flamengo",
+   "document_date": "2026-10-13",
+   "registration_date": "2026-10-15",
+   "unit": "DIAP",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "06f8076b2585686442e1319c6525b4525f89c8957eff26012131aa042fbd4423"
+  },
+  {
+   "protocol_number": "1833257",
+   "sei_document_id": "1833257",
+   "document_type": "Nota Técnica 15",
+   "document_date": "2026-10-15",
+   "registration_date": "2026-10-15",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5d3de194794357e6f5e83c64e171b690f26ee24b0cc45bb252d24be94def989c"
+  },
+  {
+   "protocol_number": "1835177",
+   "sei_document_id": "1835177",
+   "document_type": "Despacho SG 1345",
+   "document_date": "2026-10-15",
+   "registration_date": "2026-10-15",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "07a1a233321d0ec5ef3bf3db128aa30e783c197242cbd00c2882919b88393a50"
+  },
+  {
+   "protocol_number": "1835504",
+   "sei_document_id": "1835504",
+   "document_type": "Despacho Ordinatório",
+   "document_date": "2026-10-16",
+   "registration_date": "2026-10-16",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "419e474e54162b8ebde5a408936ce4de3b80eefe925173d48b6f4b87f47dbbc3"
+  },
+  {
+   "protocol_number": "1835509",
+   "sei_document_id": "1835509",
+   "document_type": "Certidão",
+   "document_date": "2026-10-16",
+   "registration_date": "2026-10-16",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "69ab43b82452ebeeee50f4c01aa17611a2ebdc027f74a960f6176f139040dadf"
+  },
+  {
+   "protocol_number": "1835552",
+   "sei_document_id": "1835552",
+   "document_type": "Certidão",
+   "document_date": "2026-10-16",
+   "registration_date": "2026-10-16",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f0448b4393859625da2ff26ee9718e0f39924a654d1cc6c2f3dc55ed314603b1"
+  },
+  {
+   "protocol_number": "1835948",
+   "sei_document_id": "1835948",
+   "document_type": "Publicação no DOU",
+   "document_date": "2026-10-16",
+   "registration_date": "2026-10-16",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1c113c5a8ca33b50da2c3ac14eeb5e43c2c1caaf928ef8afacd9079997da6427"
+  },
+  {
+   "protocol_number": "1838526",
+   "sei_document_id": "1838526",
+   "document_type": "Certidão",
+   "document_date": "2026-10-22",
+   "registration_date": "2026-10-22",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "a35428524b105db2cb519fafea7172e2af1d54d675af7de6a7ee474a51169d9c"
+  },
+  {
+   "protocol_number": "1840013",
+   "sei_document_id": "1840013",
+   "document_type": "Petição Requerentes",
+   "document_date": "2026-10-26",
+   "registration_date": "2026-10-26",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "159ed01121862ef90000fbf2e031fae8609c72bb4ed0af35c5e7f5467b458fe4"
+  },
+  {
+   "protocol_number": "1840014",
+   "sei_document_id": "1840014",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-10-26",
+   "registration_date": "2026-10-26",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "090a56b7f9f6711c03108dd51ec5458c899dcea28d2ed444cd02e4c9d60db512"
+  },
+  {
+   "protocol_number": "1840085",
+   "sei_document_id": "1840085",
+   "document_type": "E-mail",
+   "document_date": "2026-10-26",
+   "registration_date": "2026-10-26",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2f988292be8d3725253335323eb8e3ea0cf80022de7c594c11cbf28d21c3be8d"
+  },
+  {
+   "protocol_number": "1845705",
+   "sei_document_id": "1845705",
+   "document_type": "E-mail",
+   "document_date": "2026-11-05",
+   "registration_date": "2026-11-05",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f91cf3bbec05a4cb10e7a2e9591049f31ac6c402c01d3391264d4bc6be75270f"
+  },
+  {
+   "protocol_number": "1849779",
+   "sei_document_id": "1849779",
+   "document_type": "Petição Requerentes",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "d04f1b42c9ced21b67aba460260ee8041d29c35923d1e3ac840fe86a9415c106"
+  },
+  {
+   "protocol_number": "1849780",
+   "sei_document_id": "1849780",
+   "document_type": "Anexo 01 (Parecer Econômico)",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "1490abb4d78cd0aba119787d4bd3b8f43ce8241eeebf1297c46a1b4742c7508f"
+  },
+  {
+   "protocol_number": "1849781",
+   "sei_document_id": "1849781",
+   "document_type": "Anexo 02.a (Parecer)",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "f2836e09e128c8c1ec222933888d59b842f37150ba9cfc2cc26126160cefd0c5"
+  },
+  {
+   "protocol_number": "1849783",
+   "sei_document_id": "1849783",
+   "document_type": "Anexo 03.a",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3aa98bddb9f0511d259cc1e180e6de245a10ee61a057a1260831610cbb3b3076"
+  },
+  {
+   "protocol_number": "1849785",
+   "sei_document_id": "1849785",
+   "document_type": "Anexo 04 (Indeferimento do Estatuto Social SINAFUT)",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "91f86ca0327c99604ba1b7296f5f5d97945d10f1a3f4d9010cc56dc688c53cf9"
+  },
+  {
+   "protocol_number": "1849786",
+   "sei_document_id": "1849786",
+   "document_type": "Anexo 05 (Sentença ACP",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c98c61ded4f56f4246d5a63c88af1e50e6d3f67eba568fae9adb6ae009548d36"
+  },
+  {
+   "protocol_number": "1849787",
+   "sei_document_id": "1849787",
+   "document_type": "Anexo 06 (Consolidação das respostas do Teste",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "34996acb717c620b05512e294ec56b6b51b5886ce449ba3695038d92f28922e3"
+  },
+  {
+   "protocol_number": "1849788",
+   "sei_document_id": "1849788",
+   "document_type": "Anexo 07 (Consolidação das respostas do Teste de",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "bc7e3e4d448710fae72312f07f5efd91454b00d1c4ec66df5c6711f8f6d16dfe"
+  },
+  {
+   "protocol_number": "1849789",
+   "sei_document_id": "1849789",
+   "document_type": "Anexo 08 (Consolidação das debêntures SME)",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2d114d9edfe42e51edfbf44105532bd3f2eceb87cc1209b7315f0b99b346f1a1"
+  },
+  {
+   "protocol_number": "1849792",
+   "sei_document_id": "1849792",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-11-11",
+   "registration_date": "2026-11-11",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "920900d0095534f83d55668db24258c858f485ffb4339216d6d3890ccea1835f"
+  },
+  {
+   "protocol_number": "1854850",
+   "sei_document_id": "1854850",
+   "document_type": "Lista de Presença",
+   "document_date": "2026-11-23",
+   "registration_date": "2026-11-23",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "5a3e7dfd1a65cd62c6ee199d5427832b64b68161603e82f9df4552fb8ce89c7c"
+  },
+  {
+   "protocol_number": "1855373",
+   "sei_document_id": "1855373",
+   "document_type": "Certidão",
+   "document_date": "2026-11-24",
+   "registration_date": "2026-11-24",
+   "unit": "CGAA2",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "20b45941458aa4edf421b4e55b68c564bfea934b78148f251bae18d011a771f7"
+  },
+  {
+   "protocol_number": "1859867",
+   "sei_document_id": "1859867",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-12-02",
+   "registration_date": "2026-12-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "224afda64fe3c01d35a2852b0ba147bd37447d3c6f01a4c9c5817905b0b4a67f"
+  },
+  {
+   "protocol_number": "1859894",
+   "sei_document_id": "1859894",
+   "document_type": "Petição GLOBO",
+   "document_date": "2026-12-02",
+   "registration_date": "2026-12-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "3b280415e2654f487de0fbfef899a294f95b13f1c1971abccc7fd10cc6f34e10"
+  },
+  {
+   "protocol_number": "1859895",
+   "sei_document_id": "1859895",
+   "document_type": "Substabelecimento",
+   "document_date": "2026-12-02",
+   "registration_date": "2026-12-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "23d1872416688127a6af87957a70df55597c0e98ffa06428fd2eb19e06981f0e"
+  },
+  {
+   "protocol_number": "1859896",
+   "sei_document_id": "1859896",
+   "document_type": "Recibo Eletrônico de Protocolo",
+   "document_date": "2026-12-02",
+   "registration_date": "2026-12-02",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "c56164aa78a751849f08d86a928bda5b3bdbd4b07d1a705ba3b8c33ea223a41a"
+  },
+  {
+   "protocol_number": "1863717",
+   "sei_document_id": "1863717",
+   "document_type": "Lista de Presença de reunião realizada em",
+   "document_date": "2026-12-08",
+   "registration_date": "2026-12-09",
+   "unit": "PROT",
+   "access_status": "public",
+   "is_cancelled": false,
+   "current_file_sha256": "2645178a17927661b3039a251c9680d15b4648e29a77299152c57ed2d53118f8"
+  }
+ ],
+ "movements": [
+  {
+   "movement_order": 0,
+   "sei_movement_id": "23876082",
+   "occurred_at": "2026-12-09T15:59:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1863717 (Lista de Presença de reunião realizada em), conferido com documento original",
+   "referenced_document_id": "1863717"
+  },
+  {
+   "movement_order": 1,
+   "sei_movement_id": "23853576",
+   "occurred_at": "2026-12-03T10:18:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 2,
+   "sei_movement_id": "23850378",
+   "occurred_at": "2026-12-02T12:08:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 3,
+   "sei_movement_id": "23850352",
+   "occurred_at": "2026-12-02T12:00:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 4,
+   "sei_movement_id": "23850340",
+   "occurred_at": "2026-12-02T11:58:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 5,
+   "sei_movement_id": "23850339",
+   "occurred_at": "2026-12-02T11:58:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 1 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1859896 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 6,
+   "sei_movement_id": "23850333",
+   "occurred_at": "2026-12-02T11:58:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1859895 (Substabelecimento)",
+   "referenced_document_id": "1859895"
+  },
+  {
+   "movement_order": 7,
+   "sei_movement_id": "23850328",
+   "occurred_at": "2026-12-02T11:58:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1859894 (Petição GLOBO)",
+   "referenced_document_id": "1859894"
+  },
+  {
+   "movement_order": 8,
+   "sei_movement_id": "23850327",
+   "occurred_at": "2026-12-02T11:58:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 9,
+   "sei_movement_id": "23850195",
+   "occurred_at": "2026-12-02T11:39:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 10,
+   "sei_movement_id": "23850165",
+   "occurred_at": "2026-12-02T11:39:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 11,
+   "sei_movement_id": "23850164",
+   "occurred_at": "2026-12-02T11:39:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 1 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1859867 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 12,
+   "sei_movement_id": "23850155",
+   "occurred_at": "2026-12-02T11:39:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 13,
+   "sei_movement_id": "23819268",
+   "occurred_at": "2026-11-24T14:18:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1855373 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1855373"
+  },
+  {
+   "movement_order": 14,
+   "sei_movement_id": "23818679",
+   "occurred_at": "2026-11-24T12:27:00",
+   "unit": "CGAA2",
+   "description": "Cancelado documento 1853228 (Certidão). Certidão substituída nº SEI 1855373",
+   "referenced_document_id": "1853228"
+  },
+  {
+   "movement_order": 15,
+   "sei_movement_id": "23815225",
+   "occurred_at": "2026-11-23T16:47:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1854850 (Lista de Presença), conferido com documento original",
+   "referenced_document_id": "1854850"
+  },
+  {
+   "movement_order": 16,
+   "sei_movement_id": "23809115",
+   "occurred_at": "2026-11-19T10:55:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1853228 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1853228"
+  },
+  {
+   "movement_order": 17,
+   "sei_movement_id": "23785867",
+   "occurred_at": "2026-11-12T15:20:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 18,
+   "sei_movement_id": "23783132",
+   "occurred_at": "2026-11-12T08:47:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 19,
+   "sei_movement_id": "23783049",
+   "occurred_at": "2026-11-12T08:28:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 20,
+   "sei_movement_id": "23782810",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 21,
+   "sei_movement_id": "23782809",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 2 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1849792 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 22,
+   "sei_movement_id": "23782792",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849789 (Anexo 08 (Consolidação das debêntures SME))",
+   "referenced_document_id": "1849789"
+  },
+  {
+   "movement_order": 23,
+   "sei_movement_id": "23782787",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849788 (Anexo 07 (Consolidação das respostas do Teste de)",
+   "referenced_document_id": "1849788"
+  },
+  {
+   "movement_order": 24,
+   "sei_movement_id": "23782782",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849787 (Anexo 06 (Consolidação das respostas do Teste)",
+   "referenced_document_id": "1849787"
+  },
+  {
+   "movement_order": 25,
+   "sei_movement_id": "23782777",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849786 (Anexo 05 (Sentença ACP)",
+   "referenced_document_id": "1849786"
+  },
+  {
+   "movement_order": 26,
+   "sei_movement_id": "23782772",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849785 (Anexo 04 (Indeferimento do Estatuto Social SINAFUT))",
+   "referenced_document_id": "1849785"
+  },
+  {
+   "movement_order": 27,
+   "sei_movement_id": "23782762",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849783 (Anexo 03.a)",
+   "referenced_document_id": "1849783"
+  },
+  {
+   "movement_order": 28,
+   "sei_movement_id": "23782752",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849781 (Anexo 02.a (Parecer))",
+   "referenced_document_id": "1849781"
+  },
+  {
+   "movement_order": 29,
+   "sei_movement_id": "23782747",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849780 (Anexo 01 (Parecer Econômico))",
+   "referenced_document_id": "1849780"
+  },
+  {
+   "movement_order": 30,
+   "sei_movement_id": "23782742",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1849779 (Petição Requerentes)",
+   "referenced_document_id": "1849779"
+  },
+  {
+   "movement_order": 31,
+   "sei_movement_id": "23782740",
+   "occurred_at": "2026-11-11T23:25:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 32,
+   "sei_movement_id": "23758451",
+   "occurred_at": "2026-11-05T14:49:00",
+   "unit": "PROT",
+   "description": "Cancelado documento 1796923 (Lista de Presença). Conforme solicitado no e-mail 1845705",
+   "referenced_document_id": "1796923"
+  },
+  {
+   "movement_order": 33,
+   "sei_movement_id": "23758420",
+   "occurred_at": "2026-11-05T14:47:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1845705 (E-mail)",
+   "referenced_document_id": "1845705"
+  },
+  {
+   "movement_order": 34,
+   "sei_movement_id": "23718786",
+   "occurred_at": "2026-10-26T12:20:00",
+   "unit": "CGAA2",
+   "description": "Envio de correspondência eletrônica 1840085 (E-mail)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 35,
+   "sei_movement_id": "23718218",
+   "occurred_at": "2026-10-26T11:52:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 36,
+   "sei_movement_id": "23718179",
+   "occurred_at": "2026-10-26T11:48:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 37,
+   "sei_movement_id": "23718117",
+   "occurred_at": "2026-10-26T11:37:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 38,
+   "sei_movement_id": "23718114",
+   "occurred_at": "2026-10-26T11:36:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 39,
+   "sei_movement_id": "23718113",
+   "occurred_at": "2026-10-26T11:36:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 2 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1840014 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 40,
+   "sei_movement_id": "23718107",
+   "occurred_at": "2026-10-26T11:36:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1840013 (Petição Requerentes)",
+   "referenced_document_id": "1840013"
+  },
+  {
+   "movement_order": 41,
+   "sei_movement_id": "23718106",
+   "occurred_at": "2026-10-26T11:36:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 42,
+   "sei_movement_id": "23710607",
+   "occurred_at": "2026-10-22T16:39:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1838526 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1838526"
+  },
+  {
+   "movement_order": 43,
+   "sei_movement_id": "23695844",
+   "occurred_at": "2026-10-16T17:08:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1835948 (Publicação no DOU)",
+   "referenced_document_id": "1835948"
+  },
+  {
+   "movement_order": 44,
+   "sei_movement_id": "23692371",
+   "occurred_at": "2026-10-16T13:44:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1833257 (Nota Técnica 15) por usuario.exemplo",
+   "referenced_document_id": "1833257"
+  },
+  {
+   "movement_order": 45,
+   "sei_movement_id": "23691962",
+   "occurred_at": "2026-10-16T11:26:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 46,
+   "sei_movement_id": "23691888",
+   "occurred_at": "2026-10-16T11:19:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 47,
+   "sei_movement_id": "23691849",
+   "occurred_at": "2026-10-16T11:17:00",
+   "unit": "PROT",
+   "description": "Assinado Documento 1835552 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1835552"
+  },
+  {
+   "movement_order": 48,
+   "sei_movement_id": "23691598",
+   "occurred_at": "2026-10-16T10:43:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1835509 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1835509"
+  },
+  {
+   "movement_order": 49,
+   "sei_movement_id": "23691502",
+   "occurred_at": "2026-10-16T10:31:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 50,
+   "sei_movement_id": "23691493",
+   "occurred_at": "2026-10-16T10:30:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1833257 (Nota Técnica 15) por usuario.exemplo",
+   "referenced_document_id": "1833257"
+  },
+  {
+   "movement_order": 51,
+   "sei_movement_id": "23691480",
+   "occurred_at": "2026-10-16T10:28:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 52,
+   "sei_movement_id": "23691462",
+   "occurred_at": "2026-10-16T10:27:00",
+   "unit": "SGA1",
+   "description": "Assinado Documento 1835504 (Despacho Ordinatório) por usuario.exemplo",
+   "referenced_document_id": "1835504"
+  },
+  {
+   "movement_order": 53,
+   "sei_movement_id": "23691306",
+   "occurred_at": "2026-10-16T10:04:00",
+   "unit": "PROT",
+   "description": "Conclusão do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 54,
+   "sei_movement_id": "23691302",
+   "occurred_at": "2026-10-16T10:03:00",
+   "unit": "PROT",
+   "description": "Reabertura do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 55,
+   "sei_movement_id": "23690462",
+   "occurred_at": "2026-10-15T19:34:00",
+   "unit": "SGA1",
+   "description": "Assinado Documento 1833257 (Nota Técnica 15) por usuario.exemplo",
+   "referenced_document_id": "1833257"
+  },
+  {
+   "movement_order": 56,
+   "sei_movement_id": "23690319",
+   "occurred_at": "2026-10-15T18:43:00",
+   "unit": "CGAA2",
+   "description": "Publicação do documento 1835177 (Despacho SG 1345) no veículo Boletim de Serviço Eletrônico de 15/10/2026 18:43:52",
+   "referenced_document_id": "1835177"
+  },
+  {
+   "movement_order": 57,
+   "sei_movement_id": "23690191",
+   "occurred_at": "2026-10-15T18:15:00",
+   "unit": "SG",
+   "description": "Assinado Documento 1833257 (Nota Técnica 15) por usuario.exemplo",
+   "referenced_document_id": "1833257"
+  },
+  {
+   "movement_order": 58,
+   "sei_movement_id": "23690189",
+   "occurred_at": "2026-10-15T18:15:00",
+   "unit": "SG",
+   "description": "Assinado Documento 1835177 (Despacho SG 1345) por usuario.exemplo",
+   "referenced_document_id": "1835177"
+  },
+  {
+   "movement_order": 59,
+   "sei_movement_id": "23689018",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835007 (Questionário Clube de Regatas do Flamengo)",
+   "referenced_document_id": "1835007"
+  },
+  {
+   "movement_order": 60,
+   "sei_movement_id": "23689016",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835006 (Questionário Sociedade Esportiva Palmeiras)",
+   "referenced_document_id": "1835006"
+  },
+  {
+   "movement_order": 61,
+   "sei_movement_id": "23689014",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835005 (Questionário PAYSANDU SPORT CLUB - EM RECUPERAÇÃO JUDICIAL)",
+   "referenced_document_id": "1835005"
+  },
+  {
+   "movement_order": 62,
+   "sei_movement_id": "23689012",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835004 (Questionário Santos Futebol Clube)",
+   "referenced_document_id": "1835004"
+  },
+  {
+   "movement_order": 63,
+   "sei_movement_id": "23689010",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835003 (Questionário Brusque Futebol Clube Sociedade Anônima do Futebo)",
+   "referenced_document_id": "1835003"
+  },
+  {
+   "movement_order": 64,
+   "sei_movement_id": "23689007",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835002 (Questionário SÃO PAULO FUTEBOL CLUBE)",
+   "referenced_document_id": "1835002"
+  },
+  {
+   "movement_order": 65,
+   "sei_movement_id": "23689005",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835001 (Questionário ESPORTE CLUBE VITÓRIA)",
+   "referenced_document_id": "1835001"
+  },
+  {
+   "movement_order": 66,
+   "sei_movement_id": "23689003",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1835000 (Questionário VOLTA REDONDA FUTEBOL CLUBE)",
+   "referenced_document_id": "1835000"
+  },
+  {
+   "movement_order": 67,
+   "sei_movement_id": "23689001",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834999 (Questionário GRÊMIO FOOT-BALL PORTO ALEGRENSE)",
+   "referenced_document_id": "1834999"
+  },
+  {
+   "movement_order": 68,
+   "sei_movement_id": "23688999",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834998 (Questionário Ferroviária SAF)",
+   "referenced_document_id": "1834998"
+  },
+  {
+   "movement_order": 69,
+   "sei_movement_id": "23688996",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834997 (Questionário Esporte Clube Bahia S.A.F.)",
+   "referenced_document_id": "1834997"
+  },
+  {
+   "movement_order": 70,
+   "sei_movement_id": "23688994",
+   "occurred_at": "2026-10-15T15:39:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834996 (Questionário RED BULL BRAGANTINO FUTEBOL LTDA.)",
+   "referenced_document_id": "1834996"
+  },
+  {
+   "movement_order": 71,
+   "sei_movement_id": "23687085",
+   "occurred_at": "2026-10-15T13:47:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834790",
+   "referenced_document_id": "1834790"
+  },
+  {
+   "movement_order": 72,
+   "sei_movement_id": "23687083",
+   "occurred_at": "2026-10-15T13:47:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834789",
+   "referenced_document_id": "1834789"
+  },
+  {
+   "movement_order": 73,
+   "sei_movement_id": "23687081",
+   "occurred_at": "2026-10-15T13:47:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834788",
+   "referenced_document_id": "1834788"
+  },
+  {
+   "movement_order": 74,
+   "sei_movement_id": "23687079",
+   "occurred_at": "2026-10-15T13:47:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834787",
+   "referenced_document_id": "1834787"
+  },
+  {
+   "movement_order": 75,
+   "sei_movement_id": "23687077",
+   "occurred_at": "2026-10-15T13:47:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834786",
+   "referenced_document_id": "1834786"
+  },
+  {
+   "movement_order": 76,
+   "sei_movement_id": "23687075",
+   "occurred_at": "2026-10-15T13:47:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834785",
+   "referenced_document_id": "1834785"
+  },
+  {
+   "movement_order": 77,
+   "sei_movement_id": "23687043",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834783 (Questionário Cruzeiro Esporte Clube Sociedade Anônima do Futeb)",
+   "referenced_document_id": "1834783"
+  },
+  {
+   "movement_order": 78,
+   "sei_movement_id": "23687041",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834782 (Questionário Fluminense Football Club)",
+   "referenced_document_id": "1834782"
+  },
+  {
+   "movement_order": 79,
+   "sei_movement_id": "23687039",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834781 (Questionário CEARÁ SPORTING CLUB)",
+   "referenced_document_id": "1834781"
+  },
+  {
+   "movement_order": 80,
+   "sei_movement_id": "23687037",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834780 (Questionário S.A.F BOTAFOGO - EM RECUPERACAO JUDICIAL)",
+   "referenced_document_id": "1834780"
+  },
+  {
+   "movement_order": 81,
+   "sei_movement_id": "23687035",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834779 (Questionário FORTALEZA EC SAF)",
+   "referenced_document_id": "1834779"
+  },
+  {
+   "movement_order": 82,
+   "sei_movement_id": "23687033",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834778 (Questionário Figueirense Futebol Clube SAF)",
+   "referenced_document_id": "1834778"
+  },
+  {
+   "movement_order": 83,
+   "sei_movement_id": "23687031",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834777 (Questionário Sport Club Internacional)",
+   "referenced_document_id": "1834777"
+  },
+  {
+   "movement_order": 84,
+   "sei_movement_id": "23687029",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834776 (Questionário Cuiabá Esporte Clube - Sociedade Anônima do Fute)",
+   "referenced_document_id": "1834776"
+  },
+  {
+   "movement_order": 85,
+   "sei_movement_id": "23687027",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834775 (Questionário ATLETICO GOIANIENSE - SOCIEDADE ANONIMA DO FUTEBO)",
+   "referenced_document_id": "1834775"
+  },
+  {
+   "movement_order": 86,
+   "sei_movement_id": "23687025",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834774 (Questionário Operário Ferroviário Esporte Clube)",
+   "referenced_document_id": "1834774"
+  },
+  {
+   "movement_order": 87,
+   "sei_movement_id": "23687022",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834773 (Questionário SPORT CLUB CORINTHIANS PAULISTA)",
+   "referenced_document_id": "1834773"
+  },
+  {
+   "movement_order": 88,
+   "sei_movement_id": "23687020",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834772 (Questionário MIRASSOL FUTEBOL CLUBE)",
+   "referenced_document_id": "1834772"
+  },
+  {
+   "movement_order": 89,
+   "sei_movement_id": "23687018",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834771 (Questionário ITUANO FUTEBOL CLUBE)",
+   "referenced_document_id": "1834771"
+  },
+  {
+   "movement_order": 90,
+   "sei_movement_id": "23687016",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834770 (Questionário Tombense Futebol Clube)",
+   "referenced_document_id": "1834770"
+  },
+  {
+   "movement_order": 91,
+   "sei_movement_id": "23687014",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834769 (Questionário Londrina Esporte Clube - Sociedade Anonima de Fute)",
+   "referenced_document_id": "1834769"
+  },
+  {
+   "movement_order": 92,
+   "sei_movement_id": "23687012",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834768 (Questionário Associação Atlética Ponte Preta)",
+   "referenced_document_id": "1834768"
+  },
+  {
+   "movement_order": 93,
+   "sei_movement_id": "23687010",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834767 (Questionário Esporte Clube Juventude)",
+   "referenced_document_id": "1834767"
+  },
+  {
+   "movement_order": 94,
+   "sei_movement_id": "23687008",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834766 (Questionário Avaí Futebol Clube – Em Recuperação Judicial)",
+   "referenced_document_id": "1834766"
+  },
+  {
+   "movement_order": 95,
+   "sei_movement_id": "23687006",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834765 (Questionário GREMIO NOVORIZONTINO SOCIEDADE ANONIMA DO FUTEBOL)",
+   "referenced_document_id": "1834765"
+  },
+  {
+   "movement_order": 96,
+   "sei_movement_id": "23687004",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834764 (Questionário ASSOCIAÇÃO CHAPECOENSE DE FUTEBOL)",
+   "referenced_document_id": "1834764"
+  },
+  {
+   "movement_order": 97,
+   "sei_movement_id": "23687002",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834763 (Questionário AMERICA FUTEBOL CLUBE SOCIEDADE ANONIMA DO FUTEBOL)",
+   "referenced_document_id": "1834763"
+  },
+  {
+   "movement_order": 98,
+   "sei_movement_id": "23687000",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834762 (Questionário CORITIBA SOCIEDADE ANÔNIMA DO FUTEBOL)",
+   "referenced_document_id": "1834762"
+  },
+  {
+   "movement_order": 99,
+   "sei_movement_id": "23686998",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834761 (Questionário CLUB ATHLETICO PARANAENSE)",
+   "referenced_document_id": "1834761"
+  },
+  {
+   "movement_order": 100,
+   "sei_movement_id": "23686996",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834760 (Questionário CRICIUMA ESPORTE CLUBE)",
+   "referenced_document_id": "1834760"
+  },
+  {
+   "movement_order": 101,
+   "sei_movement_id": "23686994",
+   "occurred_at": "2026-10-15T13:40:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1834759 (Questionário A.C. ESPORTES SAF)",
+   "referenced_document_id": "1834759"
+  },
+  {
+   "movement_order": 102,
+   "sei_movement_id": "23653528",
+   "occurred_at": "2026-10-06T17:10:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1829338 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1829338"
+  },
+  {
+   "movement_order": 103,
+   "sei_movement_id": "23648584",
+   "occurred_at": "2026-10-05T16:04:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1828452 (Lista de Presença de reunião realizada em), conferido com documento original",
+   "referenced_document_id": "1828452"
+  },
+  {
+   "movement_order": 104,
+   "sei_movement_id": "23642362",
+   "occurred_at": "2026-10-02T15:18:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1826574 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1826574"
+  },
+  {
+   "movement_order": 105,
+   "sei_movement_id": "23635073",
+   "occurred_at": "2026-09-30T16:38:00",
+   "unit": "DIAP",
+   "description": "Assinado Documento 1826175 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1826175"
+  },
+  {
+   "movement_order": 106,
+   "sei_movement_id": "23624739",
+   "occurred_at": "2026-09-29T09:35:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 107,
+   "sei_movement_id": "23624233",
+   "occurred_at": "2026-09-29T07:42:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 108,
+   "sei_movement_id": "23624188",
+   "occurred_at": "2026-09-29T07:26:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 109,
+   "sei_movement_id": "23623739",
+   "occurred_at": "2026-09-28T20:34:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 110,
+   "sei_movement_id": "23623738",
+   "occurred_at": "2026-09-28T20:34:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 3 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1824776 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 111,
+   "sei_movement_id": "23623732",
+   "occurred_at": "2026-09-28T20:34:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1824775 (Petição Goiás Esporte Clube)",
+   "referenced_document_id": "1824775"
+  },
+  {
+   "movement_order": 112,
+   "sei_movement_id": "23623731",
+   "occurred_at": "2026-09-28T20:34:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 113,
+   "sei_movement_id": "23623225",
+   "occurred_at": "2026-09-28T17:51:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 114,
+   "sei_movement_id": "23623217",
+   "occurred_at": "2026-09-28T17:49:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 115,
+   "sei_movement_id": "23623163",
+   "occurred_at": "2026-09-28T17:38:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 116,
+   "sei_movement_id": "23623162",
+   "occurred_at": "2026-09-28T17:38:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 4 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1824688 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 117,
+   "sei_movement_id": "23623156",
+   "occurred_at": "2026-09-28T17:38:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1824687 (Parecer)",
+   "referenced_document_id": "1824687"
+  },
+  {
+   "movement_order": 118,
+   "sei_movement_id": "23623151",
+   "occurred_at": "2026-09-28T17:38:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1824686 (Petição Sinafut)",
+   "referenced_document_id": "1824686"
+  },
+  {
+   "movement_order": 119,
+   "sei_movement_id": "23623150",
+   "occurred_at": "2026-09-28T17:38:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 120,
+   "sei_movement_id": "23615025",
+   "occurred_at": "2026-09-25T11:09:00",
+   "unit": "DIAP",
+   "description": "Assinado Documento 1817563 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1817563"
+  },
+  {
+   "movement_order": 121,
+   "sei_movement_id": "23607429",
+   "occurred_at": "2026-09-23T17:08:00",
+   "unit": "SEI",
+   "description": "Conclusão do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 122,
+   "sei_movement_id": "23607426",
+   "occurred_at": "2026-09-23T17:07:00",
+   "unit": "SEI",
+   "description": "Assinado Documento 1822610 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1822610"
+  },
+  {
+   "movement_order": 123,
+   "sei_movement_id": "23593932",
+   "occurred_at": "2026-09-21T16:42:00",
+   "unit": "SEI",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 124,
+   "sei_movement_id": "23593805",
+   "occurred_at": "2026-09-21T16:36:00",
+   "unit": "SEI",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 125,
+   "sei_movement_id": "23593635",
+   "occurred_at": "2026-09-21T16:28:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 126,
+   "sei_movement_id": "23593583",
+   "occurred_at": "2026-09-21T16:25:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 127,
+   "sei_movement_id": "23593582",
+   "occurred_at": "2026-09-21T16:25:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 5 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1820924 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 128,
+   "sei_movement_id": "23593576",
+   "occurred_at": "2026-09-21T16:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1820923 (Renúncia)",
+   "referenced_document_id": "1820923"
+  },
+  {
+   "movement_order": 129,
+   "sei_movement_id": "23593575",
+   "occurred_at": "2026-09-21T16:25:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 130,
+   "sei_movement_id": "23584074",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819106 (Questionário TV ÔMEGA LTDA)",
+   "referenced_document_id": "1819106"
+  },
+  {
+   "movement_order": 131,
+   "sei_movement_id": "23584072",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819105 (Questionário Globo Comunicação e Participações S.A.)",
+   "referenced_document_id": "1819105"
+  },
+  {
+   "movement_order": 132,
+   "sei_movement_id": "23584070",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819104 (Questionário ESPN do Brasil Eventos Esportivos Ltda.)",
+   "referenced_document_id": "1819104"
+  },
+  {
+   "movement_order": 133,
+   "sei_movement_id": "23584068",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819103 (Questionário Paramount Entertainment Brasil Ltda. (“Paramount)",
+   "referenced_document_id": "1819103"
+  },
+  {
+   "movement_order": 134,
+   "sei_movement_id": "23584066",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819102 (Questionário Topsports Ventures Ltda. (\"TSV\"))",
+   "referenced_document_id": "1819102"
+  },
+  {
+   "movement_order": 135,
+   "sei_movement_id": "23584064",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819101 (Questionário TVSBT – CANAL 4 DE SÃO PAULO S/A (“SBT”))",
+   "referenced_document_id": "1819101"
+  },
+  {
+   "movement_order": 136,
+   "sei_movement_id": "23584062",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819100 (Questionário RÁDIO E TELEVISÃO BANDEIRANTES S.A.)",
+   "referenced_document_id": "1819100"
+  },
+  {
+   "movement_order": 137,
+   "sei_movement_id": "23584059",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819098 (Questionário Amazon Serviços de Varejo do Brasil Ltda.)",
+   "referenced_document_id": "1819098"
+  },
+  {
+   "movement_order": 138,
+   "sei_movement_id": "23584057",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819097 (Questionário NETFLIX ENTRETENIMENTO BRASIL LTDA.)",
+   "referenced_document_id": "1819097"
+  },
+  {
+   "movement_order": 139,
+   "sei_movement_id": "23584055",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819096 (Questionário CAZETV PRODUCOES LTDA.)",
+   "referenced_document_id": "1819096"
+  },
+  {
+   "movement_order": 140,
+   "sei_movement_id": "23584053",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819095 (Questionário ID TV S.A.)",
+   "referenced_document_id": "1819095"
+  },
+  {
+   "movement_order": 141,
+   "sei_movement_id": "23584051",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819094 (Questionário Canal Goat Ltda)",
+   "referenced_document_id": "1819094"
+  },
+  {
+   "movement_order": 142,
+   "sei_movement_id": "23584049",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819093 (Questionário Sporty Net Ltda.)",
+   "referenced_document_id": "1819093"
+  },
+  {
+   "movement_order": 143,
+   "sei_movement_id": "23584047",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819092 (Questionário RÁDIO E TELEVISÃO RECORD S.A.)",
+   "referenced_document_id": "1819092"
+  },
+  {
+   "movement_order": 144,
+   "sei_movement_id": "23584045",
+   "occurred_at": "2026-09-17T11:53:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1819091 (Questionário Apple Computer Brasil Ltda.)",
+   "referenced_document_id": "1819091"
+  },
+  {
+   "movement_order": 145,
+   "sei_movement_id": "23582020",
+   "occurred_at": "2026-09-17T09:43:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1817189 (Ofício 5772) por usuario.exemplo",
+   "referenced_document_id": "1817189"
+  },
+  {
+   "movement_order": 146,
+   "sei_movement_id": "23565997",
+   "occurred_at": "2026-09-15T11:09:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1817562 (Questionário)",
+   "referenced_document_id": "1817562"
+  },
+  {
+   "movement_order": 147,
+   "sei_movement_id": "23565953",
+   "occurred_at": "2026-09-15T11:06:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1817549",
+   "referenced_document_id": "1817549"
+  },
+  {
+   "movement_order": 148,
+   "sei_movement_id": "23564790",
+   "occurred_at": "2026-09-15T08:34:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 149,
+   "sei_movement_id": "23564638",
+   "occurred_at": "2026-09-15T07:45:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 150,
+   "sei_movement_id": "23564617",
+   "occurred_at": "2026-09-15T07:39:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 151,
+   "sei_movement_id": "23564130",
+   "occurred_at": "2026-09-14T18:52:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 152,
+   "sei_movement_id": "23564129",
+   "occurred_at": "2026-09-14T18:52:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 6 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1817194 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 153,
+   "sei_movement_id": "23564123",
+   "occurred_at": "2026-09-14T18:52:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1817193 (Anexo), conferido com documento original",
+   "referenced_document_id": "1817193"
+  },
+  {
+   "movement_order": 154,
+   "sei_movement_id": "23564118",
+   "occurred_at": "2026-09-14T18:52:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1817192 (Procuração)",
+   "referenced_document_id": "1817192"
+  },
+  {
+   "movement_order": 155,
+   "sei_movement_id": "23564113",
+   "occurred_at": "2026-09-14T18:52:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1817191 (Petição)",
+   "referenced_document_id": "1817191"
+  },
+  {
+   "movement_order": 156,
+   "sei_movement_id": "23564112",
+   "occurred_at": "2026-09-14T18:52:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 157,
+   "sei_movement_id": "23563949",
+   "occurred_at": "2026-09-14T17:57:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 158,
+   "sei_movement_id": "23563780",
+   "occurred_at": "2026-09-14T17:23:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 159,
+   "sei_movement_id": "23563551",
+   "occurred_at": "2026-09-14T16:50:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 160,
+   "sei_movement_id": "23563543",
+   "occurred_at": "2026-09-14T16:49:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 161,
+   "sei_movement_id": "23563542",
+   "occurred_at": "2026-09-14T16:49:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 7 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1817120 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 162,
+   "sei_movement_id": "23563536",
+   "occurred_at": "2026-09-14T16:49:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1817119 (Procuração (Paramount))",
+   "referenced_document_id": "1817119"
+  },
+  {
+   "movement_order": 163,
+   "sei_movement_id": "23563535",
+   "occurred_at": "2026-09-14T16:49:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 164,
+   "sei_movement_id": "23561749",
+   "occurred_at": "2026-09-14T14:01:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 165,
+   "sei_movement_id": "23560006",
+   "occurred_at": "2026-09-14T08:18:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 166,
+   "sei_movement_id": "23560005",
+   "occurred_at": "2026-09-14T08:17:00",
+   "unit": "PROT",
+   "description": "Gerado apartado de acesso restrito à Sports Media Entertainment S.A sob o n.º 08700.008683/2026-13.",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 167,
+   "sei_movement_id": "23559963",
+   "occurred_at": "2026-09-14T08:02:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 168,
+   "sei_movement_id": "23559437",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 169,
+   "sei_movement_id": "23559436",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 2 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1816398 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 170,
+   "sei_movement_id": "23559424",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816396 (Anexo Doc. 10)",
+   "referenced_document_id": "1816396"
+  },
+  {
+   "movement_order": 171,
+   "sei_movement_id": "23559404",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816392 (Anexo Doc. 06)",
+   "referenced_document_id": "1816392"
+  },
+  {
+   "movement_order": 172,
+   "sei_movement_id": "23559399",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816391 (Anexo Doc. 05)",
+   "referenced_document_id": "1816391"
+  },
+  {
+   "movement_order": 173,
+   "sei_movement_id": "23559394",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816390 (Anexo Doc. 04)",
+   "referenced_document_id": "1816390"
+  },
+  {
+   "movement_order": 174,
+   "sei_movement_id": "23559389",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816389 (Anexo Doc. 03)",
+   "referenced_document_id": "1816389"
+  },
+  {
+   "movement_order": 175,
+   "sei_movement_id": "23559384",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816388 (Anexo Doc. 02)",
+   "referenced_document_id": "1816388"
+  },
+  {
+   "movement_order": 176,
+   "sei_movement_id": "23559379",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816387 (Anexo Doc. 01)",
+   "referenced_document_id": "1816387"
+  },
+  {
+   "movement_order": 177,
+   "sei_movement_id": "23559374",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1816386 (Petição Sports Media)",
+   "referenced_document_id": "1816386"
+  },
+  {
+   "movement_order": 178,
+   "sei_movement_id": "23559372",
+   "occurred_at": "2026-09-11T21:27:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 179,
+   "sei_movement_id": "23557493",
+   "occurred_at": "2026-09-11T15:12:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1816017 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1816017"
+  },
+  {
+   "movement_order": 180,
+   "sei_movement_id": "23557330",
+   "occurred_at": "2026-09-11T14:51:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 181,
+   "sei_movement_id": "23557062",
+   "occurred_at": "2026-09-11T14:01:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 182,
+   "sei_movement_id": "23557043",
+   "occurred_at": "2026-09-11T13:55:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 183,
+   "sei_movement_id": "23557031",
+   "occurred_at": "2026-09-11T13:53:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 184,
+   "sei_movement_id": "23557030",
+   "occurred_at": "2026-09-11T13:53:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 8 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1815958 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 185,
+   "sei_movement_id": "23557024",
+   "occurred_at": "2026-09-11T13:53:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1815957 (Petição)",
+   "referenced_document_id": "1815957"
+  },
+  {
+   "movement_order": 186,
+   "sei_movement_id": "23557019",
+   "occurred_at": "2026-09-11T13:53:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1815956 (Procuração)",
+   "referenced_document_id": "1815956"
+  },
+  {
+   "movement_order": 187,
+   "sei_movement_id": "23557018",
+   "occurred_at": "2026-09-11T13:53:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 188,
+   "sei_movement_id": "23537205",
+   "occurred_at": "2026-09-03T16:46:00",
+   "unit": "DIAP",
+   "description": "Envio de correspondência eletrônica 1812607 (E-mail)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 189,
+   "sei_movement_id": "23529445",
+   "occurred_at": "2026-09-02T17:12:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1811879 (E-mail Cade (Deferimento Dilação Prazo -)",
+   "referenced_document_id": "1811879"
+  },
+  {
+   "movement_order": 190,
+   "sei_movement_id": "23529436",
+   "occurred_at": "2026-09-02T17:10:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1811877 (E-mail Cade (Deferimento Dilação Prazo -)",
+   "referenced_document_id": "1811877"
+  },
+  {
+   "movement_order": 191,
+   "sei_movement_id": "23529315",
+   "occurred_at": "2026-09-02T16:58:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1811854 (E-mail Cade)",
+   "referenced_document_id": "1811854"
+  },
+  {
+   "movement_order": 192,
+   "sei_movement_id": "23529166",
+   "occurred_at": "2026-09-02T16:38:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1811832 (E-mail Cade (Def. Dilação Prazo Quest. Dig - Amazon))",
+   "referenced_document_id": "1811832"
+  },
+  {
+   "movement_order": 193,
+   "sei_movement_id": "23518370",
+   "occurred_at": "2026-08-31T14:49:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1809907 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1809907"
+  },
+  {
+   "movement_order": 194,
+   "sei_movement_id": "23516288",
+   "occurred_at": "2026-08-31T08:22:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 195,
+   "sei_movement_id": "23516245",
+   "occurred_at": "2026-08-31T07:50:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 196,
+   "sei_movement_id": "23516239",
+   "occurred_at": "2026-08-31T07:46:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 197,
+   "sei_movement_id": "23516100",
+   "occurred_at": "2026-08-30T11:54:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 198,
+   "sei_movement_id": "23516099",
+   "occurred_at": "2026-08-30T11:54:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 9 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1809555 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 199,
+   "sei_movement_id": "23516093",
+   "occurred_at": "2026-08-30T11:54:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1809554 (Anexo Operário)",
+   "referenced_document_id": "1809554"
+  },
+  {
+   "movement_order": 200,
+   "sei_movement_id": "23516088",
+   "occurred_at": "2026-08-30T11:54:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1809553 (Anexo Operário)",
+   "referenced_document_id": "1809553"
+  },
+  {
+   "movement_order": 201,
+   "sei_movement_id": "23516083",
+   "occurred_at": "2026-08-30T11:54:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1809552 (Anexo Operário)",
+   "referenced_document_id": "1809552"
+  },
+  {
+   "movement_order": 202,
+   "sei_movement_id": "23516078",
+   "occurred_at": "2026-08-30T11:54:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1809551 (Petição)",
+   "referenced_document_id": "1809551"
+  },
+  {
+   "movement_order": 203,
+   "sei_movement_id": "23516077",
+   "occurred_at": "2026-08-30T11:53:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 204,
+   "sei_movement_id": "23515771",
+   "occurred_at": "2026-08-28T17:44:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 205,
+   "sei_movement_id": "23515770",
+   "occurred_at": "2026-08-28T17:44:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 7 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1809488 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 206,
+   "sei_movement_id": "23515764",
+   "occurred_at": "2026-08-28T17:44:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1809487 (Petição Paramount)",
+   "referenced_document_id": "1809487"
+  },
+  {
+   "movement_order": 207,
+   "sei_movement_id": "23515763",
+   "occurred_at": "2026-08-28T17:44:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 208,
+   "sei_movement_id": "23514742",
+   "occurred_at": "2026-08-28T15:17:00",
+   "unit": "DIAP",
+   "description": "Envio de correspondência eletrônica 1809320 (E-mail)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 209,
+   "sei_movement_id": "23509583",
+   "occurred_at": "2026-08-27T14:19:00",
+   "unit": "DIAP",
+   "description": "Envio de correspondência eletrônica 1808657 (E-mail)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 210,
+   "sei_movement_id": "23507444",
+   "occurred_at": "2026-08-27T11:15:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1808471 (Ofício 5282) por usuario.exemplo",
+   "referenced_document_id": "1808471"
+  },
+  {
+   "movement_order": 211,
+   "sei_movement_id": "23507069",
+   "occurred_at": "2026-08-27T10:20:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 212,
+   "sei_movement_id": "23507004",
+   "occurred_at": "2026-08-27T10:07:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 213,
+   "sei_movement_id": "23505575",
+   "occurred_at": "2026-08-27T09:11:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 214,
+   "sei_movement_id": "23505549",
+   "occurred_at": "2026-08-27T09:09:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 215,
+   "sei_movement_id": "23505548",
+   "occurred_at": "2026-08-27T09:09:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 10 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1808347 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 216,
+   "sei_movement_id": "23505533",
+   "occurred_at": "2026-08-27T09:09:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1808343 (Petição Walt Disney Company)",
+   "referenced_document_id": "1808343"
+  },
+  {
+   "movement_order": 217,
+   "sei_movement_id": "23505531",
+   "occurred_at": "2026-08-27T09:09:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 218,
+   "sei_movement_id": "23490717",
+   "occurred_at": "2026-08-24T09:36:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 219,
+   "sei_movement_id": "23488913",
+   "occurred_at": "2026-08-24T07:57:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 220,
+   "sei_movement_id": "23488909",
+   "occurred_at": "2026-08-24T07:54:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 221,
+   "sei_movement_id": "23488666",
+   "occurred_at": "2026-08-22T17:12:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 222,
+   "sei_movement_id": "23488665",
+   "occurred_at": "2026-08-22T17:12:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 11 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1806079 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 223,
+   "sei_movement_id": "23488659",
+   "occurred_at": "2026-08-22T17:12:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1806078 (Petição), conferido com documento original",
+   "referenced_document_id": "1806078"
+  },
+  {
+   "movement_order": 224,
+   "sei_movement_id": "23488658",
+   "occurred_at": "2026-08-22T17:12:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 225,
+   "sei_movement_id": "23476915",
+   "occurred_at": "2026-08-19T17:18:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 226,
+   "sei_movement_id": "23476886",
+   "occurred_at": "2026-08-19T17:12:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 227,
+   "sei_movement_id": "23476793",
+   "occurred_at": "2026-08-19T16:59:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 228,
+   "sei_movement_id": "23476764",
+   "occurred_at": "2026-08-19T16:56:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 229,
+   "sei_movement_id": "23476763",
+   "occurred_at": "2026-08-19T16:56:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 9 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1803591 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 230,
+   "sei_movement_id": "23476757",
+   "occurred_at": "2026-08-19T16:56:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1803590 (Proposta alteração Condomínio Forte União)",
+   "referenced_document_id": "1803590"
+  },
+  {
+   "movement_order": 231,
+   "sei_movement_id": "23476752",
+   "occurred_at": "2026-08-19T16:56:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1803589 (Petição)",
+   "referenced_document_id": "1803589"
+  },
+  {
+   "movement_order": 232,
+   "sei_movement_id": "23476751",
+   "occurred_at": "2026-08-19T16:56:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 233,
+   "sei_movement_id": "23459404",
+   "occurred_at": "2026-08-14T13:45:00",
+   "unit": "DIAP",
+   "description": "Assinado Documento 1799392 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1799392"
+  },
+  {
+   "movement_order": 234,
+   "sei_movement_id": "23452409",
+   "occurred_at": "2026-08-13T08:39:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1793998 (Ofício 4866) por usuario.exemplo",
+   "referenced_document_id": "1793998"
+  },
+  {
+   "movement_order": 235,
+   "sei_movement_id": "23447823",
+   "occurred_at": "2026-08-12T16:08:00",
+   "unit": "DIAP",
+   "description": "Registro de documento externo público 1799391 (Questionário)",
+   "referenced_document_id": "1799391"
+  },
+  {
+   "movement_order": 236,
+   "sei_movement_id": "23439917",
+   "occurred_at": "2026-08-10T17:53:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 237,
+   "sei_movement_id": "23439860",
+   "occurred_at": "2026-08-10T17:35:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 238,
+   "sei_movement_id": "23439849",
+   "occurred_at": "2026-08-10T17:33:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1797843 (Documento)",
+   "referenced_document_id": "1797843"
+  },
+  {
+   "movement_order": 239,
+   "sei_movement_id": "23439843",
+   "occurred_at": "2026-08-10T17:32:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1797842 (Documento)",
+   "referenced_document_id": "1797842"
+  },
+  {
+   "movement_order": 240,
+   "sei_movement_id": "23439135",
+   "occurred_at": "2026-08-10T16:52:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 241,
+   "sei_movement_id": "23439098",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 242,
+   "sei_movement_id": "23439097",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 11 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1797800 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 243,
+   "sei_movement_id": "23439091",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1797799 (Documento), conferido com documento original",
+   "referenced_document_id": "1797799"
+  },
+  {
+   "movement_order": 244,
+   "sei_movement_id": "23439086",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1797798 (Documento), conferido com documento original",
+   "referenced_document_id": "1797798"
+  },
+  {
+   "movement_order": 245,
+   "sei_movement_id": "23439081",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1797797 (Documento), conferido com documento original",
+   "referenced_document_id": "1797797"
+  },
+  {
+   "movement_order": 246,
+   "sei_movement_id": "23439076",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1797796 (Documento), conferido com documento original",
+   "referenced_document_id": "1797796"
+  },
+  {
+   "movement_order": 247,
+   "sei_movement_id": "23439071",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1797795 (Petição ANAF e FENAPAF), conferido com documento original",
+   "referenced_document_id": "1797795"
+  },
+  {
+   "movement_order": 248,
+   "sei_movement_id": "23439070",
+   "occurred_at": "2026-08-10T16:46:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade DIAP",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 249,
+   "sei_movement_id": "23434443",
+   "occurred_at": "2026-08-07T17:44:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1796923 (Lista de Presença), conferido com documento original",
+   "referenced_document_id": "1796923"
+  },
+  {
+   "movement_order": 250,
+   "sei_movement_id": "23434435",
+   "occurred_at": "2026-08-07T17:42:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1796922 , conferido com documento original",
+   "referenced_document_id": "1796922"
+  },
+  {
+   "movement_order": 251,
+   "sei_movement_id": "23433885",
+   "occurred_at": "2026-08-07T16:00:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1796669 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1796669"
+  },
+  {
+   "movement_order": 252,
+   "sei_movement_id": "23432023",
+   "occurred_at": "2026-08-07T11:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1796464 (Lista de Presença de reunião realizada em), conferido com documento original",
+   "referenced_document_id": "1796464"
+  },
+  {
+   "movement_order": 253,
+   "sei_movement_id": "23416381",
+   "occurred_at": "2026-08-04T08:33:00",
+   "unit": "DIAP",
+   "description": "Reabertura do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 254,
+   "sei_movement_id": "23405285",
+   "occurred_at": "2026-07-31T09:29:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1792199 (Publicação no DOU)",
+   "referenced_document_id": "1792199"
+  },
+  {
+   "movement_order": 255,
+   "sei_movement_id": "23403770",
+   "occurred_at": "2026-07-30T17:10:00",
+   "unit": "CGAA2",
+   "description": "Publicação do documento 1790965 (Despacho SG 1002) no veículo Boletim de Serviço Eletrônico de 30/07/2026 17:10:12",
+   "referenced_document_id": "1790965"
+  },
+  {
+   "movement_order": 256,
+   "sei_movement_id": "23402991",
+   "occurred_at": "2026-07-30T16:25:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1790892 (Nota Técnica 9) por usuario.exemplo",
+   "referenced_document_id": "1790892"
+  },
+  {
+   "movement_order": 257,
+   "sei_movement_id": "23402970",
+   "occurred_at": "2026-07-30T16:22:00",
+   "unit": "SGA1",
+   "description": "Assinado Documento 1790892 (Nota Técnica 9) por usuario.exemplo",
+   "referenced_document_id": "1790892"
+  },
+  {
+   "movement_order": 258,
+   "sei_movement_id": "23401740",
+   "occurred_at": "2026-07-30T15:06:00",
+   "unit": "SG",
+   "description": "Assinado Documento 1790965 (Despacho SG 1002) por usuario.exemplo",
+   "referenced_document_id": "1790965"
+  },
+  {
+   "movement_order": 259,
+   "sei_movement_id": "23401739",
+   "occurred_at": "2026-07-30T15:06:00",
+   "unit": "SG",
+   "description": "Assinado Documento 1790892 (Nota Técnica 9) por usuario.exemplo",
+   "referenced_document_id": "1790892"
+  },
+  {
+   "movement_order": 260,
+   "sei_movement_id": "23382144",
+   "occurred_at": "2026-07-24T15:57:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1789096 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1789096"
+  },
+  {
+   "movement_order": 261,
+   "sei_movement_id": "23367448",
+   "occurred_at": "2026-07-21T09:59:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 262,
+   "sei_movement_id": "23367256",
+   "occurred_at": "2026-07-21T09:00:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 263,
+   "sei_movement_id": "23366966",
+   "occurred_at": "2026-07-21T08:35:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786733 (Procuração)",
+   "referenced_document_id": "1786733"
+  },
+  {
+   "movement_order": 264,
+   "sei_movement_id": "23366965",
+   "occurred_at": "2026-07-21T08:35:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786732 (Procuração)",
+   "referenced_document_id": "1786732"
+  },
+  {
+   "movement_order": 265,
+   "sei_movement_id": "23366964",
+   "occurred_at": "2026-07-21T08:35:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786731 (Procuração)",
+   "referenced_document_id": "1786731"
+  },
+  {
+   "movement_order": 266,
+   "sei_movement_id": "23366859",
+   "occurred_at": "2026-07-21T08:00:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 267,
+   "sei_movement_id": "23366699",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 268,
+   "sei_movement_id": "23366698",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 4 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1786698 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 269,
+   "sei_movement_id": "23366691",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786697 (Procuração)",
+   "referenced_document_id": "1786697"
+  },
+  {
+   "movement_order": 270,
+   "sei_movement_id": "23366686",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786696 (Petição Sinafut)",
+   "referenced_document_id": "1786696"
+  },
+  {
+   "movement_order": 271,
+   "sei_movement_id": "23366676",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786694 (Anexo), conferido com cópia autenticada por usuario.exemplo",
+   "referenced_document_id": "1786694"
+  },
+  {
+   "movement_order": 272,
+   "sei_movement_id": "23366674",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 273,
+   "sei_movement_id": "23366672",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 274,
+   "sei_movement_id": "23366671",
+   "occurred_at": "2026-07-20T21:09:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 11 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1786693 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 275,
+   "sei_movement_id": "23366642",
+   "occurred_at": "2026-07-20T21:08:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 276,
+   "sei_movement_id": "23366641",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 277,
+   "sei_movement_id": "23366640",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 11 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1786687 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 278,
+   "sei_movement_id": "23366634",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786686 (Anexo), conferido com documento original",
+   "referenced_document_id": "1786686"
+  },
+  {
+   "movement_order": 279,
+   "sei_movement_id": "23366629",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786685 (Procuração), conferido com documento original",
+   "referenced_document_id": "1786685"
+  },
+  {
+   "movement_order": 280,
+   "sei_movement_id": "23366624",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786684 (Procuração), conferido com documento original",
+   "referenced_document_id": "1786684"
+  },
+  {
+   "movement_order": 281,
+   "sei_movement_id": "23366619",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786683 (Procuração), conferido com documento original",
+   "referenced_document_id": "1786683"
+  },
+  {
+   "movement_order": 282,
+   "sei_movement_id": "23366614",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1786682 (Petição ANAF / FENAPAF), conferido com documento original",
+   "referenced_document_id": "1786682"
+  },
+  {
+   "movement_order": 283,
+   "sei_movement_id": "23366613",
+   "occurred_at": "2026-07-20T21:01:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 284,
+   "sei_movement_id": "23360773",
+   "occurred_at": "2026-07-17T15:37:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 285,
+   "sei_movement_id": "23353033",
+   "occurred_at": "2026-07-16T09:10:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 286,
+   "sei_movement_id": "23351543",
+   "occurred_at": "2026-07-16T07:51:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 287,
+   "sei_movement_id": "23351113",
+   "occurred_at": "2026-07-15T19:19:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 288,
+   "sei_movement_id": "23351112",
+   "occurred_at": "2026-07-15T19:19:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 9 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1784606 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 289,
+   "sei_movement_id": "23351106",
+   "occurred_at": "2026-07-15T19:19:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1784605 (Anexo)",
+   "referenced_document_id": "1784605"
+  },
+  {
+   "movement_order": 290,
+   "sei_movement_id": "23351101",
+   "occurred_at": "2026-07-15T19:19:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1784604 (Anexo)",
+   "referenced_document_id": "1784604"
+  },
+  {
+   "movement_order": 291,
+   "sei_movement_id": "23351096",
+   "occurred_at": "2026-07-15T19:19:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1784603 (Anexo)",
+   "referenced_document_id": "1784603"
+  },
+  {
+   "movement_order": 292,
+   "sei_movement_id": "23351091",
+   "occurred_at": "2026-07-15T19:19:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1784602 (Petição)",
+   "referenced_document_id": "1784602"
+  },
+  {
+   "movement_order": 293,
+   "sei_movement_id": "23351090",
+   "occurred_at": "2026-07-15T19:19:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 294,
+   "sei_movement_id": "23324267",
+   "occurred_at": "2026-07-08T14:53:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 295,
+   "sei_movement_id": "23320349",
+   "occurred_at": "2026-07-07T15:32:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 296,
+   "sei_movement_id": "23320096",
+   "occurred_at": "2026-07-07T15:08:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 297,
+   "sei_movement_id": "23319973",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 298,
+   "sei_movement_id": "23319972",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 9 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1779962 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 299,
+   "sei_movement_id": "23319966",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1779961 (Anexo)",
+   "referenced_document_id": "1779961"
+  },
+  {
+   "movement_order": 300,
+   "sei_movement_id": "23319961",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1779960 (Anexo)",
+   "referenced_document_id": "1779960"
+  },
+  {
+   "movement_order": 301,
+   "sei_movement_id": "23319956",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1779959 (Anexo 1)",
+   "referenced_document_id": "1779959"
+  },
+  {
+   "movement_order": 302,
+   "sei_movement_id": "23319951",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1779958 (Procuração)",
+   "referenced_document_id": "1779958"
+  },
+  {
+   "movement_order": 303,
+   "sei_movement_id": "23319946",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1779957 (Petição)",
+   "referenced_document_id": "1779957"
+  },
+  {
+   "movement_order": 304,
+   "sei_movement_id": "23319944",
+   "occurred_at": "2026-07-07T14:53:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 305,
+   "sei_movement_id": "23306684",
+   "occurred_at": "2026-07-03T09:38:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1777908 (Publicação no DOU)",
+   "referenced_document_id": "1777908"
+  },
+  {
+   "movement_order": 306,
+   "sei_movement_id": "23304676",
+   "occurred_at": "2026-07-02T17:13:00",
+   "unit": "CGAA2",
+   "description": "Publicação do documento 1777456 (Edital 487) no veículo Boletim de Serviço Eletrônico de 02/07/2026 17:13:31",
+   "referenced_document_id": "1777456"
+  },
+  {
+   "movement_order": 307,
+   "sei_movement_id": "23304655",
+   "occurred_at": "2026-07-02T17:11:00",
+   "unit": "SGA1",
+   "description": "Assinado Documento 1777456 (Edital 487) por usuario.exemplo",
+   "referenced_document_id": "1777456"
+  },
+  {
+   "movement_order": 308,
+   "sei_movement_id": "23297365",
+   "occurred_at": "2026-07-02T09:26:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 309,
+   "sei_movement_id": "23297023",
+   "occurred_at": "2026-07-02T08:13:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 310,
+   "sei_movement_id": "23297015",
+   "occurred_at": "2026-07-02T08:12:00",
+   "unit": "PROT",
+   "description": "Documento 1777037 (Anexo Futebol Forte União e Outros) movido para o processo 08700.004007/2026-62. Documento restrito, conforme Recibo Eletrônico de Protocolo 1777039.",
+   "referenced_document_id": "1777037"
+  },
+  {
+   "movement_order": 311,
+   "sei_movement_id": "23297013",
+   "occurred_at": "2026-07-02T08:12:00",
+   "unit": "PROT",
+   "description": "Documento 1777036 (Anexo Futebol Forte União e Outros) movido para o processo 08700.004007/2026-62. Documento restrito, conforme Recibo Eletrônico de Protocolo 1777039.",
+   "referenced_document_id": "1777036"
+  },
+  {
+   "movement_order": 312,
+   "sei_movement_id": "23297011",
+   "occurred_at": "2026-07-02T08:12:00",
+   "unit": "PROT",
+   "description": "Documento 1777034 (Petição Futebol Forte União e Outros) movido para o processo 08700.004007/2026-62. Documento restrito, conforme Recibo Eletrônico de Protocolo 1777039.",
+   "referenced_document_id": "1777034"
+  },
+  {
+   "movement_order": 313,
+   "sei_movement_id": "23296978",
+   "occurred_at": "2026-07-02T07:50:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 314,
+   "sei_movement_id": "23296801",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 315,
+   "sei_movement_id": "23296800",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "O Usuário Externo Pessoa Exemplo 2 efetivou Peticionamento Intercorrente, tendo gerado o recibo 1777039 (Recibo Eletrônico de Protocolo)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 316,
+   "sei_movement_id": "23296799",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Disponibilizado acesso externo para Pessoa Exemplo 2 (pessoa-12@exemplo.adv.br). Para disponibilização de documentos. Criado automaticamente por Pessoa Exemplo",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 317,
+   "sei_movement_id": "23296793",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1777038 (Anexo Futebol Forte União e Outros)",
+   "referenced_document_id": "1777038"
+  },
+  {
+   "movement_order": 318,
+   "sei_movement_id": "23296788",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo restrito 1777037 (Anexo Futebol Forte União e Outros), Informações Comerciais - RICADE (Art. 52, RICADE)",
+   "referenced_document_id": "1777037"
+  },
+  {
+   "movement_order": 319,
+   "sei_movement_id": "23296783",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo restrito 1777036 (Anexo Futebol Forte União e Outros), Informações Comerciais - RICADE (Art. 52, RICADE)",
+   "referenced_document_id": "1777036"
+  },
+  {
+   "movement_order": 320,
+   "sei_movement_id": "23296778",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1777035 (Petição Futebol Forte União e Outros)",
+   "referenced_document_id": "1777035"
+  },
+  {
+   "movement_order": 321,
+   "sei_movement_id": "23296773",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo restrito 1777034 (Petição Futebol Forte União e Outros), Informações Comerciais - RICADE (Art. 52, RICADE)",
+   "referenced_document_id": "1777034"
+  },
+  {
+   "movement_order": 322,
+   "sei_movement_id": "23296772",
+   "occurred_at": "2026-07-01T21:05:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA2",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 323,
+   "sei_movement_id": "23294559",
+   "occurred_at": "2026-07-01T14:58:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 324,
+   "sei_movement_id": "23294286",
+   "occurred_at": "2026-07-01T14:46:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 325,
+   "sei_movement_id": "23294285",
+   "occurred_at": "2026-07-01T14:46:00",
+   "unit": "PROT",
+   "description": "Reabertura do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 326,
+   "sei_movement_id": "23294262",
+   "occurred_at": "2026-07-01T14:42:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1776397 (Comprovante de recebimento)",
+   "referenced_document_id": "1776397"
+  },
+  {
+   "movement_order": 327,
+   "sei_movement_id": "23292362",
+   "occurred_at": "2026-06-30T21:06:00",
+   "unit": "CGAA2",
+   "description": "Envio de correspondência eletrônica 1776052 (E-mail)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 328,
+   "sei_movement_id": "23292356",
+   "occurred_at": "2026-06-30T20:56:00",
+   "unit": "SGA1",
+   "description": "Assinado Documento 1775610 (Despacho SG 840) por usuario.exemplo",
+   "referenced_document_id": "1775610"
+  },
+  {
+   "movement_order": 329,
+   "sei_movement_id": "23203748",
+   "occurred_at": "2026-06-01T14:45:00",
+   "unit": "CGAA2",
+   "description": "Assinado Documento 1762031 (Certidão) por usuario.exemplo",
+   "referenced_document_id": "1762031"
+  },
+  {
+   "movement_order": 330,
+   "sei_movement_id": "23197477",
+   "occurred_at": "2026-05-29T16:25:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1761674 (Comprovante)",
+   "referenced_document_id": "1761674"
+  },
+  {
+   "movement_order": 331,
+   "sei_movement_id": "23164942",
+   "occurred_at": "2026-05-20T18:36:00",
+   "unit": "CGAA2",
+   "description": "Envio de correspondência eletrônica 1756028 (E-mail)",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 332,
+   "sei_movement_id": "23164833",
+   "occurred_at": "2026-05-20T18:08:00",
+   "unit": "SG",
+   "description": "Assinado Documento 1751312 (Despacho SG 619) por usuario.exemplo",
+   "referenced_document_id": "1751312"
+  },
+  {
+   "movement_order": 333,
+   "sei_movement_id": "23115434",
+   "occurred_at": "2026-05-07T10:13:00",
+   "unit": "CGAA2",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 334,
+   "sei_movement_id": "23115342",
+   "occurred_at": "2026-05-07T09:57:00",
+   "unit": "CGAA2",
+   "description": "Processo remetido pela unidade CGAA5",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 335,
+   "sei_movement_id": "23105150",
+   "occurred_at": "2026-05-04T23:33:00",
+   "unit": "CGAA5",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 336,
+   "sei_movement_id": "23103855",
+   "occurred_at": "2026-05-04T16:26:00",
+   "unit": "SEI",
+   "description": "Conclusão do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 337,
+   "sei_movement_id": "23103853",
+   "occurred_at": "2026-05-04T16:26:00",
+   "unit": "SEI",
+   "description": "Assinado Documento 1746232 (Despacho Decisório 412) por usuario.exemplo",
+   "referenced_document_id": "1746232"
+  },
+  {
+   "movement_order": 338,
+   "sei_movement_id": "23103846",
+   "occurred_at": "2026-05-04T16:25:00",
+   "unit": "SEI",
+   "description": "Disponibilizado acesso externo para Pessoa Exemplo 13 (pessoa-14@exemplo.adv.br) até 11/01/2040 (5000 dias). Com visualização integral do processo. Nos termos da Lei nº 13.709/2018 (LGPD), informa-se que o presente serviço dependerá do tratamento de dados pessoais coletados a partir do fornecimento consentido do usuário e necessários para identificação desse dentro do sistema. O tratamento dos dados será para acesso ao serviço e avaliação desses, não sendo compartilhados com terceiros e protegidos nos termos da Política de Segurança e Aviso de Privacidade do Cade.",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 339,
+   "sei_movement_id": "23103841",
+   "occurred_at": "2026-05-04T16:25:00",
+   "unit": "SEI",
+   "description": "Disponibilizado acesso externo para Pessoa Exemplo 2 (pessoa-12@exemplo.adv.br) até 11/01/2040 (5000 dias). Com visualização integral do processo. Nos termos da Lei nº 13.709/2018 (LGPD), informa-se que o presente serviço dependerá do tratamento de dados pessoais coletados a partir do fornecimento consentido do usuário e necessários para identificação desse dentro do sistema. O tratamento dos dados será para acesso ao serviço e avaliação desses, não sendo compartilhados com terceiros e protegidos nos termos da Política de Segurança e Aviso de Privacidade do Cade.",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 340,
+   "sei_movement_id": "23103832",
+   "occurred_at": "2026-05-04T16:24:00",
+   "unit": "SEI",
+   "description": "Disponibilizado acesso externo para Pessoa Exemplo 15 (pessoa-16@exemplo.adv.br) até 11/01/2040 (5000 dias). Com visualização integral do processo. Nos termos da Lei nº 13.709/2018 (LGPD), informa-se que o presente serviço dependerá do tratamento de dados pessoais coletados a partir do fornecimento consentido do usuário e necessários para identificação desse dentro do sistema. O tratamento dos dados será para acesso ao serviço e avaliação desses, não sendo compartilhados com terceiros e protegidos nos termos da Política de Segurança e Aviso de Privacidade do Cade.",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 341,
+   "sei_movement_id": "23103706",
+   "occurred_at": "2026-05-04T16:12:00",
+   "unit": "SEI",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 342,
+   "sei_movement_id": "23103298",
+   "occurred_at": "2026-05-04T15:35:00",
+   "unit": "SEI",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 343,
+   "sei_movement_id": "23103205",
+   "occurred_at": "2026-05-04T15:29:00",
+   "unit": "PROT",
+   "description": "Documento 1746057 (Solicitação de Acesso ao Processo Restrito) movido do processo 08700.004024/2026-08. Doc ref. aos Requerentes",
+   "referenced_document_id": "1746057"
+  },
+  {
+   "movement_order": 344,
+   "sei_movement_id": "23103105",
+   "occurred_at": "2026-05-04T15:22:00",
+   "unit": "PROT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 345,
+   "sei_movement_id": "23103024",
+   "occurred_at": "2026-05-04T15:13:00",
+   "unit": "PROT",
+   "description": "Processo remetido pela unidade CGAA5",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 346,
+   "sei_movement_id": "23101999",
+   "occurred_at": "2026-05-04T11:45:00",
+   "unit": "CGAA5",
+   "description": "Processo remetido pela unidade SECONT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 347,
+   "sei_movement_id": "23101997",
+   "occurred_at": "2026-05-04T11:45:00",
+   "unit": "SECONT",
+   "description": "Assinado Documento 1745880 (Despacho Ordinatório) por usuario.exemplo",
+   "referenced_document_id": "1745880"
+  },
+  {
+   "movement_order": 348,
+   "sei_movement_id": "23101940",
+   "occurred_at": "2026-05-04T11:36:00",
+   "unit": "SECONT",
+   "description": "Registro de documento externo público 1745875 (Anexo)",
+   "referenced_document_id": "1745875"
+  },
+  {
+   "movement_order": 349,
+   "sei_movement_id": "23101469",
+   "occurred_at": "2026-05-04T10:17:00",
+   "unit": "SECONT",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 350,
+   "sei_movement_id": "23101384",
+   "occurred_at": "2026-05-04T10:08:00",
+   "unit": "CGAA5",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 351,
+   "sei_movement_id": "23101251",
+   "occurred_at": "2026-05-04T09:53:00",
+   "unit": "DIAP",
+   "description": "Conclusão do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 352,
+   "sei_movement_id": "23101241",
+   "occurred_at": "2026-05-04T09:52:00",
+   "unit": "DIAP",
+   "description": "Processo recebido na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 353,
+   "sei_movement_id": "23101236",
+   "occurred_at": "2026-05-04T09:52:00",
+   "unit": "DIAP",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 354,
+   "sei_movement_id": "23101235",
+   "occurred_at": "2026-05-04T09:51:00",
+   "unit": "PROT",
+   "description": "Reabertura do processo na unidade",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 355,
+   "sei_movement_id": "23101120",
+   "occurred_at": "2026-05-04T09:33:00",
+   "unit": "SECONT",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 356,
+   "sei_movement_id": "23101118",
+   "occurred_at": "2026-05-04T09:33:00",
+   "unit": "CGAA5",
+   "description": "Processo remetido pela unidade PROT",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 357,
+   "sei_movement_id": "23101110",
+   "occurred_at": "2026-05-04T09:32:00",
+   "unit": "PROT",
+   "description": "Juntado E-mail e Anexo SEI 1745719 e 1745722 em apartado de acesso restrito aos Requerentes",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 358,
+   "sei_movement_id": "23101057",
+   "occurred_at": "2026-05-04T09:27:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745714 (Anexo)",
+   "referenced_document_id": "1745714"
+  },
+  {
+   "movement_order": 359,
+   "sei_movement_id": "23101034",
+   "occurred_at": "2026-05-04T09:24:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745710 (E-mail (Amazonas FC)",
+   "referenced_document_id": "1745710"
+  },
+  {
+   "movement_order": 360,
+   "sei_movement_id": "23101026",
+   "occurred_at": "2026-05-04T09:23:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745707 (Comprovante)",
+   "referenced_document_id": "1745707"
+  },
+  {
+   "movement_order": 361,
+   "sei_movement_id": "23100950",
+   "occurred_at": "2026-05-04T09:14:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745696 (Procuração)",
+   "referenced_document_id": "1745696"
+  },
+  {
+   "movement_order": 362,
+   "sei_movement_id": "23100948",
+   "occurred_at": "2026-05-04T09:13:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745695 (Procuração)",
+   "referenced_document_id": "1745695"
+  },
+  {
+   "movement_order": 363,
+   "sei_movement_id": "23100942",
+   "occurred_at": "2026-05-04T09:13:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745693 (Procuração)",
+   "referenced_document_id": "1745693"
+  },
+  {
+   "movement_order": 364,
+   "sei_movement_id": "23100938",
+   "occurred_at": "2026-05-04T09:12:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745692 (Procuração)",
+   "referenced_document_id": "1745692"
+  },
+  {
+   "movement_order": 365,
+   "sei_movement_id": "23100933",
+   "occurred_at": "2026-05-04T09:12:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745689 (Procuração)",
+   "referenced_document_id": "1745689"
+  },
+  {
+   "movement_order": 366,
+   "sei_movement_id": "23100932",
+   "occurred_at": "2026-05-04T09:11:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745688 (Procuração)",
+   "referenced_document_id": "1745688"
+  },
+  {
+   "movement_order": 367,
+   "sei_movement_id": "23100926",
+   "occurred_at": "2026-05-04T09:10:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745687 (Procuração)",
+   "referenced_document_id": "1745687"
+  },
+  {
+   "movement_order": 368,
+   "sei_movement_id": "23100922",
+   "occurred_at": "2026-05-04T09:10:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745686 (Procuração)",
+   "referenced_document_id": "1745686"
+  },
+  {
+   "movement_order": 369,
+   "sei_movement_id": "23100914",
+   "occurred_at": "2026-05-04T09:09:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745684 (Procuração)",
+   "referenced_document_id": "1745684"
+  },
+  {
+   "movement_order": 370,
+   "sei_movement_id": "23100903",
+   "occurred_at": "2026-05-04T09:09:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745678 (Procuração)",
+   "referenced_document_id": "1745678"
+  },
+  {
+   "movement_order": 371,
+   "sei_movement_id": "23100902",
+   "occurred_at": "2026-05-04T09:09:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745677 (Procuração)",
+   "referenced_document_id": "1745677"
+  },
+  {
+   "movement_order": 372,
+   "sei_movement_id": "23100885",
+   "occurred_at": "2026-05-04T09:08:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745675 (Procuração)",
+   "referenced_document_id": "1745675"
+  },
+  {
+   "movement_order": 373,
+   "sei_movement_id": "23100879",
+   "occurred_at": "2026-05-04T09:08:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745674 (Procuração)",
+   "referenced_document_id": "1745674"
+  },
+  {
+   "movement_order": 374,
+   "sei_movement_id": "23100877",
+   "occurred_at": "2026-05-04T09:07:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745672 (Procuração)",
+   "referenced_document_id": "1745672"
+  },
+  {
+   "movement_order": 375,
+   "sei_movement_id": "23100873",
+   "occurred_at": "2026-05-04T09:07:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745671 (Procuração)",
+   "referenced_document_id": "1745671"
+  },
+  {
+   "movement_order": 376,
+   "sei_movement_id": "23100865",
+   "occurred_at": "2026-05-04T09:06:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745670 (Procuração)",
+   "referenced_document_id": "1745670"
+  },
+  {
+   "movement_order": 377,
+   "sei_movement_id": "23100863",
+   "occurred_at": "2026-05-04T09:06:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745669 (Procuração)",
+   "referenced_document_id": "1745669"
+  },
+  {
+   "movement_order": 378,
+   "sei_movement_id": "23100857",
+   "occurred_at": "2026-05-04T09:05:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745667 (Procuração)",
+   "referenced_document_id": "1745667"
+  },
+  {
+   "movement_order": 379,
+   "sei_movement_id": "23100856",
+   "occurred_at": "2026-05-04T09:05:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745666 (Procuração)",
+   "referenced_document_id": "1745666"
+  },
+  {
+   "movement_order": 380,
+   "sei_movement_id": "23100853",
+   "occurred_at": "2026-05-04T09:04:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745665 (Procuração)",
+   "referenced_document_id": "1745665"
+  },
+  {
+   "movement_order": 381,
+   "sei_movement_id": "23100842",
+   "occurred_at": "2026-05-04T09:03:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745663 (Procuração)",
+   "referenced_document_id": "1745663"
+  },
+  {
+   "movement_order": 382,
+   "sei_movement_id": "23100835",
+   "occurred_at": "2026-05-04T09:02:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745661 (Procuração)",
+   "referenced_document_id": "1745661"
+  },
+  {
+   "movement_order": 383,
+   "sei_movement_id": "23100833",
+   "occurred_at": "2026-05-04T09:02:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745660 (Procuração)",
+   "referenced_document_id": "1745660"
+  },
+  {
+   "movement_order": 384,
+   "sei_movement_id": "23100831",
+   "occurred_at": "2026-05-04T09:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745658 (Procuração)",
+   "referenced_document_id": "1745658"
+  },
+  {
+   "movement_order": 385,
+   "sei_movement_id": "23100825",
+   "occurred_at": "2026-05-04T09:01:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745657 (Procuração)",
+   "referenced_document_id": "1745657"
+  },
+  {
+   "movement_order": 386,
+   "sei_movement_id": "23100823",
+   "occurred_at": "2026-05-04T09:00:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745656 (Procuração)",
+   "referenced_document_id": "1745656"
+  },
+  {
+   "movement_order": 387,
+   "sei_movement_id": "23100821",
+   "occurred_at": "2026-05-04T09:00:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745655 (Procuração)",
+   "referenced_document_id": "1745655"
+  },
+  {
+   "movement_order": 388,
+   "sei_movement_id": "23100819",
+   "occurred_at": "2026-05-04T08:59:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745654 (Procuração)",
+   "referenced_document_id": "1745654"
+  },
+  {
+   "movement_order": 389,
+   "sei_movement_id": "23100818",
+   "occurred_at": "2026-05-04T08:59:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745653 (Procuração)",
+   "referenced_document_id": "1745653"
+  },
+  {
+   "movement_order": 390,
+   "sei_movement_id": "23100816",
+   "occurred_at": "2026-05-04T08:58:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745652 (Procuração)",
+   "referenced_document_id": "1745652"
+  },
+  {
+   "movement_order": 391,
+   "sei_movement_id": "23100815",
+   "occurred_at": "2026-05-04T08:58:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745651 (Substabelecimento (Amazonas FC)",
+   "referenced_document_id": "1745651"
+  },
+  {
+   "movement_order": 392,
+   "sei_movement_id": "23100802",
+   "occurred_at": "2026-05-04T08:56:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745649 (Procuração)",
+   "referenced_document_id": "1745649"
+  },
+  {
+   "movement_order": 393,
+   "sei_movement_id": "23100800",
+   "occurred_at": "2026-05-04T08:55:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745647 (Procuração)",
+   "referenced_document_id": "1745647"
+  },
+  {
+   "movement_order": 394,
+   "sei_movement_id": "23100760",
+   "occurred_at": "2026-05-04T08:49:00",
+   "unit": "PROT",
+   "description": "Documento 1745526 (Formulário de Notificação de AC) movido para o processo 08700.004007/2026-62. docs restritos",
+   "referenced_document_id": "1745526"
+  },
+  {
+   "movement_order": 395,
+   "sei_movement_id": "23100757",
+   "occurred_at": "2026-05-04T08:48:00",
+   "unit": "PROT",
+   "description": "Gerado apartado de acesso restrito ao Cade e às Requerentes sob nº 08700.004007/2026-62",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 396,
+   "sei_movement_id": "23100200",
+   "occurred_at": "2026-04-30T23:23:00",
+   "unit": "PROT",
+   "description": "Disponibilizado acesso externo para Pessoa Exemplo 13 (pessoa-14@exemplo.adv.br). Notificação de Ato de Concentração",
+   "referenced_document_id": ""
+  },
+  {
+   "movement_order": 397,
+   "sei_movement_id": "23100197",
+   "occurred_at": "2026-04-30T23:23:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745527 (Procuração)",
+   "referenced_document_id": "1745527"
+  },
+  {
+   "movement_order": 398,
+   "sei_movement_id": "23100195",
+   "occurred_at": "2026-04-30T23:23:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo restrito 1745526 (Formulário de Notificação de AC), AC de Acesso Restrito - RICADE (Art. 110, §2º, RICADE)",
+   "referenced_document_id": "1745526"
+  },
+  {
+   "movement_order": 399,
+   "sei_movement_id": "23100193",
+   "occurred_at": "2026-04-30T23:23:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745525 (Formulário de Notificação de AC)",
+   "referenced_document_id": "1745525"
+  },
+  {
+   "movement_order": 400,
+   "sei_movement_id": "23100191",
+   "occurred_at": "2026-04-30T23:23:00",
+   "unit": "PROT",
+   "description": "Registro de documento externo público 1745524 (Notificação)",
+   "referenced_document_id": "1745524"
+  },
+  {
+   "movement_order": 401,
+   "sei_movement_id": "23100190",
+   "occurred_at": "2026-04-30T23:23:00",
+   "unit": "PROT",
+   "description": "Processo restrito gerado, AC de Acesso Restrito - RICADE (Art. 110, §2º, RICADE)",
+   "referenced_document_id": ""
+  }
+ ],
+ "external_accesses": [
+  {
+   "recipient_name": "Pessoa Exemplo 13",
+   "email": "pessoa-14@exemplo.adv.br",
+   "email_domain": "exemplo.adv.br",
+   "access_status": "granted",
+   "occurred_at": "2026-04-30T23:23:00"
+  },
+  {
+   "recipient_name": "Pessoa Exemplo 15",
+   "email": "pessoa-16@exemplo.adv.br",
+   "email_domain": "exemplo.adv.br",
+   "access_status": "granted",
+   "occurred_at": "2026-05-04T16:24:00"
+  },
+  {
+   "recipient_name": "Pessoa Exemplo 2",
+   "email": "pessoa-12@exemplo.adv.br",
+   "email_domain": "exemplo.adv.br",
+   "access_status": "granted",
+   "occurred_at": "2026-05-04T16:25:00"
+  },
+  {
+   "recipient_name": "Pessoa Exemplo 13",
+   "email": "pessoa-14@exemplo.adv.br",
+   "email_domain": "exemplo.adv.br",
+   "access_status": "granted",
+   "occurred_at": "2026-05-04T16:25:00"
+  },
+  {
+   "recipient_name": "Pessoa Exemplo 2",
+   "email": "pessoa-12@exemplo.adv.br",
+   "email_domain": "exemplo.adv.br",
+   "access_status": "granted",
+   "occurred_at": "2026-07-01T21:05:00"
+  }
+ ],
+ "related_cases": [
+  {
+   "normalized_number": "08700004007202662",
+   "formatted_number": "08700.004007/2026-62",
+   "relation_type": "restricted_appendix"
+  },
+  {
+   "normalized_number": "08700008683202613",
+   "formatted_number": "08700.008683/2026-13",
+   "relation_type": "restricted_appendix"
+  }
+ ]
+}

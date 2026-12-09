@@ -7,11 +7,15 @@ from pathlib import Path
 from .exceptions import ConfigurationError
 
 
+DEFAULT_DICT_DIR = "dict"
+
+
 @dataclass(frozen=True, slots=True)
 class PathsConfig:
     data: Path
     cache: Path
     logs: Path
+    dict_dir: Path
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,8 +75,9 @@ def load_config(config_file: Path) -> AppConfig:
 def _parse_paths(raw_paths: dict | None, base_dir: Path) -> PathsConfig:
     if not isinstance(raw_paths, dict):
         raise ConfigurationError("Seção [paths] ausente.")
+    raw_paths = {"dict": DEFAULT_DICT_DIR, **raw_paths}
     resolved = {}
-    for key in ("data", "cache", "logs"):
+    for key in ("data", "cache", "logs", "dict"):
         if key not in raw_paths:
             raise ConfigurationError(f"paths.{key} ausente.")
         path = (base_dir / raw_paths[key]).resolve()
@@ -82,7 +87,7 @@ def _parse_paths(raw_paths: dict | None, base_dir: Path) -> PathsConfig:
     for key, path in resolved.items():
         if any(path.is_relative_to(other) for other_key, other in resolved.items() if other_key != key):
             raise ConfigurationError(f"paths.{key} deve ter uma raiz própria.")
-    return PathsConfig(data=resolved["data"], cache=resolved["cache"], logs=resolved["logs"])
+    return PathsConfig(data=resolved["data"], cache=resolved["cache"], logs=resolved["logs"], dict_dir=resolved["dict"])
 
 
 def _parse_collection(raw_collection: dict | None) -> CollectionConfig:

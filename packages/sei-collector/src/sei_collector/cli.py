@@ -33,6 +33,7 @@ def parse_cli_args(argv: list[str] | None = None) -> CliCommand:
         ("discover", "Listar processos no SEI e coletar páginas de caso"),
         ("collect", "Coletar páginas de caso e baixar documentos públicos do SEI"),
         ("cases", "Consultar e filtrar os processos da base única"),
+        ("reparse", "Reler as páginas de caso do cache em disco, sem acessar a rede"),
         ("resume-source", "Liberar a fonte SEI após revisar bloqueio"),
     ):
         sub = subparsers.add_parser(name, help=help_text)
@@ -46,9 +47,10 @@ def parse_cli_args(argv: list[str] | None = None) -> CliCommand:
         if name == "cases":
             sub.add_argument("--interested", default="", help="Nome ou trecho do interessado")
             sub.add_argument("--unit", default="", help="Unidade")
-        if name == "collect":
+        if name in {"collect", "reparse"}:
             sub.add_argument("case_number", nargs="?", type=format_process_number, help="Número do processo")
             sub.add_argument("--case", dest="case_flag", type=format_process_number, help=argparse.SUPPRESS)
+        if name == "collect":
             sub.add_argument("--revisit", action="store_true", help="Ignorar cache fresco e revalidar documentos")
 
     parsed = parser.parse_args(argv)

@@ -1,0 +1,106 @@
+# case-timeline-builder: a linha do tempo do processo
+
+Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabela de variáveis que mudam no tempo** (rito, representadas, advogados e escritórios, consultorias, resultado…). Cada linha diz *qual variável*, *qual valor*, *desde quando* e *de qual documento ou andamento veio*. Não há inteligência artificial: o pacote só lê metadados e títulos. O texto das peças é lido depois, por quem preencher a tabela, e entra pelo comando `record`.
+
+## A ideia em uma frase
+
+**Filtrar por documentos específicos para preencher variáveis**: "quem são as representadas?" se responde lendo os despachos de instauração; "o caso era sumário e virou ordinário?" se responde lendo o edital e o despacho de conversão. A tabela já aponta essas peças; o valor lido é gravado ao lado da peça.
+
+## Como o entendimento é montado
+
+```
+caso coletado ─► registros-fonte ─► gatilhos ─► linhas da tabela ─► valor atual numa data
+ (SEI)           tipo cadastral     (regex)     filled | to_fill     (show --as-of)
+                 títulos dos docs
+                 andamentos
+```
+
+1. **Registros-fonte** (`source_records.py`): o tipo cadastral, o título de cada documento e cada andamento.
+2. **Gatilhos** (`triggers/`): dados, não código. Cada gatilho lê um tipo de registro, casa um padrão e faz uma de duas coisas:
+   - *gatilho de título* dá nome ao **tipo de documento** (`despacho_instauracao`, `procuracao`, `edital`…). Não afirma nada sobre o conteúdo (P-01);
+   - *gatilho de andamento ou de tipo cadastral* **preenche variáveis** direto dos metadados (anexação, apartado restrito, cancelamento, acesso externo, classe, rito cadastrado…).
+3. **Variáveis** (`variables.py`): cada uma lista os tipos de documento que a alimentam e os perfis a que se aplica. Cada documento daquele tipo vira uma linha **`to_fill`** (a preencher) apontando a peça.
+4. **Perfis** (`case_profiles.py`): `ac`, `conduta`, `apac`, `consulta`, `desconhecido`, escolhidos pela classe. `rito` e `complexidade` só existem no `ac`; `representadas`, nos perfis de conduta. Variável que não se aplica não recebe linhas (P-20).
+5. **Valor registrado**: quem leu a peça grava o valor com `record`. Ele fica em tabela própria, ligado à linha (processo, variável, referência da peça), e **o `build` nunca o apaga**.
+6. **Valor atual**: `show --as-of AAAA-MM-DD` devolve, por variável, a última linha preenchida e válida até a data, com contagem do histórico e das linhas ainda a preencher.
+
+## Uso
+
+```bash
+uv run case-timeline-builder build                                   # (re)constrói as linhas derivadas
+uv run case-timeline-builder to-fill --variable representadas --document-kind despacho_instauracao
+uv run case-timeline-builder to-fill 08700.003978/2026-95 --variable rito
+uv run case-timeline-builder record 08700.003978/2026-95 --variable rito \
+    --source-ref protocol:1859894 --value '{"rito": "ordinario"}' --recorded-by revisor.exemplo
+uv run case-timeline-builder show 08700.003978/2026-95 --as-of 2026-06-30
+uv run case-timeline-builder docs --check                            # documentação gerada em dia?
+```
+
+`to-fill` lista, para cada documento a ler: processo, variável, tipo de documento, número SEI, título, data e base da data, `public_url`, `local_file` (caminho do arquivo baixado, vazio se não baixado), `access_status` e o status do gatilho.
+
+## Dicionários editáveis, participações e valores extraídos
+
+Dois CSV em `dict/` (caminho em `config.toml`, `[paths] dict`), preenchíveis em planilha por quem não é técnico: `escritorios_de_direito.csv` e `consultorias_economicas.csv` (nome, apelidos, domínios de e-mail e pessoas conhecidas de cada um). Empresas e CNAEs **não** têm dicionário: as partes vêm da base (interessados do processo) e os CNAEs dos documentos. O carregador está em `cade_core.dictionaries`, para qualquer etapa usar. Guia para quem preenche: [`dict/README.md`](../../dict/README.md). `case-timeline-builder dictionaries` confere os arquivos (erro com arquivo e linha) e um erro para o `build`.
+
+O `build` também **lê o texto** dos documentos baixados (camada de texto do PDF com `pdftotext`, ou HTML; sem OCR e sem IA; cache por hash em `paths.cache/text`). Só são lidos os tipos de documento que fazem sentido para o perfil do caso e para o tipo de entidade: [extraction.md](extraction.md). Duas saídas:
+
+- **Participações** (`participations`): onde uma entidade aparece (nome, apelido, pessoa do dicionário ou domínio de e-mail) em títulos, andamentos ou texto de peças. Cada linha traz o documento SEI, a página, o trecho, a força da evidência (`direto`; `indicio` para domínio ou andamento) e a **parte beneficiada**, ligada pelo menor trecho compartilhado (`mesmo_paragrafo`, `titulo`, `mesmo_documento`) ou `indeterminado`. "LCA com a FFU, com a Sports Media ou com ambas" é uma linha por parte. Filtros: `--entity` (nome ou apelido), `--party`, `--sei-document`, processo.
+- **Observações** (`observations`): CNPJ (com dígito verificador), CNAE, OAB, valores em reais, processos e documentos SEI citados. Um valor **nunca é descartado por falta de dono**: sem parte provada, `subject` fica vazio e `candidates` lista as partes do menor trecho que cita alguma (linha, parágrafo, documento, ou as do processo). `--unattributed` lista só esses, para uma etapa posterior consolidar sem reler o documento.
+
+`partes_interessadas` junta tudo por interessado: o **papel hipotético** que o tipo de caso sugere (requerente em AC, denunciante ou representada em conduta…), os CNAEs lidos nos documentos e ligados à parte e, à parte, `cnaes_candidatos`. `case_timeline_documents.text_status` diz, por documento, se o texto foi lido.
+
+## O que cada linha guarda (auditoria)
+
+| Coluna | Significado |
+|---|---|
+| `variable`, `value` | variável e valor (`null` enquanto `to_fill`) |
+| `effective_date`, `date_basis` | data e em que ela se apoia: `documento`, `juntada`, `andamento`, `coleta` ou `incerta` (P-11) |
+| `source_kind`, `source_ref`, `source_document_id`, `source_title` | de onde veio: tipo cadastral, `protocol:N` ou `movement:N`; o texto original |
+| `document_kind` | tipo de documento dado pelo gatilho |
+| `trigger_id`, `trigger_status`, `matched_text` | gatilho, se é `observed` (tem amostra real) ou `hypothesis`, e o trecho exato que casou |
+| `filled_by` | `case-timeline-builder` (metadados) ou quem registrou o valor |
+| `invalidated_by`, `invalidated_at` | documento cancelado: a linha fica, marcada (P-10) |
+
+A lógica completa de cada gatilho está em [triggers.md](triggers.md), os extratores e a escolha de documentos em [extraction.md](extraction.md), as premissas em [premises.md](premises.md), as variáveis e perfis em [variables.md](variables.md) (os três são gerados dos registros e conferidos por teste). Decisões e limites: [decisions.md](decisions.md). Amostras reais e como ampliá-las: [fixtures.md](fixtures.md).
+
+## Tabelas (`case_timeline_*`)
+
+Esquema relacional (chaves estrangeiras ligadas, `PRAGMA foreign_key_check` vazio). Tudo é **derivado** e refeito por processo a cada `build`, exceto `case_timeline_recorded_values`.
+
+```
+cases ─┬─ case_timeline_documents ────────┐ (todo documento do processo; situação da leitura do texto)
+       ├─ case_timeline_parties ──────────┤ (interessados + partes que as provas citam, ex.: outorgantes)
+       ├─ case_timeline_participations ───┘ quem (entidade/pessoa/OAB) · relação · papel · parte · documento ou andamento · página
+       ├─ case_timeline_observations ── case_timeline_observation_candidates (dono possível quando não há dono provado)
+       └─ case_timeline_entries (variáveis no tempo)        case_timeline_entities = foto dos dicionários
+```
+
+| Tabela | Papel |
+|---|---|
+| `case_timeline_documents` | cada documento do processo: número SEI, tipo, título, data e `text_status` (`ok`, `no_text_layer`, `unsupported_format`, `unreadable`, `nao_lido`): ausência de achado só vale para os `ok` |
+| `case_timeline_parties` | partes do processo; `origin` (`interessado`, `outorgante`), `role` e `role_basis` (hipótese pelo tipo de caso) |
+| `case_timeline_entities` | foto dos dicionários (escritórios e consultorias) usada pelas participações |
+| `case_timeline_participations` | **relação provada por documento**: `relation` = `representacao` (advogados), `assessoria_economica` (autor do parecer) ou `mencao`; `role` (`outorgado`, `substabelecido`, `peca_da_parte`, `autor_do_parecer`, `citado`, `mencionado`); `party_name` + `party_basis` (`outorgante`, `titulo`, `mesmo_paragrafo`, `mesmo_documento`, `indeterminado`); `document_ref` **ou** `movement_ref`; `referenced_process` e `applies_to_case` (substabelecimento de outro processo fica registrado e marcado como não aplicável) |
+| `case_timeline_observations` + `_observation_candidates` | valores extraídos dos textos, com documento, página, trecho, dono provado (`subject_party`) e, sem dono, as partes candidatas |
+| `case_timeline_entries` | variáveis no tempo; `advogados_e_escritorios` e `consultorias_economicas` vêm das participações provadas e apontam o documento |
+| `case_timeline_recorded_values` | valores **registrados**; chave (processo, variável, `source_ref`); nunca tocada pelo `build` |
+| `case_timeline_builds` | cada construção: `logic_hash`, `dictionaries_hash`, contagens |
+| `case_timeline_meta` | versão do esquema (3; o `user_version` do núcleo não muda) |
+
+Perguntas prontas (views): `v_case_timeline_representation` (quem advogou para quem, com o documento), `v_case_timeline_economic_advice` (qual consultoria assessorou quem), `v_case_timeline_rite_signals` (tipo cadastral e sinais de rito/conversão/complexidade nos textos) e `v_case_timeline_participants` (todas as partes e participantes do processo). Exemplo:
+
+```sql
+SELECT party_name, entity_name, person_name, person_oab, sei_document_id, document_title
+FROM v_case_timeline_representation WHERE case_number = '08700.003978/2026-95' AND applies_to_case = 1;
+```
+
+Ordem das verificações na construção (da mais barata e específica para a mais cara): tipo cadastral e título → gatilho só da fonte do registro, texto normalizado uma vez por registro → leitura de texto só dos tipos de documento que fazem sentido para o perfil → instrumentos (procuração e substabelecimento, lidos estruturalmente e não procurados de novo por nome) → busca por nome, apelido, pessoa e domínio, com "quem protocolou" (título) antes de "quem aparece perto" (parágrafo) e antes do documento inteiro. Palavra coletiva ("Requerentes") só amplia o vínculo em título, andamento e parágrafo, nunca no documento inteiro.
+
+## Limites conhecidos
+
+- **O tipo cadastral é o de agora.** O SEI não registra mudança de tipo nos andamentos; por isso `classe_processual`, `natureza` e `rito` vindos do tipo têm data de **coleta**. O histórico do rito vem das peças (`edital`, `despacho_conversao`, `despacho_sg`, `despacho_decisorio`), a registrar.
+- **Gatilhos hipótese** (sem amostra real) existem e marcam toda linha que geram; ver `trigger_status`.
+- **Sem OCR:** PDF digitalizado fica `no_text_layer`; nada é inferido dele.
+- **CNAE/CNPJ por valor, não por consulta:** nenhum dado vem de fonte externa; sem texto lido o CNAE de uma parte fica vazio.
+- **Rodadas de diligência (P-23)** não são agrupadas: cada ofício e questionário é uma linha. "Questionário <empresa>" pode ser a resposta, não o questionário enviado.
+- A referência cita "despacho ordinário"; o único tipo de título parecido é `Despacho Ordinatório` (impulso do processo, sem variável). Para as representadas a referência aponta representação, despacho de instauração, nota técnica e despachos da SG.

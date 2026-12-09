@@ -28,7 +28,7 @@ _EXTERNAL_ACCESS = re.compile(
 )
 _CANCELLED_DOCUMENT = re.compile(r"Cancelad[ao] documento\s+(\d+)", re.IGNORECASE)  # unverified
 _DOCUMENT_REFERENCE = re.compile(r"documento(?: externo (?:p[úu]blico|restrito))?\s+(\d{5,})", re.IGNORECASE)
-_RESTRICTED_APPENDIX = re.compile(rf"Gerado apartado.*?sob o n[º°o]\s*({_PROCESS_NUMBER})", re.IGNORECASE)
+_RESTRICTED_APPENDIX = re.compile(rf"Gerado apartado.*?sob\s+(?:o\s+)?n\.?[º°o]\.?\s*({_PROCESS_NUMBER})", re.IGNORECASE)
 _DOCUMENT_MOVED = re.compile(rf"movido para o processo\s+({_PROCESS_NUMBER})", re.IGNORECASE)
 _ARCHIVING = re.compile(
     r"processo (?:foi )?arquivado|arquivamento do processo|arquivad[oa] o processo|conclu[ií]d[oa] e arquivad[oa]",

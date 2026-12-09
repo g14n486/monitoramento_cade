@@ -13,9 +13,11 @@ from cade_core.case_repository import CaseRepository
 from cade_core.config import AppConfig, load_config
 from cade_core.database import acquire_database_lock, checkpoint_database, initialize_schema, open_database
 from cade_core.exceptions import CadeError
+from cade_core.identifiers import normalize_process_number
 from cade_core.progress import ProgressReporter
 from cade_core.run_logger import open_run_log
 from cade_core.run_repository import RunRepository
+from .case_reparse import reparse_cached_cases
 from .cli import CliCommand
 from .collector import SeiCollector
 from .document_storage import SeiDocumentStore
@@ -40,6 +42,8 @@ def execute_cli_command(command: CliCommand) -> int:
             if command.command == "cases":
                 return _execute_cases_query(connection, config, command)
             with acquire_database_lock(config.paths.data / ".cade.lock"):
+                if command.command == "reparse":
+                    return _execute_reparse(connection, config, command)
                 if command.command == "resume-source":
                     RunRepository(connection).resume_source(SOURCE_NAME)
                     emit_json({"fonte": SOURCE_NAME, "suspensa": False})
@@ -62,6 +66,14 @@ def _execute_cases_query(connection: sqlite3.Connection, config: AppConfig, comm
     for item in cases:
         emit_json(item.to_dict())
     return 0
+
+
+def _execute_reparse(connection: sqlite3.Connection, config: AppConfig, command: CliCommand) -> int:
+    case_number = normalize_process_number(command.case_number) if command.case_number else ""
+    summary = reparse_cached_cases(CaseRepository(connection), SeiPageCache(config.paths.cache), case_number)
+    checkpoint_database(connection)
+    emit_json(summary.to_dict())
+    return 1 if summary.cases_failed else 0
 
 
 def _scope_key(command: CliCommand) -> str:

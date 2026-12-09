@@ -50,6 +50,12 @@ uv run sei-collector cases --interested "Mitsubishi" --type "Sumário" --from 20
 uv run sei-collector resume-source
 ```
 
+Reler as páginas já em cache, sem acessar a rede (após corrigir um parser):
+
+```sh
+uv run sei-collector reparse [08700.011814/2026-31]
+```
+
 - `--type` aceita os apelidos de `config.toml` (`ordinary_merger`, `summary_merger`), um código do formulário ou parte do nome. Sem `--type`, **todos** os tipos do formulário (dezenas, incluindo administrativos) são percorridos — prefira sempre informar o tipo.
 - Períodos são divididos em janelas de `collection.window_days` dias; cada janela é um ponto de retomada.
 - Repetir o mesmo comando **retoma** a execução anterior que terminou com erro ou pausa; `--revisit` ignora o cache e relê páginas e documentos (versões novas de um arquivo são guardadas ao lado das antigas).
@@ -86,6 +92,9 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 |---|---|
 | `packages/cade-core` | independente de fonte: configuração, SQLite (esquema, repositórios, consultas), logging de execução, progresso, parsing de HTML, identificadores de processo |
 | `packages/sei-collector` | tudo que é específico do SEI: cliente HTTP, consulta de pesquisa, parsers, análise de andamentos, descoberta, coleta, CLI `sei-collector` |
+| `packages/case-timeline-builder` | linha do tempo do processo: variáveis que mudam no tempo, preenchidas pelos metadados e a partir de documentos específicos; CLI `case-timeline-builder` |
+
+Linha do tempo (`case-timeline-builder`): [`docs/case-timeline-builder/README.md`](docs/case-timeline-builder/README.md). Resumo: `uv run case-timeline-builder build` · `to-fill --variable <v> --document-kind <tipo>` · `record …` · `show <processo> --as-of <data>` · `participations --entity "LCA Consultores"` · `observations --unattributed` · `dictionaries` · `docs --check`. Dicionários editáveis: [`dict/README.md`](dict/README.md) (usados por qualquer etapa).
 
 Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem de `cade-core` e escrevem na mesma base.
 Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/architecture.md). Próximas etapas (triagem, texto, extração com LLM): proposta de arquitetura, seções 4 e 5.

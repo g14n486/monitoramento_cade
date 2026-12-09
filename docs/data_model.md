@@ -19,9 +19,12 @@ Uma base SQLite `STRICT` em `var/data/cade.sqlite3` (WAL, `foreign_keys=ON`, `us
 | `search_checkpoints` | `(run_id, window_key)` | posição de retomada de cada janela de pesquisa |
 | `run_window_cases` | `(run_id, window_key, número)` | quais processos cada janela devolveu |
 | `source_controls` | `source_name` | próximo instante permitido e motivo de suspensão por fonte |
-| `v_case_overview` (view) | — | contagens por processo (interessados, protocolos totais/públicos/baixados/restritos, andamentos), agregadas em CTEs separadas para evitar multiplicação de linhas |
 
 Processos relacionados com link público são registrados em `cases`; `sei-collector collect --pending` os coleta.
+
+## Tabelas derivadas da linha do tempo
+
+Criadas por `case-timeline-builder` (não fazem parte de `SCHEMA_VERSION`). todas as tabelas `case_timeline_*` exceto `case_timeline_recorded_values` (documentos, partes, entidades, participações, observações, linhas) são **derivadas** e reconstruídas por `case-timeline-builder build`; `case_timeline_recorded_values` guarda os valores lidos dos documentos e **nunca** é apagada pelo build; `case_timeline_builds` e `case_timeline_meta` registram versões e execuções. Colunas e papel em [case-timeline-builder/README.md](case-timeline-builder/README.md).
 
 ## Mapeamento para a proposta
 
@@ -61,6 +64,10 @@ WHERE p.access_status = 'public' AND p.is_cancelled = 0 AND p.current_file_path 
 SELECT stage, target, error_type, message, diagnostic_cache_path
 FROM collection_errors WHERE run_id = (SELECT run_id FROM collection_runs ORDER BY started_at DESC LIMIT 1);
 ```
+
+## Texto lido do portal
+
+O portal declara `iso-8859-1`, mas títulos digitados por usuários trazem sequências UTF-8 na mesma linha. `cade_core.text_decoding.decode_portal_bytes` lê Windows-1252 e trata como UTF-8 as sequências bem formadas; bytes indefinidos são preservados. Para reaplicar o parser às páginas já em cache, sem rede: `sei-collector reparse [numero]`.
 
 ## Evolução do esquema
 

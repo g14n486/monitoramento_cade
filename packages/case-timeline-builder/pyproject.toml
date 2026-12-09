@@ -1,0 +1,16 @@
+[project]
+name = "case-timeline-builder"
+version = "0.1.0"
+description = "Builds the documentary timeline of CADE cases: variables that change over time, filled from specific source documents (no AI)"
+requires-python = ">=3.12,<3.15"
+dependencies = ["cade-core"]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+cade-core = { workspace = true }
+
+[project.scripts]
+case-timeline-builder = "case_timeline_builder.cli:main"
