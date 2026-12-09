@@ -1,0 +1,101 @@
+"""Downloading the public documents (peças) listed on a case page."""
+
+import logging
+from contextlib import closing
+
+from cade_core.case_repository import CaseRepository
+from cade_core.config import AppConfig
+from cade_core.exceptions import SourcePausedError
+from cade_core.http_models import HttpRequest
+from cade_core.models import StoredCase, StoredProtocol
+from cade_core.progress import ProgressReporter, record_run_failure
+from cade_core.run_logger import CollectionSummary
+from cade_core.run_repository import RunRepository
+from .case_page_parser import detect_document_format
+from .document_storage import SeiDocumentStore
+from .errors import RECOVERABLE_ERRORS
+from .http_client import SeiHttpClient
+
+LOG = logging.getLogger(__name__)
+_NOT_DOWNLOADABLE = {"restricted", "related_case"}
+
+
+class DocumentCollector:
+    """Downloads each public, non-cancelled document of a case exactly once."""
+
+    def __init__(
+        self,
+        *,
+        config: AppConfig,
+        http_client: SeiHttpClient,
+        case_repo: CaseRepository,
+        run_repo: RunRepository,
+        document_store: SeiDocumentStore,
+        progress: ProgressReporter,
+    ) -> None:
+        self._config = config
+        self._http = http_client
+        self._cases = case_repo
+        self._runs = run_repo
+        self._docs = document_store
+        self._progress = progress
+
+    def collect_case_documents(
+        self, run_id: str, case: StoredCase, case_index: int, total_cases: int, revisit: bool, summary: CollectionSummary,
+    ) -> None:
+        summary.documents_restricted += sum(1 for p in case.protocols if p.access_status == "restricted")
+        actionable = [p for p in case.protocols if p.access_status not in _NOT_DOWNLOADABLE and not p.is_cancelled]
+        for doc_index, protocol in enumerate(actionable, start=1):
+            self._collect_one(run_id, case, protocol, (case_index, total_cases, doc_index, len(actionable)), revisit, summary)
+
+    def _collect_one(
+        self,
+        run_id: str,
+        case: StoredCase,
+        protocol: StoredProtocol,
+        position: tuple[int, int, int, int],
+        revisit: bool,
+        summary: CollectionSummary,
+    ) -> None:
+        target = f"{case.formatted_number}:{protocol.sei_document_id}"
+        if not protocol.public_url or protocol.access_status == "missing_url":
+            self._record_failure(run_id, summary, target, ValueError("Peça sem link público ou restrição explícita"))
+            return
+        if not revisit and self._is_already_stored(protocol):
+            summary.documents_reused += 1
+            self._progress.update_document(*position, f"{target} (já na base)", newly_downloaded=False)
+            return
+        try:
+            saved = self._download(case, protocol)
+        except SourcePausedError:
+            raise
+        except RECOVERABLE_ERRORS as exc:
+            self._record_failure(run_id, summary, target, exc)
+            return
+        summary.documents_downloaded += 1
+        self._progress.update_document(*position, f"{target} -> {saved}", newly_downloaded=True)
+
+    def _is_already_stored(self, protocol: StoredProtocol) -> bool:
+        return bool(protocol.current_file_path) and (self._config.paths.data / protocol.current_file_path).is_file()
+
+    def _download(self, case: StoredCase, protocol: StoredProtocol) -> str:
+        with closing(self._http.fetch(HttpRequest(protocol.public_url))) as response:
+            file_format = detect_document_format(response)
+            saved = self._docs.save_document(case.normalized_number, protocol.sei_document_id, response, file_format)
+        self._cases.record_protocol_file(
+            normalized_number=case.normalized_number,
+            sei_document_id=protocol.sei_document_id,
+            sha256=saved.sha256,
+            file_format=file_format,
+            byte_size=saved.byte_size,
+            relative_path=saved.relative_path,
+            source_url=protocol.public_url,
+        )
+        return saved.relative_path
+
+    def _record_failure(self, run_id: str, summary: CollectionSummary, target: str, exc: Exception) -> None:
+        summary.documents_failed += 1
+        record_run_failure(
+            run_repo=self._runs, progress=self._progress, summary=summary,
+            run_id=run_id, stage="document", target=target, exc=exc,
+        )

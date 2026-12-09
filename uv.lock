@@ -4,22 +4,22 @@ requires-python = ">=3.12, <3.15"
 
 [manifest]
 members = [
-    "cade-collection",
-    "cade-shared",
+    "cade-core",
+    "sei-collector",
 ]
 
 [[package]]
-name = "cade-collection"
+name = "cade-core"
 version = "0.1.0"
-source = { editable = "packages/cade-collection" }
+source = { editable = "packages/cade-core" }
+
+[[package]]
+name = "sei-collector"
+version = "0.1.0"
+source = { editable = "packages/sei-collector" }
 dependencies = [
-    { name = "cade-shared" },
+    { name = "cade-core" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "cade-shared", editable = "packages/cade-shared" }]
-
-[[package]]
-name = "cade-shared"
-version = "0.1.0"
-source = { editable = "packages/cade-shared" }
+requires-dist = [{ name = "cade-core", editable = "packages/cade-core" }]

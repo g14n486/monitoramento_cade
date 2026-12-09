@@ -1,0 +1,150 @@
+<html><body>
+<form id="seiSearch" onsubmit="return onSubmitForm();" name="seiSearch" method="post" class="mb-5"
+          action="md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=0">
+
+        <div class="row">
+            <div class="col-sm-10 ">
+                <div class="row" id="divGeral">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                        <label id="lblProtocoloPesquisa" for="txtProtocoloPesquisa" accesskey=""
+                               class="infraLabelOpcional">Nº SEI<br>(protocolo Processo/Documento):</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+                        <input type="text" id="txtProtocoloPesquisa" name="txtProtocoloPesquisa"
+                               class="infraText form-control"
+                               onkeypress="limitarCaracteresEspecial(this)" 
+                               value=""
+                               tabindex="501"/>
+                    </div>
+                </div>
+                <div class="row" id="divAvancado">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                        <label id="lblPalavrasPesquisa" for="q" accesskey="" class="infraLabelOpcional">Texto para Pesquisa:</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+                        <div class="input-group mb-0">
+                            <input type="text" id="q" name="q" class="infraText form-control" onkeypress="limitarCaracteres(this)" style="width: 85%"
+                                   value="" tabindex="502"/>
+                            <a id="ancAjuda" href="md_pesq_ajuda_exibir_externo.php?acao_externa=pesquisa_publica_ajuda&id_orgao_acesso_externo=0&id_orgao_acesso_externo=0" target="janAjuda" title="Ajuda para Pesquisa" tabindex="503">
+                                <img src="/infra_css/svg/ajuda.svg" class="infraImgModulo"/>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                        <label id="lblPesquisarEm" accesskey="" class="infraLabelObrigatorio">Pesquisar em:</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+                        <input type="checkbox" id="chkSinProcessos" name="chkSinProcessos"  value="P" class="infraCheckbox" checked="checked" tabindex="504"/>
+							<label id="lblSinProcessos" for="chkSinProcessos" accesskey="" class="infraLabelCheckbox">Processos</label>
+                        <input type="checkbox" id="chkSinDocumentosGerados" name="chkSinDocumentosGerados"  value="G" class="infraCheckbox"  tabindex="505"/>
+							<label id="lblSinDocumentosGerados" for="chkSinDocumentosGerados" accesskey="" class="infraLabelCheckbox">Documentos Gerados</label>
+                        <input type="checkbox" id="chkSinDocumentosRecebidos" name="chkSinDocumentosRecebidos"  value="R" class="infraCheckbox"  tabindex="506"/>
+							<label id="lblSinDocumentosRecebidos" for="chkSinDocumentosRecebidos" accesskey="" class="infraLabelCheckbox">Documentos Externos</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                        <label id="lblParticipante" for="txtParticipante" accesskey="" class="infraLabelOpcional">Interessado / Remetente:</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+                        <input type="text" id="txtParticipante" name="txtParticipante" class="infraText form-control"  onkeypress="limitarCaracteres(this)" value="" tabindex="507"/>
+						<input type="hidden" id="hdnIdParticipante" name="hdnIdParticipante" class="infraText"  value=""/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                        <label id="lblUnidade" for="txtUnidade" class="infraLabelOpcional">Unidade Geradora:</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+                        <input type="text" id="txtUnidade" name="txtUnidade" class="infraText form-control"  onkeypress="limitarCaracteres(this)" tabindex="508" value=""/>
+						<input type="hidden" id="hdnIdUnidade" name="hdnIdUnidade" class="infraText" value=""/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                        <label id="lblTipoProcedimentoPesquisa" for="selTipoProcedimentoPesquisa" accesskey="" class="infraLabelOpcional">Tipo do Processo:</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+                        <select id="selTipoProcedimentoPesquisa" name="selTipoProcedimentoPesquisa" class="infraSelect form-control"  tabindex="509">
+<option value="null">&nbsp;</option>
+<option value="100000511">Finalístico: Apuração de Ato de Concentração</option>
+<option value="100000512">Finalístico: Ato de Concentração Ordinário</option>
+<option value="100000513">Finalístico: Ato de Concentração Sumário</option>
+<option value="100000504">Finalístico: Denúncia de Ato de Concentração</option>
+<option value="100000640">Finalístico: Pré-Notificação de Ato de Concentração</option>
+</select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                        <label id="lblSeriePesquisa" for="selSeriePesquisa" accesskey="" class="infraLabelOpcional">Tipo do Documento:</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+						<select id="selSeriePesquisa" name="selSeriePesquisa" class="infraSelect form-control"  tabindex="510">
+<option value="null">&nbsp;</option>
+</select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 col-lg-3 col-xl-3">
+						<label id="lblData" class="infraLabelOpcional">Data entre:</label>
+                    </div>
+                    <div class="col-sm-12 col-md-8 col-lg-9 col-xl-9">
+                        <div class="row">
+                            <div class="col-2 col-lg-2 col-xl-3">
+                                <div class="input-group mb-3 data">
+                                    <input type="text" id="txtDataInicio" name="txtDataInicio" onkeypress="return infraMascaraData(this, event)" class="infraText" value="" tabindex="511"/>
+                                    <img id="imgDataInicio" src="/infra_css/svg/calendario.svg" onclick="infraCalendario('txtDataInicio',this);" alt="Selecionar Data Inicial" title="Selecionar Data Inicial" class="infraImgModulo" tabindex="512"/>
+									
+                                </div>
+                                <label id="lblDataE" for="txtDataE" accesskey="" class="infraLabelOpcional">&nbsp;e&nbsp;</label>
+                            </div>
+                            <div class="col-2 col-lg-2 col-xl-3">
+                                <div class="input-group mb-3 data">
+                                    <input type="text" id="txtDataFim" name="txtDataFim" onkeypress="return infraMascaraData(this, event)" class="infraText" value="" tabindex="513"/>
+									<img id="imgDataFim" src="/infra_css/svg/calendario.svg" onclick="infraCalendario('txtDataFim',this);" alt="Selecionar Data Final" title="Selecionar Data Final" class="infraImgModulo" tabindex="514"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                                            
+                <div class="row">
+                    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-6 mt-4 mt-sm-4 mt-xl-0 mt-lg-0 mt-md-0">
+                        <input type="submit" id="sbmPesquisar" name="sbmPesquisar" value="Pesquisar" class="infraButton"/>
+                        <input type="reset" id="sbmLimpar" name="sbmLimpar" value="Limpar" class="infraButton"/>
+                    </div>
+                </div>
+          
+            	
+                
+             
+            </div>
+            
+      
+            
+        </div>
+        <input type="hidden" id="txtNumeroDocumentoPesquisa" name="txtNumeroDocumentoPesquisa" class="infraText" value="" tabindex="515"/>
+        <input type="hidden" id="txtAssinante" name="txtAssinante" class="infraText" value="" tabindex="516"/>
+        <input type="hidden" id="hdnIdAssinante" name="hdnIdAssinante" class="infraText" value=""/>
+        <input type="hidden" id="txtDescricaoPesquisa" name="txtDescricaoPesquisa" class="infraText" value="" tabindex="517"/>
+        <input type="hidden" id="txtAssunto" name="txtAssunto" class="infraText" tabindex="518" value=""/>
+        <input type="hidden" id="hdnIdAssunto" name="hdnIdAssunto" class="infraText" value=""/>
+        <input type="hidden" id="txtSiglaUsuario1" name="txtSiglaUsuario1" onfocus="sugerirUsuario(this);" class="infraText" value="" tabindex="519"/>
+        <input type="hidden" id="txtSiglaUsuario2" name="txtSiglaUsuario2" class="infraText" value="" tabindex="520"/>
+        <input type="hidden" id="txtSiglaUsuario3" name="txtSiglaUsuario3" class="infraText" value="" tabindex="521"/>
+        <input type="hidden" id="txtSiglaUsuario4" name="txtSiglaUsuario4" class="infraText" value="" tabindex="522"/>
+        <input type="hidden" id="hdnSiglasUsuarios" name="hdnSiglasUsuarios" class="infraText" value=""/>
+        <input type="hidden" id="hdnSiglasUsuarios" name="hdnSiglasUsuarios" class="infraText" value=""/>
+        <input id="partialfields" name="partialfields" type="hidden" value=""/>
+        <input id="requiredfields" name="requiredfields" type="hidden" value=""/>
+        <input id="as_q" name="as_q" type="hidden" value=""/>
+        <input id="click" name="click" type="hidden" value="0" />
+        <input type="hidden" id="hdnFlagPesquisa" name="hdnFlagPesquisa" value="1"/>
+        
+                 
+               
+    </form>
+</body></html>

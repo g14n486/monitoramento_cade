@@ -32,7 +32,7 @@ summary_merger = "100000513"
 
 [sources.sei.headers]
 # Identificação do cliente. Um contato operacional pode ser acrescentado ao User-Agent.
-User-Agent = "CadeMonitor/0.1"
+User-Agent = "SeiCollector/0.1"
 Accept-Language = "pt-BR,pt;q=0.9"
 
 [logging]
