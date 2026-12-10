@@ -58,9 +58,41 @@ uv run case-timeline-ai-filler export-packs --variable conferencia --output var/
 
 A proposta fica guardada pela chave do item (`source_ref`) e fica desatualizada quando o item deixa de ser extraído ou o documento muda; a lógica do construtor não entra no `pack_id`, então mexer numa regra que não toca o item não obriga a perguntar de novo. `promote` só marca a proposta (não há variável da linha do tempo a gravar). Na base real são 149 pacotes (15 eventos, 134 CNAEs), cerca de 1,6 milhão de caracteres; rodar o modelo é decisão do dono do projeto.
 
+## Perguntas por lacunas (`--formato lacunas`, `cloze/`)
+
+O mesmo princípio de "o cavalo tem ___ patas": o código escreve tudo o que já sabe num enunciado e o modelo só escolhe, em cada lacuna, uma opção de uma lista fechada (`nao_afirma` sempre está entre elas). Para provar, ele aponta números de trechos (`F1`, `F2`…), em vez de copiar texto. Cada pacote leva o próprio `response_schema`: as opções e os números de trecho viram `enum`, e o `case-timeline-ai-runner` passa esse esquema ao modelo. A conferência (`cloze/validation.py`) segue esta ordem:
+
+1. Opções válidas e trechos existentes.
+2. Combinações impossíveis.
+3. A pergunta, em código, transforma as escolhas na linha da base, ou em "sem fato" com o motivo.
+4. Um fato exige ao menos um trecho citado que contenha o item perguntado: o código por dígitos, o nome por texto normalizado.
+
+| Variável | O que se pergunta | Vira |
+|---|---|---|
+| `rito` (versão 3) | quem decide e o que faz com o rito no documento | o rito, só quando SG ou Tribunal **adota** |
+| `cnae_dono` | de qual parte é o CNAE sem dono e se é principal, secundário, do grupo ou do mercado relevante | `{cnae, parte, papel}` |
+| `consultoria_papel` | o que a consultoria fez onde as regras só acharam o nome | assessoria econômica (estudo de autoria dela para uma parte) ou menção com o tipo |
+| `escritorio_assinatura` | de quem é a OAB sem dono e de qual escritório do dicionário | representação como indício |
+| `dicionario_termo` | se um nome mais longo ("LCA Consultoria Econômica") ou um domínio de e-mail achados pelo código na página de uma entidade são dela | sugestão em `dict/sugestoes.csv`, **nunca** o dicionário direto |
+
+As perguntas por item só saem quando pedidas pelo nome e guardam a resposta em `protocol:N#<chave do item>`: a parte do documento decide quando a resposta fica desatualizada. `promote` só marca a proposta.
+
+```bash
+uv run case-timeline-ai-filler export-packs --variable rito --formato lacunas --output var/ai/rito.v3.jsonl
+uv run case-timeline-ai-filler export-packs --variable dicionario_termo --formato lacunas --output var/ai/termos.jsonl
+# ... respostas, importadas como as outras ...
+uv run case-timeline-ai-filler suggest-terms        # respostas confirmadas e atuais -> dict/sugestoes.csv
+uv run case-timeline-builder dict impact            # quantas participações e processos cada sugestão criaria
+# a pessoa escreve aceitar/rejeitar em dict/sugestoes.csv
+uv run case-timeline-builder dict apply
+uv run case-timeline-builder dict version --autor ana --mensagem "sugestões aceitas"
+```
+
+`suggest-terms` não sugere de novo um termo que já foi sugerido (qualquer que tenha sido a decisão), um termo que já está no dicionário ou um termo que uma pessoa removeu numa versão. Na versão do dicionário, o que uma sugestão aceita trouxe fica com origem `ia` e a prova (processo, documento, página, trecho).
+
 ## Esquemas
 
-`answers/answer_schemas.py` (rito, complexidade, representadas, jurisprudencia, conferencia). Para somar uma variável: um `AnswerSchema` com campos, lista fechada, assuntos de termos e eventos que a dispensam.
+`answers/answer_schemas.py` (rito, complexidade, representadas, jurisprudencia, conferencia); as perguntas por lacunas têm o esquema no próprio pacote. Para somar uma variável: um `AnswerSchema` com campos, lista fechada, assuntos de termos e eventos que a dispensam.
 
 ## Dossiês de citação (`jurisprudencia`, `packs/citation_packs.py`)
 

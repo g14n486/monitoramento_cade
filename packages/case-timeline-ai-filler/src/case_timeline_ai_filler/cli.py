@@ -1,4 +1,4 @@
-"""Command line: plan (free), export-packs, import-answers, proposals, promote. No command talks to a model or to the network."""
+"""Command line: plan (free), export-packs, import-answers, proposals, promote, suggest-terms. No command talks to a model or to the network."""
 
 import argparse
 import json
@@ -15,6 +15,7 @@ from case_timeline_builder.domain.dictionaries import load_dictionaries
 from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
 from case_timeline_ai_filler.answers.answer_import import evaluate_answers
+from case_timeline_ai_filler.dictionary_suggestions import suggest_terms
 from case_timeline_ai_filler.reports.combined_runs import consolidate_runs
 from case_timeline_ai_filler.packs.pack_builder import CLOZE_FORMAT_NAME, PAGES_FORMAT_NAME, build_packs
 from case_timeline_ai_filler.packs.pack_files import read_jsonl, write_jsonl
@@ -41,14 +42,15 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     report = commands.add_parser("report", help="Consolidar registros de execução (*.run.json) num relatório: custo estimado, rendimento e gargalos")
     proposals = commands.add_parser("proposals", help="Listar propostas (válidas, rejeitadas, sem resposta, promovidas) e se estão desatualizadas")
     confirm = commands.add_parser("promote", help="Registrar uma proposta válida como valor do processo, em nome de quem a confirmou")
-    for sub in (plan, export, importer, report, proposals, confirm):
+    suggest = commands.add_parser("suggest-terms", help="Levar as respostas confirmadas de dicionario_termo a dict/sugestoes.csv, para uma pessoa decidir")
+    for sub in (plan, export, importer, report, proposals, confirm, suggest):
         sub.add_argument("--config", type=Path, default=Path("config.toml"))
     for sub in (plan, export, proposals):
         sub.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
     for sub in (plan, export):
-        sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; só quando pedidas: conferencia, cnae_dono, consultoria_papel, escritorio_assinatura)")
+        sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; só quando pedidas: conferencia, cnae_dono, consultoria_papel, escritorio_assinatura, dicionario_termo)")
         sub.add_argument("--formato", dest="pack_format", choices=(PAGES_FORMAT_NAME, CLOZE_FORMAT_NAME), default=PAGES_FORMAT_NAME,
-                         help="paginas (versão 2: páginas e trecho escrito) ou lacunas (versão 3: opções fechadas e prova por número do trecho; hoje só para rito)")
+                         help="paginas (versão 2: páginas e trecho escrito) ou lacunas (versão 3: opções fechadas e prova por número do trecho; rito e as perguntas por item)")
     export.add_argument("--output", type=Path, required=True, help="Arquivo JSONL de saída")
     importer.add_argument("--packs", type=Path, required=True, help="O JSONL gerado por export-packs")
     importer.add_argument("--answers", type=Path, required=True, help="JSONL com pack_id, answer, quote, page (ou answer nulo e reason)")
@@ -135,4 +137,10 @@ def _promote(connection: sqlite3.Connection, args: argparse.Namespace, number: s
     return 0
 
 
-_COMMANDS = {"plan": _plan, "export-packs": _export, "import-answers": _import, "report": _report, "proposals": _proposals, "promote": _promote}
+def _suggest_terms(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    _emit(suggest_terms(connection, config.paths.dict_dir, load_dictionaries(config.paths.dict_dir)))
+    return 0
+
+
+_COMMANDS = {"plan": _plan, "export-packs": _export, "import-answers": _import, "report": _report, "proposals": _proposals, "promote": _promote,
+             "suggest-terms": _suggest_terms}

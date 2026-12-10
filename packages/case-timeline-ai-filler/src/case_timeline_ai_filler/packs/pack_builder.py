@@ -60,7 +60,7 @@ def build_packs(connection: sqlite3.Connection, dictionaries: Dictionaries, read
         return PackBatch(checks.packs, tuple(Skipped(u.case_number, CHECK_VARIABLE, u.item_key, u.reason) for u in checks.unread))
     if variable in ITEM_QUESTIONS:  # asked for by name only, like the checks
         question, find_items = ITEM_QUESTIONS[variable]
-        items = build_item_packs(connection, read_text, question, find_items(connection, dictionaries, normalized_number), logic_hash)
+        items = build_item_packs(connection, read_text, question, find_items(connection, dictionaries, normalized_number, read_text), logic_hash)
         return PackBatch(items.packs, tuple(Skipped(u.case_number, variable, u.item_key, u.reason) for u in items.unread))
     if variable == CITATION_VARIABLE:
         return PackBatch(build_citation_packs(connection, normalized_number=normalized_number, logic_hash=logic_hash), ())

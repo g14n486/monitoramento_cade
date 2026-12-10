@@ -9,7 +9,7 @@ from case_timeline_ai_filler.answers.answer_import import evaluate_answers
 from case_timeline_ai_filler.answers.answer_validation import NO_ANSWER, REJECTED, VALID
 from case_timeline_ai_filler.answers.producer import Producer
 from case_timeline_ai_filler.cloze.blanks import NOT_STATED
-from case_timeline_ai_filler.cloze.item_variables import CNAE_OWNER_VARIABLE, CONSULTANCY_ROLE_VARIABLE, LAW_FIRM_SIGNATURE_VARIABLE
+from case_timeline_ai_filler.cloze.item_variables import CNAE_OWNER_VARIABLE, CONSULTANCY_ROLE_VARIABLE, ITEM_VARIABLES, LAW_FIRM_SIGNATURE_VARIABLE
 from case_timeline_ai_filler.packs.pack_builder import build_packs
 from case_timeline_ai_filler.storage.proposal_storage import list_proposals, promote, save_verdict
 from case_timeline_ai_filler.storage.proposal_tables import ensure_ai_tables
@@ -103,7 +103,7 @@ class CnaeOwnerTests(ItemQuestionTestCase):
 
     def test_item_questions_are_exported_only_when_named(self) -> None:
         variables = {p["variable"] for p in build_packs(self.connection, DICTIONARIES, lambda protocol: DocumentText(OK, PAGES), normalized_number=NUMBER).packs}
-        self.assertFalse(variables & {CNAE_OWNER_VARIABLE, CONSULTANCY_ROLE_VARIABLE, LAW_FIRM_SIGNATURE_VARIABLE})
+        self.assertFalse(variables & set(ITEM_VARIABLES))
 
 
 class ConsultancyRoleTests(ItemQuestionTestCase):

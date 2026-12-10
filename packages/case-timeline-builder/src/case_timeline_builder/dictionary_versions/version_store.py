@@ -114,6 +114,11 @@ def changes_of_version(connection: sqlite3.Connection, version: int) -> list[dic
 
 
 def removed_terms(connection: sqlite3.Connection) -> set[tuple[str, str, str]]:
-    """(entity, term kind or ``entidade``, value) of every removal ever versioned: a person took it out, so it is not suggested again."""
+    """(entity, term kind or ``entidade``, value) of every removal ever versioned: a person took it out, so it is not suggested again.
+
+    Only reads: a database where the dictionary was never versioned has no removals.
+    """
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'dictionary_changes'").fetchone() is None:
+        return set()
     rows = connection.execute("SELECT entity, term_kind, value, change FROM dictionary_changes WHERE change IN ('entidade_removida', 'termo_removido')")
     return {(entity, term_kind, value) if change == "termo_removido" else (entity, "entidade", entity) for entity, term_kind, value, change in rows}
