@@ -106,6 +106,24 @@ Hoje cada pergunta de lacuna é feita por ocorrência no texto. Medido na base (
 
 Teste de qualidade: perguntar código a código contra perguntar a tabela inteira, no mesmo gabarito (protocolo 4).
 
+**Tabela de CNAE pela geometria, antes de qualquer modelo (protótipo de 10/12/2026, não commitado).** No Formulário de Notificação do AC 08700.003978/2026-95 (`protocol:0865040`), a tabela "Empresa | CNAE" tem três armadilhas para o texto corrido:
+- **Nome no meio do grupo:** a célula da empresa é mesclada e o nome fica centralizado. "Fundação Telefônica" aparece na linha do segundo de seus três códigos.
+- **Nome quebrado:** um nome longo ocupa 8 linhas, intercaladas com os códigos.
+- **Tabela que atravessa páginas:** a página seguinte começa com códigos sem nome (página 15).
+
+Um modelo lendo o texto do `pdftotext` tende a ligar cada código ao nome mais próximo e erra nas bordas dos grupos. Ladrilhos que cortam no meio de um grupo pioram isso.
+
+O PDF tem a resposta exata: as **bordas das células** da coluna da empresa. Lidas com o `pypdfium2` (já é dependência), as bordas da página 19 (y = 71, 194, 253, 297, 742) separam exatamente os grupos:
+- 4 códigos que continuam a empresa da página anterior;
+- Fundação Telefônica, 3 códigos;
+- Innoweb, 2 códigos;
+- Telefônica International Wholesale, 20 códigos.
+
+Só o centro do nome não basta: um nome alinhado com uma linha fica "centrado" tanto num grupo de 1 linha quanto num de 3, e um terço das linhas das páginas 14 a 22 ficou ambíguo por esse critério. A ordem é:
+1. **Bordas.** Decidem sem modelo.
+2. **Grupo que continua da página anterior:** herda a empresa.
+3. **O que sobrar (tabela sem bordas, texto corrido):** vai para a IA com a tabela já reconstruída (empresa da célula e códigos da célula), nunca como texto solto.
+
 **Consultoria por relação.** Menção não é contratação: a maior parte das 230 está em anexos (160) e petições (58), que citam estudos. A pergunta passa a ser uma só por (processo, consultoria):
 1. **Sem IA:** se o título já prova a autoria (parecer juntado pela parte), não há pergunta.
 2. **Uma pergunta, os melhores trechos:** os trechos são ordenados por força da evidência:
