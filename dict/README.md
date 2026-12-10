@@ -25,6 +25,20 @@ Para conferir: `uv run case-timeline-builder dictionaries` (se algo estiver erra
 
 Fontes dos dados iniciais: nomes de sócios e advogados vêm de perfis públicos (Chambers, Legal 500, GRI); o domínio `magalhaesdias.com.br` foi confirmado nos documentos do processo 08700.003978/2026-95; o domínio da LCA **não foi confirmado** em documento algum, confira.
 
+## Sugestões e versões
+
+**`sugestoes.csv`** guarda as sugestões de apelido, domínio ou entidade nova que a IA achou nos documentos. Quem escreve nele são os comandos. Você só preenche `decisao` (`aceitar` ou `rejeitar`) e, se quiser, `motivo`. Cada linha traz a prova (`processo`, `documento`, `pagina`, `trecho`) e o impacto medido (`impacto_participacoes`, `impacto_processos`, `exemplos`). Nenhuma linha é apagada: uma sugestão rejeitada não volta.
+
+```bash
+uv run case-timeline-builder dict impact      # preenche o impacto das sugestões pendentes
+uv run case-timeline-builder dict apply       # leva as aceitas ao CSV certo, só na linha da entidade; tudo ou nada
+uv run case-timeline-builder dict status      # o que mudou desde a última versão
+uv run case-timeline-builder dict version --autor <nome> --mensagem "o que mudou e por quê"
+git add dict && git commit                    # o git guarda o histórico durável
+```
+
+Se um arquivo se perder: `dict restore` (da base) ou, se a base se perder, `dict rebuild-history` (do git). Veja [o desenho](../docs/plano_dicionario_dinamico.md).
+
 ## Dicionários de termos (para auditar, não para decidir)
 
 `termos_de_rito.csv` e `termos_de_fases.csv` dizem **onde olhar**: cada linha é um `assunto` (ex.: `rito_ordinario`), os `termos` que o sugerem (separados por `|`, sem diferenciar maiúsculas nem acentos) e, opcionalmente, os `tipos_de_documento` em que procurar (vazio = todos). Uma palavra encontrada **não prova nada**: serve para você conferir o contexto.

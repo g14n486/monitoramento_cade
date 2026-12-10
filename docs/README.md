@@ -45,6 +45,6 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 - [Crítica do projeto, por camada](critica_do_projeto.md): medida na base real, com o andamento de cada ponto
 - [Plano de evolução](plano_evolucao.md): diagnóstico do modelo de dados, o que foi feito e o que foi adiado
 - [Plano da base consolidada](plano_base_consolidada.md): três bases, fichas, proveniência e decisões
-- [Plano do dicionário dinâmico](plano_dicionario_dinamico.md): escritórios e consultorias na base, com histórico, sincronia com o CSV e sugestões da IA (proposta)
+- [Dicionário dinâmico](plano_dicionario_dinamico.md): CSV como fonte, versões na base, sugestões da IA decididas por pessoa, restauração e reconstrução pelo git
 - [Tarefa pendente: OCR](tarefa_ocr.md): páginas sem texto, para executar depois
 - [Guia de redação para o economista](guia_redacao_economista.md): como escrever e revisar a documentação para quem vai julgar a análise econômica
