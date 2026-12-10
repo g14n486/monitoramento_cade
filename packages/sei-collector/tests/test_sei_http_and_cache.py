@@ -15,7 +15,7 @@ from sei_collector.errors import SourceCooldownError, SourceSuspendedError
 from sei_collector.portal.http_models import HttpRequest, HttpResponse
 from cade_case_store.run_repository import RunRepository
 from sei_collector.collection.document_storage import SeiDocumentStore
-from sei_collector.portal.http_client import SeiHttpClient, _is_access_challenge
+from sei_collector.portal.http_client import CHALLENGE_BLOCK_PAGE, SeiHttpClient, _is_access_challenge, classify_access_challenge
 from sei_collector.portal.page_cache import SeiPageCache
 
 from support import fixture_bytes
@@ -53,6 +53,10 @@ class AccessChallengeDetectionTests(unittest.TestCase):
         for body in (b'<form><input id="txtCaptcha"></form>', b"<title>Acesso Negado</title>"):
             with self.subTest(body=body):
                 self.assertTrue(_is_access_challenge(HttpResponse(URL, body, "text/html")))
+
+    def test_cade_network_filter_page_is_a_block(self) -> None:
+        page = HttpResponse(URL, fixture_bytes("block_page.html"), "text/html")
+        self.assertEqual(classify_access_challenge(page), CHALLENGE_BLOCK_PAGE)
 
 
 class SeiHttpAndCacheTests(unittest.TestCase):
@@ -141,6 +145,22 @@ class SeiHttpAndCacheTests(unittest.TestCase):
                     client.fetch(HttpRequest(document_url))
                 self.assertIn("5 requisições", str(raised.exception))
                 self.assertIn("5 requisições", run_repo.get_source_control("sei").suspended_reason)
+
+    def test_block_page_suspension_names_the_transaction_for_the_support_desk(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with closing(open_database(root / "cade.sqlite3")) as conn:
+                initialize_schema(conn)
+                run_repo = RunRepository(conn)
+                client = SeiHttpClient(_test_sei_config(), run_repo, root / "cache")
+                block = HttpResponse(URL, fixture_bytes("block_page.html"), "text/html")
+                with patch.object(client, "_download", return_value=block), self.assertRaises(SourceSuspendedError) as raised:
+                    client.fetch(HttpRequest(URL))
+                for text in (str(raised.exception), run_repo.get_source_control("sei").suspended_reason):
+                    self.assertIn("ID da transação 14293203277604724807", text)
+                    self.assertIn("suporte@cade.gov.br", text)
+                (saved,) = (root / "cache" / "sei" / "challenges").glob("*_bloqueio.html")
+                self.assertEqual(saved.read_bytes(), fixture_bytes("block_page.html"))
 
     def test_suspended_source_is_refused_before_any_rest(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

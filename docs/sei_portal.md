@@ -38,13 +38,14 @@ Observações feitas em 09/12/2026 contra `https://sei.cade.gov.br`, com o inter
 
 - **O limite parece valer por IP e somar várias execuções.** A última execução começou com cookies novos e foi barrada depois de só 29 peças. Trocar de sessão, portanto, não zera o contador do portal.
 - **Os outros erros daquela noite não foram novos desafios.** As execuções seguintes pararam antes de enviar qualquer requisição, porque a suspensão fica gravada em `source_controls`.
-- **Ainda não há amostra da página de desafio.** Desde então ela é gravada em `var/cache/sei/challenges/`. A mensagem de suspensão também passou a dizer quanto a sessão já tinha enviado ("após N requisições e X MiB em Y min desde o último descanso"), para estreitar o limite a cada ocorrência.
+- **O descanso de 30 min não bastou.** Em 10/12/2026, três execuções seguidas (14:51–15:03) fizeram 198 requisições (~138 MiB). A sessão descansou 30 min e voltou a coletar, e o portal bloqueou depois de só mais 60 requisições (13 MiB em 4 min). No total foram ~260 peças em ~50 min. O portal lembra o volume por mais tempo do que esse descanso. Por isso o orçamento caiu para 100 requisições ou 100 MiB, o descanso subiu para 90 min e o intervalo mínimo para 5 s.
+- **A página de bloqueio é do filtro de rede do CADE, não um CAPTCHA.** O título é "Acesso Bloqueado - Cade" e o texto diz que o conteúdo está "em desacordo com as políticas institucionais de controle de acesso à Internet do Cade". Ela traz um **ID da Transação** para o suporte (suporte@cade.gov.br). Não há nada a resolver no cliente. Um trecho dela está em `packages/sei-collector/tests/fixtures/sei/block_page.html`. A mensagem de suspensão repete o ID e o e-mail. Toda página de desafio é gravada em `var/cache/sei/challenges/`, e a mensagem também diz quanto a sessão já tinha enviado ("após N requisições e X MiB em Y min desde o último descanso").
 
 O que a coleta faz por causa disso:
 
 | Medida | Onde | Efeito |
 |---|---|---|
-| Sessão com orçamento | `sources.sei.session_max_requests`, `session_max_mib` e `session_rest_minutes` em `config.toml`; `portal/traffic.py` | Ao gastar o orçamento, o cliente descansa pelo tempo configurado e depois continua sozinho. O estado fica em `var/cache/sei/traffic_session.json`, então execuções seguidas continuam a mesma sessão. Uma pausa do mesmo tamanho entre execuções também conta como descanso. Os valores iniciais (200 requisições, 500 MiB, 30 min) são estimativas abaixo do que já passou e devem ser ajustados com os números do resumo. |
+| Sessão com orçamento | `sources.sei.session_max_requests`, `session_max_mib` e `session_rest_minutes` em `config.toml`; `portal/traffic.py` | Ao gastar o orçamento, o cliente descansa pelo tempo configurado e depois continua sozinho. O estado fica em `var/cache/sei/traffic_session.json`, então execuções seguidas continuam a mesma sessão. Uma pausa do mesmo tamanho entre execuções também conta como descanso. Os valores atuais (100 requisições, 100 MiB, 90 min, 5 s entre requisições) vêm do bloqueio de 10/12/2026 e devem ser ajustados com os números do resumo. |
 | Só as peças que a análise lê | `collection.skip_document_types` em `config.toml`; `collection/document_scope.py` | Tipos como E-mail, Ofício e Comprovante não são baixados. Na base de dez/2026 eram 819 das 1.570 peças. `tests/test_document_scope_against_reading.py` garante que nenhum desses tipos é lido pela linha do tempo. `collect --all-documents` baixa também esses. Um processo cujas únicas peças faltantes estão fora do escopo não entra em `--pending`. |
 | Tráfego no resumo | linha `Tráfego` do resumo e chave `traffic` do JSON | Requisições por tipo (`formulario`, `pesquisa`, `ficha`, `peca`), MiB recebidos e descansos da execução. |
 | Uma coleta por vez | trava `var/data/.cade.lock` | Uma segunda execução simultânea é recusada. Assim o intervalo mínimo vale para tudo o que sai da máquina. |
@@ -60,6 +61,9 @@ Seria contornar uma proteção que o portal pôs de propósito. Pelos dados acim
 1. Abra o portal num navegador, a partir da mesma rede. Se a pesquisa funcionar sem CAPTCHA, rode `sei-collector resume-source`.
 2. Repita o comando: a execução continua do ponto onde parou.
 3. Se o desafio voltar logo, reduza `session_max_requests` e `session_max_mib` em `config.toml`, ou aumente o descanso.
+4. Para mais volume, o caminho é o próprio CADE: escreva a suporte@cade.gov.br com o ID da transação, a data e a hora e a finalidade da coleta, e peça um ritmo aceitável ou uma liberação. Para um acervo grande, também dá para pedir as peças pela LAI (Fala.BR).
+
+Outros métodos de coleta não resolvem o bloqueio. Um navegador ou uma listagem salva à mão saem do mesmo IP e pedem as mesmas peças. O raspador histórico passava porque cada rodada pedia pouco.
 
 ## Frases dos andamentos usadas pelas regras (`movement_analyzer.py`)
 

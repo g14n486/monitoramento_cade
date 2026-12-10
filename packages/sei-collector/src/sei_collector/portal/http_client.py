@@ -91,17 +91,22 @@ class SeiHttpClient:
         challenge = classify_access_challenge(response)
         if not challenge:
             return
-        saved = self._save_challenge_page(response, challenge)
+        page = response.read(_CHALLENGE_PAGE_BYTES)
+        saved = self._save_challenge_page(page, challenge)
         response.close()
         session = self.traffic.describe_session()
-        self._run_repo.suspend_source(self.SOURCE_NAME, self.host, f"Desafio de acesso ({challenge}) após {session}; página recebida em {saved}")
-        raise SourceSuspendedError(f"SEI apresentou desafio de acesso ({challenge}) após {session}. Fonte suspensa. Página: {saved}")
+        transaction = _block_transaction_id(page)
+        support = f"; ID da transação {transaction} (informe a {_SUPPORT_EMAIL})" if transaction else ""
+        self._run_repo.suspend_source(
+            self.SOURCE_NAME, self.host, f"Desafio de acesso ({challenge}) após {session}{support}; página recebida em {saved}",
+        )
+        raise SourceSuspendedError(f"SEI apresentou desafio de acesso ({challenge}) após {session}{support}. Fonte suspensa. Página: {saved}")
 
-    def _save_challenge_page(self, response: HttpResponse, challenge: str) -> Path:
+    def _save_challenge_page(self, page: bytes, challenge: str) -> Path:
         """Keep the page the source sent instead of the case, so a person can see what was asked (never solved by code)."""
         self._challenge_dir.mkdir(parents=True, exist_ok=True)
         path = self._challenge_dir / f"{datetime.now(timezone.utc):%Y%m%dT%H%M%S%f}_{challenge}.html"
-        path.write_bytes(response.read(_CHALLENGE_PAGE_BYTES))
+        path.write_bytes(page)
         return path
 
     def _validate_url(self, url: str) -> None:
@@ -196,6 +201,14 @@ _EXPECTED_CONTENT_MARKERS = (
 
 CHALLENGE_CAPTCHA, CHALLENGE_BLOCK_PAGE = "captcha", "bloqueio"
 _CHALLENGE_PAGE_BYTES = 262144
+# The CADE network filter's "Acesso Bloqueado" page (first seen 10/12/2026) names a transaction for its support desk.
+_TRANSACTION_ID = re.compile(rb"ID da Transa(?:\xc3\xa7|&ccedil;|\xe7)(?:\xc3\xa3|&atilde;|\xe3)o:\s*(?:<[^>]*>\s*)*(\d+)", re.IGNORECASE)
+_SUPPORT_EMAIL = "suporte@cade.gov.br"
+
+
+def _block_transaction_id(page: bytes) -> str | None:
+    match = _TRANSACTION_ID.search(page)
+    return match.group(1).decode() if match else None
 
 
 def classify_access_challenge(response: HttpResponse) -> str | None:

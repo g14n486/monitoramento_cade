@@ -1,6 +1,7 @@
 """What the collector sends to the SEI, and the rest it takes once a session has asked enough.
 
-The portal answered ~960 document downloads in 72 uninterrupted minutes with an access challenge, while 235 downloads
+The portal answered ~960 document downloads in 72 uninterrupted minutes with an access challenge (and, on 10/12/2026, ~260
+in 50 minutes with only a 30-minute rest in between), while 235 downloads
 followed by a two-hour gap passed (docs/sei_portal.md, "Volume e bloqueio"). The session is therefore kept in a file:
 back-to-back runs continue the same session, and only a real rest (a pause or an idle gap of the configured length)
 starts a new one.

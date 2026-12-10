@@ -29,7 +29,7 @@ skip_document_types = [
 base_url = "https://sei.cade.gov.br"
 search_path = "/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php"
 allowed_hosts = ["sei.cade.gov.br"]
-min_interval_seconds = 3
+min_interval_seconds = 5
 connect_timeout_seconds = 10
 read_timeout_seconds = 30
 max_attempts = 3
@@ -37,11 +37,11 @@ retry_budget_seconds = 120
 default_retry_after_seconds = 60
 max_download_mib = 100
 # Sessão: depois de tantas requisições ou MiB sem descanso, a coleta pausa `session_rest_minutes` e continua sozinha.
-# Uma pausa igual ou maior entre execuções também conta como descanso. Estimativas iniciais, abaixo do que já passou sem
-# desafio (235 peças em 12 min); o desafio veio após ~960 peças e 2,3 GB em 72 min seguidos. Ver docs/sei_portal.md.
-session_max_requests = 200
-session_max_mib = 500
-session_rest_minutes = 30
+# Uma pausa igual ou maior entre execuções também conta como descanso. O portal lembra mais do que 30 min: em 10/12/2026,
+# 198 requisições, 30 min de descanso e mais 60 requisições bastaram para o bloqueio. Ver docs/sei_portal.md.
+session_max_requests = 100
+session_max_mib = 100
+session_rest_minutes = 90
 
 [sources.sei.search_params]
 acao_externa = "protocolo_pesquisar"
