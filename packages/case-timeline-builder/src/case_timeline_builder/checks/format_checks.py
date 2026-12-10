@@ -15,7 +15,7 @@ CNAE_DIVISION = "formato.cnae_divisao_inexistente"
 
 
 def check_formats(observations: tuple[Observation, ...], dictionaries: Dictionaries) -> tuple[ContextCheck, ...]:
-    found = [_alert(o, CHECK_DIGIT, f"pela regra do NUP, os dígitos seriam {process_check_digits(o.value)}")
+    found = [_alert(o, CHECK_DIGIT, f"pela regra do NUP, os dígitos seriam {process_check_digits(o.value)} (número mal escrito ou de outra numeração)")
              for o in observations if o.kind == "processo_citado" and not has_valid_check_digits(o.value)]
     if dictionaries.sectors:  # without the sections, no division can be told apart from a missing one
         found += [_alert(o, CNAE_DIVISION, f"a divisão {o.value[:2]} não pertence a nenhuma seção da CNAE")

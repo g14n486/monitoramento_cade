@@ -21,7 +21,7 @@ class TextRunTests(unittest.TestCase):
         self.store = TextStore(self.root / "textos")
 
     def test_each_page_keeps_its_text_runs_with_boxes_measured_from_the_top(self) -> None:
-        runs = read_text_runs(self.pdf, "abc", self.store)
+        runs = read_text_runs(self.pdf, "pdf", "abc", self.store)
         self.assertEqual(len(runs), 2)
         oab = next(run for run in runs[0] if "OAB" in run.text)
         self.assertLess(oab.box[1], 700)
@@ -29,14 +29,14 @@ class TextRunTests(unittest.TestCase):
         self.assertGreaterEqual(oab.box[0], LEFT_MARGIN - 1)
 
     def test_runs_read_once_are_kept_and_not_read_again(self) -> None:
-        first = read_text_runs(self.pdf, "abc", self.store)
+        first = read_text_runs(self.pdf, "pdf", "abc", self.store)
         with mock.patch.object(text_positions, "_runs_of_pdf", side_effect=AssertionError("lido de novo")):
-            self.assertEqual(read_text_runs(self.pdf, "abc", self.store), first)
+            self.assertEqual(read_text_runs(self.pdf, "pdf", "abc", self.store), first)
 
     def test_a_file_that_is_not_a_pdf_has_no_runs(self) -> None:
         page = self.root / "peca.html"
         page.write_text("<p>texto</p>", encoding="utf-8")
-        self.assertEqual(read_text_runs(page, "def", self.store), ())
+        self.assertEqual(read_text_runs(page, "html", "def", self.store), ())
 
 
 class PassageTests(unittest.TestCase):

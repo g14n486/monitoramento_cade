@@ -32,9 +32,9 @@ def positions_extractor() -> str:
     return f"pypdfium2 {version('pypdfium2')} trechos de texto com caixa, v1"
 
 
-def read_text_runs(file_path: Path, sha256: str, store: TextStore) -> tuple[PageRuns, ...]:
-    """The runs of every page of a PDF, from the store when read before; ``()`` for any other file."""
-    if file_path.suffix.lower() != ".pdf" or not file_path.is_file():
+def read_text_runs(file_path: Path, file_format: str, sha256: str, store: TextStore) -> tuple[PageRuns, ...]:
+    """The runs of every page of a PDF, from the store when read before; ``()`` for any other format."""
+    if file_format != "pdf" or not file_path.is_file():
         return ()
     name = f"{sha256}.{short_id(positions_extractor())}.posicoes.json"
     stored = store.stored(name)

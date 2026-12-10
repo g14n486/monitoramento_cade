@@ -66,7 +66,7 @@ O que uma regra extraiu ganha uma nota ao lado, em `case_timeline_checks`, refei
 | Verificação | Em quê | Resultado |
 |---|---|---|
 | `contexto.processo_no_trecho` | evento lido do texto | `apoia` quando o trecho cita o próprio processo; `alerta` quando cita só outro (uma ementa de precedente, a certidão de outro caso) |
-| `formato.digito_verificador` | processo citado | `alerta` quando os dígitos verificadores não seguem a regra do NUP (módulo 11). O número foi mal escrito no documento ou é de outra numeração; o detalhe traz os dígitos esperados. Confere nos 10 processos coletados; na base de 10/12/2026, alerta em 30 citações nos processos de desenvolvimento e 58 nos de teste |
+| `formato.digito_verificador` | processo citado | `alerta` quando os dígitos verificadores não seguem a regra do NUP (módulo 11). O número foi mal escrito no documento ou é de outra numeração; o detalhe traz os dígitos esperados. Confere nos 10 processos coletados. Na base de 10/12/2026, os números citados distintos que passam são: até 2002, 8 de 14; 2003–2009, 40 de 42; 2010–2014, 48 de 59; desde 2015, 212 de 240. Ou seja, a falha não se concentra na numeração antiga |
 | `formato.cnae_divisao_inexistente` | CNAE | `alerta` quando a divisão (2 primeiros dígitos) não pertence a nenhuma seção de `dict/setores_cnae.csv`: esse código não existe. Sem a tabela oficial de subclasses, um código com divisão existente mas subclasse inexistente ainda passa |
 | `contexto.outra_empresa_no_trecho` | CNAE com dono | `alerta` quando o trecho nomeia outra empresa (tabela de CNAEs de um grupo: Oi e Paggo, Seara e Seara Alimentos Norte). Na base real, 18 de 134 |
 

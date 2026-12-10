@@ -60,7 +60,7 @@ def _extract(case_number: str, config: AppConfig) -> dict[str, object]:
         files = connection.execute(_FILES_SQL, (case_number, case_number)).fetchall()
     for path, file_format, sha256 in files:
         statuses[read_document_text(config.paths.data / path, file_format, sha256, store).status] += 1
-        with_positions += bool(read_text_runs(config.paths.data / path, sha256, store))
+        with_positions += bool(read_text_runs(config.paths.data / path, file_format, sha256, store))
     size = sum(f.stat().st_size for f in store.directory.glob("*")) if store.directory.is_dir() else 0
     return {"documentos": len(files), "textos": dict(statuses), "com_posicoes": with_positions, "deposito": str(store.directory),
             "tamanho_mib": round(size / 2**20, 1)}

@@ -59,7 +59,7 @@ EXTRACTORS: tuple[Extractor, ...] = (
     Extractor("cnae_com_pontos", "cnae", re.compile(r"(?<!\d)\d{2}\.\d{2}-\d-\d{2}(?!\d)"), lambda m: normalize_cnae(m[0]),
               "Mesmo CNAE escrito como 47.11-3-02.", synthetic_positives=("CNAE 47.11-3-02",)),
     Extractor("cnae_variante", "cnae",
-              re.compile(r"(?<![\d.])(?:\d{4}-\d-\d{2}|\d{2}\.\d{2}-\d/\d{2}|\d{2}\.?\d{2}-\s+\d[/-]\d{2})(?![\d/-])"), _cnae_variant,
+              re.compile(r"(?<![\d.])(?:\d{4}-\d-\d{2}|\d{2}\.\d{2}-\d/\d{2}|\d{2}\.?\d{2}-[ ]{1,2}\d[/-]\d{2})(?![\d/-])"), _cnae_variant,
               "Grafias que misturam as duas formas exatas (1066-0-00, 61.10-8/01) ou têm espaço depois do hífen (3513- 1/00); "
               "nunca casa uma forma exata, para o mesmo código não ser lido duas vezes.",
               real_samples=("1066-0-00", "61.10-8/01", "3513- 1/00"), negatives=("4711-3/02", "47.11-3-02", "08700.003978/2026-95")),
