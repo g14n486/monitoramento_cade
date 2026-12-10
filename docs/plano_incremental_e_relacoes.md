@@ -209,7 +209,7 @@ Cada fase termina com `tools/check.sh` verde. Quando a fase não deve mudar resu
 
 | Fase | O quê | Por que nesta ordem | Pronto quando |
 |---|---|---|---|
-| 0 | **Comando de validação de padrões:** separação fixa desenvolvimento/teste por processo, gravada em `validacao/`; verificações sem rótulo (dígito verificador, código oficial, um nome por grupo, sinais que concordam) rodadas sobre a base inteira | tudo o que vem depois é medido por ele | os quatro testes desta rodada reproduzidos por comando |
+| 0 ✅ | **Comando de validação de padrões** (feito em 10/12/2026: `case-timeline-builder patterns`; H3 entra na fase 1, quando houver posições): separação fixa desenvolvimento/teste por processo, gravada em `validacao/`; verificações sem rótulo (dígito verificador, código oficial, um nome por grupo, sinais que concordam) rodadas sobre a base inteira | tudo o que vem depois é medido por ele | os quatro testes desta rodada reproduzidos por comando |
 | 1 | **Texto guardado com posições** (`var/data/textos/`, `pypdfium2`, tabela `document_extractions`, comando `extract`); **prova padronizada** (arquivo, página, caixa, posição no texto, método); comando `mostrar` | regras, tabelas e IA passam a apontar para o lugar exato | as 1.415 peças extraídas; o texto não perde nada em relação ao `pdftotext` (comparação página a página) |
 | 2 | **Build incremental** e `dict impact` sem análise dupla | barato e independente | mudar uma peça, uma regra ou o dicionário refaz só o processo afetado |
 | 3 | **Validadores:** dígito verificador do CNPJ e do processo; tabela oficial da CNAE, guardada no repositório com data e fonte; variantes de formato do CNAE | maior ganho de precisão pelo menor custo | as variantes do processo 6 aceitas e o código inexistente marcado |

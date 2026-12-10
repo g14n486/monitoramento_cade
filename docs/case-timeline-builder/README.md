@@ -96,6 +96,7 @@ case_timeline_builder/        (cada pasta só importa as de cima da lista; um te
   analysis/     análise de um processo (o que ler, o que extrair) reunindo tudo acima
   storage/      tabelas, views, migração e gravação
   audit/        menções dos dicionários de termos, para conferência humana
+  pattern_validation/  hipóteses de leitura medidas na divisão desenvolvimento/teste (comando patterns)
   cli.py  pipeline.py  docs_generator.py  logic_fingerprint.py
 ```
 
@@ -144,6 +145,14 @@ Os CSV de `dict/` continuam sendo a única fonte que alguém edita. A base guard
 - **Ligação com o build sem mudar o esquema:** cada versão guarda `dictionaries_fingerprint`, o mesmo valor que o build grava em `case_timeline_builds.dictionaries_hash`. Um build e a versão que ele usou se juntam por esse valor.
 - **O git continua sendo o histórico durável.** A versão guarda o commit e se `dict/` estava diferente dele (`git_dirty`). O comando nunca faz commit: versionar no git é `git add dict && git commit`. Com um remoto, a perda da máquina não leva o histórico.
 - Uma renomeação aparece como remoção e inclusão. O motivo fica na mensagem da versão.
+
+## Validar padrões de leitura: `patterns`
+
+`case-timeline-builder patterns [--divisao validacao/padroes/divisao.csv]` mede as hipóteses de leitura (cabeçalho e rodapé, timbrado, menção repetida por parte, zona de assinatura) separando os processos de **desenvolvimento**, já inspecionados, dos de **teste**, nunca inspecionados. Um processo que o CSV não lista é de teste. O relatório (JSON) traz o hash da divisão e o commit do código.
+
+O comando **só lê** a base: abre o SQLite em modo leitura, não cria tabela e recusa uma base sem build. Lê todas as peças baixadas, não só as que o build usa, então o texto das que ainda não foram extraídas entra no cache (`var/cache/text`).
+
+Os limiares estão no código (`extraction/running_lines.py`, `pattern_validation/hypotheses.py`): mudar um é um commit visível, nunca uma opção de linha de comando. O protocolo e os resultados estão em [validacao_de_padroes.md](../validacao_de_padroes.md).
 
 ## O que cada linha guarda (auditoria)
 
