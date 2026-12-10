@@ -1,10 +1,10 @@
 """What a suggestion would change, measured by the build's own analysis: participations it would create and in how many cases.
 
-Each case is analysed twice, as a build would and writing nothing: with the current dictionary and with every suggestion
-added. Only what the current one does not find counts, at the level of entity, document and page: a longer alias wins
+Each case is analysed with every suggestion added, as a build would and writing nothing, and compared with what the
+current dictionary finds: the participations the last build stored, when that build is still current for the case
+(build_inputs.py), or else a second analysis. Only what the current one does not find counts, at the level of entity, document and page: a longer alias wins
 over a shorter one on the same words ("LCA Consultoria" over "LCA"), and such a mention was already found. Each new
-participation is credited to the suggestion whose term it matched. The texts come through the build's reader and cache;
-the cost is that of two builds without writing.
+participation is credited to the suggestion whose term it matched. The texts come through the build's reader and store.
 """
 
 from collections import defaultdict
@@ -43,14 +43,19 @@ def with_suggestions(dictionaries: Dictionaries, suggestions: Iterable[Suggestio
     return replace(dictionaries, entities=tuple(entities.values()))
 
 
-def suggestion_impacts(cases: Iterable[StoredCase], dictionaries: Dictionaries, read_text: TextReader,
-                       suggestions: list[Suggestion], analyze: Callable = analyze_case) -> dict[str, Impact]:
+Place = tuple[str, str, int]  # entity (normalized), document or movement, page
+
+
+def suggestion_impacts(cases: Iterable[StoredCase], dictionaries: Dictionaries, read_text: TextReader, suggestions: list[Suggestion],
+                       analyze: Callable = analyze_case, already_found: Callable[[StoredCase], set[Place]] | None = None) -> dict[str, Impact]:
+    """``already_found`` gives what the current dictionary finds in a case; by default the case is analyzed with it."""
     trial = with_suggestions(dictionaries, suggestions)
+    found_now = already_found or found_by_analysis(dictionaries, read_text, analyze)
     credited: dict[str, list[tuple[str, str]]] = defaultdict(list)
     for case in cases:
-        already_found = {_place(p) for p in analyze(case, dictionaries, read_text).participations}
+        found = found_now(case)
         for participation in analyze(case, trial, read_text).participations:
-            if _place(participation) in already_found:
+            if _place(participation) in found:
                 continue
             for s in suggestions:
                 if _credits(s, participation.entity_name, participation.matched_text):
@@ -60,7 +65,12 @@ def suggestion_impacts(cases: Iterable[StoredCase], dictionaries: Dictionaries, 
                                     " | ".join(example for _, example in credited[s.suggestion_id][:MAX_EXAMPLES])) for s in suggestions}
 
 
-def _place(participation) -> tuple[str, str, int]:
+def found_by_analysis(dictionaries: Dictionaries, read_text: TextReader, analyze: Callable = analyze_case) -> Callable[[StoredCase], set[Place]]:
+    """What ``dictionaries`` finds in a case, by analyzing it."""
+    return lambda case: {_place(p) for p in analyze(case, dictionaries, read_text).participations}
+
+
+def _place(participation) -> Place:
     return (normalize_for_matching(participation.entity_name or ""), participation.source_ref, participation.page)
 
 

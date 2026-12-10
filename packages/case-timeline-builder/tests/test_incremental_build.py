@@ -11,6 +11,7 @@ from cade_case_store.models import DiscoveredCase
 from run_toolkit.code_version import CodeVersion
 from case_timeline_builder import pipeline
 from case_timeline_builder.build_inputs import valid_until
+from case_timeline_builder.dictionary_suggestions import last_build
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.extraction.text_store import TextStore
 from case_timeline_builder.testing import synthetic_case
@@ -71,6 +72,20 @@ class IncrementalBuildTests(unittest.TestCase):
         before = self.connection.execute("SELECT count(*) FROM case_timeline_entries").fetchone()
         self.build()
         self.assertEqual(self.connection.execute("SELECT count(*) FROM case_timeline_entries").fetchone(), before)
+
+    def test_the_dictionary_impact_reads_what_a_current_build_found_instead_of_analyzing_again(self) -> None:
+        self.build()
+        with mock.patch.object(last_build, "current_code_version", return_value=CLEAN):
+            places, reused = last_build.found_by_last_build(self.connection, NO_DICTIONARIES, otherwise=self.fail)
+            places(CASE)
+        self.assertEqual(reused, [CASE.case_id])
+
+    def test_a_case_built_with_another_dictionary_is_analyzed_for_the_impact(self) -> None:
+        self.build()
+        with mock.patch.object(last_build, "current_code_version", return_value=CLEAN):
+            places, reused = last_build.found_by_last_build(self.connection, Dictionaries(fingerprint="outro"), otherwise=lambda case: {("x", "y", 1)})
+            self.assertEqual(places(CASE), {("x", "y", 1)})
+        self.assertEqual(reused, [])
 
 
 class ValidUntilTests(unittest.TestCase):

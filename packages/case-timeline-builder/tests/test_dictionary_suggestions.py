@@ -128,6 +128,19 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual((impact.participations, impact.cases), (1, 1))
         self.assertEqual(impact.examples, "08700.000002/2026-00 doc 9 p.5: LCA CONSULTORIA")
 
+    def test_what_the_last_build_found_is_used_instead_of_analyzing_again_with_the_current_dictionary(self) -> None:
+        cases = [SimpleNamespace(formatted_number="08700.000001/2026-00"), SimpleNamespace(formatted_number="08700.000002/2026-00")]
+        analyzed = []
+
+        def analyze(case, dictionaries, read_text):
+            analyzed.append(case.formatted_number)
+            return self.analyze(case, dictionaries, read_text)
+        already_found = {"08700.000001/2026-00": {("lca consultores", "protocol:9", 2)}, "08700.000002/2026-00": set()}
+        (impact,) = suggestion_impacts(cases, load_dictionaries_from_text(CONSULTANCIES), read_text=None, suggestions=[suggestion()], analyze=analyze,
+                                       already_found=lambda case: already_found[case.formatted_number]).values()
+        self.assertEqual((impact.participations, impact.cases), (1, 1))
+        self.assertEqual(analyzed, ["08700.000001/2026-00", "08700.000002/2026-00"])
+
 
 def load_dictionaries_from_text(text: str):
     with tempfile.TemporaryDirectory() as directory:

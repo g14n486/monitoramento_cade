@@ -13,7 +13,7 @@ from cade_case_store.case_repository import CaseRepository
 from cade_case_store.database import acquire_database_lock
 from run_toolkit.config import AppConfig
 from case_timeline_builder.dictionary_suggestions.apply import apply_decisions
-from case_timeline_builder.dictionary_suggestions.impact import suggestion_impacts, with_impact
+from case_timeline_builder.dictionary_suggestions.impact import found_by_analysis, suggestion_impacts, with_impact
 from case_timeline_builder.dictionary_suggestions.suggestion import PENDING
 from case_timeline_builder.dictionary_suggestions.suggestion_file import read_suggestions, write_suggestions
 from case_timeline_builder.dictionary_versions.version_store import changes_of_version, ensure_dictionary_tables, has_dictionary_tables, list_versions
@@ -22,6 +22,7 @@ from case_timeline_builder.dictionary_versions.versioning import (DictionaryVers
 from case_timeline_builder.domain.dictionaries import load_dictionaries
 from case_timeline_builder.extraction.case_documents import text_reader
 from case_timeline_builder.extraction.text_store import text_store_of
+from case_timeline_builder.dictionary_suggestions.last_build import found_by_last_build
 
 DEFAULT_IMPACT_CASES = 200
 
@@ -86,6 +87,9 @@ def _measure_pending(connection: sqlite3.Connection, config: AppConfig, max_case
         return {"pendentes": 0, "processos_analisados": 0, "processos_coletados": 0}
     collected = [case for case in CaseRepository(connection).query_cases() if case.is_case_page_collected]
     cases = collected[:max_cases]
-    impacts = suggestion_impacts(cases, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths)), pending)
+    dictionaries, read_text = load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths))
+    already_found, reused = found_by_last_build(connection, dictionaries, found_by_analysis(dictionaries, read_text))
+    impacts = suggestion_impacts(cases, dictionaries, read_text, pending, already_found=already_found)
     write_suggestions(config.paths.dict_dir, [with_impact(s, impacts[s.suggestion_id]) if s.decision == PENDING else s for s in suggestions])
-    return {"pendentes": len(pending), "processos_analisados": len(cases), "processos_coletados": len(collected)}
+    return {"pendentes": len(pending), "processos_analisados": len(cases), "processos_coletados": len(collected),
+            "processos_com_o_ultimo_build_reaproveitado": len(reused)}
