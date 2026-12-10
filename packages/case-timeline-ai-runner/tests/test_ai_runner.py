@@ -6,6 +6,8 @@ from pathlib import Path
 
 from case_timeline_ai_runner.model_call import CallResult, answer_json_schema, call_model, command_for, parse_cli_output
 from case_timeline_ai_runner.run import read_jsonl, run_packs
+from case_timeline_ai_runner.settings import DEFAULT_RUNNER_SETTINGS, load_runner_settings
+from run_toolkit.exceptions import ConfigurationError
 
 
 def pack(pack_id: str, variable: str = "rito") -> dict:
@@ -26,7 +28,7 @@ class RunnerTests(unittest.TestCase):
             packs, answers = write_packs(root, [pack("a"), pack("b"), pack("c")]), root / "answers.jsonl"
             calls: list[str] = []
 
-            def failing_on_b(p, model, workdir):
+            def failing_on_b(p, model, workdir, effort):
                 calls.append(p["pack_id"])
                 if p["pack_id"] == "b":
                     return CallResult(None, {"input_tokens": 5}, 0.0, "error_during_execution: limite de uso atingido")
@@ -35,10 +37,52 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("limite de uso", first["metrics"]["parou_por"])
             self.assertEqual([a["pack_id"] for a in read_jsonl(answers)], ["a"])
             self.assertEqual(first["metrics"]["uso_medido"]["input_tokens"], 15)
-            second = run_packs(packs, answers, model="m", workers=2, caller=lambda p, m, w: CallResult({"answer": None, "reason": "não diz"}))
+            second = run_packs(packs, answers, model="m", workers=2, caller=lambda p, m, w, e: CallResult({"answer": None, "reason": "não diz"}))
             self.assertEqual((second["metrics"]["respondidos"], second["metrics"]["sem_resposta"], second["metrics"]["parou_por"]), (2, 2, "concluido"))
             self.assertEqual(sorted(a["pack_id"] for a in read_jsonl(answers)), ["a", "b", "c"])
             self.assertTrue((root / "answers.jsonl.runner.json").exists())
+
+
+    def test_each_answer_records_the_exact_model_the_effort_and_the_runner_and_the_effort_reaches_the_call(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            efforts: list[str] = []
+
+            def fake_call(p, model, workdir, effort):
+                efforts.append(effort)
+                return CallResult({"answer": None, "reason": "não diz"})
+            run_packs(write_packs(root, [pack("a")]), root / "answers.jsonl", model="claude-haiku-5-5", effort="low", caller=fake_call)
+            (answer,) = read_jsonl(root / "answers.jsonl")
+            record = json.loads((root / "answers.jsonl.runner.json").read_text(encoding="utf-8"))
+        self.assertEqual((answer["model"], answer["effort"], efforts), ("claude-haiku-5-5", "low", ["low"]))
+        self.assertTrue(str(answer["runner"]).startswith("case-timeline-ai-runner "))
+        self.assertIsInstance(answer["code_modified"], bool)  # which code asked the question travels with the answer, like the model
+        self.assertEqual((record["git_commit"], record["code_modified"]), (answer["git_commit"], answer["code_modified"]))
+        self.assertEqual((record["effort"], record["runner"]), ("low", answer["runner"]))
+
+
+class RunnerSettingsTests(unittest.TestCase):
+    def read(self, text: str):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.toml"
+            path.write_text(text, encoding="utf-8")
+            return load_runner_settings(path)
+
+    def test_without_the_section_the_defaults_apply(self) -> None:
+        self.assertEqual(self.read('[paths]\ndata = "x"\n'), DEFAULT_RUNNER_SETTINGS)
+
+    def test_the_section_sets_model_effort_and_workers(self) -> None:
+        settings = self.read('[ai_runner]\nmodel = "claude-sonnet-5-5"\neffort = "low"\nworkers = 2\n')
+        self.assertEqual((settings.model, settings.effort, settings.workers), ("claude-sonnet-5-5", "low", 2))
+
+    def test_a_key_left_out_keeps_its_default(self) -> None:
+        settings = self.read('[ai_runner]\nworkers = 5\n')
+        self.assertEqual((settings.model, settings.effort, settings.workers), (DEFAULT_RUNNER_SETTINGS.model, DEFAULT_RUNNER_SETTINGS.effort, 5))
+
+    def test_an_unknown_effort_or_a_non_positive_worker_count_is_refused(self) -> None:
+        for text in ('[ai_runner]\neffort = "maximo"\n', '[ai_runner]\nworkers = 0\n', '[ai_runner]\nmodel = ""\n', '[ai_runner]\nmodelo = "x"\n'):
+            with self.assertRaises(ConfigurationError, msg=text):
+                self.read(text)
 
 
 class ModelCallTests(unittest.TestCase):

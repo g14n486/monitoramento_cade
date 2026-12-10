@@ -7,7 +7,7 @@ registries. A test (and ``case-timeline-builder docs --check``) fails when the f
 from itertools import groupby
 from pathlib import Path
 
-from case_timeline_builder.events.text_rules import RITE_RULES
+from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.domain.case_profiles import PROFILES
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 from case_timeline_builder.logic_fingerprint import logic_fingerprint
@@ -49,7 +49,7 @@ def _render_triggers() -> str:
     lines = [
         _HEADER, "# Gatilhos\n",
         f"{len(ALL_TRIGGERS)} gatilhos: {observed} **observados** (têm amostra real) e {len(ALL_TRIGGERS) - observed} **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).",
-        f"Impressão digital da lógica (gatilhos e variáveis): `{logic_fingerprint(ALL_TRIGGERS)}`.\n",
+        f"Impressão digital da lógica (gatilhos, regras de texto, leitura por perfil e variáveis): `{logic_fingerprint(ALL_TRIGGERS)}`.\n",
         "O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acentos) e a linha guarda o trecho original que casou. "
         "Um gatilho de título nomeia o **tipo de documento**; os demais gravam valores direto dos metadados. "
         "Quando dois gatilhos casam o mesmo registro e decidem a mesma coisa, vale o que o outro lista em `supersedes`; o teste do registro rejeita sobreposição sem precedência declarada.\n",
@@ -117,11 +117,12 @@ def _render_events() -> str:
             value = f"grupo `{declared.to_group}`" if declared.to_group else _code(declared.to_value or "—")
             samples = ", ".join(_code(x) for x in trigger.real_samples) or "nenhuma (hipótese)"
             lines.append(f"| {_code(trigger.trigger_id)} | {_code(declared.event_type)} | {_code(declared.attribute or '—')} | {value} | {trigger.status} | {samples} |")
-    lines += ["", "## Eventos lidos do texto dos documentos\n", "Só nos tipos de documento listados; o primeiro achado por regra e documento vira o evento.\n",
-              "| Regra | Evento | Atributo | Tipos de documento | Status | Por quê | Amostras |", "|---|---|---|---|---|---|---|"]
-    for rule in RITE_RULES:
+    lines += ["", "## Eventos lidos do texto dos documentos\n", "Só nos casos dos perfis e nos tipos de documento listados; o primeiro achado por regra e documento vira o evento. As regras e as amostras ficam em "
+              "`events/sinais_de_texto.csv` e `events/amostras_de_sinais.csv`; uma amostra real que a regra não casa, ou uma negativa que casa, impede o carregamento.\n",
+              "| Regra | Evento | Atributo | Perfis | Tipos de documento | Status | Por quê | Amostras |", "|---|---|---|---|---|---|---|---|"]
+    for rule in TEXT_EVENT_RULES:
         samples = ", ".join(_code(x) for x in (*rule.real_samples, *rule.synthetic_positives))
-        lines.append(f"| {_code(rule.rule_id)} | {_code(rule.event_type)} | {_code(rule.attribute)} | {', '.join(_code(k) for k in rule.document_kinds)} | {rule.status} | {rule.rationale} | {samples} |")
+        lines.append(f"| {_code(rule.rule_id)} | {_code(rule.event_type)} | {_code(rule.attribute)} | {', '.join(rule.profiles)} | {', '.join(_code(k) for k in rule.document_kinds)} | {rule.status} | {rule.rationale} | {samples} |")
     lines += ["", "## Mudanças derivadas\n",
               "- `classe_convertida` (P-30): duas instaurações datadas com classes diferentes (PP, IA, PA); a mudança aponta o documento da instauração posterior e diz de qual classe veio.",
               "- `rito_convertido` (P-31): dois `rito_adotado` com valores diferentes, ou uma conversão explícita lida do texto. Nenhum caso coletado tem conversão ainda: a regra explícita é hipótese.",

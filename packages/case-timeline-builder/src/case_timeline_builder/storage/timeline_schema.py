@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS case_timeline_builds (
     logic_hash TEXT NOT NULL,
     logic_version TEXT NOT NULL,
     dictionaries_hash TEXT NOT NULL DEFAULT '',
+    git_commit TEXT NOT NULL DEFAULT '',
+    code_modified INTEGER NOT NULL DEFAULT 0 CHECK (code_modified IN (0, 1)),
     cases_built INTEGER NOT NULL DEFAULT 0,
     cases_skipped INTEGER NOT NULL DEFAULT 0
 ) STRICT;
@@ -52,6 +54,7 @@ CREATE TABLE IF NOT EXISTS case_timeline_documents (
     text_status TEXT NOT NULL,
     pages INTEGER NOT NULL,
     author_role TEXT NOT NULL DEFAULT 'desconhecido' CHECK (author_role IN ({AUTHOR_ROLES_SQL})),
+    text_extractor TEXT NOT NULL DEFAULT '',  -- program, version and options that read the text; empty when not read
     PRIMARY KEY (case_id, source_ref)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS idx_case_timeline_documents_sei ON case_timeline_documents(sei_document_id);
@@ -62,8 +65,10 @@ CREATE TABLE IF NOT EXISTS case_timeline_parties (
     origin TEXT NOT NULL,
     role TEXT NOT NULL,
     role_basis TEXT NOT NULL,
+    name_key TEXT NOT NULL DEFAULT '',  -- the same company under its different spellings (parties.party_key); filled by every build
     PRIMARY KEY (case_id, name)
 ) STRICT;
+CREATE INDEX IF NOT EXISTS idx_case_timeline_parties_key ON case_timeline_parties(name_key);
 
 -- Which role a document gives an interested party (caption labels: Representantes, Representadas, Requerentes, Advogados); one row per document.
 CREATE TABLE IF NOT EXISTS case_timeline_party_roles (
@@ -121,11 +126,13 @@ CREATE TABLE IF NOT EXISTS case_timeline_observations (
     context TEXT NOT NULL,
     extractor_id TEXT NOT NULL,
     extractor_status TEXT NOT NULL,
+    observation_key TEXT NOT NULL DEFAULT '',  -- names the observation across builds (kind, document, page, value, owner)
     FOREIGN KEY (case_id, subject_party) REFERENCES case_timeline_parties(case_id, name) ON DELETE CASCADE,
     FOREIGN KEY (case_id, document_ref) REFERENCES case_timeline_documents(case_id, source_ref) ON DELETE CASCADE
 ) STRICT;
 CREATE INDEX IF NOT EXISTS idx_case_timeline_observations_kind ON case_timeline_observations(kind, case_id);
 CREATE INDEX IF NOT EXISTS idx_case_timeline_observations_document ON case_timeline_observations(case_id, document_ref);
+
 
 CREATE TABLE IF NOT EXISTS case_timeline_observation_candidates (
     observation_id INTEGER NOT NULL REFERENCES case_timeline_observations(observation_id) ON DELETE CASCADE,
@@ -154,6 +161,7 @@ CREATE TABLE IF NOT EXISTS case_timeline_events (
     evidence_strength TEXT NOT NULL CHECK (evidence_strength IN ('direto', 'indicio')),
     invalidated_by TEXT NOT NULL DEFAULT '',
     invalidated_at TEXT NOT NULL DEFAULT '',
+    event_key TEXT NOT NULL DEFAULT '',  -- names the event across builds (rule, document, page, value): checks and verdicts point at it
     FOREIGN KEY (case_id, document_ref) REFERENCES case_timeline_documents(case_id, source_ref) ON DELETE CASCADE,
     CHECK (document_ref IS NOT NULL OR movement_ref IS NOT NULL OR source_kind = 'tipo_cadastral')
 ) STRICT;

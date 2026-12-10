@@ -14,15 +14,16 @@ from cade_case_store.database import acquire_database_lock, open_database
 from case_timeline_builder.domain.dictionaries import load_dictionaries
 from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
-from case_timeline_ai_filler.answer_import import evaluate_answers
-from case_timeline_ai_filler.consolidation import consolidate_runs
-from case_timeline_ai_filler.pack_builder import build_packs
-from case_timeline_ai_filler.pack_files import read_jsonl, write_jsonl
-from case_timeline_ai_filler.plan import summarize_plan
-from case_timeline_ai_filler.proposal_storage import list_proposals, promote, save_verdict
-from case_timeline_ai_filler.proposal_tables import ensure_ai_tables
-from case_timeline_ai_filler.report_files import write_report
-from case_timeline_ai_filler.run_record import answer_run_record, export_run_record, read_run_record, write_run_record
+from case_timeline_ai_filler.answers.answer_import import evaluate_answers
+from case_timeline_ai_filler.reports.combined_runs import consolidate_runs
+from case_timeline_ai_filler.packs.pack_builder import build_packs
+from case_timeline_ai_filler.packs.pack_files import read_jsonl, write_jsonl
+from case_timeline_ai_filler.reports.plan import summarize_plan
+from case_timeline_ai_filler.answers.producer import producer_of
+from case_timeline_ai_filler.storage.proposal_storage import list_proposals, promote, save_verdict
+from case_timeline_ai_filler.storage.proposal_tables import ensure_ai_tables
+from case_timeline_ai_filler.reports.report_files import write_report
+from case_timeline_ai_filler.reports.run_record import answer_run_record, export_run_record, read_run_record, write_run_record
 from case_timeline_builder.extraction.case_documents import text_reader
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 
@@ -45,7 +46,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     for sub in (plan, export, proposals):
         sub.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
     for sub in (plan, export):
-        sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas)")
+        sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; conferencia só quando pedida)")
     export.add_argument("--output", type=Path, required=True, help="Arquivo JSONL de saída")
     importer.add_argument("--packs", type=Path, required=True, help="O JSONL gerado por export-packs")
     importer.add_argument("--answers", type=Path, required=True, help="JSONL com pack_id, answer, quote, page (ou answer nulo e reason)")
@@ -57,6 +58,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     confirm.add_argument("case_number")
     confirm.add_argument("--pack-id", required=True)
     confirm.add_argument("--reviewer", required=True, help="Quem conferiu o trecho no documento")
+    confirm.add_argument("--model", dest="answered_by", default="", help="De quem é a resposta confirmada, quando mais de um modelo respondeu ao pacote")
     return parser.parse_args(argv)
 
 
@@ -103,8 +105,8 @@ def _import(connection: sqlite3.Connection, args: argparse.Namespace, number: st
     packs = read_jsonl(args.packs)
     evaluated = evaluate_answers(packs, read_jsonl(args.answers))
     with acquire_database_lock(config.paths.data / ".cade.lock"):
-        for pack, _, verdict in evaluated.answered:
-            save_verdict(connection, pack, verdict, args.model)
+        for pack, response, verdict in evaluated.answered:
+            save_verdict(connection, pack, verdict, producer_of(response, args.model))
     record = answer_run_record(packs, evaluated.answered, started_at=started_at, seconds=time.perf_counter() - clock, model=args.model,
                                packs_file=str(args.packs), answers_file=str(args.answers))
     write_run_record(args.answers, record)
@@ -126,7 +128,7 @@ def _proposals(connection: sqlite3.Connection, args: argparse.Namespace, number:
 
 def _promote(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     with acquire_database_lock(config.paths.data / ".cade.lock"):
-        proposal = promote(connection, number, args.pack_id, args.reviewer)
+        proposal = promote(connection, number, args.pack_id, args.reviewer, args.answered_by)
     _emit({"registrado": {"processo": proposal["case_number"], "variavel": proposal["variable"], "fonte": proposal["source_ref"], "valor": proposal["answer"]}})
     return 0
 

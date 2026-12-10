@@ -8,6 +8,10 @@
 | [dashboard_data_model.md](dashboard_data_model.md) | o que o painel precisa, de onde vem cada dado, o que ainda é lacuna; tabela-resumo e views `v_dash_*` |
 | [plano_evolucao.md](plano_evolucao.md) | diagnóstico do modelo de dados, o que já foi feito, o que foi adiado e os próximos passos |
 | [resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md) | resumo: indícios de jurisprudência (citações, notas de rodapé, dossiês), integração do modelo mais barato e o resultado da execução na base |
+| [case-consolidation/README.md](case-consolidation/README.md) | última etapa: `consolidado.sqlite3` (fichas de documento e de caso, evidência, execução) lido pelo painel e pelos modelos |
+| [critica_do_projeto.md](critica_do_projeto.md) | crítica por camada, medida na base real, e as respostas sobre histórico de rito, tipo de caso, tabelas e imagens, tooltip com prova, relação entre processos e filtros |
+| [estagios_da_base.md](estagios_da_base.md) | os estágios da base (coleta, texto, regras, IA, consolidado), o que deixa cada um velho, o custo medido e onde está o gargalo |
+| [plano_base_consolidada.md](plano_base_consolidada.md) | plano da base consolidada: três bases, fichas, proveniência, passos e decisões |
 | [case-timeline-ai-filler/README.md](case-timeline-ai-filler/README.md) | segunda etapa: pacotes de contexto por documento para as linhas sem regra, conferência das respostas e promoção confirmada por pessoa |
 | [case-timeline-builder/README.md](case-timeline-builder/README.md) | linha do tempo documental: variáveis que mudam no tempo, preenchidas a partir de documentos específicos (gatilhos, premissas, variáveis, decisões D-01…) |
 | [sei_portal.md](sei_portal.md) | como a Pesquisa Pública do SEI se comporta (verificado em dez/2026) e o que ainda não tem amostra |

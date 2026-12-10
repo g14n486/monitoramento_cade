@@ -44,6 +44,23 @@ def name_variants(name: str) -> tuple[str, ...]:
     return (name.strip(), stripped) if stripped and stripped != name.strip() else (name.strip(),)
 
 
+_LEGAL_SUFFIX_TOKENS = (("s", "a"), ("sa",), ("ltda",), ("eireli",), ("me",), ("epp",))
+
+
+def party_key(name: str) -> str:
+    """The same company under its different spellings ("TIM S A", "Tim S.A.", "TIM S/A" -> "tim"), for grouping across cases.
+
+    Only case, accents, punctuation and a final legal suffix (S.A., Ltda, ...) are ignored: two names that differ in any word keep
+    different keys, so no two companies are merged by guess. A SAF keeps its "SAF": it is not the association it came from.
+    """
+    tokens = re.sub(r"[^0-9a-z]+", " ", normalize_for_matching(name)).split()
+    for suffix in _LEGAL_SUFFIX_TOKENS:
+        if len(tokens) > len(suffix) and tuple(tokens[-len(suffix):]) == suffix:
+            tokens = tokens[:-len(suffix)]
+            break
+    return " ".join(tokens)
+
+
 def build_parties(interested_parties: tuple[str, ...], profile: str = "") -> tuple[Party, ...]:
     """One party per interested party of the case, as collected from the SEI."""
     group = GROUP_BY_PROFILE.get(profile, "")

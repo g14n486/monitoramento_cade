@@ -15,7 +15,7 @@ from case_timeline_builder.storage.entry_storage import write_case_entries
 from case_timeline_builder.extraction.parties.interested_parties import party_role_and_basis
 from case_timeline_builder.extraction.parties.party_companies import company_roots
 from case_timeline_builder.extraction.parties.party_roles import latest_role_by_party
-from case_timeline_builder.extraction.parties.parties import ORIGIN_INTERESTED
+from case_timeline_builder.extraction.parties.parties import ORIGIN_INTERESTED, party_key
 
 NOT_READ = "nao_lido"
 MOVEMENT_PREFIX = "movement:"
@@ -51,6 +51,7 @@ def replace_case_results(connection: sqlite3.Connection, build_id: str, case_id:
         _insert_citation_mentions(connection, case_id, analysis)
         _insert_topic_passages(connection, case_id, analysis)
         _insert_events(connection, case_id, analysis)
+        _insert_context_checks(connection, case_id, analysis)
         _replace_summary(connection, case_id, summary)
         _replace_state_intervals(connection, case_id, analysis)
 
@@ -73,9 +74,10 @@ def _replace_summary(connection: sqlite3.Connection, case_id: int, summary: Case
 
 def _insert_documents(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
     connection.executemany(
-        "INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (?,?,?,?,?,?,?,?,?)",
-        [(case_id, d.source_ref, d.sei_document_id, d.kind, d.title, d.date, d.text.status if d.text else NOT_READ, len(d.text.pages) if d.text else 0, author_role(d.unit))
-         for d in analysis.documents])
+        "INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role, text_extractor)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?)",
+        [(case_id, d.source_ref, d.sei_document_id, d.kind, d.title, d.date, d.text.status if d.text else NOT_READ, len(d.text.pages) if d.text else 0, author_role(d.unit),
+          d.text.extractor if d.text else "") for d in analysis.documents])
 
 
 def _insert_parties(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
@@ -83,8 +85,8 @@ def _insert_parties(connection: sqlite3.Connection, case_id: int, analysis: Case
     rows = []
     for party in analysis.parties:
         role, basis, _ = party_role_and_basis(analysis.profile, party.name, proven) if party.origin == ORIGIN_INTERESTED else ("", "", False)
-        rows.append((case_id, party.name, party.origin, role, basis))
-    connection.executemany("INSERT INTO case_timeline_parties (case_id, name, origin, role, role_basis) VALUES (?,?,?,?,?)", rows)
+        rows.append((case_id, party.name, party.origin, role, basis, party_key(party.name)))
+    connection.executemany("INSERT INTO case_timeline_parties (case_id, name, origin, role, role_basis, name_key) VALUES (?,?,?,?,?,?)", rows)
 
 
 def _insert_party_companies(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
@@ -122,9 +124,9 @@ def _insert_observations(connection: sqlite3.Connection, case_id: int, analysis:
     for o in analysis.observations:
         cursor = connection.execute(
             "INSERT INTO case_timeline_observations (case_id, kind, value, document_ref, page, subject_party, subject_basis, candidates_scope, matched_text,"
-            " context, extractor_id, extractor_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            " context, extractor_id, extractor_status, observation_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (case_id, o.kind, o.value, o.source_ref, o.page, o.subject or None, o.subject_basis, o.candidates_scope, o.matched_text, o.context,
-             o.extractor_id, o.extractor_status))
+             o.extractor_id, o.extractor_status, o.item_key))
         connection.executemany("INSERT INTO case_timeline_observation_candidates (observation_id, case_id, party_name) VALUES (?,?,?)",
                                [(cursor.lastrowid, case_id, name) for name in o.candidates])
 
@@ -132,10 +134,17 @@ def _insert_observations(connection: sqlite3.Connection, case_id: int, analysis:
 def _insert_events(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
     connection.executemany(
         "INSERT INTO case_timeline_events (case_id, event_type, occurred_on, date_basis, attribute, from_value, to_value, source_kind, document_ref,"
-        " movement_ref, page, excerpt, trigger_id, trigger_status, evidence_strength, invalidated_by, invalidated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " movement_ref, page, excerpt, trigger_id, trigger_status, evidence_strength, invalidated_by, invalidated_at, event_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         [(case_id, e.event_type, e.occurred_on, e.date_basis, e.attribute, e.from_value, e.to_value, e.source_kind,
           e.source_ref if e.source_ref.startswith("protocol:") else None, e.source_ref if e.source_ref.startswith(MOVEMENT_PREFIX) else None,
-          e.page, e.excerpt, e.trigger_id, e.trigger_status, e.evidence_strength, e.invalidated_by, e.invalidated_at) for e in analysis.events])
+          e.page, e.excerpt, e.trigger_id, e.trigger_status, e.evidence_strength, e.invalidated_by, e.invalidated_at, e.item_key) for e in analysis.events])
+
+
+def _insert_context_checks(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
+    """The checks go with the documents they point at (deleted with them above); two unowned observations sharing a key share their check."""
+    connection.executemany(
+        "INSERT OR IGNORE INTO case_timeline_checks (case_id, item_kind, item_key, document_ref, page, check_id, result, detail) VALUES (?,?,?,?,?,?,?,?)",
+        [(case_id, c.item_kind, c.item_key, c.document_ref, c.page, c.check_id, c.result, c.detail) for c in analysis.context_checks])
 
 
 def _insert_participations(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:

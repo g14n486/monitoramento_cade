@@ -5,6 +5,7 @@ requires-python = ">=3.12, <3.15"
 [manifest]
 members = [
     "cade-case-store",
+    "case-consolidation",
     "case-timeline-ai-filler",
     "case-timeline-ai-runner",
     "case-timeline-builder",
@@ -23,6 +24,21 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "run-toolkit", editable = "packages/run-toolkit" }]
+
+[[package]]
+name = "case-consolidation"
+version = "0.1.0"
+source = { editable = "packages/case-consolidation" }
+dependencies = [
+    { name = "cade-case-store" },
+    { name = "run-toolkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "run-toolkit", editable = "packages/run-toolkit" },
+]
 
 [[package]]
 name = "case-timeline-ai-filler"
@@ -47,6 +63,12 @@ requires-dist = [
 name = "case-timeline-ai-runner"
 version = "0.1.0"
 source = { editable = "packages/case-timeline-ai-runner" }
+dependencies = [
+    { name = "run-toolkit" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "run-toolkit", editable = "packages/run-toolkit" }]
 
 [[package]]
 name = "case-timeline-builder"

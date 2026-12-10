@@ -22,30 +22,40 @@ uv run case-timeline-ai-filler export-packs --variable rito --output var/packs/r
 uv run case-timeline-ai-filler import-answers --packs var/packs/rito.jsonl --answers var/packs/rito.respostas.jsonl --model "nome e versão de quem respondeu"
 uv run case-timeline-ai-filler report --runs var/packs/rito.jsonl.run.json var/packs/rito.respostas.jsonl.run.json --output var/packs/rito   # relatório consolidado
 uv run case-timeline-ai-filler proposals 08700.003978/2026-95 --status valida
-uv run case-timeline-ai-filler promote 08700.003978/2026-95 --pack-id <id> --reviewer revisor.exemplo
+uv run case-timeline-ai-filler promote 08700.003978/2026-95 --pack-id <id> --reviewer revisor.exemplo [--model claude-sonnet-5-5]
 ```
 
-`plan` mostra por variável os pacotes prontos, os caracteres e uma estimativa grosseira de tokens (caracteres ÷ 4), e por que uma linha não tem pacote: `sem_arquivo_baixado`, `texto_nao_lido:<situação>`, `origem_nao_e_documento` ou `ja_lido_por_regra` (uma regra de texto já achou o fato naquele documento).
+`plan` mostra por variável os pacotes prontos, os caracteres e uma estimativa grosseira de tokens (caracteres ÷ 4), e por que uma linha não tem pacote: `sem_arquivo_baixado`, `texto_nao_lido:<situação>`, `origem_nao_e_documento`, `ja_lido_por_regra` (uma regra de texto já achou o fato naquele documento) ou `caso_ja_provado_por_regra` (rito ou complexidade que uma regra já provou em documento anterior; um rito só *pedido* não conta, porque a pergunta é o rito adotado). Custo dessa economia: um documento posterior que contradiga a regra, sem conversão explícita, não é mais perguntado.
 
 ## Registro de execução e relatório
 
 `export-packs` e `import-answers` devolvem (e gravam ao lado do arquivo, como `<arquivo>.run.json`) o **mesmo JSON**, com o envelope `schema` (`case-timeline-ai-filler.run/1`), `command`, `scope` (processos e variáveis), `model`, `started_at`, `seconds`, `files` e `metrics`. Em `metrics` há, na exportação: pacotes, caracteres, tokens estimados de entrada, páginas enviadas × disponíveis por variável, maiores pacotes, texto repetido entre pacotes, linhas sem pacote por motivo e **gargalos** ordenados (bloqueios, conteúdo cortado, desperdício); na importação: respostas por status, rendimento, tokens estimados de entrada e de saída, custo estimado por resposta válida e motivos de rejeição.
 
-`report --runs <*.run.json…> --output <prefixo>` é outra função (`consolidation.py`, pura sobre os registros): soma o fluxo inteiro e grava `<prefixo>.report.json` e `.report.md`. Aponta, por exemplo, variáveis que gastaram tokens sem nenhuma resposta válida. **Todo número é estimado** (caracteres ÷ 4); este pacote não fala com modelo e não conhece o uso medido.
+`report --runs <*.run.json…> --output <prefixo>` é outra função (`reports/combined_runs.py`, pura sobre os registros): soma o fluxo inteiro e grava `<prefixo>.report.json` e `.report.md`. Aponta, por exemplo, variáveis que gastaram tokens sem nenhuma resposta válida. **Todo número é estimado** (caracteres ÷ 4); este pacote não fala com modelo e não conhece o uso medido.
 
-## Conferência em código (`answer_validation.py`)
+## Conferência em código (`answers/answer_validation.py`)
 
 Uma resposta só é `valida` se: os campos são exatamente os do esquema; cada valor está na lista fechada (rito: sumario/ordinario; complexo: sim/nao) ou, em `representadas`, é nome de parte que o caso já tem; o trecho tem ao menos 20 caracteres e aparece **literalmente** (sem diferenciar caixa, acento e quebras de linha) na página indicada do pacote. Em `representadas`, um nome que o caso ainda não tem (ex.: empresa incluída em instauração posterior) não é rejeitado: fica `nome_fora_das_partes`, com resposta e trecho, para conferência humana (só vira valor com `--reviewer`, e nunca aparece como já conferido). Outras: `rejeitada` (com o motivo) e `sem_resposta` (o documento não afirma, ou só cita). O estado do caso mostrado no pacote deixa de fora os fatos que o próprio documento perguntado estabeleceu.
 
 ## Tabelas (próprio prefixo e versão)
 
-`case_ai_meta` (versão 1, independente da versão do builder) e `case_ai_proposals`, chaveada por processo, variável, documento e pacote, **sem** chave para as linhas do builder (elas são reescritas a cada `build`). Guarda o sha256 do documento e o `logic_hash` do builder da época: `proposals` marca `stale` quando o arquivo mudou, e uma proposta desatualizada não é promovida. O `pack_id` muda com o documento, a pergunta, a versão do prompt e a lógica do builder.
+`case_ai_meta` (versão 5, independente da versão do builder) e `case_ai_proposals`, chaveada por processo, variável, documento e pacote, **sem** chave para as linhas do builder (elas são reescritas a cada `build`). Guarda o sha256 do documento e o `logic_hash` do builder da época: `proposals` marca `stale` quando o arquivo mudou, e uma proposta desatualizada não é promovida. O `pack_id` muda com o documento, a pergunta, a versão do prompt e a lógica do builder. A regra de "desatualizada" mora numa só view, `v_case_ai_proposals` (coluna `stale`), lida por `proposals` e pelo consolidado (versão 5).
+
+## Conferência pelo contexto (`conferencia`, `packs/check_packs.py`)
+
+A etapa seguinte às regras: um pacote por item de `v_case_timeline_checkable_items` (evento lido do texto ou CNAE com dono), com a página que a regra leu e as vizinhas, o que a regra concluiu e o trecho. A resposta é `veredito` (`confirma`, `contesta`, `incerto`) com trecho literal, conferido como qualquer resposta. O pacote **não** leva a conferência automática, para que a leitura seja independente dela.
+
+```bash
+uv run case-timeline-ai-filler export-packs --variable conferencia --output var/ai/conferencia.packs.jsonl   # só quando pedida pelo nome
+```
+
+A proposta fica guardada pela chave do item (`source_ref`) e fica desatualizada quando o item deixa de ser extraído ou o documento muda; a lógica do construtor não entra no `pack_id`, então mexer numa regra que não toca o item não obriga a perguntar de novo. `promote` só marca a proposta (não há variável da linha do tempo a gravar). Na base real são 149 pacotes (15 eventos, 134 CNAEs), cerca de 1,6 milhão de caracteres; rodar o modelo é decisão do dono do projeto.
 
 ## Esquemas
 
-`answer_schemas.py` (rito, complexidade, representadas, jurisprudencia). Para somar uma variável: um `AnswerSchema` com campos, lista fechada, assuntos de termos e eventos que a dispensam.
+`answers/answer_schemas.py` (rito, complexidade, representadas, jurisprudencia, conferencia). Para somar uma variável: um `AnswerSchema` com campos, lista fechada, assuntos de termos e eventos que a dispensam.
 
-## Dossiês de citação (`jurisprudencia`, `citation_packs.py`)
+## Dossiês de citação (`jurisprudencia`, `packs/citation_packs.py`)
 
 Não vêm de uma linha a preencher: um dossiê por par (processo citante, processo citado), lido da view `v_case_timeline_precedent_signals` e da tabela `case_timeline_citation_mentions` do builder. O programa faz o trabalho pesado e o modelo só lê e classifica:
 
@@ -57,7 +67,7 @@ Não vêm de uma linha a preencher: um dossiê por par (processo citante, proces
 
 Molde da resposta (listas fechadas): `funcao` ∈ precedente_de_merito, precedente_procedimental, processo_conexo, referencia_factual, indeterminado; `materia` ∈ mercado_relevante, efeitos_concorrenciais, remedios_e_acordos, procedimento_e_rito, terceiros_interessados, conduta_investigada, outra; `uso` ∈ segue, distingue, apenas_menciona. `answer: null` com motivo continua valendo.
 
-Onde fica o resultado: `case_ai_proposals` (variável `jurisprudencia`, fonte `citation:<processo citado>`) e a view `v_case_ai_citation_assessments`, que põe a leitura do modelo ao lado dos sinais. Um dossiê fica `stale` quando a lógica do builder muda depois dele (não há um arquivo único para conferir). `promote` de um dossiê só marca a proposta como `promovida` (confirmada por pessoa); não há variável da linha do tempo a gravar.
+Onde fica o resultado: `case_ai_proposals` (variável `jurisprudencia`, fonte `citation:<processo citado>`) e a view `v_case_ai_citation_assessments`, que põe a leitura do modelo ao lado dos sinais. Quando mais de um modelo lê o mesmo dossiê, a view tem uma linha por modelo (colunas `model` e `model_id`): para contar citações, filtre um modelo ou só as `promovida`. Um dossiê fica `stale` quando a lógica do builder muda depois dele (não há um arquivo único para conferir). `promote` de um dossiê só marca a proposta como `promovida` (confirmada por pessoa); não há variável da linha do tempo a gravar.
 
 ## Quem responde: `case-timeline-ai-runner`
 
@@ -67,6 +77,14 @@ Pacote à parte, para que este continue sem modelo nem rede. Lê o JSONL de `exp
 uv run case-timeline-ai-runner pending --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl     # sem custo
 uv run case-timeline-ai-runner run --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl [--variable jurisprudencia] [--limit N] [--workers 3]
 ```
+
+## Quem produziu cada resposta
+
+`case_ai_proposals` (versão 4) guarda **em colunas próprias** o modelo exato (`model_id`), o esforço (`effort`), a versão do runner (`runner_version`) e o código que fez a pergunta (`git_commit`, `code_modified`, de `run_toolkit.code_version`), além da versão do prompt e do `logic_hash` do builder. A versão do prompt e a do pacote são constantes manuais; o commit é o que muda sozinho com o código. O runner carimba `model`, `effort`, `runner`, `git_commit` e `code_modified` em cada resposta; `import-answers` os lê (`producer.py`). Uma resposta sem carimbo (uma pessoa, ou uma sessão de modelo antiga) fica só com o rótulo em `model` e `model_id` vazio, e nunca é tratada como modelo conhecido. A exceção são as respostas do runner de antes do carimbo (até 10/12/2026): elas já traziam o modelo informado pelo CLI e o uso medido (`usage`), então ficam com o `model_id` exato, `runner_version` = "case-timeline-ai-runner (anterior ao registro da versão)" e esforço e commit vazios, porque não foram registrados. As 5 propostas anteriores à versão 2 mantêm o rótulo livre original.
+
+**Vários produtores, lado a lado (versão 4).** A chave da proposta inclui quem a produziu (`model`, `effort`, `runner_version`, `git_commit`, `code_modified`). O mesmo produtor respondendo de novo substitui a própria resposta; outro modelo fica ao lado, para comparar. `promote` pede `--model` quando o pacote tem respostas de mais de um modelo, e recusa confirmar uma segunda resposta quando outra do mesmo pacote já foi confirmada: só uma vira valor do processo. A migração da versão 3 copia a tabela numa transação só; se falhar, as respostas ficam como estavam.
+
+O modelo, o esforço e a simultaneidade do runner vêm da seção `[ai_runner]` do `config.toml` (opções `--model`, `--effort`, `--workers` as sobrepõem). Isso é escolha de implantação; prompt, esquemas e regras são código e ficam no git. O `pack_id` não depende do modelo: trocar de modelo não invalida os pacotes.
 
 ## Limites conhecidos
 

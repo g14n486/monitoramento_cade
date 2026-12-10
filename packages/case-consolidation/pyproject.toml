@@ -1,0 +1,17 @@
+[project]
+name = "case-consolidation"
+version = "0.1.0"
+description = "Consolidated base for the dashboard and for models: one ficha per document and per case, with how each value was obtained; read from the builder's and the AI filler's tables by SQL only"
+requires-python = ">=3.12,<3.15"
+dependencies = ["cade-case-store", "run-toolkit"]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+cade-case-store = { workspace = true }
+run-toolkit = { workspace = true }
+
+[project.scripts]
+case-consolidation = "case_consolidation.cli:main"

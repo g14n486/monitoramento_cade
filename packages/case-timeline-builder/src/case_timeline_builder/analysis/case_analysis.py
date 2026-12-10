@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from case_timeline_builder.checks.context_checks import ContextCheck, check_context
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from cade_case_store.models import StoredCase
 from case_timeline_builder.extraction.case_documents import CaseDocument, TextReader, read_documents
@@ -39,6 +40,7 @@ class CaseAnalysis:
     citations: tuple[CaseCitation, ...] = ()
     topic_passages: tuple[TopicPassage, ...] = ()
     citation_mentions: tuple[CitationMention, ...] = ()
+    context_checks: tuple[ContextCheck, ...] = ()
 
 
 def analyze_case(case: StoredCase, dictionaries: Dictionaries, read_text: TextReader) -> CaseAnalysis:
@@ -55,12 +57,13 @@ def analyze_case(case: StoredCase, dictionaries: Dictionaries, read_text: TextRe
     party_entries = build_party_entries(case, built.profile, parties, observations, party_roles)
     entries = (*built.entries, *party_entries, *build_relation_entries(participations))
     ordered = tuple(sorted(entries, key=lambda e: (e.variable, e.effective_date, e.source_ref)))
-    events = build_chronology(case, documents, cancellations_by_document(built.entries, case))
+    events = build_chronology(case, documents, built.profile, cancellations_by_document(built.entries, case))
     return CaseAnalysis(built.profile, ordered, observations, participations, events, documents, _referenced_parties(all_parties, case, observations, participations),
                         party_roles, built.unrecognized_records,
                         case_citations(case.formatted_number, (r.normalized_number for r in case.related_cases), observations),
                         find_topic_passages(documents, dictionaries.analysis_topics),
-                        find_citation_mentions(case.formatted_number, _citing_documents(documents, built.profile)))
+                        find_citation_mentions(case.formatted_number, _citing_documents(documents, built.profile)),
+                        check_context(case.formatted_number, events, observations))
 
 
 def _citing_documents(documents: tuple[CaseDocument, ...], profile: str) -> tuple[CaseDocument, ...]:

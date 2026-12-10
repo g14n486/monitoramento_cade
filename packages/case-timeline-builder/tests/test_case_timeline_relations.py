@@ -5,7 +5,7 @@ from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY,
 from case_timeline_builder.storage.extraction_storage import list_participations, replace_case_results, write_entities
 from case_timeline_builder.extraction.third_parties.mention_roles import AUTHOR, CITED, MENTIONED, role_of_mention
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
-from case_timeline_extraction_helpers import FFU, SPORTS, analyze
+from case_timeline_extraction_helpers import FFU, SPORTS, TEST_EXTRACTOR, analyze
 
 MAGALHAES = Entity("Magalhães e Dias Advocacia", KIND_LAW_FIRM, ("Magalhães Dias",), ("magalhaesdias.com.br",), ("Gabriel Nogueira Dias",))
 PONTUAL = Entity("Eduardo Pontual Ribeiro", KIND_ECONOMIC_CONSULTANCY, ("Eduardo Pontual",), (), ("Eduardo Pontual Ribeiro",))
@@ -43,6 +43,33 @@ class RepresentationTests(unittest.TestCase):
         self.assertEqual({(p.person_name, p.person_oab, p.party_name, p.entity_name) for p in rows},
                          {("Gabriel Nogueira Dias", "SP-221632", FFU, MAGALHAES.name), ("Ana Souza Lima", "SP-123456", FFU, MAGALHAES.name)})
         self.assertTrue(all(p.sei_document_id == "1000" and p.party_basis == "outorgante" and p.applies_to_case for p in rows))
+
+    def test_the_opening_formula_of_a_power_of_attorney_is_not_the_grantor(self) -> None:
+        # Real openings (AC 08700.000726/2021-08), including the OCR misreading "Feio" for "Pelo".
+        lawyer = " nomeia seu procurador Gabriel Nogueira Dias, OAB/SP 221.632."
+        for opening in ("PROCURAÇÃO Pelo presente instrumento particular de mandato, Claro S.A., sociedade",
+                        "PROCURAÇÃO Feio presente instrumento particular, Claro S.A. ('Claro'), sociedade",
+                        "POWER OF ATTORNEY PROCURAÇÃO By means of the present Power of Attorney, Claro S.A., a company",
+                        "PROCURAÇÃO CLARO Pelo presente instrumento particular de mandato, Claro S.A., sociedade",
+                        "PROCURAÇÃO Por este instrumento particular, Claro S.A., sociedade",
+                        # Two-column bilingual instrument (PA 08700.009531/2022-04): the columns interleave.
+                        "POWER OF ATTORNEY PROCURAÇÃO By means of the present Power of Attorney, CLARO Pelo presente instrumento "
+                        "particular de mandato, Claro S.A., a company incorporated"):
+            with self.subTest(opening=opening):
+                rows, _ = self.rows("Procuração", opening + lawyer)
+                self.assertEqual({p.party_name for p in rows}, {"Claro S.A"})
+
+    def test_attachment_names_in_a_cover_email_are_not_a_grantor(self) -> None:
+        email = ("Assunto: Juntada de Procuração Boa tarde, segue a Procuração. Anexos: Procuração iFood.PDF; Substabelecimento - iFood.pdf Prezados, "
+                 "requeremos a juntada. Gabriel Nogueira Dias, OAB/SP 221.632.")
+        rows, _ = self.rows("Procuração", email)
+        self.assertEqual(rows, [])
+
+    def test_a_later_heading_names_the_grantor_when_the_first_one_is_a_file_label(self) -> None:
+        text = ("Anexo I Procuração 23 GED LS - 225276 PROCURAÇÃO SERCOMTEL TELECOMUNICAÇÕES S.A. (\"Sercomtel\"), sociedade anônima, "
+                "nomeia Gabriel Nogueira Dias, OAB/SP 221.632.")
+        rows, _ = self.rows("Procuração", text)
+        self.assertEqual({p.party_name for p in rows}, {"SERCOMTEL TELECOMUNICAÇÕES S.A"})
 
     def test_a_substitution_for_another_process_is_kept_but_marked_as_not_applying(self) -> None:
         rows, analysis = self.rows("Substabelecimento", SUBSTITUTION)
@@ -96,6 +123,10 @@ class RelationalStorageTests(unittest.TestCase):
         write_entities(connection, DICTIONARIES)
         replace_case_results(connection, "b", 1, analysis)
         return connection
+
+    def test_each_stored_document_says_which_extractor_read_its_text(self) -> None:
+        self.assertEqual([tuple(r) for r in self.stored().execute("SELECT sei_document_id, text_extractor FROM case_timeline_documents")],
+                         [("1000", TEST_EXTRACTOR)])
 
     def test_every_foreign_key_resolves_after_a_build(self) -> None:
         self.assertEqual(self.stored().execute("PRAGMA foreign_key_check").fetchall(), [])

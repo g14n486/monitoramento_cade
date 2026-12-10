@@ -5,8 +5,8 @@ import json
 import sys
 from pathlib import Path
 
-from case_timeline_ai_runner.model_call import DEFAULT_MODEL
 from case_timeline_ai_runner.run import pending_packs, read_jsonl, run_packs
+from case_timeline_ai_runner.settings import DEFAULT_RUNNER_SETTINGS, EFFORTS, load_runner_settings
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
@@ -20,8 +20,10 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
         command.add_argument("--variable", action="append", default=[], help="Só esta variável (repetível)")
         command.add_argument("--limit", type=int, default=0, help="No máximo N pacotes nesta execução")
     run = commands.choices["run"]
-    run.add_argument("--model", default=DEFAULT_MODEL, help=f"Modelo (padrão: {DEFAULT_MODEL}, o mais barato)")
-    run.add_argument("--workers", type=int, default=3, help="Chamadas simultâneas")
+    run.add_argument("--config", type=Path, default=Path("config.toml"), help="Lê a seção [ai_runner] (modelo, esforço, chamadas simultâneas)")
+    run.add_argument("--model", default=None, help="Modelo; sem esta opção vale [ai_runner].model do config.toml")
+    run.add_argument("--effort", choices=EFFORTS, default=None, help="Esforço; sem esta opção vale [ai_runner].effort")
+    run.add_argument("--workers", type=int, default=None, help="Chamadas simultâneas; sem esta opção vale [ai_runner].workers")
     return parser.parse_args(argv)
 
 
@@ -34,7 +36,9 @@ def main(argv: list[str] | None = None) -> int:
             by_variable[str(pack["variable"])] = by_variable.get(str(pack["variable"]), 0) + 1
         print(json.dumps({"pendentes": len(todo), "por_variavel": by_variable}, ensure_ascii=False, indent=2))
         return 0
-    record = run_packs(args.packs, args.answers, model=args.model, workers=args.workers, limit=args.limit, variables=set(args.variable))
+    settings = load_runner_settings(args.config) if args.config.exists() else DEFAULT_RUNNER_SETTINGS
+    record = run_packs(args.packs, args.answers, model=args.model or settings.model, effort=args.effort or settings.effort,
+                       workers=args.workers or settings.workers, limit=args.limit, variables=set(args.variable))
     print(json.dumps(record, ensure_ascii=False, indent=2))
     return 0 if record["metrics"]["parou_por"] == "concluido" else 2  # type: ignore[index]
 

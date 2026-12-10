@@ -3,11 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from case_timeline_ai_filler.answer_validation import NO_ANSWER, VALID, Verdict
-from case_timeline_ai_filler.consolidation import consolidate_runs
-from case_timeline_ai_filler.pack_builder import PackBatch, Skipped
-from case_timeline_ai_filler.run_record import RUN_SCHEMA, answer_run_record, export_run_record, read_run_record, write_run_record
-from case_timeline_ai_filler.usage_report import build_export_report
+from case_timeline_ai_filler.answers.answer_validation import NO_ANSWER, VALID, Verdict
+from case_timeline_ai_filler.reports.combined_runs import consolidate_runs
+from case_timeline_ai_filler.packs.pack_builder import PackBatch, Skipped
+from case_timeline_ai_filler.reports.run_record import RUN_SCHEMA, answer_run_record, export_run_record, read_run_record, write_run_record
+from case_timeline_ai_filler.reports.usage_report import build_export_report
 from test_usage_report import make_pack
 
 STARTED = "2026-12-10T10:00:00+00:00"

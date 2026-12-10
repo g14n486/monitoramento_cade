@@ -7,7 +7,7 @@ PACKAGES_ROOT = Path(__file__).resolve().parent.parent / "packages"
 
 class TestPackageBoundaries(unittest.TestCase):
     def test_packages_respect_unidirectional_dependencies(self) -> None:
-        stages = {"sei_collector", "dou_collector", "cade_collector", "case_timeline_builder", "case_timeline_ai_filler", "case_timeline_ai_runner"}
+        stages = {"sei_collector", "case_timeline_builder", "case_timeline_ai_filler", "case_timeline_ai_runner", "case_consolidation"}
         network = {"requests", "httpx", "urllib", "http", "socket"}
         forbidden_by_package = {
             # The three libraries sit below every stage; run-toolkit and text-tools depend on no other project package.
@@ -16,11 +16,14 @@ class TestPackageBoundaries(unittest.TestCase):
             "cade-case-store": stages | {"text_tools"},
             "sei-collector": stages - {"sei_collector"},
             # The timeline builder only reads the database: no collector, no network.
-            "case-timeline-builder": {"sei_collector", "dou_collector", "cade_collector", "case_timeline_ai_filler"} | network,
+            "case-timeline-builder": {"sei_collector", "case_timeline_ai_filler"} | network,
             # The step that prepares questions for a model never talks to one: exchange is by files; no collector, no network.
-            "case-timeline-ai-filler": {"sei_collector", "dou_collector", "cade_collector"} | network | {"anthropic", "openai"},
-            # The runner only exchanges files with the filler and calls the model through the Claude Code CLI: no database, no project package.
-            "case-timeline-ai-runner": (stages - {"case_timeline_ai_runner"}) | {"cade_case_store", "run_toolkit", "text_tools", "sqlite3"} | network,
+            "case-timeline-ai-filler": {"sei_collector"} | network | {"anthropic", "openai"},
+            # The runner only exchanges files with the filler and calls the model through the Claude Code CLI: no database, no stage.
+            # It may read config.toml through run-toolkit (paths, log, [ai_runner]), which touches no database either.
+            "case-timeline-ai-runner": (stages - {"case_timeline_ai_runner"}) | {"cade_case_store", "text_tools", "sqlite3"} | network,
+            # The consolidation reads the builder's and the filler's tables by SQL, never their code: the tables are the contract between stages.
+            "case-consolidation": (stages - {"case_consolidation"}) | {"text_tools"} | network,
         }
         for package_dir, forbidden_tops in forbidden_by_package.items():
             src_dir = PACKAGES_ROOT / package_dir / "src"
@@ -48,6 +51,18 @@ class TestPackageBoundaries(unittest.TestCase):
                     if folder in tiers and folder != relative[0]:
                         self.assertLess(tiers.index(folder), own, f"{py_file.relative_to(root)} imports upward: {node.module}")
 
+    def test_ai_filler_folders_only_import_the_ones_below_them(self) -> None:
+        tiers = ["answers", "packs", "storage", "reports"]
+        root = PACKAGES_ROOT / "case-timeline-ai-filler" / "src" / "case_timeline_ai_filler"
+        for py_file in root.rglob("*.py"):
+            relative = py_file.relative_to(root).parts
+            own = tiers.index(relative[0]) if len(relative) > 1 and relative[0] in tiers else len(tiers) + 1  # cli.py sits above every folder
+            for node in ast.walk(ast.parse(py_file.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("case_timeline_ai_filler."):
+                    folder = node.module.split(".")[1]
+                    if folder in tiers and folder != relative[0]:
+                        self.assertLess(tiers.index(folder), own, f"{py_file.relative_to(root)} imports upward: {node.module}")
+
     def test_sei_collector_portal_never_imports_the_collection_that_uses_it(self) -> None:
         portal = PACKAGES_ROOT / "sei-collector" / "src" / "sei_collector" / "portal"
         for py_file in portal.rglob("*.py"):
@@ -58,7 +73,7 @@ class TestPackageBoundaries(unittest.TestCase):
     def test_no_legacy_generic_or_old_packages_exist(self) -> None:
         existing = {p.name for p in PACKAGES_ROOT.iterdir() if p.is_dir()}
         self.assertEqual(existing, {"run-toolkit", "text-tools", "cade-case-store", "sei-collector", "case-timeline-builder", "case-timeline-ai-filler",
-                                    "case-timeline-ai-runner"})
+                                    "case-timeline-ai-runner", "case-consolidation"})
 
     def test_modules_stay_concise_and_modular(self) -> None:
         for py_file in PACKAGES_ROOT.glob("*/src/**/*.py"):

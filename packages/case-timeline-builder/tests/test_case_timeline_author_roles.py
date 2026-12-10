@@ -38,13 +38,13 @@ class AuthorRoleTests(unittest.TestCase):
     def test_the_documents_table_accepts_only_the_vocabulary(self) -> None:
         with tempfile.TemporaryDirectory() as directory, closing(_fresh_database(directory)) as connection:
             for index, role in enumerate(AUTHOR_ROLES):
-                connection.execute("INSERT INTO case_timeline_documents VALUES (1, ?, 'd', 'k', 't', '2026-01-01', 'ok', 1, ?)", (f"p{index}", role))
+                connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (1, ?, 'd', 'k', 't', '2026-01-01', 'ok', 1, ?)", (f"p{index}", role))
             with self.assertRaises(sqlite3.IntegrityError):
-                connection.execute("INSERT INTO case_timeline_documents VALUES (1, 'bad', 'd', 'k', 't', '2026-01-01', 'ok', 1, 'parte')")
+                connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (1, 'bad', 'd', 'k', 't', '2026-01-01', 'ok', 1, 'parte')")
 
     def test_a_version_9_base_gains_the_column_and_keeps_its_documents(self) -> None:
         with tempfile.TemporaryDirectory() as directory, closing(_fresh_database(directory)) as connection:
-            connection.execute("INSERT INTO case_timeline_documents VALUES (1, 'p1', 'd', 'k', 't', '2026-01-01', 'ok', 1, 'tribunal')")
+            connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (1, 'p1', 'd', 'k', 't', '2026-01-01', 'ok', 1, 'tribunal')")
             connection.execute("ALTER TABLE case_timeline_documents DROP COLUMN author_role")
             connection.execute("UPDATE case_timeline_meta SET value = '9' WHERE key = 'schema_version'")
             ensure_timeline_tables(connection)

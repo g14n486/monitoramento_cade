@@ -1,0 +1,20 @@
+regra;tipo;texto
+rito_pedido.frase;real;as Partes, respeitosamente, requerem a aprovação sem restrições da Operação Proposta sob o rito sumário, nos termos do artigo 8º
+rito_pedido.frase;real;as Requerentes respeitosamente entendem que a Operação é elegível ao rito ordinário, por não preencher os requisitos
+rito_pedido.frase;negativa;O rito sumário aplica-se às operações descritas no art. 8º da Resolução.
+rito_pedido.recibo;real;"Hipotese Procedimento Sumário: 
+  Baixa participação de mercado com sobreposição horizontal"
+rito_pedido.recibo;negativa;Natureza da Operacao: Aquisição de controle
+rito_adotado.ementa;real;EMENTA: Ato de Concentração. Rito Ordinário. Lei nº 12.529/2011. Oi S.A., Claro S.A.
+rito_adotado.ementa;real;Ementa: Ato de Concentração. Lei nº 12.529/2011. Procedimento Sumário. Requerentes: Seara Alimentos
+rito_adotado.ementa;negativa;Ato de Concentração. Lei nº 12.529/2011. Requerentes: Exemplo S.A.
+rito_adotado.frase;real;esta SG entende que a presente Operação pode ser aprovada sob o rito sumário
+rito_adotado.frase;negativa;O rito sumário aplica-se às operações descritas no art. 8º.
+complexidade.declaracao;real;declarar o Ato de Concentração nº 08700.000726/2021-08 complexo, e determinar a realização das diligências
+complexidade.declaracao;negativa;que declarou o caso complexo e determinou a realização de diligências adicionais
+rito_conversao.explicita;sintetica;determino a conversão do rito sumário para o ordinário
+rito_conversao.explicita;sintetica;converter o presente Ato de Concentração do rito sumário em rito ordinário
+rito_conversao.explicita;negativa;O rito sumário foi mantido.
+transito_em_julgado.certidao;real;nesta data transcorreu em branco o prazo cabível para interposição de recurso ou avocação, transitando em julgado o Ato de Concentração nº
+transito_em_julgado.certidao;negativa;Certifico, em atenção ao Pedido de Renúncia, que o cadastro do advogado foi desativado.
+transito_em_julgado.certidao;negativa;como no AC, já transitado em julgado

@@ -15,6 +15,7 @@ from case_timeline_builder.storage.entry_storage import finish_build, start_buil
 from case_timeline_builder.storage.reference_storage import write_reference_tables
 from case_timeline_builder.storage.extraction_storage import replace_case_results, write_entities
 from case_timeline_builder.logic_fingerprint import logic_fingerprint
+from run_toolkit.code_version import current_code_version
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from case_timeline_builder.triggers import ALL_TRIGGERS
 from case_timeline_builder.domain.version import LOGIC_VERSION
@@ -55,7 +56,7 @@ def build_case_timelines(connection: sqlite3.Connection, dictionaries: Dictionar
     build_id = uuid4().hex
     write_entities(connection, dictionaries)
     write_reference_tables(connection, dictionaries)
-    start_build(connection, build_id, logic_hash, LOGIC_VERSION, dictionaries.fingerprint)
+    start_build(connection, build_id, logic_hash, LOGIC_VERSION, dictionaries.fingerprint, current_code_version())
     cases = CaseRepository(connection).query_cases(**({"normalized_number": normalized_number} if normalized_number else {}))
     collected = [case for case in cases if case.is_case_page_collected]
 

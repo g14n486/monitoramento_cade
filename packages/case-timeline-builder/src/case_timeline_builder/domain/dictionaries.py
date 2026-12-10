@@ -7,17 +7,16 @@ so a non-technical person can fill them in a spreadsheet. One file per kind of t
 it holds. A missing folder or file means an empty dictionary. Mistakes are reported with file and line, in
 plain Portuguese, and stop the run: a silently ignored line would hide a participation.
 
-Columns are separated by ``;`` (what Excel in Portuguese saves) or ``,``; several values in one cell are
-separated by ``|``. The third party is identified by its name; the file it is in says what kind it is.
+The CSV format and its error messages are those of ``editable_tables``. The third party is identified by its
+name; the file it is in says what kind it is.
 """
 
-import csv
 import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from run_toolkit.exceptions import CadeError
+from case_timeline_builder.domain.editable_tables import EditableTableError, cell_values, read_rows, require
 from text_tools.text_matching import normalize_for_matching
 
 LAW_FIRMS_FILE = "escritorios_de_direito.csv"
@@ -37,8 +36,7 @@ _SECTION_COLUMNS = ("secao", "nome", "divisao_de", "divisao_ate")
 _DEADLINE_COLUMNS = ("chave", "dias", "base_legal")
 
 
-class DictionaryError(CadeError):
-    """A dictionary file has a mistake the person editing it can fix."""
+DictionaryError = EditableTableError  # a dictionary file has a mistake the person editing it can fix
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,6 +104,9 @@ class Dictionaries:
 
 
 def load_dictionaries(directory: Path) -> Dictionaries:
+    """Each file may be absent (an empty list), but not the folder: a wrong path would silently empty every dictionary-based result."""
+    if not directory.is_dir():
+        raise DictionaryError(f"Pasta de dicionários não encontrada: {directory} (o caminho [paths] dict é relativo ao arquivo de configuração)")
     entities = tuple(entity for file_name, kind in KIND_BY_FILE.items() for entity in _read_firms(directory / file_name, kind))
     _require_unique_names(entities)
     topics = tuple(topic for file_name in SEARCH_TERMS_FILES for topic in _read_topics(directory / file_name))
@@ -127,42 +128,42 @@ def normalize_cnae(text: str) -> str | None:
 
 
 def _read_firms(path: Path, kind: str):
-    for line, row in _read_rows(path, _FIRM_COLUMNS):
-        _require(row["nome"].strip(), path, line, "informe o nome")
-        domains = tuple(d.lower() for d in _values(row["dominios"]))
+    for line, row in read_rows(path, _FIRM_COLUMNS):
+        require(row["nome"].strip(), path, line, "informe o nome")
+        domains = tuple(d.lower() for d in cell_values(row["dominios"]))
         for domain in domains:
-            _require(_DOMAIN.match(domain), path, line, f"domínio inválido '{domain}' (escreva só a parte depois do @, ex.: lca.com.br)")
-        people = _values(row["pessoas"])
+            require(_DOMAIN.match(domain), path, line, f"domínio inválido '{domain}' (escreva só a parte depois do @, ex.: lca.com.br)")
+        people = cell_values(row["pessoas"])
         for person in people:
-            _require(len(person.split()) >= 2, path, line, f"informe o nome completo (nome e sobrenome) da pessoa, recebido '{person}'")
-        yield Entity(row["nome"].strip(), kind, _values(row["apelidos"]), domains, people)
+            require(len(person.split()) >= 2, path, line, f"informe o nome completo (nome e sobrenome) da pessoa, recebido '{person}'")
+        yield Entity(row["nome"].strip(), kind, cell_values(row["apelidos"]), domains, people)
 
 
 def _read_topics(path: Path):
-    for line, row in _read_rows(path, _TERM_COLUMNS):
-        _require(row["assunto"].strip(), path, line, "informe o assunto")
-        terms = _values(row["termos"])
-        _require(terms, path, line, "informe ao menos um termo")
-        yield SearchTopic(row["assunto"].strip(), terms, _values(row["tipos_de_documento"]))
+    for line, row in read_rows(path, _TERM_COLUMNS):
+        require(row["assunto"].strip(), path, line, "informe o assunto")
+        terms = cell_values(row["termos"])
+        require(terms, path, line, "informe ao menos um termo")
+        yield SearchTopic(row["assunto"].strip(), terms, cell_values(row["tipos_de_documento"]))
 
 
 def _read_deadlines(path: Path):
-    for line, row in _read_rows(path, _DEADLINE_COLUMNS):
-        _require(row["chave"].strip(), path, line, "informe a chave")
-        _require(row["dias"].strip().isdigit() and int(row["dias"]) > 0, path, line, "dias é um número inteiro positivo")
-        _require(row["base_legal"].strip(), path, line, "informe a base legal (norma e dispositivo) de onde vem o prazo")
+    for line, row in read_rows(path, _DEADLINE_COLUMNS):
+        require(row["chave"].strip(), path, line, "informe a chave")
+        require(row["dias"].strip().isdigit() and int(row["dias"]) > 0, path, line, "dias é um número inteiro positivo")
+        require(row["base_legal"].strip(), path, line, "informe a base legal (norma e dispositivo) de onde vem o prazo")
         yield LegalDeadline(row["chave"].strip(), int(row["dias"]), row["base_legal"].strip())
 
 
 def _read_sections(path: Path):
     taken: list[CnaeSection] = []
-    for line, row in _read_rows(path, _SECTION_COLUMNS):
-        _require(row["secao"].strip() and row["nome"].strip(), path, line, "informe a seção e o nome")
-        _require(row["divisao_de"].strip().isdigit() and row["divisao_ate"].strip().isdigit(), path, line, "divisao_de e divisao_ate são números de dois dígitos (ex.: 10 e 33)")
+    for line, row in read_rows(path, _SECTION_COLUMNS):
+        require(row["secao"].strip() and row["nome"].strip(), path, line, "informe a seção e o nome")
+        require(row["divisao_de"].strip().isdigit() and row["divisao_ate"].strip().isdigit(), path, line, "divisao_de e divisao_ate são números de dois dígitos (ex.: 10 e 33)")
         section = CnaeSection(row["secao"].strip(), row["nome"].strip(), int(row["divisao_de"]), int(row["divisao_ate"]))
-        _require(section.division_from <= section.division_to, path, line, "divisao_de não pode ser maior que divisao_ate")
+        require(section.division_from <= section.division_to, path, line, "divisao_de não pode ser maior que divisao_ate")
         clash = next((t for t in taken if t.division_from <= section.division_to and section.division_from <= t.division_to), None)
-        _require(clash is None, path, line, f"as divisões se sobrepõem às da seção {clash.section if clash else ''}")
+        require(clash is None, path, line, f"as divisões se sobrepõem às da seção {clash.section if clash else ''}")
         taken.append(section)
         yield section
 
@@ -174,28 +175,3 @@ def _require_unique_names(entities: tuple[Entity, ...]) -> None:
         if key in seen:
             raise DictionaryError(f"'{entity.name}' aparece mais de uma vez (também como '{seen[key]}'); cada nome vale uma única linha, em um único arquivo")
         seen[key] = entity.name
-
-
-def _read_rows(path: Path, columns: tuple[str, ...]):
-    """Yield (line number, row) for each data row; fail naming the missing columns."""
-    if not path.is_file():
-        return
-    lines = path.read_text(encoding="utf-8-sig").splitlines()
-    if not lines:
-        return
-    delimiter = ";" if lines[0].count(";") >= lines[0].count(",") else ","
-    reader = csv.DictReader(lines, delimiter=delimiter)
-    missing = [c for c in columns if c not in (reader.fieldnames or [])]
-    _require(not missing, path, 1, f"faltam as colunas: {', '.join(missing)} (cabeçalho esperado: {';'.join(columns)})")
-    for line, row in enumerate(reader, start=2):
-        if any((value or "").strip() for value in row.values()):
-            yield line, {column: row.get(column) or "" for column in columns}
-
-
-def _values(cell: str) -> tuple[str, ...]:
-    return tuple(part.strip() for part in cell.split("|") if part.strip())
-
-
-def _require(condition: object, path: Path, line: int, message: str) -> None:
-    if not condition:
-        raise DictionaryError(f"{path.name}, linha {line}: {message}")

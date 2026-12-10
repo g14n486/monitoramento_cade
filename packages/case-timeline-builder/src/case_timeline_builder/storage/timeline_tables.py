@@ -12,20 +12,26 @@ import sqlite3
 
 from cade_case_store.errors import DatabaseSchemaError
 from case_timeline_builder.storage.citation_schema import CITATION_TABLES_DDL, CITATION_VIEWS_DDL
+from case_timeline_builder.storage.check_schema import CHECK_TABLES_DDL, CHECK_VIEWS_DDL
 from case_timeline_builder.storage.dashboard_schema import DASHBOARD_TABLES_DDL, DASHBOARD_VIEWS_DDL
 from case_timeline_builder.storage.timeline_schema import AUTHOR_ROLES_SQL, TABLES_DDL, VIEWS_DDL
 
-TIMELINE_SCHEMA_VERSION = 11
+TIMELINE_SCHEMA_VERSION = 14
 
 
 def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
     """Create the tables; refuse a database whose timeline tables carry another version."""
     connection.execute("CREATE TABLE IF NOT EXISTS case_timeline_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT")
     _upgrade_older_versions(connection)
+    _add_build_provenance_columns(connection)
+    _add_version_13_columns(connection)
+    _add_version_14_columns(connection)
     connection.executescript(TABLES_DDL)
     connection.executescript(DASHBOARD_TABLES_DDL)
     connection.executescript(CITATION_TABLES_DDL)
+    connection.executescript(CHECK_TABLES_DDL)
     connection.executescript(VIEWS_DDL)
+    connection.executescript(CHECK_VIEWS_DDL)
     connection.executescript(CITATION_VIEWS_DDL)
     _recreate_dashboard_views(connection)
     row = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()
@@ -52,10 +58,37 @@ def _add_author_role_column(connection: sqlite3.Connection) -> None:
         connection.execute(f"ALTER TABLE case_timeline_documents ADD COLUMN author_role TEXT NOT NULL DEFAULT 'desconhecido' CHECK (author_role IN ({AUTHOR_ROLES_SQL}))")
 
 
+def _add_build_provenance_columns(connection: sqlite3.Connection) -> None:
+    """Version 12 records which code ran each build; older builds keep an empty commit (unknown), never a guess."""
+    columns = {r[1] for r in connection.execute("PRAGMA table_info(case_timeline_builds)")}
+    if not columns:
+        return
+    if "git_commit" not in columns:
+        connection.execute("ALTER TABLE case_timeline_builds ADD COLUMN git_commit TEXT NOT NULL DEFAULT ''")
+    if "code_modified" not in columns:
+        connection.execute("ALTER TABLE case_timeline_builds ADD COLUMN code_modified INTEGER NOT NULL DEFAULT 0 CHECK (code_modified IN (0, 1))")
+
+
+def _add_version_13_columns(connection: sqlite3.Connection) -> None:
+    """Version 13 gives each party a spelling-independent key and each document the extractor of its text; older rows keep them empty until the next build."""
+    for table, column in (("case_timeline_parties", "name_key"), ("case_timeline_documents", "text_extractor")):
+        columns = {r[1] for r in connection.execute(f"PRAGMA table_info({table})")}
+        if columns and column not in columns:
+            connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+
+
+def _add_version_14_columns(connection: sqlite3.Connection) -> None:
+    """Version 14 names each event and observation across builds (the checks table is created with the others); older rows get the key at the next build."""
+    for table, column in (("case_timeline_events", "event_key"), ("case_timeline_observations", "observation_key")):
+        columns = {r[1] for r in connection.execute(f"PRAGMA table_info({table})")}
+        if columns and column not in columns:
+            connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+
+
 def _upgrade_older_versions(connection: sqlite3.Connection) -> None:
     """Versions 1 to 4 kept derived tables with another shape: drop and recreate them. Recorded values are untouched."""
     row = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()
-    if row is not None and row[0] == "10":  # 11 only adds the citation mentions table and the precedent signals view
+    if row is not None and row[0] in ("10", "11", "12", "13"):  # 11 adds citation mentions; 12 two columns of the builds; 13 two columns (party key, text extractor); 14 item keys and checks
         connection.execute("UPDATE case_timeline_meta SET value = ? WHERE key = 'schema_version'", (str(TIMELINE_SCHEMA_VERSION),))
         return
     if row is not None and row[0] == "9":  # 10 only adds a column to the documents

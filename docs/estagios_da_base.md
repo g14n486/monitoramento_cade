@@ -1,0 +1,35 @@
+# Estágios da base: preencher sem gargalo
+
+Cada estágio grava o que produziu junto com a chave que diz quando aquilo ficou velho. Só o que ficou velho é refeito. Os números abaixo foram medidos em 10/12/2026 na base real (6 processos, 1.571 documentos).
+
+## Os estágios
+
+| Estágio | Onde fica | O que grava | Chave de "ficou velho" | Custo medido | Hoje |
+|---|---|---|---|---|---|
+| 1. Coleta | `cade.sqlite3` (tabelas do coletor) e `var/data/sei/` | página do processo, lista de documentos, arquivos | `file_sha256` do arquivo; a página do processo por data de captura | depende do portal (bloqueado pelo desafio de acesso) | só acrescenta; 369 arquivos do PA ficaram sem download quando a coleta foi interrompida |
+| 2. Texto | `var/cache/text/<sha256>.<extrator>.json` | páginas de texto e o extrator que as leu | `sha256` do arquivo **e** identidade do extrator (programa, versão, opções) | 16 s para extrair tudo de novo; 0 s depois | trocar `pdftotext` ou a leitura de HTML refaz só o texto, e cada documento diz qual extrator o leu |
+| 3. Processamento por regra | `cade.sqlite3`, tabelas `case_timeline_*` | eventos, observações, participações, partes, resumo | `logic_hash` (regras e variáveis) + `dictionaries_hash` + commit do código | 7,5 a 8 s para os 6 casos (cerca de 1,3 s por caso) | refaz **todos** os casos a cada build |
+| 4. IA | `cade.sqlite3`, `case_ai_proposals` | uma resposta por pacote **e por produtor** | `pack_id` (documento, pergunta, prompt e lógica do construtor) + produtor (modelo, esforço, runner, commit) | 313 respostas: 11 min e US$ 0,30 equivalente (Haiku) | dois modelos respondendo o mesmo pacote ficam lado a lado (versão 4) |
+| 3b. Conferência automática | `cade.sqlite3`, `case_timeline_checks` | `apoia` ou `alerta` ao lado de cada item extraído | refeita com o caso, no mesmo build | dentro do build (texto já em memória) | nunca muda um valor; 18 alertas de CNAE na base real |
+| 4b. Conferência pelo contexto | `cade.sqlite3`, `case_ai_proposals` (`variable = conferencia`) | veredito de modelo (`confirma`, `contesta`, `incerto`), e de pessoa ao promover | chave do item + `sha256` do documento (não a lógica inteira do construtor) | 149 pacotes, 1,6 milhão de caracteres (não rodado) | pacotes prontos; rodar é decisão do dono |
+| 5. Consolidado | `consolidado.sqlite3` e `consolidados_anteriores/` | fichas de documento e de caso, partes, relações, evidências (com o estado de conferência), execuções, leituras de conferência e alertas de auditoria | derivado inteiro; cada execução tem `id_execucao` | 0,35 s; 1,3 MB por versão | cada build guarda a versão anterior, para comparar métodos |
+
+## Onde o gargalo estava, e o que mudou
+
+1. **Normalizar texto para busca** consumia mais da metade do build (13 milhões de chamadas a uma função por caractere). Virou uma tabela de tradução em C (`str.translate`), com o mesmo resultado verificado em todos os 1,1 milhão de caracteres Unicode. O build caiu de 9,0 para 7,5 s. O resto do tempo está espalhado: nenhuma função passa de 2,7 s.
+2. **Texto sem origem.** O cache era chaveado só pelo arquivo. Um extrator novo reaproveitaria texto antigo sem que ninguém soubesse. Agora o extrator faz parte da chave e fica gravado em cada documento (`text_extractor`), também no consolidado.
+3. **Resposta de modelo sobrescrita.** A chave das propostas não tinha o produtor: responder com outro modelo apagava a resposta anterior, e comparar modelos era impossível. A versão 4 põe o produtor na chave; a migração copia a tabela numa transação só e foi ensaiada numa cópia da base real.
+4. **Consolidado sem histórico.** Reconstruir apagava a versão anterior. Agora ela é copiada para `consolidados_anteriores/` antes de ser substituída.
+
+## O que fazer quando a base crescer
+
+- **Processamento por caso.** É o único estágio que escala mal: refaz todos os casos sempre. A 1,3 s por caso, 500 casos levariam 11 min a cada build. A correção é gravar, por caso, um hash das entradas (os `file_sha256` e a página do processo) junto com `logic_hash`, `dictionaries_hash` e o commit, e pular o caso cujo hash não mudou. Não foi feito: com 6 casos o ganho é zero, e o risco é pular um caso que deveria ter mudado.
+- **Consolidado.** Fica inteiro enquanto levar segundos. Só vale torná-lo incremental se uma medição mostrar mais de um minuto.
+- **IA.** Já é incremental dentro de uma execução: o runner retoma pelo arquivo de respostas, sem pedir de novo o que já foi respondido. Entre execuções, o `pack_id` só muda quando muda o documento, a pergunta, o prompt ou a lógica do construtor.
+- **Coleta.** Separar as tabelas de controle da coleta num arquivo próprio (passo 5 de `plano_base_consolidada.md`) é o que permite movê-las para um Postgres num servidor de coleta sem levar o processamento junto.
+
+## Cuidados que valem para todos os estágios
+
+- Um estágio só lê o que o anterior gravou, pelo SQL ou por arquivo. Nenhum lê o código do outro (`tests/test_package_boundaries.py`).
+- Uma versão de esquema nova vem com migração testada em cópia da base real e com cópia de segurança antes de aplicar.
+- Configuração errada é erro, não resultado vazio: uma pasta de dicionários inexistente agora para o build. Antes, ela produzia um build sem nenhuma participação, que apagaria as linhas da base sem aviso.

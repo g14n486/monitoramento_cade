@@ -102,6 +102,7 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 | `packages/cade-case-store` | a base SQLite única: esquema, modelos, repositórios, consultas e identificadores de processo |
 | `packages/sei-collector` | tudo que é específico do SEI: `portal/` (cliente HTTP, consulta, parsers, análise de andamentos, cache) e `collection/` (descoberta, coleta, progresso), CLI `sei-collector` |
 | `packages/case-timeline-ai-filler` | segunda etapa, separada: pacotes de contexto por documento (JSONL) para as linhas que as regras não preencheram, conferência das respostas e promoção confirmada por pessoa; CLI `case-timeline-ai-filler`; veja [`docs/case-timeline-ai-filler/README.md`](docs/case-timeline-ai-filler/README.md) |
+| `packages/case-consolidation` | consolidação: lê as tabelas do builder e do filler por SQL e escreve `var/data/consolidado.sqlite3` (fichas de documento e de caso, evidência, execução); CLI `case-consolidation` ([docs](docs/case-consolidation/README.md)) |
 | `packages/case-timeline-ai-runner` | execução do modelo: lê os pacotes JSONL, chama `claude -p` (Haiku, sem ferramentas) e grava as respostas e o uso medido; retomável; CLI `case-timeline-ai-runner` |
 | `packages/case-timeline-builder` | linha do tempo do processo: variáveis que mudam no tempo, preenchidas pelos metadados e a partir de documentos específicos; CLI `case-timeline-builder` |
 

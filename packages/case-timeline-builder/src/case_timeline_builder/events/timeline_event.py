@@ -42,5 +42,10 @@ class TimelineEvent:
                 "to_value": self.to_value, "sei_document_id": self.source_document_id, "document_title": self.source_title, "invalidated_by": self.invalidated_by}
 
     @property
+    def item_key(self) -> str:
+        """Names this event across builds (the row id does not survive one): a check or a reviewer's verdict is kept against it."""
+        return f"evento:{self.trigger_id}:{self.source_ref}:{self.page}:{self.to_value}"
+
+    @property
     def is_invalidated(self) -> bool:
         return bool(self.invalidated_by)

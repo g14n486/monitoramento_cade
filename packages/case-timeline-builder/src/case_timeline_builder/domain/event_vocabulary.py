@@ -28,3 +28,7 @@ COMPLEXITY_EVIDENCE = ((COMPLEXITY_DECLARED,),)
 # Events that close the phase the case was in; an instauração opens one.
 PHASE_OPENING = (CLASS_INSTALLED,)
 PHASE_CLOSING = (ARCHIVED, PHASE_CLOSED)
+
+# What a text rule may declare: a rule in the catalogue naming anything else is a typo, refused when the catalogue loads.
+TEXT_RULE_EVENT_TYPES = (RITE_REQUESTED, RITE_ADOPTED, RITE_CHANGED, COMPLEXITY_DECLARED, CLASS_INSTALLED, ARCHIVED, PHASE_CLOSED, FINAL_JUDGMENT)
+TEXT_RULE_ATTRIBUTES = ("", ATTRIBUTE_CLASS, ATTRIBUTE_RITE, ATTRIBUTE_COMPLEXITY)

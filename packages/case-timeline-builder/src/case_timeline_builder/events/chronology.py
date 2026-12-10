@@ -10,9 +10,9 @@ from case_timeline_builder.events.title_events import events_from_records
 from case_timeline_builder.extraction.case_documents import CaseDocument
 
 
-def build_chronology(case: StoredCase, documents: tuple[CaseDocument, ...], cancellations: dict[str, tuple[str, str]]) -> tuple[TimelineEvent, ...]:
+def build_chronology(case: StoredCase, documents: tuple[CaseDocument, ...], profile: str, cancellations: dict[str, tuple[str, str]]) -> tuple[TimelineEvent, ...]:
     """Events from titles, movements, the cadastral type and the read texts; cancelled documents keep their events, marked (P-10)."""
-    observed = tuple(_invalidate_if_cancelled(e, cancellations) for e in (*events_from_records(case), *events_from_texts(documents)))
+    observed = tuple(_invalidate_if_cancelled(e, cancellations) for e in (*events_from_records(case), *events_from_texts(documents, profile)))
     return tuple(sorted((*observed, *derive_state_changes(observed)), key=lambda e: e.sort_key))
 
 

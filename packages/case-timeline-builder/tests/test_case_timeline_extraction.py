@@ -5,7 +5,7 @@ from pathlib import Path
 
 from case_timeline_builder.analysis.case_analysis import analyze_case
 from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
-from case_timeline_builder.extraction.document_text import NO_TEXT_LAYER, OK, UNREADABLE, read_document_text
+from case_timeline_builder.extraction.document_text import HTML_EXTRACTOR, NO_TEXT_LAYER, OK, UNREADABLE, extractor_for, read_document_text
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 from case_timeline_builder.extraction.third_parties.participations import BY_ALIAS, BY_DOMAIN, BY_NAME, BY_PERSON, DIRECT, INDICATION, UNDETERMINED
 from case_timeline_extraction_helpers import FFU, SPORTS, analyze as shared_analyze, case_with
@@ -61,7 +61,28 @@ class DocumentTextTests(unittest.TestCase):
     def test_a_missing_file_is_unreadable_and_not_cached(self) -> None:
         result = read_document_text(self.root / "nao-existe.pdf", "pdf", "def", self.root / "cache")
         self.assertEqual(result.status, UNREADABLE)
-        self.assertFalse((self.root / "cache" / "def.json").exists())
+        self.assertEqual(list((self.root / "cache").glob("def*")), [])
+
+    def test_the_text_says_which_extractor_produced_it(self) -> None:
+        page = self.root / "c.html"
+        page.write_text("<p>Parecer econômico elaborado pela LCA</p>", encoding="utf-8")
+        self.assertEqual(read_document_text(page, "html", "jkl", self.root / "cache").extractor, HTML_EXTRACTOR)
+        self.assertEqual(read_document_text(page, "html", "jkl", self.root / "cache").extractor, HTML_EXTRACTOR)
+
+    def test_a_text_cached_by_another_extractor_is_read_again_not_reused(self) -> None:
+        # A cache file from before the extractor was recorded: nobody knows which program wrote it.
+        page = self.root / "d.html"
+        page.write_text("<p>Texto atual do documento, lido agora</p>", encoding="utf-8")
+        (self.root / "cache").mkdir()
+        (self.root / "cache" / "mno.json").write_text('{"status": "ok", "pages": ["texto antigo de origem desconhecida"]}', encoding="utf-8")
+        result = read_document_text(page, "html", "mno", self.root / "cache")
+        self.assertEqual((result.pages, result.extractor), (("Texto atual do documento, lido agora",), HTML_EXTRACTOR))
+
+    def test_the_pdf_extractor_names_the_program_its_version_and_its_options(self) -> None:
+        extractor = extractor_for("pdf")
+        self.assertTrue(extractor.startswith("pdftotext"), extractor)
+        self.assertIn("-layout", extractor)
+        self.assertEqual(extractor_for("zip"), "")
 
     def test_an_empty_text_layer_is_reported_as_such(self) -> None:
         page = self.root / "b.html"

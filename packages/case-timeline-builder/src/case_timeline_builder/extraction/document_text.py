@@ -1,14 +1,17 @@
 """Text of the downloaded documents, read without any model: the PDF text layer (``pdftotext``) or HTML.
 
 A scanned PDF has no text layer; it is reported as ``NO_TEXT_LAYER`` and never treated as "searched and found
-nothing". Results are cached by the file's sha256 so a rebuild does not read the same file twice.
+nothing". Results are cached by the file's sha256 and the extractor that read it (program, version and options), so a
+rebuild does not read the same file twice, and a new extractor reads every file again instead of mixing texts of two origins.
 """
 
+import hashlib
 import html
 import json
 import re
 import subprocess
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 from text_tools.text_decoding import decode_portal_bytes
@@ -21,49 +24,78 @@ MIN_CHARS_FOR_TEXT_LAYER = 20
 PDFTOTEXT_TIMEOUT_SECONDS = 120
 _TAGS = re.compile(r"<(script|style)\b.*?</\1>|<[^>]+>", re.IGNORECASE | re.DOTALL)
 _BLOCK_TAGS = re.compile(r"</?(?:p|div|br|tr|li|h\d|table)\b[^>]*>", re.IGNORECASE)
+_PDF_OPTIONS = ("-enc", "UTF-8", "-layout")
+# Bump the number whenever _from_html changes what it returns: the cache is keyed by it.
+HTML_EXTRACTOR = "html: remoção de etiquetas por expressão regular, v1"
 
 
 @dataclass(frozen=True, slots=True)
 class DocumentText:
     status: str
     pages: tuple[str, ...] = ()
+    extractor: str = ""  # which program, version and options produced the pages; empty when nothing could read the format
+
+
+def extractor_for(file_format: str) -> str:
+    """The extractor that reads this format, or "" when none does (zip, rar, an unknown format)."""
+    if file_format == "pdf":
+        return _pdf_extractor()
+    return HTML_EXTRACTOR if file_format == "html" else ""
 
 
 def read_document_text(file_path: Path, file_format: str, sha256: str, cache_directory: Path) -> DocumentText:
-    """The text of one stored file, from the cache when this exact file was read before."""
-    cache_file = cache_directory / f"{sha256}.json" if sha256 else None
+    """The text of one stored file, from the cache when this exact file was read before by the same extractor."""
+    extractor = extractor_for(file_format)
+    cache_file = cache_directory / f"{sha256}.{_short_id(extractor)}.json" if sha256 else None
     if cache_file is not None and cache_file.is_file():
         stored = json.loads(cache_file.read_text(encoding="utf-8"))
-        return DocumentText(stored["status"], tuple(stored["pages"]))
-    result = _extract(file_path, file_format)
+        return DocumentText(stored["status"], tuple(stored["pages"]), stored["extractor"])
+    result = _extract(file_path, file_format, extractor)
     if cache_file is not None and result.status != UNREADABLE:
         cache_directory.mkdir(parents=True, exist_ok=True)
-        cache_file.write_text(json.dumps({"status": result.status, "pages": list(result.pages)}, ensure_ascii=False), encoding="utf-8")
+        cache_file.write_text(json.dumps({"status": result.status, "pages": list(result.pages), "extractor": result.extractor}, ensure_ascii=False),
+                              encoding="utf-8")
     return result
 
 
-def _extract(file_path: Path, file_format: str) -> DocumentText:
+def _short_id(extractor: str) -> str:
+    return hashlib.sha256(extractor.encode("utf-8")).hexdigest()[:12] if extractor else "sem-extrator"
+
+
+@cache
+def _pdf_extractor() -> str:
+    """"pdftotext version 26.11.0 -enc UTF-8 -layout": the version is asked of the installed program once per run."""
+    try:
+        completed = subprocess.run(["pdftotext", "-v"], capture_output=True, timeout=10, check=False)
+        version = (completed.stderr or completed.stdout).decode("utf-8", errors="replace").splitlines()[0].strip()
+    except (OSError, subprocess.SubprocessError, IndexError):
+        version = "pdftotext (versão desconhecida)"
+    return " ".join((version, *_PDF_OPTIONS))
+
+
+def _extract(file_path: Path, file_format: str, extractor: str) -> DocumentText:
     if not file_path.is_file():
-        return DocumentText(UNREADABLE)
+        return DocumentText(UNREADABLE, (), extractor)
     if file_format == "pdf":
-        return _from_pdf(file_path)
+        return _from_pdf(file_path, extractor)
     if file_format == "html":
         return _from_html(file_path)
     return DocumentText(UNSUPPORTED_FORMAT)
 
 
-def _from_pdf(file_path: Path) -> DocumentText:
+def _from_pdf(file_path: Path, extractor: str) -> DocumentText:
     try:
-        completed = subprocess.run(["pdftotext", "-enc", "UTF-8", "-layout", str(file_path), "-"], capture_output=True,
+        completed = subprocess.run(["pdftotext", *_PDF_OPTIONS, str(file_path), "-"], capture_output=True,
                                    timeout=PDFTOTEXT_TIMEOUT_SECONDS, check=True)
     except (OSError, subprocess.SubprocessError):
-        return DocumentText(UNREADABLE)
+        return DocumentText(UNREADABLE, (), extractor)
     pages = tuple(page for page in completed.stdout.decode("utf-8", errors="replace").split("\f") if page.strip())
-    return DocumentText(OK, pages) if sum(len(p.strip()) for p in pages) >= MIN_CHARS_FOR_TEXT_LAYER else DocumentText(NO_TEXT_LAYER)
+    has_text = sum(len(p.strip()) for p in pages) >= MIN_CHARS_FOR_TEXT_LAYER
+    return DocumentText(OK, pages, extractor) if has_text else DocumentText(NO_TEXT_LAYER, (), extractor)
 
 
 def _from_html(file_path: Path) -> DocumentText:
     raw = decode_portal_bytes(file_path.read_bytes())
     text = html.unescape(_TAGS.sub("", _BLOCK_TAGS.sub("\n", raw)))
     text = re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n\n", text)).strip()
-    return DocumentText(OK, (text,)) if len(text) >= MIN_CHARS_FOR_TEXT_LAYER else DocumentText(NO_TEXT_LAYER)
+    return DocumentText(OK, (text,), HTML_EXTRACTOR) if len(text) >= MIN_CHARS_FOR_TEXT_LAYER else DocumentText(NO_TEXT_LAYER, (), HTML_EXTRACTOR)

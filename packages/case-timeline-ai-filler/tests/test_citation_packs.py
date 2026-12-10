@@ -5,11 +5,12 @@ from pathlib import Path
 from cade_case_store.case_repository import CaseRepository
 from cade_case_store.database import initialize_schema, open_database
 from cade_case_store.models import DiscoveredCase
-from case_timeline_ai_filler.answer_validation import REJECTED, VALID, validate_answer
-from case_timeline_ai_filler.citation_packs import build_citation_packs
-from case_timeline_ai_filler.pack_builder import build_packs
-from case_timeline_ai_filler.proposal_storage import list_proposals, promote, save_verdict
-from case_timeline_ai_filler.proposal_tables import ensure_ai_tables
+from case_timeline_ai_filler.answers.answer_validation import REJECTED, VALID, validate_answer
+from case_timeline_ai_filler.packs.citation_packs import build_citation_packs
+from case_timeline_ai_filler.packs.pack_builder import build_packs
+from case_timeline_ai_filler.answers.producer import Producer
+from case_timeline_ai_filler.storage.proposal_storage import list_proposals, promote, save_verdict
+from case_timeline_ai_filler.storage.proposal_tables import ensure_ai_tables
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 
@@ -30,7 +31,7 @@ class CitationPackTests(unittest.TestCase):
         ensure_ai_tables(self.connection)
         CaseRepository(self.connection).upsert_discovered_cases([DiscoveredCase(NUMBER, FORMATTED, "")])
         case_id = self.connection.execute("SELECT case_id FROM cases").fetchone()[0]
-        self.connection.execute("INSERT INTO case_timeline_documents VALUES (?, 'protocol:1', '0936624', 'nota_tecnica', 'Nota Técnica 14', '2021-07-23', 'ok', 1,"
+        self.connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (?, 'protocol:1', '0936624', 'nota_tecnica', 'Nota Técnica 14', '2021-07-23', 'ok', 1,"
                                 " 'superintendencia_geral')", (case_id,))
         for position, in_note in ((100, 1), (900, 1)):
             self.connection.execute("INSERT INTO case_timeline_citation_mentions VALUES (?, ?, 'protocol:1', 1, ?, ?, 35, 'AC', 'atos de concentração', ?, ?)",
@@ -58,7 +59,7 @@ class CitationPackTests(unittest.TestCase):
         self.assertEqual(validate_answer(pack, {"answer": {**answer, "uso": "talvez"}, "quote": "o Tribunal aprovou a cessão", "page": 1}).status, REJECTED)
         verdict = validate_answer(pack, {"answer": answer, "quote": "em que o Tribunal aprovou a cessão de radiofrequências", "page": 1})
         self.assertEqual(verdict.status, VALID)
-        save_verdict(self.connection, pack, verdict, "claude-haiku-5-5")
+        save_verdict(self.connection, pack, verdict, Producer("claude-haiku-5-5"))
         (proposal,) = list_proposals(self.connection, variable="jurisprudencia")
         self.assertFalse(proposal["stale"])
         row = self.connection.execute("SELECT funcao, uso, footnote_mentions FROM v_case_ai_citation_assessments").fetchone()

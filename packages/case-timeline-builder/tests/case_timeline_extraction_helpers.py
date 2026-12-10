@@ -12,6 +12,9 @@ FFU = "Futebol Forte União"
 SPORTS = "Sports Media Entertainment S.A."
 
 
+TEST_EXTRACTOR = "extrator de teste v1"
+
+
 def case_with(titles, texts=None, parties=(FFU, SPORTS), type_label=AC_ORDINARIO_LABEL, movements=(), **case_options):
     """A case whose documents 1000, 1001… have the given titles and, by position, the given page texts."""
     case = synthetic_case(type_label=type_label, titles=titles, movements=movements, **case_options)
@@ -21,7 +24,7 @@ def case_with(titles, texts=None, parties=(FFU, SPORTS), type_label=AC_ORDINARIO
 
     def read_text(protocol: StoredProtocol) -> DocumentText:
         text = by_path.get(protocol.current_file_path)
-        return DocumentText(OK, tuple(text)) if text else DocumentText(NO_TEXT_LAYER)
+        return DocumentText(OK, tuple(text), TEST_EXTRACTOR) if text else DocumentText(NO_TEXT_LAYER, (), TEST_EXTRACTOR)
     return case, read_text
 
 

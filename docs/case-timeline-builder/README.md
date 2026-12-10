@@ -2,6 +2,10 @@
 
 Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabela de variáveis que mudam no tempo** (rito, representadas, advogados e escritórios, consultorias, resultado…). Cada linha diz *qual variável*, *qual valor*, *desde quando* e *de qual documento ou andamento veio*. Não há inteligência artificial: o pacote usa regras declaradas, dicionários e o texto das peças já baixadas (extraído com `pdftotext`, sem OCR) para montar variáveis, participações, valores extraídos e a cronologia de fatos. O que as regras não preenchem fica `to_fill` e entra pelo comando `record`.
 
+## Qual código gerou a linha
+
+`case_timeline_builds` guarda, por build, o `logic_hash` (regras e dicionários), o `dictionaries_hash`, o `git_commit` do código e `code_modified` (arquivos de `packages/` ou `dict/` diferentes do commit; `run_toolkit.code_version`, o mesmo usado pelo runner). Fora de um checkout git o commit fica vazio. Versão do esquema: 12.
+
 ## A ideia em uma frase
 
 **Filtrar por documentos específicos para preencher variáveis**: "quem são as representadas?" se responde lendo os despachos de instauração; "o caso era sumário e virou ordinário?" se responde lendo o edital e o despacho de conversão. A tabela já aponta essas peças; o valor lido é gravado ao lado da peça.
@@ -35,10 +39,23 @@ uv run case-timeline-builder chronology 08700.009531/2022-04 --as-of 2023-06-01 
 ```
 
 - **De títulos e andamentos** (`events/title_events.py`): instauração, arquivamento, encerramento, edital, distribuição ao relator, pauta, julgamento, ACC, trânsito em julgado, DOU. O gatilho declara o fato; a classe vem do título (`Despacho SG Instauração IA 8`).
-- **Do texto** (`events/text_rules.py`): rito pedido pelas requerentes, rito adotado pela SG ou pelo Tribunal, complexidade declarada e conversão explícita de rito. Só nos tipos de documento de cada regra.
+- **Do texto** (`events/text_rules.py`): rito pedido pelas requerentes, rito adotado pela SG ou pelo Tribunal, complexidade declarada, conversão explícita de rito e certidão de trânsito em julgado. Só nos casos dos **perfis** e nos tipos de documento de cada regra: rito e complexidade em `ac` e `desconhecido` (onde nada é descartado), trânsito em julgado em todos. Uma ementa de AC citada num PA não é rito do PA.
+- **Catálogo de regras em tabela** (`events/sinais_de_texto.csv` e `events/amostras_de_sinais.csv`): uma regra por linha (evento, atributo, perfis, tipos de documento, padrão, valor, premissas, justificativa) e uma amostra por linha (`real`, `sintetica` ou `negativa`). Um analista pode propor uma regra sem ler Python. Ao carregar, uma amostra real que a regra não casa, uma negativa que casa, um evento fora do vocabulário ou um padrão inválido param tudo, com arquivo e linha. A regra é `observed` só com amostra real. As amostras não entram no `logic_hash`: juntar uma amostra não deixa nada velho.
+- **O que cada perfil lê** (`extraction/leitura_por_perfil.csv`): por perfil de caso (`ac`, `pp`, `ia`, `pa`, `apac`, `consulta`, `desconhecido`), os tipos de documento lidos para identificar as partes e para achar cada tipo de terceiro. Todo perfil tem todas as finalidades, ou o carregamento para. Entra no `logic_hash`.
 - **Derivados** (`events/state_changes.py`): `classe_convertida` e `rito_convertido`, a partir de dois valores provados e diferentes; apontam o documento do valor posterior e dizem de onde vieram.
 - **Tipo cadastral**: entra como o fato mais fraco, datado da **coleta** (`date_basis = coleta`); `--as-of` nunca o projeta para trás.
 - Views: `v_case_timeline_chronology`, `v_case_timeline_rite_history`, `v_case_timeline_class_history`. Tudo em [events.md](events.md); o que ainda falta verificar, em [pending.md](pending.md).
+
+## Conferência automática do contexto (`checks/context_checks.py`)
+
+O que uma regra extraiu ganha uma nota ao lado, em `case_timeline_checks`, refeita a cada build; o valor nunca muda por ela. `apoia` é um sinal de que o valor é deste caso; `alerta`, de que pode não ser. Cada verificação nasceu de um caso real:
+
+| Verificação | Em quê | Resultado |
+|---|---|---|
+| `contexto.processo_no_trecho` | evento lido do texto | `apoia` quando o trecho cita o próprio processo; `alerta` quando cita só outro (uma ementa de precedente, a certidão de outro caso) |
+| `contexto.outra_empresa_no_trecho` | CNAE com dono | `alerta` quando o trecho nomeia outra empresa (tabela de CNAEs de um grupo: Oi e Paggo, Seara e Seara Alimentos Norte). Na base real, 18 de 134 |
+
+Nenhuma nota não é "confirmado": só um modelo ou uma pessoa confirmam, na etapa seguinte (pacotes `conferencia` do `case-timeline-ai-filler`). A view `v_case_timeline_checkable_items` diz o que essa etapa confere: eventos lidos do texto e CNAEs com dono. Cada evento e observação tem uma chave que sobrevive aos builds (`event_key`, `observation_key`: regra ou tipo, documento, página, valor e dono), e é por ela que notas e veredictos apontam o item.
 
 ## Auditar antes de criar regra: `mentions`
 
@@ -131,7 +148,8 @@ cases ─┬─ case_timeline_documents ────────┐ (todo docume
 | `case_timeline_entries` | variáveis no tempo; `advogados_e_escritorios` e `consultorias_economicas` vêm das participações provadas e apontam o documento |
 | `case_timeline_recorded_values` | valores **registrados**; chave (processo, variável, `source_ref`); nunca tocada pelo `build` |
 | `case_timeline_builds` | cada construção: `logic_hash`, `dictionaries_hash`, contagens |
-| `case_timeline_meta` | versão do esquema (3; o `user_version` do núcleo não muda) |
+| `case_timeline_checks` | a conferência automática do contexto: item (`evento` ou `observacao`) e sua chave, documento, página, verificação, `apoia` ou `alerta`, detalhe |
+| `case_timeline_meta` | versão do esquema (14; o `user_version` do núcleo não muda) |
 
 Perguntas prontas (views): `v_case_timeline_representation` (quem advogou para quem, com o documento), `v_case_timeline_economic_advice` (qual consultoria assessorou quem), `v_case_timeline_rite_signals` (tipo cadastral e sinais de rito/conversão/complexidade nos textos) e `v_case_timeline_participants` (todas as partes e participantes do processo). Exemplo:
 

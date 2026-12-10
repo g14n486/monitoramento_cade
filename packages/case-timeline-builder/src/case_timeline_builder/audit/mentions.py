@@ -10,7 +10,8 @@ import re
 from dataclasses import dataclass
 
 from case_timeline_builder.domain.dictionaries import SearchTopic
-from case_timeline_builder.events.text_rules import RITE_RULES, TextEventRule
+from case_timeline_builder.events.text_rule import TextEventRule
+from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.extraction.case_documents import CaseDocument
 from case_timeline_builder.extraction.redaction import redact_email_users
 from case_timeline_builder.extraction.term_pattern import term_pattern
@@ -33,7 +34,7 @@ class Mention:
 
 
 def find_mentions(documents: tuple[CaseDocument, ...], topics: tuple[SearchTopic, ...], context_chars: int = 160,
-                  rules: tuple[TextEventRule, ...] = RITE_RULES) -> tuple[Mention, ...]:
+                  rules: tuple[TextEventRule, ...] = TEXT_EVENT_RULES) -> tuple[Mention, ...]:
     """Mentions of every topic in the documents that have text (and, when the topic limits kinds, only in those kinds)."""
     patterns = {topic.subject: term_pattern(topic.terms) for topic in topics}
     kinds = {topic.subject: frozenset(topic.document_kinds) for topic in topics}

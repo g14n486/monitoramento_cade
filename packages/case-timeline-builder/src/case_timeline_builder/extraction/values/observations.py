@@ -26,6 +26,11 @@ class Observation:
     extractor_id: str
     extractor_status: str
 
+    @property
+    def item_key(self) -> str:
+        """Names this observation across builds; two unowned readings of the same value on the same page are the same fact and share it."""
+        return f"observacao:{self.kind}:{self.source_ref}:{self.page}:{self.value}:{self.subject}"
+
 
 def extract_observations(documents: tuple[CaseDocument, ...], parties: tuple[Party, ...], case_party_names: tuple[str, ...],
                          kinds_to_extract: frozenset[str], extractors: tuple[Extractor, ...] = EXTRACTORS) -> tuple[Observation, ...]:

@@ -13,11 +13,14 @@ from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from case_timeline_ai_runner.model_call import CallResult, call_model
+from case_timeline_ai_runner.model_call import DEFAULT_EFFORT, CallResult, call_model
+from run_toolkit.code_version import current_code_version
 
 RUNNER_SCHEMA = "case-timeline-ai-runner.run/1"
+RUNNER_NAME = "case-timeline-ai-runner"
 _USAGE_KEYS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 
 
@@ -47,17 +50,26 @@ def pending_packs(packs: list[dict[str, object]], answers: list[dict[str, object
     return waiting[:limit] if limit else waiting
 
 
-def run_packs(packs_path: Path, answers_path: Path, *, model: str, workers: int = 3, limit: int = 0, variables: set[str] | None = None,
-              caller: Callable[[dict[str, object], str, str], CallResult] = call_model) -> dict[str, object]:
+def runner_version() -> str:
+    """Name and version of this program, stamped on every answer so that a later change of method can be traced to it."""
+    try:
+        return f"{RUNNER_NAME} {version(RUNNER_NAME)}"
+    except PackageNotFoundError:
+        return f"{RUNNER_NAME} desconhecida"
+
+
+def run_packs(packs_path: Path, answers_path: Path, *, model: str, effort: str = DEFAULT_EFFORT, workers: int = 3, limit: int = 0,
+              variables: set[str] | None = None, caller: Callable[[dict[str, object], str, str, str], CallResult] = call_model) -> dict[str, object]:
     started_at, clock = datetime.now(UTC).isoformat(timespec="seconds"), time.perf_counter()
     todo = pending_packs(read_jsonl(packs_path), read_jsonl(answers_path), variables or set(), limit)
+    runner, code = runner_version(), current_code_version()
     totals, lock, stop = RunTotals(), threading.Lock(), threading.Event()
     answers_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="ai-runner-") as workdir, answers_path.open("a", encoding="utf-8") as out:
         def handle(pack: dict[str, object]) -> None:
             if stop.is_set():
                 return
-            result = caller(pack, model, workdir)
+            result = caller(pack, model, workdir, effort)
             with lock:
                 totals.add(result)
                 if result.error:
@@ -66,14 +78,16 @@ def run_packs(packs_path: Path, answers_path: Path, *, model: str, workers: int 
                     stop.set()
                     return
                 response = result.response or {"answer": None, "reason": "sem resposta"}
-                out.write(json.dumps({"pack_id": pack["pack_id"], **response, "model": model, "usage": result.usage, "cost_usd": result.cost_usd},
+                out.write(json.dumps({"pack_id": pack["pack_id"], **response, "model": model, "effort": effort, "runner": runner,
+                                     "git_commit": code.git_commit, "code_modified": code.modified, "usage": result.usage, "cost_usd": result.cost_usd},
                                      ensure_ascii=False) + "\n")
                 out.flush()
                 totals.answered += 1
                 totals.no_answer += response.get("answer") is None
 
         _run_pool(todo, handle, workers, stop)
-    record = {"schema": RUNNER_SCHEMA, "model": model, "started_at": started_at, "seconds": round(time.perf_counter() - clock, 1),
+    record = {"schema": RUNNER_SCHEMA, "model": model, "effort": effort, "runner": runner, "git_commit": code.git_commit,
+              "code_modified": code.modified, "started_at": started_at, "seconds": round(time.perf_counter() - clock, 1),
               "files": {"packs": str(packs_path), "answers": str(answers_path)},
               "metrics": {"pendentes_no_inicio": len(todo), "respondidos": totals.answered, "sem_resposta": totals.no_answer,
                           "restantes": len(todo) - totals.answered, "parou_por": totals.stopped_by or "concluido",

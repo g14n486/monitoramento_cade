@@ -1,16 +1,19 @@
 """Applies the text rules to the documents that were read: one event per rule and document, dated by the document."""
 
-from case_timeline_builder.events.text_rules import RITE_RULES, TextEventRule
+from case_timeline_builder.events.text_rule import TextEventRule
+from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.events.timeline_event import DIRECT, FROM_DOCUMENT_TEXT, TimelineEvent
 from case_timeline_builder.extraction.case_documents import CaseDocument
 from case_timeline_builder.extraction.redaction import redact_email_users
 from case_timeline_builder.extraction.text_blocks import context_around
 
 
-def events_from_texts(documents: tuple[CaseDocument, ...], rules: tuple[TextEventRule, ...] = RITE_RULES) -> tuple[TimelineEvent, ...]:
+def events_from_texts(documents: tuple[CaseDocument, ...], profile: str, rules: tuple[TextEventRule, ...] = TEXT_EVENT_RULES) -> tuple[TimelineEvent, ...]:
+    """The first match of each rule of the case's profile, in each document of a kind the rule reads."""
+    profile_rules = tuple(rule for rule in rules if rule.applies_to_profile(profile))
     events = []
     for document in documents:
-        for rule in (r for r in rules if document.kind in r.document_kinds):
+        for rule in (r for r in profile_rules if document.kind in r.document_kinds):
             event = _first_event(document, rule)
             if event is not None:
                 events.append(event)

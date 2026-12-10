@@ -7,15 +7,18 @@ from datetime import datetime, timezone
 from cade_case_store.database import database_transaction
 from case_timeline_builder.domain.timeline_entry import FILLED, TO_FILL, TimelineEntry
 from case_timeline_builder.domain.variables import VARIABLES_BY_KEY
+from run_toolkit.code_version import UNKNOWN_CODE_VERSION, CodeVersion
 
 _ENTRY_COLUMNS = ("variable", "source_ref", "status", "value_json", "effective_date", "date_basis", "source_kind", "source_document_id",
                   "source_title", "document_kind", "trigger_id", "trigger_status", "matched_text", "filled_by", "invalidated_by", "invalidated_at")
 
 
-def start_build(connection: sqlite3.Connection, build_id: str, logic_hash: str, logic_version: str, dictionaries_hash: str = "") -> None:
+def start_build(connection: sqlite3.Connection, build_id: str, logic_hash: str, logic_version: str, dictionaries_hash: str = "",
+                code: CodeVersion = UNKNOWN_CODE_VERSION) -> None:
     with database_transaction(connection):
-        connection.execute("INSERT INTO case_timeline_builds (build_id, started_at, logic_hash, logic_version, dictionaries_hash) VALUES (?, ?, ?, ?, ?)",
-                           (build_id, _now(), logic_hash, logic_version, dictionaries_hash))
+        connection.execute("INSERT INTO case_timeline_builds (build_id, started_at, logic_hash, logic_version, dictionaries_hash, git_commit, code_modified)"
+                           " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                           (build_id, _now(), logic_hash, logic_version, dictionaries_hash, code.git_commit, int(code.modified)))
 
 
 def finish_build(connection: sqlite3.Connection, build_id: str, cases_built: int, cases_skipped: int) -> None:

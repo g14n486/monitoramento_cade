@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,15 +7,16 @@ from cade_case_store.case_repository import CaseRepository
 from cade_case_store.database import initialize_schema, open_database
 from case_timeline_builder.domain.dictionaries import Dictionaries, SearchTopic
 from cade_case_store.models import DiscoveredCase
-from case_timeline_ai_filler.answer_validation import NAMES_OUTSIDE_PARTIES, NO_ANSWER, REJECTED, VALID, validate_answer
-from case_timeline_ai_filler.answer_schemas import SCHEMAS_BY_VARIABLE
-from case_timeline_ai_filler.context_pack import PROMPT_VERSION, PackSource, build_pack
-from case_timeline_ai_filler.pack_builder import build_packs
-from case_timeline_ai_filler.pack_files import read_jsonl, write_jsonl
-from case_timeline_ai_filler.page_selection import select_pages
-from case_timeline_ai_filler.plan import summarize_plan
-from case_timeline_ai_filler.proposal_storage import list_proposals, promote, save_verdict
-from case_timeline_ai_filler.proposal_tables import ensure_ai_tables
+from case_timeline_ai_filler.answers.answer_validation import NAMES_OUTSIDE_PARTIES, NO_ANSWER, REJECTED, VALID, validate_answer
+from case_timeline_ai_filler.answers.answer_schemas import SCHEMAS_BY_VARIABLE
+from case_timeline_ai_filler.packs.context_pack import PROMPT_VERSION, PackSource, build_pack
+from case_timeline_ai_filler.packs.pack_builder import build_packs
+from case_timeline_ai_filler.packs.pack_files import read_jsonl, write_jsonl
+from case_timeline_ai_filler.packs.page_selection import select_pages
+from case_timeline_ai_filler.reports.plan import summarize_plan
+from case_timeline_ai_filler.answers.producer import RUNNER_BEFORE_STAMP, Producer, producer_of
+from case_timeline_ai_filler.storage.proposal_storage import list_proposals, promote, save_verdict
+from case_timeline_ai_filler.storage.proposal_tables import AI_SCHEMA_VERSION, ensure_ai_tables
 from case_timeline_builder.entries.entry_builder import build_timeline_entries
 from case_timeline_builder.extraction.document_text import OK, DocumentText
 from case_timeline_builder.storage.entry_storage import list_rows, replace_case_entries, start_build
@@ -27,6 +29,17 @@ PAGE_ONE = "Despacho. Ato de Concentração nº 08700.000001/2026-00. Requerente
 PAGE_TWO = "Pelo exposto, esta SG entende que a presente Operação deve ser analisada sob o rito ordinário, nos termos da Lei."
 PAGE_THREE = "Brasília, assinado eletronicamente."
 TOPICS = Dictionaries(topics=(SearchTopic("rito_ordinario", ("rito ordinário",)),))
+# The proposals table as version 3 left it: one answer per pack, whoever produced it (a second model overwrote the first).
+VERSION_3_PROPOSALS_DDL = """
+CREATE TABLE case_ai_proposals (
+    case_id INTEGER NOT NULL REFERENCES cases(case_id) ON DELETE CASCADE, variable TEXT NOT NULL, source_ref TEXT NOT NULL, pack_id TEXT NOT NULL,
+    status TEXT NOT NULL, answer_json TEXT, quote TEXT NOT NULL DEFAULT '', quote_page INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT '',
+    model TEXT NOT NULL, model_id TEXT NOT NULL DEFAULT '', effort TEXT NOT NULL DEFAULT '', runner_version TEXT NOT NULL DEFAULT '',
+    git_commit TEXT NOT NULL DEFAULT '', code_modified INTEGER NOT NULL DEFAULT 0, prompt_version TEXT NOT NULL, document_sha256 TEXT NOT NULL,
+    builder_logic_hash TEXT NOT NULL, imported_at TEXT NOT NULL, promoted_by TEXT NOT NULL DEFAULT '', promoted_at TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (case_id, variable, source_ref, pack_id)
+) STRICT;
+"""
 
 
 class PageSelectionTests(unittest.TestCase):
@@ -147,6 +160,19 @@ class AiFillerDatabaseTestCase(unittest.TestCase):
         (pack,) = self.packs().packs
         return pack, {"pack_id": pack["pack_id"], "answer": {"rito": "ordinario"}, "quote": "deve ser analisada sob o rito ordinário", "page": 2}
 
+    def downgrade_proposals_to_version(self, version: str, dropped_columns: tuple[str, ...] = ()) -> None:
+        """Give the proposals table the shape of an older version, keeping its rows."""
+        for view in ("v_case_ai_citation_assessments", "v_case_ai_proposals"):
+            self.connection.execute(f"DROP VIEW {view}")
+        self.connection.execute("ALTER TABLE case_ai_proposals RENAME TO proposals_now")
+        self.connection.executescript(VERSION_3_PROPOSALS_DDL)
+        columns = ", ".join(r[1] for r in self.connection.execute("PRAGMA table_info(case_ai_proposals)"))
+        self.connection.execute(f"INSERT INTO case_ai_proposals ({columns}) SELECT {columns} FROM proposals_now")
+        self.connection.execute("DROP TABLE proposals_now")
+        for column in dropped_columns:
+            self.connection.execute(f"ALTER TABLE case_ai_proposals DROP COLUMN {column}")
+        self.connection.execute("UPDATE case_ai_meta SET value = ? WHERE key = 'schema_version'", (version,))
+
 
 class PackBuildingTests(AiFillerDatabaseTestCase):
     def test_one_pack_per_downloaded_document_and_the_others_say_why_they_have_none(self) -> None:
@@ -178,6 +204,28 @@ class PackBuildingTests(AiFillerDatabaseTestCase):
         batch = self.packs()
         self.assertEqual(batch.packs, ())
         self.assertEqual({s.reason for s in batch.skipped}, {"ja_lido_por_regra", "sem_arquivo_baixado"})
+
+    def add_event_in_another_document(self, event_type: str, day: str) -> None:
+        """An event of document 1001 (the one with no file) on ``day``: the case's own record, not the asked document's."""
+        self.connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages)"
+                                " VALUES (?, 'protocol:1001', '1001', 'despacho_sg', 'Despacho SG 8', ?, 'ok', 1)", (self.case_id, day))
+        self.connection.execute("INSERT INTO case_timeline_events (case_id, event_type, occurred_on, date_basis, attribute, from_value, to_value, source_kind,"
+                                " document_ref, page, excerpt, trigger_id, trigger_status, evidence_strength) VALUES (?, ?, ?, 'documento',"
+                                " 'rito', '', 'ordinario', 'texto_do_documento', 'protocol:1001', 1, 'x', 'regra.frase', 'observed', 'direto')", (self.case_id, event_type, day))
+
+    def test_a_case_whose_rite_a_rule_already_proved_before_the_document_needs_no_pack(self) -> None:
+        self.add_event_in_another_document("rito_adotado", "2026-04-01")
+        batch = self.packs()
+        self.assertEqual(batch.packs, ())
+        self.assertIn("caso_ja_provado_por_regra", {s.reason for s in batch.skipped})
+
+    def test_a_rite_that_was_only_requested_still_gets_its_pack_because_the_question_is_the_adopted_one(self) -> None:
+        self.add_event_in_another_document("rito_pedido", "2026-04-01")
+        self.assertEqual(len(self.packs().packs), 1)
+
+    def test_a_rite_proved_only_after_the_document_does_not_spare_the_document(self) -> None:
+        self.add_event_in_another_document("rito_adotado", "2026-06-01")
+        self.assertEqual(len(self.packs().packs), 1)
 
     def test_the_state_shown_leaves_out_what_the_asked_document_itself_established(self) -> None:
         self.connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages)"
@@ -211,7 +259,7 @@ class PackBuildingTests(AiFillerDatabaseTestCase):
 class ProposalLifecycleTests(AiFillerDatabaseTestCase):
     def import_valid(self):
         pack, answer = self.valid_pack_and_answer()
-        save_verdict(self.connection, pack, validate_answer(pack, answer), "modelo-x")
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("modelo-x"))
         return pack
 
     def test_a_valid_proposal_is_listed_with_its_quote_and_who_answered(self) -> None:
@@ -232,7 +280,7 @@ class ProposalLifecycleTests(AiFillerDatabaseTestCase):
 
     def test_a_rejected_proposal_cannot_be_promoted(self) -> None:
         pack, answer = self.valid_pack_and_answer()
-        save_verdict(self.connection, pack, validate_answer(pack, {**answer, "quote": "texto inventado que não consta do documento"}), "modelo-x")
+        save_verdict(self.connection, pack, validate_answer(pack, {**answer, "quote": "texto inventado que não consta do documento"}), Producer("modelo-x"))
         with self.assertRaisesRegex(ValueError, "válidas"):
             promote(self.connection, NUMBER, pack["pack_id"], "revisora.exemplo")
 
@@ -251,13 +299,122 @@ class ProposalLifecycleTests(AiFillerDatabaseTestCase):
     def test_importing_again_does_not_undo_a_promotion(self) -> None:
         pack = self.import_valid()
         promote(self.connection, NUMBER, pack["pack_id"], "revisora.exemplo")
-        save_verdict(self.connection, pack, validate_answer(pack, {"answer": None, "reason": "mudei de ideia"}), "modelo-y")
-        self.assertEqual(list_proposals(self.connection)[0]["status"], "promovida")
+        save_verdict(self.connection, pack, validate_answer(pack, {"answer": None, "reason": "mudei de ideia"}), Producer("modelo-x"))
+        self.assertEqual([p["status"] for p in list_proposals(self.connection)], ["promovida"])
+
+    def test_two_producers_answering_the_same_pack_are_kept_side_by_side(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.2"))
+        save_verdict(self.connection, pack, validate_answer(pack, {"answer": None, "reason": "não diz"}), Producer("claude-sonnet-5-5", "claude-sonnet-5-5", "high", "runner 0.2"))
+        self.assertEqual(sorted((p["model_id"], p["status"]) for p in list_proposals(self.connection)), [("claude-haiku-5-5", VALID), ("claude-sonnet-5-5", NO_ANSWER)])
+
+    def test_the_same_producer_answering_again_replaces_its_own_answer(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        haiku = Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.2")
+        save_verdict(self.connection, pack, validate_answer(pack, {"answer": None, "reason": "primeira"}), haiku)
+        save_verdict(self.connection, pack, validate_answer(pack, answer), haiku)
+        self.assertEqual([p["status"] for p in list_proposals(self.connection)], [VALID])
+
+    def test_with_answers_from_two_models_promoting_must_say_which_and_leaves_the_other_alone(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        for model in ("claude-haiku-5-5", "claude-sonnet-5-5"):
+            save_verdict(self.connection, pack, validate_answer(pack, answer), Producer(model, model, "medium", "runner 0.2"))
+        with self.assertRaisesRegex(ValueError, "claude-haiku-5-5.*claude-sonnet-5-5"):
+            promote(self.connection, NUMBER, pack["pack_id"], "revisora.exemplo")
+        promote(self.connection, NUMBER, pack["pack_id"], "revisora.exemplo", model="claude-sonnet-5-5")
+        self.assertEqual(sorted((p["model"], p["status"]) for p in list_proposals(self.connection)),
+                         [("claude-haiku-5-5", VALID), ("claude-sonnet-5-5", "promovida")])
+
+    def test_once_one_model_is_promoted_another_models_answer_to_the_same_pack_is_not(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        for model in ("claude-haiku-5-5", "claude-sonnet-5-5"):
+            save_verdict(self.connection, pack, validate_answer(pack, answer), Producer(model, model, "medium", "runner 0.2"))
+        promote(self.connection, NUMBER, pack["pack_id"], "revisora.exemplo", model="claude-haiku-5-5")
+        with self.assertRaisesRegex(ValueError, "já confirmada.*claude-haiku-5-5"):
+            promote(self.connection, NUMBER, pack["pack_id"], "revisora.exemplo", model="claude-sonnet-5-5")
+        self.assertEqual(sorted((p["model"], p["status"]) for p in list_proposals(self.connection)),
+                         [("claude-haiku-5-5", "promovida"), ("claude-sonnet-5-5", VALID)])
+
+    def test_a_migration_that_fails_halfway_leaves_the_answers_as_they_were(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("modelo-x"))
+        self.downgrade_proposals_to_version("3")
+        self.connection.execute("UPDATE case_ai_proposals SET status = 'fora_do_vocabulario'")  # the new table's CHECK refuses it
+        self.connection.commit()
+        with self.assertRaises(sqlite3.IntegrityError):
+            ensure_ai_tables(self.connection)
+        tables = {r[0] for r in self.connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        rows = self.connection.execute("SELECT model, status FROM case_ai_proposals").fetchall()
+        self.assertEqual((("case_ai_proposals_v4" in tables), [tuple(r) for r in rows]), (False, [("modelo-x", "fora_do_vocabulario")]))
+
+    def test_a_version_3_base_puts_the_producer_in_the_key_and_keeps_its_answers(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
+        self.downgrade_proposals_to_version("3")
+        ensure_ai_tables(self.connection)
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-sonnet-5-5", "claude-sonnet-5-5", "high", "runner 0.2"))
+        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
+        self.assertEqual((sorted(p["model_id"] for p in list_proposals(self.connection)), version), (["claude-haiku-5-5", "claude-sonnet-5-5"], str(AI_SCHEMA_VERSION)))
+
+    def test_a_version_4_base_gains_the_view_that_says_which_answers_are_current(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
+        self.connection.execute("DROP VIEW v_case_ai_proposals")
+        self.connection.execute("UPDATE case_ai_meta SET value = '4' WHERE key = 'schema_version'")
+        ensure_ai_tables(self.connection)
+        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
+        stale = self.connection.execute("SELECT stale FROM v_case_ai_proposals").fetchall()
+        self.assertEqual((version, [tuple(r) for r in stale]), ("5", [(0,)]))
 
     def test_the_builder_schema_version_is_not_touched_by_this_package(self) -> None:
         versions = dict(self.connection.execute("SELECT key, value FROM case_timeline_meta").fetchall())
         self.assertEqual(versions["schema_version"], str(TIMELINE_SCHEMA_VERSION))
-        self.assertEqual(self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0], "1")
+        self.assertEqual(self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0], str(AI_SCHEMA_VERSION))
+
+    def test_a_machine_answer_keeps_the_exact_model_the_effort_and_the_runner_in_their_own_columns(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        producer = producer_of({**answer, "model": "claude-haiku-5-5", "effort": "medium", "runner": "case-timeline-ai-runner 0.1.0",
+                                      "git_commit": "c0ffee", "code_modified": True}, "ignorado")
+        save_verdict(self.connection, pack, validate_answer(pack, answer), producer)
+        row = self.connection.execute("SELECT model, model_id, effort, runner_version, git_commit, code_modified FROM case_ai_proposals").fetchone()
+        self.assertEqual(tuple(row), ("claude-haiku-5-5", "claude-haiku-5-5", "medium", "case-timeline-ai-runner 0.1.0", "c0ffee", 1))
+
+    def test_an_answer_from_the_runner_before_it_stamped_itself_keeps_the_model_it_measured_and_nothing_invented(self) -> None:
+        """Answers of 10/12/2026 (var/ai/todos.answers.jsonl): the runner already wrote the model and the measured usage, not yet its version."""
+        pack, answer = self.valid_pack_and_answer()
+        producer = producer_of({**answer, "model": "claude-haiku-5-5", "usage": {"output_tokens": 10}, "cost_usd": 0.001}, "ignorado")
+        save_verdict(self.connection, pack, validate_answer(pack, answer), producer)
+        row = self.connection.execute("SELECT model, model_id, effort, runner_version, git_commit, code_modified FROM case_ai_proposals").fetchone()
+        self.assertEqual(tuple(row), ("claude-haiku-5-5", "claude-haiku-5-5", "", RUNNER_BEFORE_STAMP, "", 0))
+
+    def test_a_model_name_typed_by_a_person_is_still_only_a_label(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), producer_of({**answer, "model": "claude-haiku-5-5"}, "Fulana de Tal"))
+        self.assertEqual(self.connection.execute("SELECT model_id FROM case_ai_proposals").fetchone()[0], "")
+
+    def test_a_human_answer_has_a_label_and_no_model_id(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), producer_of(answer, "Fulana de Tal"))
+        row = self.connection.execute("SELECT model, model_id, effort, runner_version FROM case_ai_proposals").fetchone()
+        self.assertEqual(tuple(row), ("Fulana de Tal", "", "", ""))
+
+    def test_a_version_2_base_gains_the_code_columns_and_keeps_its_answers(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
+        self.downgrade_proposals_to_version("2", ("git_commit", "code_modified"))
+        ensure_ai_tables(self.connection)
+        row = self.connection.execute("SELECT model_id, effort, git_commit, code_modified FROM case_ai_proposals").fetchone()
+        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
+        self.assertEqual((tuple(row), version), (("claude-haiku-5-5", "medium", "", 0), str(AI_SCHEMA_VERSION)))
+
+    def test_a_version_1_base_gains_the_columns_and_keeps_the_free_text_label_of_old_rows(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-sonnet-5-5 (nesta sessão)"))
+        self.downgrade_proposals_to_version("1", ("model_id", "effort", "runner_version", "git_commit", "code_modified"))
+        ensure_ai_tables(self.connection)
+        row = self.connection.execute("SELECT model, model_id, effort FROM case_ai_proposals").fetchone()
+        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
+        self.assertEqual((tuple(row), version), (("claude-sonnet-5-5 (nesta sessão)", "", ""), str(AI_SCHEMA_VERSION)))
 
     def test_rebuilding_the_builders_rows_keeps_the_proposals(self) -> None:
         self.import_valid()

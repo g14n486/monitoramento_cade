@@ -22,14 +22,18 @@ class DictionaryFilesTestCase(unittest.TestCase):
 
 
 class LoadingTests(DictionaryFilesTestCase):
+    def test_a_missing_folder_is_an_error_not_empty_dictionaries(self) -> None:
+        """A build with no dictionaries would silently delete every participation of every case."""
+        with self.assertRaisesRegex(DictionaryError, "nao-existe"):
+            load_dictionaries(self.directory / "nao-existe")
+
     def test_term_topics_keep_their_terms_and_the_kinds_they_are_limited_to(self) -> None:
         self.write("termos_de_rito.csv", "assunto;termos;tipos_de_documento\nrito_ordinario;rito ordinário|procedimento ordinário;despacho_sg|parecer\ncomplexidade;complexo;\n")
         ordinary, complexity = self.load().topics
         self.assertEqual((ordinary.subject, ordinary.terms, ordinary.document_kinds), ("rito_ordinario", ("rito ordinário", "procedimento ordinário"), ("despacho_sg", "parecer")))
         self.assertEqual(complexity.document_kinds, ())
 
-    def test_a_missing_folder_or_missing_files_give_empty_dictionaries(self) -> None:
-        self.assertEqual(load_dictionaries(self.directory / "nao-existe").entities, ())
+    def test_missing_files_in_an_existing_folder_give_empty_dictionaries(self) -> None:
         self.assertEqual(self.load().entities, ())
 
     def test_the_file_decides_the_kind_and_the_people_belong_to_their_row(self) -> None:

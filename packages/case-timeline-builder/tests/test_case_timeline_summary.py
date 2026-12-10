@@ -42,6 +42,23 @@ class CaseSummaryTests(unittest.TestCase):
                              registration_date="2022-01-03")
         self.assertEqual((summary.phase, summary.closed_on, summary.closing_basis, summary.days_to_closing), ("encerrada", "2022-03-24", "arquivamento", 80))
 
+    def test_a_plain_certidao_that_certifies_the_final_judgment_closes_an_ac(self) -> None:
+        # Real text (AC 08700.005422/2019-12): the certificate is titled only "Certidão", so the title rule cannot see it.
+        text = ("CERTIFICO E DOU FÉ QUE , nesta data transcorreu em branco o prazo cabível para interposição de recurso ou avocação, "
+                "transitando em julgado o Ato de Concentração nº 08700.005422/2019-12.")
+        summary = summary_of((("Certidão", "2019-12-20"),), [[text]], registration_date="2019-11-07")
+        self.assertEqual((summary.closed_on, summary.closing_basis), ("2019-12-20", "transito_em_julgado"))
+
+    def test_a_certidao_about_something_else_does_not_close_the_case(self) -> None:
+        text = "Certifico, em atenção ao Pedido de Renúncia nº SEI 0705508, que o cadastro do advogado foi desativado do SEI do Cade."
+        summary = summary_of((("Certidão", "2020-01-10"),), [[text]])
+        self.assertEqual((summary.closed_on, summary.closing_basis), (None, None))
+
+    def test_a_citation_of_an_old_final_judgment_in_another_kind_of_document_does_not_close_the_case(self) -> None:
+        text = "Como no AC 08700.000001/2015-00, já transitado em julgado, a SG entende que o rito sumário é cabível."
+        summary = summary_of((("Parecer 3", "2026-01-10"),), [[text]])
+        self.assertEqual(summary.closed_on, None)
+
     def test_an_open_case_has_no_closing_and_no_duration(self) -> None:
         summary = summary_of((("Despacho SG Instauração PP 1", "2022-01-10"),), type_label=PP)
         self.assertEqual((summary.phase, summary.closed_on, summary.days_to_closing), ("aberta", None, None))

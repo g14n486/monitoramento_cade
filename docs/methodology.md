@@ -16,6 +16,8 @@ Dado um processo do CADE, responder com **a peça que prova**: qual é a classe 
 | 3. Preenchimento assistido | `case-timeline-ai-filler` | Para cada linha que as regras não preencheram, monta um pacote de um único documento; confere a resposta em código; promove só com confirmação de pessoa. Não chama modelo nem rede. | a conferência, sim | `case_ai_proposals`; valores em `case_timeline_recorded_values` ([case-timeline-ai-filler/README.md](case-timeline-ai-filler/README.md)) |
 | 4. Execução do modelo | `case-timeline-ai-runner` | Lê os pacotes exportados e os responde com o modelo mais barato (`claude-haiku-5-5`) pelo CLI do Claude Code, na assinatura de quem roda; grava a resposta e o uso medido; retoma de onde parou. As respostas voltam para a etapa 3, que as confere. | não (por isso a etapa 3 confere tudo) | arquivo JSONL de respostas e `*.runner.json` |
 
+| 5. Consolidação | `case-consolidation` | Lê as tabelas das etapas 1 a 3 (só por SQL) e escreve `consolidado.sqlite3`: ficha de cada documento, ficha do caso, evidência (página e trecho) e execução (regra num commit, ou modelo numa versão). | sim | `consolidado.sqlite3` ([case-consolidation/README.md](case-consolidation/README.md)) |
+
 Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependências em [architecture.md](architecture.md), conferida por teste. O `case-timeline-builder` não usa inteligência artificial. Para perguntas de leitura (por exemplo, se um processo citado funciona como precedente), o programa faz o trabalho pesado antes: conta, localiza (corpo ou nota de rodapé), classifica por regra e entrega ao modelo só um dossiê com trechos literais e um molde de resposta fechado ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)).
 
 ## 3. Princípios de evidência
@@ -85,6 +87,7 @@ uv run case-timeline-ai-filler plan                                  # etapa 3, 
 uv run case-timeline-ai-filler export-packs --output var/ai/todos.packs.jsonl
 uv run case-timeline-ai-runner run --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl   # etapa 4, usa a assinatura
 uv run case-timeline-ai-filler import-answers --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl --model claude-haiku-5-5
+uv run case-consolidation build                                      # etapa 5: base consolidada para o painel
 tools/check.sh                          # verificação
 ```
 

@@ -2,7 +2,7 @@ import sqlite3
 import unittest
 
 from case_timeline_builder.events.state_as_of import state_as_of
-from case_timeline_builder.events.text_rules import RITE_RULES
+from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.extraction.search_scope import OBSERVATION_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
 from case_timeline_builder.domain import event_vocabulary as vocabulary
 from case_timeline_builder.domain.case_profiles import PROFILES
@@ -22,7 +22,7 @@ def events_of(analysis, event_type):
 
 class TextRuleTests(unittest.TestCase):
     def test_every_sample_matches_its_rule_and_no_negative_does(self) -> None:
-        for rule in RITE_RULES:
+        for rule in TEXT_EVENT_RULES:
             for sample in (*rule.real_samples, *rule.synthetic_positives):
                 with self.subTest(rule=rule.rule_id, sample=sample):
                     self.assertTrue(rule.matches_sample(sample))
@@ -31,7 +31,7 @@ class TextRuleTests(unittest.TestCase):
                     self.assertFalse(rule.matches_sample(sample))
 
     def test_a_rule_without_a_real_sample_is_a_hypothesis(self) -> None:
-        by_id = {rule.rule_id: rule for rule in RITE_RULES}
+        by_id = {rule.rule_id: rule for rule in TEXT_EVENT_RULES}
         self.assertEqual(by_id["rito_conversao.explicita"].status.value, "hypothesis")
         self.assertEqual(by_id["rito_adotado.ementa"].status.value, "observed")
 
@@ -54,6 +54,20 @@ class RiteRulePrecisionTests(unittest.TestCase):
 
     def test_an_annex_that_quotes_a_precedent_is_not_the_sgs_adoption(self) -> None:
         self.assertEqual(self.rite_events("Anexo Parecer SG", self.PRECEDENT_IN_ANNEX), [])
+
+    def test_a_rite_ementa_in_a_conduct_case_is_not_a_rite_event(self) -> None:
+        """A conduct case (PA) has no rite: a parecer there that quotes a merger's ementa is a citation."""
+        events = analyze((("Parecer 11", "2026-07-20"),), [[self.PRECEDENT_IN_ANNEX]], type_label="Finalístico: Processo Administrativo").events
+        self.assertEqual([e for e in events if e.source_kind == "texto_do_documento"], [])
+
+    def test_a_case_of_unknown_type_still_reads_the_rite_nothing_is_discarded(self) -> None:
+        events = analyze((("Parecer 11", "2026-07-20"),), [[ORDINARY_PARECER]], type_label="Finalístico: Classe Ainda Sem Gatilho").events
+        self.assertEqual([(e.event_type, e.to_value) for e in events if e.source_kind == "texto_do_documento"], [("rito_adotado", "ordinario")])
+
+    def test_a_certificate_of_final_judgment_closes_a_conduct_case_too(self) -> None:
+        text = "nesta data transcorreu em branco o prazo, transitando em julgado o Processo Administrativo nº 08700.000001/2020-01"
+        events = analyze((("Certidão", "2026-07-20"),), [[text]], type_label="Finalístico: Processo Administrativo").events
+        self.assertEqual([e.event_type for e in events if e.source_kind == "texto_do_documento"], ["transito_em_julgado"])
 
     def test_the_parecer_ementa_is_the_sgs_adoption(self) -> None:
         self.assertEqual([e.event_type for e in self.rite_events("Parecer 11", self.PRECEDENT_IN_ANNEX)], ["rito_adotado"])
@@ -124,7 +138,7 @@ class RiteChangeTests(unittest.TestCase):
         from case_timeline_builder.extraction.case_documents import read_documents
         case, read_text = case_with((("Parecer 10", "2021-01-10"), ("Parecer 11", "2021-06-20")), [[SUMMARY_PARECER], [ORDINARY_PARECER]])
         documents = read_documents(case, frozenset({"parecer"}), read_text)
-        events = build_chronology(case, documents, {"1001": ("movement:9", "2021-07-01")})
+        events = build_chronology(case, documents, "ac", {"1001": ("movement:9", "2021-07-01")})
         self.assertTrue(all(e.is_invalidated for e in events if e.source_document_id == "1001"))
         self.assertEqual([e for e in events if e.event_type == "rito_convertido"], [])
 
@@ -183,7 +197,7 @@ class EventVocabularyTests(unittest.TestCase):
 
     def declared_event_types(self) -> set[str]:
         from_triggers = {fill.event_type for trigger in ALL_TRIGGERS for fill in trigger.events}
-        from_rules = {rule.event_type for rule in RITE_RULES}
+        from_rules = {rule.event_type for rule in TEXT_EVENT_RULES}
         from_derivation = {vocabulary.CLASS_CHANGED, vocabulary.RITE_CHANGED}
         return from_triggers | from_rules | from_derivation
 
@@ -195,7 +209,7 @@ class EventVocabularyTests(unittest.TestCase):
     def test_the_chain_derivations_start_from_events_that_triggers_and_rules_declare(self) -> None:
         installed = {fill.event_type for t in ALL_TRIGGERS for fill in t.events}
         self.assertIn(vocabulary.CLASS_INSTALLED, installed)
-        self.assertIn(vocabulary.RITE_ADOPTED, {rule.event_type for rule in RITE_RULES})
+        self.assertIn(vocabulary.RITE_ADOPTED, {rule.event_type for rule in TEXT_EVENT_RULES})
 
 
 class ProfileCoverageTests(unittest.TestCase):

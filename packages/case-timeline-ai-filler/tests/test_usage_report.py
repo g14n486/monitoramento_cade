@@ -3,11 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from case_timeline_ai_filler.answer_validation import NO_ANSWER, REJECTED, VALID, Verdict
-from case_timeline_ai_filler.pack_builder import PackBatch, Skipped
-from case_timeline_ai_filler.report_files import write_report
-from case_timeline_ai_filler.report_markdown import render_markdown
-from case_timeline_ai_filler.usage_report import build_answer_report, build_export_report
+from case_timeline_ai_filler.answers.answer_validation import NO_ANSWER, REJECTED, VALID, Verdict
+from case_timeline_ai_filler.packs.pack_builder import PackBatch, Skipped
+from case_timeline_ai_filler.reports.report_files import write_report
+from case_timeline_ai_filler.reports.report_markdown import render_markdown
+from case_timeline_ai_filler.reports.usage_report import build_answer_report, build_export_report
 
 
 def make_pack(pack_id, variable, document="100", pages=((1, "a" * 400), (3, "b" * 400)), pages_total=3, truncated=False):

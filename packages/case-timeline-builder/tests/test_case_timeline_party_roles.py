@@ -54,6 +54,13 @@ class PartyRoleFromCaptionTests(unittest.TestCase):
         self.assertEqual(entry.value["papel"], "denunciante")
         self.assertEqual(len([r for r in analysis.party_roles if r.party_name == "Apple Inc"]), 2)
 
+    def test_a_company_named_as_the_client_of_lawyers_keeps_its_own_role(self) -> None:
+        # Real caption (Voto Embargos, AC 08700.000726/2021-08): "pela Oi" names whom the lawyers represent, not a lawyer.
+        text = ("Requerentes: Alelo S.A. (\"Alelo\"). Advogados: pela Alelo, Marcela Mattiuzzo e outros; "
+                "pelos Apple Inc, Fulano de Tal. Ementa: embargos.")
+        self.assertEqual(roles_of(analyze((("Voto Embargos", "2022-02-17"),), [[text]], parties=PARTIES)),
+                         {"Alelo S.A.": "requerente", "Marcela Mattiuzzo": "advogado"})
+
     def test_requerentes_in_the_caption_of_an_ac_parecer_give_the_requerente_role(self) -> None:
         text = "Parecer 366. Ementa: Ato de Concentração. REQUERENTES: Alelo S.A. e Marcela Mattiuzzo. Advogados: Fulano de Tal."
         analysis = analyze((("Parecer 366", "2019-12-03"),), [[text]], parties=PARTIES)

@@ -21,6 +21,8 @@ _ROLE_BY_LABEL_START = (("representante", DENUNCIANTE), ("representada", REPRESE
 _LABEL = re.compile(r"(?<!\w)(representantes?|representadas?|requerentes?|advogad[oa]s?)\s*:")
 _END_OF_CAPTION = re.compile(r"\n\s*\n|instaure-se|trata-se|ementa\s*:|\bvistos\b")
 _MAX_NAMES_SPAN = 500
+# "Advogados: pela Claro, Barbara Rosenberg e outros": the name right after "pelo/pela" is the client, not a lawyer.
+_CLIENT_MARKER = re.compile(r"(?<!\w)pel[oa]s?\s+$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,9 +59,16 @@ def _roles_in_caption(document: CaseDocument, parties: tuple[Party, ...]) -> lis
         stretch_end = _stretch_end(normalized, label.end(), labels[index + 1].start() if index + 1 < len(labels) else len(normalized))
         role = next(role for start, role in _ROLE_BY_LABEL_START if label.group(1).startswith(start))
         excerpt = " ".join(page[label.start():stretch_end].split())
-        found += [PartyRole(name, role, document.source_ref, document.sei_document_id, document.title, document.date, 1, excerpt)
-                  for name in parties_named_in(normalized[label.end():stretch_end], parties)]
+        stretch = normalized[label.end():stretch_end]
+        names = _lawyers_named_in(stretch, parties) if role == ADVOGADO else parties_named_in(stretch, parties)
+        found += [PartyRole(name, role, document.source_ref, document.sei_document_id, document.title, document.date, 1, excerpt) for name in names]
     return found
+
+
+def _lawyers_named_in(stretch: str, parties: tuple[Party, ...]) -> tuple[str, ...]:
+    """Parties named in a lawyers' stretch, leaving out the clients it names ("pela Oi")."""
+    return tuple(party.name for party in parties
+                 if any(not _CLIENT_MARKER.search(stretch, 0, match.start()) for match in party.pattern.finditer(stretch)))
 
 
 def _stretch_end(normalized: str, start: int, next_label: int) -> int:

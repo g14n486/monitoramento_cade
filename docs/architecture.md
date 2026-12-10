@@ -12,6 +12,7 @@ Sete pacotes (etapas e metodologia em [methodology.md](methodology.md)): três *
 | `sei-collector` | etapa 1: coleta | `portal/` fala com o SEI; `collection/` orquestra execuções |
 | `case-timeline-builder` | etapa 2: linha do tempo | regras, eventos, participações, resumo para o painel |
 | `case-timeline-ai-filler` | etapa 4: preenchimento assistido | pacotes de contexto (por documento e dossiês de citação) e respostas por arquivo; sem rede nem modelo |
+| `case-consolidation` | etapa 6: consolidação | lê as tabelas do builder e do filler por SQL e escreve `consolidado.sqlite3` (fichas, evidência, execução); sem importar o código deles |
 | `case-timeline-ai-runner` | etapa 5: execução do modelo | lê os pacotes, chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas; só arquivos, sem base |
 
 ```text
@@ -28,7 +29,7 @@ sei-collector
     └─ case_reparse.py / progress.py
 ```
 
-Regras (verificadas por `tests/test_package_boundaries.py`): `run-toolkit` e `text-tools` não importam nenhum outro pacote do projeto; `cade-case-store` importa só `run-toolkit`; uma etapa não importa outra (o `case-timeline-ai-filler` usa o `case-timeline-builder` como biblioteca de leitura); `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); `case-timeline-ai-filler` não importa coletor, rede nem cliente de modelo; `case-timeline-ai-runner` não importa nenhum outro pacote do projeto, nem `sqlite3` nem rede (fala com o modelo só pelo processo `claude`); em `sei-collector`, `portal/` não importa `collection/`. A lista exata de pacotes também é testada.
+Regras (verificadas por `tests/test_package_boundaries.py`): `run-toolkit` e `text-tools` não importam nenhum outro pacote do projeto; `cade-case-store` importa só `run-toolkit`; uma etapa não importa outra (o `case-timeline-ai-filler` usa o `case-timeline-builder` como biblioteca de leitura); `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); `case-timeline-ai-filler` não importa coletor, rede nem cliente de modelo; `case-timeline-ai-runner` não importa nenhum pacote do projeto além de `run-toolkit` (lê `[ai_runner]` do `config.toml`), nem `sqlite3` nem rede (fala com o modelo só pelo processo `claude`); `case-consolidation` não importa nenhuma outra etapa nem rede (as tabelas são o contrato); em `sei-collector`, `portal/` não importa `collection/`. A lista exata de pacotes também é testada.
 
 ## Fluxo de uma execução
 

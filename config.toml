@@ -37,5 +37,12 @@ summary_merger = "100000513"
 User-Agent = "SeiCollector/0.1"
 Accept-Language = "pt-BR,pt;q=0.9"
 
+# Quem responde os pacotes de IA (case-timeline-ai-runner). Só a escolha de implantação (custo, limite da assinatura) fica aqui:
+# prompt, esquemas e regras são código e ficam no git. O valor efetivo é gravado em cada resposta e proposta.
+[ai_runner]
+model = "claude-haiku-5-5"
+effort = "medium"
+workers = 3
+
 [logging]
 level = "INFO"

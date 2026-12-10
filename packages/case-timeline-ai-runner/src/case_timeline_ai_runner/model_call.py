@@ -45,8 +45,8 @@ def command_for(pack: dict[str, object], model: str, effort: str = DEFAULT_EFFOR
             "--json-schema", json.dumps(answer_json_schema(pack["answer_schema"]), ensure_ascii=False)]  # type: ignore[arg-type]
 
 
-def call_model(pack: dict[str, object], model: str, workdir: str, timeout: float = DEFAULT_TIMEOUT_SECONDS, run=subprocess.run,
-               effort: str = DEFAULT_EFFORT) -> CallResult:
+def call_model(pack: dict[str, object], model: str, workdir: str, effort: str = DEFAULT_EFFORT, timeout: float = DEFAULT_TIMEOUT_SECONDS,
+               run=subprocess.run) -> CallResult:
     try:
         completed = run(command_for(pack, model, effort), input=prompt_for(pack), capture_output=True, text=True, cwd=workdir, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
