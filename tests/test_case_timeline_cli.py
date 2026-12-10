@@ -78,7 +78,7 @@ class CaseTimelineCliTests(WorkspaceTestCase):
         self.assertEqual(tables, {"case_timeline_meta", "case_timeline_builds", "case_timeline_entries", "case_timeline_recorded_values",
                                   "case_timeline_observations", "case_timeline_participations", "case_timeline_documents", "case_timeline_parties",
                                   "case_timeline_entities", "case_timeline_observation_candidates", "case_timeline_events", "case_timeline_party_roles", "case_timeline_case_summary", "case_timeline_cnae_sections", "case_timeline_legal_deadlines", "case_timeline_state_intervals", "case_timeline_party_companies", "case_timeline_case_citations", "case_timeline_topic_passages", "case_timeline_citation_mentions", "case_timeline_checks",
-                                  "case_timeline_case_inputs"})
+                                  "case_timeline_case_inputs", "case_timeline_participation_candidates"})
 
     def write_dictionary(self, name: str, content: str) -> None:
         folder = self.cli.root / "dict"

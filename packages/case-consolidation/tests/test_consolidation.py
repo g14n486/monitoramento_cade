@@ -174,6 +174,14 @@ class ParticipationTests(ConsolidationTestCase):
                           (BANCA, "escritorio_de_direito", "representacao", "outorgado", "Empresa B", 0),
                           ("Outra Consultoria", "consultoria_economica", "assessoria_economica", "autor_do_parecer", "Empresa B", 1)])
 
+    def test_a_mention_that_proves_no_party_lists_its_candidates_and_has_no_party(self) -> None:
+        mention = _PARTICIPATION.replace("'titulo'", "'candidatas'")
+        candidate = ("INSERT INTO case_timeline_participation_candidates SELECT max(participation_id), 1, ?, 'mesmo_paragrafo' FROM case_timeline_participations",)
+        self.rebuild_after((mention, (LCA, "mencao", "citado", None, "protocol:12", 1, "a LCA, a Empresa A e a Empresa B")),
+                           (*candidate, ("Empresa A",)), (*candidate, ("Empresa B",)))
+        self.assertEqual(self.rows("SELECT party_name, candidatas FROM participacao WHERE trecho = 'a LCA, a Empresa A e a Empresa B'"),
+                         [("", "Empresa A | Empresa B")])
+
     def test_a_participation_keeps_page_quote_and_the_execution_that_found_it(self) -> None:
         self.assertEqual(self.rows("SELECT page, trecho, id_execucao FROM participacao WHERE entity_name = ? AND relation = 'assessoria_economica'", LCA),
                          [(2, "parecer da LCA para a Empresa A", "recente")])

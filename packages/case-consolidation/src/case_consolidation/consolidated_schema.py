@@ -163,7 +163,8 @@ CREATE TABLE participacao (
     person_oab TEXT NOT NULL,        -- "SP-123456" when the instrument gives it
     relation TEXT NOT NULL,          -- representacao (acts for the party), assessoria_economica (opinion for the party), mencao (only named)
     role TEXT NOT NULL,
-    party_name TEXT NOT NULL,        -- the party it acts for or is linked to; empty when the text names none
+    party_name TEXT NOT NULL,        -- the party it acts for or is linked to; empty when the text names none or several (see candidatas)
+    candidatas TEXT NOT NULL,        -- a mention near several parties that proves none: "Parte A | Parte B"; empty otherwise
     applies_to_case INTEGER NOT NULL CHECK (applies_to_case IN (0, 1)),  -- 0: the document refers to another process
     evidence_strength TEXT NOT NULL,
     referenced_process TEXT NOT NULL,

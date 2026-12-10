@@ -36,7 +36,7 @@ CHECK_LEVELS: tuple[CheckLevel, ...] = (
                ("test_case_timeline_events.GeneralTextRuleTests", "test_case_timeline_events.ChronologyFromTitlesTests",
                 "test_case_timeline_events.StateAsOfTests", "test_case_timeline_trigger_registry", "test_case_timeline_text_rule_catalog",
                 "test_case_timeline_reading_scope", "test_case_timeline_extraction", "test_case_timeline_party_roles",
-                "test_case_timeline_party_companies", "test_case_timeline_author_roles", "test_case_timeline_relations",
+                "test_case_timeline_party_companies", "test_case_timeline_author_roles", "test_case_timeline_relations", "test_mention_candidates",
                 "test_case_timeline_dictionaries", "test_case_timeline_mentions", "test_case_timeline_citations",
                 "test_case_timeline_citation_mentions", "test_case_timeline_topic_passages", "test_case_timeline_sectors",
                 "test_case_timeline_entry_builder", "test_case_timeline_state_intervals", "test_case_timeline_summary",

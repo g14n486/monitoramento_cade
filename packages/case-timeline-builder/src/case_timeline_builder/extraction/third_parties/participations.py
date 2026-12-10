@@ -27,6 +27,7 @@ UNDETERMINED = "indeterminado"
 FROM_TITLE, FROM_MOVEMENT, FROM_TEXT = "titulo_do_documento", "andamento", "texto_do_documento"
 RELATION_REPRESENTATION, RELATION_ECONOMIC_ADVICE, RELATION_MENTION = "representacao", "assessoria_economica", "mencao"
 ROLE_FILING_BY_PARTY = "peca_da_parte"
+CANDIDATES = "candidatas"  # party_basis of a mention that names several parties and proves none: one row, the parties beside it
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +52,7 @@ class Participation:
     context: str
     referenced_process: str = ""
     applies_to_case: bool = True
+    candidates: tuple[tuple[str, str], ...] = ()  # (party, basis) when party_basis is CANDIDATES
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +124,9 @@ def _make(finder: EntityFinder, matched_by: str, text: str, match: re.Match[str]
     strength = INDICATION if matched_by == BY_DOMAIN or source["source_kind"] == FROM_MOVEMENT else DIRECT
     context = redact_email_users(context_around(text, match.start(), match.end()))
     person = shown if matched_by == BY_PERSON else ""
+    if relation == RELATION_MENTION and len(parties) > 1:  # a mention is one fact: not one row per party it may be about
+        return [Participation(finder.entity.name, finder.entity.kind, person, "", relation, role, None, CANDIDATES, matched_by, shown, strength,
+                              context=context, candidates=parties, **source)]
     return [Participation(finder.entity.name, finder.entity.kind, person, "", relation, role, party, basis, matched_by, shown, strength,
                           context=context, **source) for party, basis in parties or ((None, UNDETERMINED),)]
 

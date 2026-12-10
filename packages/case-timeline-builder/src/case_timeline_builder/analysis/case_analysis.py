@@ -91,5 +91,5 @@ def _referenced_parties(parties: tuple[Party, ...], case: StoredCase, observatio
     """The case's interested parties plus every other party some observation or participation points to."""
     referenced = {*case.interested_parties}
     referenced |= {o.subject for o in observations if o.subject} | {name for o in observations for name in o.candidates}
-    referenced |= {p.party_name for p in participations if p.party_name}
+    referenced |= {p.party_name for p in participations if p.party_name} | {name for p in participations for name, _ in p.candidates}
     return tuple(party for party in parties if party.name in referenced or party.origin == ORIGIN_INTERESTED)

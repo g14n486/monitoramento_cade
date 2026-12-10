@@ -12,6 +12,7 @@ from case_timeline_builder.analysis.case_summary import CaseSummary
 from case_timeline_builder.events.state_intervals import state_intervals
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.storage.entry_storage import write_case_entries
+from case_timeline_builder.storage.participation_candidates import insert_candidates
 from case_timeline_builder.extraction.parties.interested_parties import party_role_and_basis
 from case_timeline_builder.extraction.parties.party_companies import company_roots
 from case_timeline_builder.extraction.parties.party_roles import latest_role_by_party
@@ -149,14 +150,17 @@ def _insert_context_checks(connection: sqlite3.Connection, case_id: int, analysi
 
 
 def _insert_participations(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
-    connection.executemany(
-        "INSERT INTO case_timeline_participations (case_id, entity_name, person_name, person_oab, relation, role, party_name, party_basis, matched_by,"
-        " matched_text, evidence_strength, document_ref, movement_ref, page, effective_date, referenced_process, applies_to_case, context)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        [(case_id, p.entity_name, p.person_name, p.person_oab, p.relation, p.role, p.party_name, p.party_basis, p.matched_by, p.matched_text,
-          p.evidence_strength, None if p.source_ref.startswith(MOVEMENT_PREFIX) else p.source_ref,
-          p.source_ref if p.source_ref.startswith(MOVEMENT_PREFIX) else None, p.page, p.effective_date, p.referenced_process, int(p.applies_to_case), p.context)
-         for p in analysis.participations])
+    """One at a time: a mention with candidates needs its row id for the rows beside it."""
+    for p in analysis.participations:
+        cursor = connection.execute(
+            "INSERT INTO case_timeline_participations (case_id, entity_name, person_name, person_oab, relation, role, party_name, party_basis, matched_by,"
+            " matched_text, evidence_strength, document_ref, movement_ref, page, effective_date, referenced_process, applies_to_case, context)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (case_id, p.entity_name, p.person_name, p.person_oab, p.relation, p.role, p.party_name, p.party_basis, p.matched_by, p.matched_text,
+             p.evidence_strength, None if p.source_ref.startswith(MOVEMENT_PREFIX) else p.source_ref,
+             p.source_ref if p.source_ref.startswith(MOVEMENT_PREFIX) else None, p.page, p.effective_date, p.referenced_process, int(p.applies_to_case), p.context))
+        if p.candidates:
+            insert_candidates(connection, cursor.lastrowid, case_id, p.candidates)
 
 
 _LIST_OBSERVATIONS = """
