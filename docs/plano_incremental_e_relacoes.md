@@ -118,6 +118,15 @@ Teste de qualidade: perguntar código a código contra perguntar a tabela inteir
 
 A mesma regra vale para o documento citado: 684 pares, não 1.512 menções, e só os 348 fora da base.
 
+**Contextos sem sobreposição (medido em 10/12/2026, sem modelo).** Hoje cada item leva a sua janela de trechos, e janelas vizinhas se repetem:
+
+| | Um item por pacote (hoje) | Janelas que se tocam fundidas | Observação |
+|---|---|---|---|
+| CNAE | 467 pacotes, 354 mil caracteres | 11 blocos, 64 mil caracteres (−82%) | um bloco junta 291 códigos: uma tabela longa encadeia as janelas |
+| Consultoria | 230 pacotes, 265 mil caracteres | 46 blocos, 124 mil caracteres (−53%) | a unidade certa é a relação (4 pares), não o bloco |
+
+Fundir sem limite gera blocos grandes demais. Por isso o CNAE usa **ladrilhos**: o texto é cortado em pedaços disjuntos, com no máximo 15 itens cada. As bordas caem entre blocos da tabela ou entre parágrafos, e cada trecho vai uma vez só. A consultoria e o documento citado usam a **lista de trechos por relação**. Os dois formatos entram como protocolo 4 e são comparados com o protocolo 1 (um item por pacote) no mesmo gabarito, mudando só isto.
+
 **Efeito esperado.** Em vez de 697 pacotes (CNAE + consultoria), seriam cerca de 40. Isso tira também o custo fixo de cada chamada, ~2.400 tokens de instruções. Os números entram em [custos_e_tempos.md](custos_e_tempos.md) quando forem medidos.
 
 ## Passo 6. O que ficou da rodada anterior
