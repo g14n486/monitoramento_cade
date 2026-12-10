@@ -1,0 +1,75 @@
+# case-timeline-ai-filler
+
+Segunda etapa, **separada** do `case-timeline-builder` (que continua sem IA): prepara perguntas pequenas e específicas para as linhas que as regras não preencheram, confere as respostas que voltam e só registra as que uma pessoa confirmou.
+
+## Ideia central
+
+As partes e os fatos aparecem em muitos documentos. O que se pergunta depende de **um documento específico**: cada linha `to_fill` do builder (variável × documento) vira um **pacote** com só as páginas daquele documento que importam (primeira, última e as que citam o assunto, conforme `dict/termos_*.csv`; para `representadas`, as que citam partes do caso), mais o que o caso já provou (partes, classe/rito/fase na data do documento). Nada de varrer o processo inteiro.
+
+## O que o pacote não faz
+
+- **Não chama modelo nem rede.** A troca é por arquivo: `export-packs` grava JSONL; quem responde (um modelo, uma pessoa) devolve outro JSONL; `import-answers` lê. Um teste proíbe o pacote de importar rede ou SDK de modelo.
+- **Não pergunta datas, números SEI ou páginas.** Isso vem dos metadados.
+- **Não promove sozinho.** Resposta vira valor do processo só com `promote --reviewer`, e o nome de quem respondeu e de quem confirmou ficam em `recorded_by`.
+
+## Fluxo
+
+```bash
+uv run case-timeline-ai-filler plan                                   # sem custo: pacotes, tamanho estimado, motivos de linhas sem pacote
+uv run case-timeline-ai-filler export-packs --variable rito --output var/packs/rito.jsonl
+# ... alguém responde, uma linha por pacote: {"pack_id": "...", "answer": {"rito": "ordinario"}, "quote": "trecho literal", "page": 2}
+#     ou {"pack_id": "...", "answer": null, "reason": "só cita o despacho anterior"}
+uv run case-timeline-ai-filler import-answers --packs var/packs/rito.jsonl --answers var/packs/rito.respostas.jsonl --model "nome e versão de quem respondeu"
+uv run case-timeline-ai-filler report --runs var/packs/rito.jsonl.run.json var/packs/rito.respostas.jsonl.run.json --output var/packs/rito   # relatório consolidado
+uv run case-timeline-ai-filler proposals 08700.003978/2026-95 --status valida
+uv run case-timeline-ai-filler promote 08700.003978/2026-95 --pack-id <id> --reviewer revisor.exemplo
+```
+
+`plan` mostra por variável os pacotes prontos, os caracteres e uma estimativa grosseira de tokens (caracteres ÷ 4), e por que uma linha não tem pacote: `sem_arquivo_baixado`, `texto_nao_lido:<situação>`, `origem_nao_e_documento` ou `ja_lido_por_regra` (uma regra de texto já achou o fato naquele documento).
+
+## Registro de execução e relatório
+
+`export-packs` e `import-answers` devolvem (e gravam ao lado do arquivo, como `<arquivo>.run.json`) o **mesmo JSON**, com o envelope `schema` (`case-timeline-ai-filler.run/1`), `command`, `scope` (processos e variáveis), `model`, `started_at`, `seconds`, `files` e `metrics`. Em `metrics` há, na exportação: pacotes, caracteres, tokens estimados de entrada, páginas enviadas × disponíveis por variável, maiores pacotes, texto repetido entre pacotes, linhas sem pacote por motivo e **gargalos** ordenados (bloqueios, conteúdo cortado, desperdício); na importação: respostas por status, rendimento, tokens estimados de entrada e de saída, custo estimado por resposta válida e motivos de rejeição.
+
+`report --runs <*.run.json…> --output <prefixo>` é outra função (`consolidation.py`, pura sobre os registros): soma o fluxo inteiro e grava `<prefixo>.report.json` e `.report.md`. Aponta, por exemplo, variáveis que gastaram tokens sem nenhuma resposta válida. **Todo número é estimado** (caracteres ÷ 4); este pacote não fala com modelo e não conhece o uso medido.
+
+## Conferência em código (`answer_validation.py`)
+
+Uma resposta só é `valida` se: os campos são exatamente os do esquema; cada valor está na lista fechada (rito: sumario/ordinario; complexo: sim/nao) ou, em `representadas`, é nome de parte que o caso já tem; o trecho tem ao menos 20 caracteres e aparece **literalmente** (sem diferenciar caixa, acento e quebras de linha) na página indicada do pacote. Em `representadas`, um nome que o caso ainda não tem (ex.: empresa incluída em instauração posterior) não é rejeitado: fica `nome_fora_das_partes`, com resposta e trecho, para conferência humana (só vira valor com `--reviewer`, e nunca aparece como já conferido). Outras: `rejeitada` (com o motivo) e `sem_resposta` (o documento não afirma, ou só cita). O estado do caso mostrado no pacote deixa de fora os fatos que o próprio documento perguntado estabeleceu.
+
+## Tabelas (próprio prefixo e versão)
+
+`case_ai_meta` (versão 1, independente da versão do builder) e `case_ai_proposals`, chaveada por processo, variável, documento e pacote, **sem** chave para as linhas do builder (elas são reescritas a cada `build`). Guarda o sha256 do documento e o `logic_hash` do builder da época: `proposals` marca `stale` quando o arquivo mudou, e uma proposta desatualizada não é promovida. O `pack_id` muda com o documento, a pergunta, a versão do prompt e a lógica do builder.
+
+## Esquemas
+
+`answer_schemas.py` (rito, complexidade, representadas, jurisprudencia). Para somar uma variável: um `AnswerSchema` com campos, lista fechada, assuntos de termos e eventos que a dispensam.
+
+## Dossiês de citação (`jurisprudencia`, `citation_packs.py`)
+
+Não vêm de uma linha a preencher: um dossiê por par (processo citante, processo citado), lido da view `v_case_timeline_precedent_signals` e da tabela `case_timeline_citation_mentions` do builder. O programa faz o trabalho pesado e o modelo só lê e classifica:
+
+| Parte do dossiê | O que é | Pode ser citado na resposta? |
+|---|---|---|
+| `citacao.sinais` | contagens e rótulos provados por regra: menções, menções em nota de rodapé (e em nota de nota técnica), documentos e tipos, menções em documentos de decisão, classe dos dois processos (da base ou do rótulo do texto) e se coincidem, se o portal os lista como relacionados, quantos casos da base citam o mesmo processo, primeira data | não (é contexto) |
+| `citacao.trechos` | de onde veio cada trecho: documento, SEI, tipo, data, autor da peça (`author_role`), corpo × nota × chamada da nota | não |
+| `pages` | trechos **literais**: a frase de cada menção, o texto da nota de rodapé e a frase que chama a nota; notas e documentos de decisão primeiro; até 8 trechos e 5.000 caracteres | sim: o trecho da resposta tem de estar aqui |
+
+Molde da resposta (listas fechadas): `funcao` ∈ precedente_de_merito, precedente_procedimental, processo_conexo, referencia_factual, indeterminado; `materia` ∈ mercado_relevante, efeitos_concorrenciais, remedios_e_acordos, procedimento_e_rito, terceiros_interessados, conduta_investigada, outra; `uso` ∈ segue, distingue, apenas_menciona. `answer: null` com motivo continua valendo.
+
+Onde fica o resultado: `case_ai_proposals` (variável `jurisprudencia`, fonte `citation:<processo citado>`) e a view `v_case_ai_citation_assessments`, que põe a leitura do modelo ao lado dos sinais. Um dossiê fica `stale` quando a lógica do builder muda depois dele (não há um arquivo único para conferir). `promote` de um dossiê só marca a proposta como `promovida` (confirmada por pessoa); não há variável da linha do tempo a gravar.
+
+## Quem responde: `case-timeline-ai-runner`
+
+Pacote à parte, para que este continue sem modelo nem rede. Lê o JSONL de `export-packs`, chama `claude -p --model claude-haiku-5-5` (sem ferramentas, sem configurações, sem MCP, sem sessão salva, com saída estruturada cujo esquema vem do `answer_schema` do pacote) e grava uma linha por pacote no formato que `import-answers` lê, com o uso **medido** (`usage`, `cost_usd`). Grava a cada resposta e retoma pelos `pack_id` já respondidos; no primeiro erro (por exemplo, o limite diário da assinatura) para tudo e registra onde parou em `<respostas>.runner.json`.
+
+```bash
+uv run case-timeline-ai-runner pending --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl     # sem custo
+uv run case-timeline-ai-runner run --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl [--variable jurisprudencia] [--limit N] [--workers 3]
+```
+
+## Limites conhecidos
+
+- A seleção de páginas depende dos dicionários de termos: o que eles não citam não chega ao pacote. Meça o que escapa lendo documentos sem menção.
+- Depois de responder, o trecho ainda precisa ser lido por uma pessoa: a conferência garante que o trecho existe, não que ele prova a resposta.
+- Enviar o conteúdo a um serviço externo é uma decisão sua (privacidade e custo); este pacote só prepara e confere. Quem envia é o `case-timeline-ai-runner`, só quando chamado. Os e-mails nos textos têm o usuário ocultado, o resto do texto não.

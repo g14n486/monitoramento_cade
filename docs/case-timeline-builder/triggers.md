@@ -2,8 +2,8 @@
 
 # Gatilhos
 
-77 gatilhos: 46 **observados** (têm amostra real) e 31 **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).
-Impressão digital da lógica (gatilhos e variáveis): `39fa2ab05f92ceef2d8c028b2642964074cbb2f1ce33b246e11655868b5d2ed4`.
+96 gatilhos: 73 **observados** (têm amostra real) e 23 **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).
+Impressão digital da lógica (gatilhos e variáveis): `b0aa458848e4625feb89686a7754e65a133bfe48ab1173e196814e2a95a1ab8d`.
 
 O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acentos) e a linha guarda o trecho original que casou. Um gatilho de título nomeia o **tipo de documento**; os demais gravam valores direto dos metadados. Quando dois gatilhos casam o mesmo registro e decidem a mesma coisa, vale o que o outro lista em `supersedes`; o teste do registro rejeita sobreposição sem precedência declarada.
 
@@ -11,13 +11,13 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 
 | Gatilho | Status | Tipo de documento | Preenche | Precedência | Premissas |
 |---|---|---|---|---|---|
-| `case_type.ato_concentracao_ordinario` | observed | — | `classe_processual`, `natureza`, `rito` | — | P-02, P-03, P-04 |
-| `case_type.ato_concentracao_sumario` | hypothesis | — | `classe_processual`, `natureza`, `rito` | — | P-02, P-03, P-04 |
-| `case_type.procedimento_preparatorio` | hypothesis | — | `classe_processual` | `case_type.inquerito_administrativo` | P-02, P-03, P-04 |
-| `case_type.inquerito_administrativo` | hypothesis | — | `classe_processual` | — | P-02, P-03, P-04 |
-| `case_type.processo_administrativo` | hypothesis | — | `classe_processual` | — | P-02, P-03, P-04 |
-| `case_type.apac` | hypothesis | — | `classe_processual`, `natureza` | — | P-02, P-03, P-04 |
-| `case_type.consulta` | hypothesis | — | `classe_processual`, `natureza` | — | P-02, P-03, P-04 |
+| `case_type.ato_concentracao_ordinario` | observed | — | `classe_processual`, `natureza`, `rito` | — | P-02, P-03, P-04, P-29 |
+| `case_type.ato_concentracao_sumario` | observed | — | `classe_processual`, `natureza`, `rito` | — | P-02, P-03, P-04, P-29 |
+| `case_type.procedimento_preparatorio` | observed | — | `classe_processual` | `case_type.inquerito_administrativo` | P-02, P-03, P-04, P-29 |
+| `case_type.inquerito_administrativo` | observed | — | `classe_processual` | — | P-02, P-03, P-04, P-29 |
+| `case_type.processo_administrativo` | observed | — | `classe_processual` | — | P-02, P-03, P-04, P-29 |
+| `case_type.apac` | hypothesis | — | `classe_processual`, `natureza` | — | P-02, P-03, P-04, P-29 |
+| `case_type.consulta` | hypothesis | — | `classe_processual`, `natureza` | — | P-02, P-03, P-04, P-29 |
 
 ### case_type.ato_concentracao_ordinario (v1, observed)
 - Padrão: `ato de concentracao ordinario`
@@ -27,31 +27,34 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - Preenche `rito`: rito=ordinario
 - amostra real: `Finalístico: Ato de Concentração Ordinário`
 
-### case_type.ato_concentracao_sumario (v1, hypothesis)
+### case_type.ato_concentracao_sumario (v1, observed)
 - Padrão: `ato de concentracao sumario`
 - Por quê: AC cadastrado como sumário.
 - Preenche `classe_processual`: classe=AC
 - Preenche `natureza`: natureza=ato_de_concentracao
 - Preenche `rito`: rito=sumario
-- exemplo sintético: `Finalístico: Ato de Concentração Sumário`
+- amostra real: `Finalístico: Ato de Concentração Sumário`
 
-### case_type.procedimento_preparatorio (v1, hypothesis)
+### case_type.procedimento_preparatorio (v1, observed)
 - Padrão: `procedimento preparatorio`
 - Por quê: PP: a classe não determina a natureza da conduta.
 - Preenche `classe_processual`: classe=PP
+- amostra real: `Finalístico: Procedimento Preparatório`
 - exemplo sintético: `Finalístico: Procedimento Preparatório de Inquérito Administrativo`
 
-### case_type.inquerito_administrativo (v1, hypothesis)
+### case_type.inquerito_administrativo (v1, observed)
 - Padrão: `inquerito administrativo`
 - Por quê: IA: a classe não determina a natureza da conduta.
 - Preenche `classe_processual`: classe=IA
-- exemplo sintético: `Finalístico: Inquérito Administrativo`
+- amostra real: `Finalístico: Inquérito Administrativo`
 
-### case_type.processo_administrativo (v1, hypothesis)
-- Padrão: `processo administrativo para imposicao`
+### case_type.processo_administrativo (v1, observed)
+- Padrão: `processo administrativo(?:\s*$\|\s+para imposicao)`
 - Por quê: PA de infração à ordem econômica.
 - Preenche `classe_processual`: classe=PA
+- amostra real: `Finalístico: Processo Administrativo`
 - exemplo sintético: `Finalístico: Processo Administrativo para Imposição de Sanções`
+- não deve casar: `Finalístico: Processo Administrativo de Apuração de Ato de Concentração`
 
 ### case_type.apac (v1, hypothesis)
 - Padrão: `apuracao de ato de concentracao`
@@ -71,36 +74,46 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 
 | Gatilho | Status | Tipo de documento | Preenche | Precedência | Premissas |
 |---|---|---|---|---|---|
-| `document_title.formulario_notificacao` | observed | `formulario_notificacao` | — | — | P-01 |
+| `document_title.formulario_notificacao` | observed | `formulario_notificacao` | — | — | P-01, P-29 |
 | `document_title.notificacao` | observed | `notificacao` | — | — | P-01 |
 | `document_title.recibo_notificacao` | observed | `recibo_notificacao` | — | — | P-01 |
-| `document_title.edital` | observed | `edital` | — | — | P-01 |
+| `document_title.edital` | observed | `edital` | — | — | P-01, P-29 |
 | `document_title.despacho` | hypothesis | `despacho` | — | — | P-01 |
 | `document_title.despacho_sg` | observed | `despacho_sg` | — | `document_title.despacho` | P-01 |
 | `document_title.despacho_decisorio` | observed | `despacho_decisorio` | — | `document_title.despacho` | P-19 |
 | `document_title.despacho_ordinatorio` | observed | `despacho_ordinatorio` | — | `document_title.despacho` | P-01 |
-| `document_title.despacho_instauracao` | hypothesis | `despacho_instauracao` | — | `document_title.despacho`, `document_title.despacho_sg` | P-01, P-03 |
+| `document_title.despacho_instauracao` | observed | `despacho_instauracao` | — | `document_title.despacho`, `document_title.despacho_sg` | P-01, P-03, P-29, P-30 |
+| `document_title.despacho_arquivamento` | observed | `despacho_arquivamento` | — | `document_title.despacho`, `document_title.despacho_sg` | P-01, P-29 |
+| `document_title.despacho_encerramento` | observed | `despacho_encerramento` | — | `document_title.despacho`, `document_title.despacho_sg` | P-01, P-19, P-29 |
+| `document_title.despacho_novas_alegacoes` | observed | `despacho_novas_alegacoes` | — | `document_title.despacho`, `document_title.despacho_sg` | P-01, P-29 |
 | `document_title.despacho_conversao` | hypothesis | `despacho_conversao` | — | `document_title.despacho`, `document_title.despacho_sg` | P-04 |
 | `document_title.despacho_complexidade` | hypothesis | `despacho_complexidade` | — | `document_title.despacho`, `document_title.despacho_sg` | P-05 |
+| `document_title.relatorio` | observed | `relatorio` | — | — | P-01 |
+| `document_title.retificacao` | observed | `retificacao` | — | — | P-01 |
+| `document_title.informacao` | observed | `informacao` | — | — | P-01 |
 | `document_title.nota_tecnica` | observed | `nota_tecnica` | — | — | P-01 |
 | `document_title.parecer` | observed | `parecer` | — | — | P-01 |
 | `document_title.parecer_economico` | observed | `parecer_economico` | — | `document_title.parecer`, `document_title.anexo` | P-14 |
 | `document_title.estudo` | hypothesis | `estudo` | — | — | P-14 |
+| `document_title.certidao_julgamento` | observed | `certidao_julgamento` | — | `document_title.certidao` | P-18, P-29 |
+| `document_title.certidao_distribuicao` | observed | `certidao_distribuicao` | — | `document_title.certidao` | P-18, P-29 |
+| `document_title.certidao_pauta` | observed | `certidao_pauta` | — | `document_title.certidao` | P-18, P-29 |
+| `document_title.certidao_transito_julgado` | observed | `certidao_transito_julgado` | — | `document_title.certidao` | P-18, P-29 |
 | `document_title.certidao` | observed | `certidao` | — | — | P-18 |
 | `document_title.acordao` | hypothesis | `acordao` | — | — | P-18, P-19 |
-| `document_title.voto` | hypothesis | `voto` | — | — | P-18 |
+| `document_title.voto` | observed | `voto` | — | — | P-18, P-29 |
 | `document_title.ata` | hypothesis | `ata` | — | — | P-01 |
-| `document_title.acordo_controle_concentracoes` | hypothesis | `acordo_controle_concentracoes` | — | — | P-19 |
-| `document_title.termo_compromisso_cessacao` | hypothesis | `termo_compromisso_cessacao` | — | — | P-19 |
+| `document_title.acordo_controle_concentracoes` | observed | `acordo_controle_concentracoes` | — | — | P-19, P-29 |
+| `document_title.termo_compromisso_cessacao` | hypothesis | `termo_compromisso_cessacao` | — | — | P-19, P-29 |
 | `document_title.pedido_ingresso` | hypothesis | `pedido_ingresso` | — | — | P-16 |
-| `document_title.representacao` | hypothesis | `representacao` | — | — | P-01 |
+| `document_title.representacao` | observed | `representacao` | — | — | P-01, P-29 |
 | `document_title.denuncia` | hypothesis | `denuncia` | — | — | P-01 |
 | `document_title.defesa` | hypothesis | `defesa` | — | — | P-01 |
 | `document_title.recurso` | hypothesis | `recurso` | — | — | P-01 |
 | `document_title.embargos` | hypothesis | `embargos` | — | — | P-01 |
 | `document_title.memorial` | hypothesis | `memorial` | — | — | P-01 |
 | `document_title.proposta` | observed | `proposta` | — | — | P-01 |
-| `document_title.publicacao_dou` | observed | `publicacao_dou` | — | — | P-01 |
+| `document_title.publicacao_dou` | observed | `publicacao_dou` | — | — | P-01, P-29 |
 | `document_title.solicitacao_acesso_restrito` | observed | `solicitacao_acesso_restrito` | — | — | P-25 |
 | `document_title.questionario` | observed | `questionario` | — | — | P-16, P-23 |
 | `document_title.oficio` | observed | `oficio` | — | — | P-16 |
@@ -114,7 +127,14 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 | `document_title.anexo` | observed | `anexo` | — | — | P-01 |
 | `document_title.email` | observed | `email` | — | — | P-01 |
 | `document_title.recibo_protocolo` | observed | `recibo_protocolo` | — | — | P-15 |
+| `document_title.recibo_peticionamento` | observed | `recibo_peticionamento` | — | `document_title.representacao` | P-15 |
 | `document_title.comprovante` | observed | `comprovante` | — | — | P-01 |
+| `document_title.guia_recolhimento` | observed | `guia_recolhimento` | — | — | P-01 |
+| `document_title.aviso_recebimento` | observed | `aviso_recebimento` | — | — | P-01 |
+| `document_title.planilha` | observed | `planilha` | — | — | P-01 |
+| `document_title.correspondencia` | observed | `correspondencia` | — | — | P-01 |
+| `document_title.processo_finalistico_vinculado` | observed | `processo_finalistico_vinculado` | — | — | P-01 |
+| `document_title.lista_generica` | observed | `lista_generica` | — | — | P-01 |
 | `document_title.documento_generico` | observed | `documento_generico` | — | — | P-01 |
 
 ### document_title.formulario_notificacao (v1, observed)
@@ -135,8 +155,10 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 
 ### document_title.edital (v1, observed)
 - Padrão: `^edital\b`
-- Por quê: Ato que dá publicidade à operação; indica o rito adotado.
+- Por quê: Ato que dá publicidade à operação; o título não diz o rito (o texto do edital também não).
 - amostra real: `Edital 487`
+- amostra real: `Edital 402`
+- amostra real: `Edital 149`
 
 ### document_title.despacho (v1, hypothesis)
 - Padrão: `^despacho\b`
@@ -158,10 +180,27 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - Por quê: Ato de impulso do processo; não decide mérito.
 - amostra real: `Despacho Ordinatório`
 
-### document_title.despacho_instauracao (v1, hypothesis)
+### document_title.despacho_instauracao (v1, observed)
 - Padrão: `^despacho (?:sg )?instauracao (?P<classe>pp\|ia\|pa)\b`
-- Por quê: Instaura PP, IA ou PA; o escopo está no conteúdo.
-- exemplo sintético: `Despacho SG Instauração IA`
+- Por quê: Instaura PP, IA ou PA; o escopo está no conteúdo. A classe instaurada vem do título.
+- amostra real: `Despacho SG Instauração PP 7`
+- amostra real: `Despacho SG Instauração IA 8`
+- amostra real: `Despacho SG Instauração PA 24`
+
+### document_title.despacho_arquivamento (v1, observed)
+- Padrão: `^despacho (?:sg )?arquivamento (?P<classe>pp\|ia\|pa)\b`
+- Por quê: Arquiva PP, IA ou PA; os fundamentos estão no conteúdo.
+- amostra real: `Despacho SG Arquivamento PP 8`
+
+### document_title.despacho_encerramento (v1, observed)
+- Padrão: `^despacho (?:sg )?encerramento (?P<classe>pa\|ia\|pp)\b(?: - (?P<resultado>[a-z]+))?`
+- Por quê: Encerra a fase da SG; o resultado vem depois do hífen no título.
+- amostra real: `Despacho SG Encerramento PA - Condenação 12`
+
+### document_title.despacho_novas_alegacoes (v1, observed)
+- Padrão: `^despacho (?:sg )?novas alegacoes`
+- Por quê: Abre prazo para novas alegações.
+- amostra real: `Despacho SG Novas Alegações 9`
 
 ### document_title.despacho_conversao (v1, hypothesis)
 - Padrão: `^despacho (?:sg )?(?:de )?conversao`
@@ -172,6 +211,21 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - Padrão: `^despacho (?:sg )?(?:de )?complexidade`
 - Por quê: Possível declaração de complexidade.
 - exemplo sintético: `Despacho de Complexidade`
+
+### document_title.relatorio (v1, observed)
+- Padrão: `^relatorio\b`
+- Por quê: Relatório (do Conselheiro, da SG ou de área técnica); a autoria e o conteúdo exigem leitura.
+- amostra real: `Relatório Ato de Concentração`
+
+### document_title.retificacao (v1, observed)
+- Padrão: `^retificacao\b`
+- Por quê: Retifica peça anterior.
+- amostra real: `Retificação`
+
+### document_title.informacao (v1, observed)
+- Padrão: `^informacao\b`
+- Por quê: Informação interna; exige leitura.
+- amostra real: `Informação 1`
 
 ### document_title.nota_tecnica (v1, observed)
 - Padrão: `^nota tecnica`
@@ -194,30 +248,52 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - Por quê: Estudo apresentado nos autos; autoria e método exigem o conteúdo.
 - exemplo sintético: `Estudo Econômico`
 
+### document_title.certidao_julgamento (v1, observed)
+- Padrão: `^certidao de julgamento`
+- Por quê: Certifica o julgamento pelo Tribunal; o resultado exige o texto.
+- amostra real: `Certidão de Julgamento`
+
+### document_title.certidao_distribuicao (v1, observed)
+- Padrão: `^certidao de distribuicao`
+- Por quê: Distribuição do processo a Conselheiro-Relator: o caso chegou ao Tribunal.
+- amostra real: `Certidão de Distribuição de Processo`
+
+### document_title.certidao_pauta (v1, observed)
+- Padrão: `^certidao de inclusao de processo em pauta`
+- Por quê: Inclusão em pauta de sessão de julgamento.
+- amostra real: `Certidão de Inclusão de Processo em Pauta`
+
+### document_title.certidao_transito_julgado (v1, observed)
+- Padrão: `^certidao de transito em julgado`
+- Por quê: Decisão sem recurso pendente; encerra a fase decisória.
+- amostra real: `Certidão de Trânsito em Julgado`
+
 ### document_title.certidao (v1, observed)
 - Padrão: `^certidao\b`
 - Por quê: Certidão; não substitui a decisão que certifica.
 - amostra real: `Certidão`
+- amostra real: `Certidão de Ciência de Notificação`
 
 ### document_title.acordao (v1, hypothesis)
 - Padrão: `^acordao\b`
 - Por quê: Decisão colegiada; o resultado exige o dispositivo.
 - exemplo sintético: `Acórdão`
 
-### document_title.voto (v1, hypothesis)
+### document_title.voto (v1, observed)
 - Padrão: `^voto\b`
 - Por quê: Voto individual não equivale à decisão colegiada.
-- exemplo sintético: `Voto Conselheiro`
+- amostra real: `Voto Ato de Concentração`
+- amostra real: `Voto Embargos de Declaração`
 
 ### document_title.ata (v1, hypothesis)
 - Padrão: `^ata\b`
 - Por quê: Ata de reunião ou julgamento.
 - exemplo sintético: `Ata de Julgamento`
 
-### document_title.acordo_controle_concentracoes (v1, hypothesis)
+### document_title.acordo_controle_concentracoes (v1, observed)
 - Padrão: `^(?:acc\b\|acordo em controle)`
 - Por quê: Acordo com remédios e obrigações; alcance só no conteúdo.
-- exemplo sintético: `ACC Exemplo`
+- amostra real: `Acordo em Controle de Concentrações (ACC)`
 
 ### document_title.termo_compromisso_cessacao (v1, hypothesis)
 - Padrão: `^(?:tcc\b\|termo de compromisso)`
@@ -229,10 +305,11 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - Por quê: Pedido de terceiro; o deferimento é outro ato.
 - exemplo sintético: `Pedido de Ingresso Exemplo`
 
-### document_title.representacao (v1, hypothesis)
+### document_title.representacao (v1, observed)
 - Padrão: `^representacao\b`
 - Por quê: Origem de conduta: denunciante e alegações.
-- exemplo sintético: `Representação`
+- amostra real: `Representação`
+- não deve casar: `Recibo de Peticionamento Representação`
 
 ### document_title.denuncia (v1, hypothesis)
 - Padrão: `^denuncia\b`
@@ -340,11 +417,46 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - Por quê: Comprovante do peticionamento; identifica o protocolante, não o autor.
 - amostra real: `Recibo Eletrônico de Protocolo`
 
+### document_title.recibo_peticionamento (v1, observed)
+- Padrão: `^recibo de peticionamento`
+- Por quê: Comprovante de peticionamento (ex.: de representação); identifica o protocolante, não o autor.
+- amostra real: `Recibo de Peticionamento Representação`
+
 ### document_title.comprovante (v1, observed)
 - Padrão: `^comprovante\b`
 - Por quê: Comprovante genérico.
 - amostra real: `Comprovante`
 - amostra real: `Comprovante de recebimento`
+
+### document_title.guia_recolhimento (v1, observed)
+- Padrão: `^guia de recolhimento`
+- Por quê: Guia de taxa processual (GRU); indica pagamento, não decisão.
+- amostra real: `Guia de Recolhimento da União (GRU)`
+
+### document_title.aviso_recebimento (v1, observed)
+- Padrão: `^aviso de recebimento`
+- Por quê: Aviso de recebimento (AR) de correspondência; prova a ciência, não o conteúdo.
+- amostra real: `Aviso de Recebimento (AR)`
+
+### document_title.planilha (v1, observed)
+- Padrão: `^planilha\b`
+- Por quê: Planilha juntada; exige leitura.
+- amostra real: `Planilha`
+
+### document_title.correspondencia (v1, observed)
+- Padrão: `^correspondencia\b`
+- Por quê: Correspondência juntada.
+- amostra real: `Correspondência`
+
+### document_title.processo_finalistico_vinculado (v1, observed)
+- Padrão: `^finalistico:`
+- Por quê: Processo vinculado listado entre os documentos (ex.: representação que deu origem ao caso); não é peça.
+- amostra real: `Finalístico: Representação`
+
+### document_title.lista_generica (v1, observed)
+- Padrão: `^lista$`
+- Por quê: Lista juntada sem tipo; exige leitura.
+- amostra real: `Lista`
 
 ### document_title.documento_generico (v1, observed)
 - Padrão: `^documento\b`
@@ -359,6 +471,8 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 | `movement.unit_reopened` | observed | — | `conclusao_e_reabertura_na_unidade` | — | P-09 |
 | `movement.attached` | hypothesis | — | `situacao_de_tramitacao`, `processos_vinculados` | — | P-07, P-08 |
 | `movement.detached` | hypothesis | — | `situacao_de_tramitacao`, `processos_vinculados` | — | P-07 |
+| `movement.attachment_received` | observed | — | `processos_vinculados` | — | P-07, P-08 |
+| `movement.attachment_removed` | observed | — | `processos_vinculados` | — | P-07 |
 | `movement.archived` | hypothesis | — | `situacao_de_tramitacao` | — | P-18 |
 | `movement.related` | hypothesis | — | `processos_vinculados` | — | P-21 |
 | `movement.unrelated` | hypothesis | — | `processos_vinculados` | — | P-21 |
@@ -410,6 +524,20 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - Preenche `processos_vinculados`: relacao=desanexado_de, processo←origem
 - exemplo sintético: `Desanexado do processo 08700.001354/2020-48`
 
+### movement.attachment_received (v1, observed)
+- Padrão: `^processo (?P<anexo>\d{5}\.\d{6}/\d{4}-\d{2}) anexado`
+- Por quê: Outro processo foi anexado a este; motivo e vigência dependem de outros atos.
+- Preenche `processos_vinculados`: relacao=anexo_recebido, processo←anexo
+- amostra real: `Processo 08700.000271/2022-01 anexado`
+- não deve casar: `Processo 08700.000271/2022-01 desanexado. erro técnico`
+
+### movement.attachment_removed (v1, observed)
+- Padrão: `^processo (?P<anexo>\d{5}\.\d{6}/\d{4}-\d{2}) desanexado`
+- Por quê: Reverte uma anexação; o motivo costuma vir depois do ponto.
+- Preenche `processos_vinculados`: relacao=anexo_retirado, processo←anexo
+- amostra real: `Processo 08700.000271/2022-01 desanexado. erro técnico`
+- amostra real: `Processo 08700.000271/2022-01 desanexado. processo restrito`
+
 ### movement.archived (v1, hypothesis)
 - Padrão: `processo (?:foi )?arquivado\|arquivamento do processo\|arquivad[oa] o processo\|concluid[oa] e arquivad[oa]`
 - Por quê: Possível encerramento; o fundamento e o alcance só constam do despacho.
@@ -438,10 +566,12 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - exemplo sintético: `Desmembramento do processo`
 
 ### movement.restricted_appendix_created (v1, observed)
-- Padrão: `^gerado apartado.*?sob\s+(?:o\s+)?n\.?[º°o]\.?\s*(?P<destino>\d{5}\.\d{6}/\d{4}-\d{2})`
+- Padrão: `^(?:gerado )?apartado.*?(?:sob\|de)\s+(?:o\s+)?n\.?[º°o]\.?\s*(?P<destino>\d{5}\.\d{6}/\d{4}-\d{2})`
 - Por quê: Vínculo documental com um apartado de acesso restrito; registra os limites de acesso.
 - Preenche `processos_vinculados`: relacao=apartado_restrito, processo←destino
 - Preenche `acesso_restrito`: sinal=apartado_restrito, processo←destino
+- amostra real: `Gerado apartado de acesso à Empresa Exemplo Ltda. de nº 08700.005426/2019-45`
+- amostra real: `Apartado de acesso às requerentes de nº 08700.005428/2019-81`
 - amostra real: `Gerado apartado de acesso restrito ao Cade e às Requerentes sob nº 08700.004007/2026-62`
 - amostra real: `Gerado apartado de acesso restrito à Empresa Exemplo S.A sob o n.º 08700.008683/2026-13.`
 

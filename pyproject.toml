@@ -1,2 +1,9 @@
 [tool.uv.workspace]
 members = ["packages/*"]
+
+[tool.ruff]
+line-length = 200
+extend-exclude = [".old", ".venv", "var"]
+
+[tool.ruff.lint]
+select = ["F", "E4", "E7", "E9", "B", "C4"]

@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Uma base SQLite `STRICT` em `var/data/cade.sqlite3` (WAL, `foreign_keys=ON`, `user_version=1`). DDL em `packages/cade-core/src/cade_core/schema.py`.
+Uma base SQLite `STRICT` em `var/data/cade.sqlite3` (WAL, `foreign_keys=ON`, `user_version=1`). DDL em `packages/cade-case-store/src/cade_case_store/schema.py`.
 
 ## Tabelas
 
@@ -24,7 +24,9 @@ Processos relacionados com link público são registrados em `cases`; `sei-colle
 
 ## Tabelas derivadas da linha do tempo
 
-Criadas por `case-timeline-builder` (não fazem parte de `SCHEMA_VERSION`). todas as tabelas `case_timeline_*` exceto `case_timeline_recorded_values` (documentos, partes, entidades, participações, observações, linhas) são **derivadas** e reconstruídas por `case-timeline-builder build`; `case_timeline_recorded_values` guarda os valores lidos dos documentos e **nunca** é apagada pelo build; `case_timeline_builds` e `case_timeline_meta` registram versões e execuções. Colunas e papel em [case-timeline-builder/README.md](case-timeline-builder/README.md).
+Criadas por `case-timeline-builder` (não fazem parte de `SCHEMA_VERSION`). todas as tabelas `case_timeline_*` exceto `case_timeline_recorded_values` (documentos, partes, entidades, participações, observações, eventos datados, linhas) são **derivadas** e reconstruídas por `case-timeline-builder build`; `case_timeline_recorded_values` guarda os valores lidos dos documentos e **nunca** é apagada pelo build; `case_timeline_builds` e `case_timeline_meta` registram versões e execuções. Colunas e papel em [case-timeline-builder/README.md](case-timeline-builder/README.md).
+
+Criadas por `case-timeline-ai-filler` (também fora de `SCHEMA_VERSION`): `case_ai_meta` (versão própria, hoje 1) e `case_ai_proposals` (respostas conferidas, uma por processo, variável, documento e pacote; status `valida`, `nome_fora_das_partes`, `rejeitada`, `sem_resposta`, `promovida`). Não têm chave para `case_timeline_entries` (reescrita a cada `build`) e o build não as toca. Veja [case-timeline-ai-filler/README.md](case-timeline-ai-filler/README.md).
 
 ## Mapeamento para a proposta
 
@@ -67,7 +69,7 @@ FROM collection_errors WHERE run_id = (SELECT run_id FROM collection_runs ORDER 
 
 ## Texto lido do portal
 
-O portal declara `iso-8859-1`, mas títulos digitados por usuários trazem sequências UTF-8 na mesma linha. `cade_core.text_decoding.decode_portal_bytes` lê Windows-1252 e trata como UTF-8 as sequências bem formadas; bytes indefinidos são preservados. Para reaplicar o parser às páginas já em cache, sem rede: `sei-collector reparse [numero]`.
+O portal declara `iso-8859-1`, mas títulos digitados por usuários trazem sequências UTF-8 na mesma linha. `text_tools.text_decoding.decode_portal_bytes` lê Windows-1252 e trata como UTF-8 as sequências bem formadas; bytes indefinidos são preservados. Para reaplicar o parser às páginas já em cache, sem rede: `sei-collector reparse [numero]`.
 
 ## Evolução do esquema
 

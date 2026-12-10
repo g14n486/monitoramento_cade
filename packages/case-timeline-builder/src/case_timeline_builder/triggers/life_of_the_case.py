@@ -4,11 +4,11 @@ Real samples come from public case 08700.003978/2026-95 with personal names remo
 a real sample is a hypothesis from the reference: it fills, but is flagged so on every row it produces.
 """
 
-from ..trigger import Trigger
-from .factory import fill, movement_trigger
+from case_timeline_builder.domain.trigger import Trigger
+from case_timeline_builder.triggers.factory import fill, movement_trigger
 
 _NUMBER = r"\d{5}\.\d{6}/\d{4}-\d{2}"
-_APPENDIX_NUMBER = rf"sob\s+(?:o\s+)?n\.?[º°o]\.?\s*(?P<destino>{_NUMBER})"
+_APPENDIX_NUMBER = rf"(?:sob|de)\s+(?:o\s+)?n\.?[º°o]\.?\s*(?P<destino>{_NUMBER})"
 _UNIT = "conclusao_e_reabertura_na_unidade"
 _STATUS = "situacao_de_tramitacao"
 _LINKS = "processos_vinculados"
@@ -27,6 +27,12 @@ LIFE_OF_THE_CASE_TRIGGERS: tuple[Trigger, ...] = (
     movement_trigger("detached", rf"desanexad[oa] (?:do|ao|de) processo (?P<origem>{_NUMBER})", "Reverte uma anexação: reavaliar a autonomia do processo.",
                      ("P-07",), (fill(_STATUS, {"situacao": "desanexado"}, {"origem": "origem"}), fill(_LINKS, {"relacao": "desanexado_de"}, {"processo": "origem"})),
                      synthetic=("Desanexado do processo 08700.001354/2020-48",)),
+    movement_trigger("attachment_received", rf"^processo (?P<anexo>{_NUMBER}) anexado", "Outro processo foi anexado a este; motivo e vigência dependem de outros atos.",
+                     ("P-07", "P-08"), (fill(_LINKS, {"relacao": "anexo_recebido"}, {"processo": "anexo"}),),
+                     real=("Processo 08700.000271/2022-01 anexado",), negatives=("Processo 08700.000271/2022-01 desanexado. erro técnico",)),
+    movement_trigger("attachment_removed", rf"^processo (?P<anexo>{_NUMBER}) desanexado", "Reverte uma anexação; o motivo costuma vir depois do ponto.",
+                     ("P-07",), (fill(_LINKS, {"relacao": "anexo_retirado"}, {"processo": "anexo"}),),
+                     real=("Processo 08700.000271/2022-01 desanexado. erro técnico", "Processo 08700.000271/2022-01 desanexado. processo restrito")),
     movement_trigger("archived", r"processo (?:foi )?arquivado|arquivamento do processo|arquivad[oa] o processo|concluid[oa] e arquivad[oa]",
                      "Possível encerramento; o fundamento e o alcance só constam do despacho.", ("P-18",), (fill(_STATUS, {"situacao": "arquivado"}),),
                      synthetic=("Processo arquivado",), negatives=("Conclusão do processo na unidade", "Reabertura do processo na unidade")),
@@ -38,9 +44,10 @@ LIFE_OF_THE_CASE_TRIGGERS: tuple[Trigger, ...] = (
                      synthetic=("Desrelacionado do processo 08700.001354/2020-48",)),
     movement_trigger("split", r"\bdesmembr", "Separação: os autos resultantes precisam ser identificados.", ("P-21",),
                      (fill(_LINKS, {"relacao": "desmembramento"}),), synthetic=("Desmembramento do processo",)),
-    movement_trigger("restricted_appendix_created", rf"^gerado apartado.*?{_APPENDIX_NUMBER}", "Vínculo documental com um apartado de acesso restrito; registra os limites de acesso.",
+    movement_trigger("restricted_appendix_created", rf"^(?:gerado )?apartado.*?{_APPENDIX_NUMBER}", "Vínculo documental com um apartado de acesso restrito; registra os limites de acesso.",
                      ("P-21", "P-13"), (fill(_LINKS, {"relacao": "apartado_restrito"}, {"processo": "destino"}), fill(_RESTRICTED, {"sinal": "apartado_restrito"}, {"processo": "destino"})),
-                     real=("Gerado apartado de acesso restrito ao Cade e às Requerentes sob nº 08700.004007/2026-62",
+                     real=("Gerado apartado de acesso à Empresa Exemplo Ltda. de nº 08700.005426/2019-45", "Apartado de acesso às requerentes de nº 08700.005428/2019-81",
+                           "Gerado apartado de acesso restrito ao Cade e às Requerentes sob nº 08700.004007/2026-62",
                            "Gerado apartado de acesso restrito à Empresa Exemplo S.A sob o n.º 08700.008683/2026-13.")),
     movement_trigger("restricted_case_generated", r"^processo restrito gerado", "O próprio processo foi gerado como de acesso restrito.", ("P-13",),
                      (fill(_RESTRICTED, {"sinal": "processo_restrito"}),),

@@ -1,0 +1,10 @@
+[project]
+name = "run-toolkit"
+version = "0.1.0"
+description = "What every stage of a run needs: configuration, base errors, atomic file writes and the run log"
+requires-python = ">=3.12,<3.15"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"

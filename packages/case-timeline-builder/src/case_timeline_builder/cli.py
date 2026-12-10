@@ -5,21 +5,26 @@ import json
 import sqlite3
 import sys
 from contextlib import closing
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
-from cade_core.config import AppConfig, load_config
-from cade_core.database import acquire_database_lock, checkpoint_database, open_database
-from cade_core.exceptions import CadeError
-from cade_core.identifiers import normalize_process_number
-from .current_values import current_values_as_of
-from cade_core.dictionaries import load_dictionaries
-from .docs_generator import DOCS_DIR_DEFAULT, check_docs, write_docs
-from .entry_storage import list_rows, record_value
-from .extraction_storage import list_observations, list_participations
-from .pipeline import build_case_timelines
-from .timeline_entry import TO_FILL
-from .timeline_tables import ensure_timeline_tables
+from cade_case_store.case_repository import CaseRepository
+from run_toolkit.config import AppConfig, load_config
+from cade_case_store.database import acquire_database_lock, checkpoint_database, open_database
+from run_toolkit.exceptions import CadeError
+from cade_case_store.identifiers import normalize_process_number
+from case_timeline_builder.domain.current_values import current_values_as_of
+from case_timeline_builder.domain.dictionaries import load_dictionaries
+from case_timeline_builder.docs_generator import DOCS_DIR_DEFAULT, check_docs, write_docs
+from case_timeline_builder.storage.entry_storage import list_rows, record_value
+from case_timeline_builder.events.state_as_of import state_as_of
+from case_timeline_builder.extraction.case_documents import text_reader
+from case_timeline_builder.audit.mention_report import MentionFilter, mentions_of_case, summarize
+from case_timeline_builder.storage.extraction_storage import list_events, list_observations, list_participations
+from case_timeline_builder.pipeline import build_case_timelines
+from case_timeline_builder.domain.timeline_entry import TO_FILL
+from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 
 _LISTING_FIELDS = ("case_number", "variable", "document_kind", "source_document_id", "source_title", "effective_date", "date_basis", "public_url", "local_file", "access_status", "trigger_status")
 
@@ -36,10 +41,13 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     record = commands.add_parser("record", help="Registrar o valor lido de um documento")
     show = commands.add_parser("show", help="Mostrar o valor atual de cada variável de um processo")
     participations = commands.add_parser("participations", help="Listar a participação de consultorias e escritórios, com o documento que a comprova")
+    chronology = commands.add_parser("chronology", help="Cronologia de fatos datados do processo (rito, classe, decisões), cada um com o documento que o prova")
+    party_roles = commands.add_parser("party-roles", help="Papel de cada interessado (denunciante, representada, requerente, advogado) e o documento que o prova")
+    mentions = commands.add_parser("mentions", help="Auditar: onde as palavras dos dicionários de termos aparecem, com o contexto e se alguma regra já as lê")
     observations = commands.add_parser("observations", help="Listar valores extraídos dos documentos (CNPJ, CNAE, OAB, valores), mesmo sem dono provado")
     dictionaries = commands.add_parser("dictionaries", help="Conferir os dicionários (CSV) e mostrar o que foi carregado")
     docs = commands.add_parser("docs", help="Gerar (ou conferir) a documentação derivada dos registros")
-    for sub in (build, to_fill, record, show, participations, observations, dictionaries, docs):
+    for sub in (build, to_fill, record, show, participations, chronology, party_roles, mentions, observations, dictionaries, docs):
         sub.add_argument("--config", type=Path, default=Path("config.toml"))
     build.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos os coletados)")
     to_fill.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
@@ -52,6 +60,19 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     record.add_argument("--recorded-by", required=True, help="Quem leu o documento e registrou o valor")
     show.add_argument("case_number")
     show.add_argument("--as-of", default=date.today().isoformat(), help="Data AAAA-MM-DD (padrão: hoje)")
+    chronology.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
+    party_roles.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
+    chronology.add_argument("--type", default="", help="Só este tipo de fato, ex.: instauracao, classe_convertida, rito_convertido, complexidade_declarada")
+    chronology.add_argument("--attribute", default="", choices=["", "classe", "rito", "complexidade", "resultado", "acordo"], help="Só os fatos que mudam este atributo")
+    chronology.add_argument("--sei-document", default="", help="Só o que vem deste documento SEI (número)")
+    chronology.add_argument("--as-of", default="", help="AAAA-MM-DD: em vez da lista, a classe, o rito e a complexidade vigentes nesse dia (exige o número do processo)")
+    mentions.add_argument("case_number", help="Número do processo")
+    mentions.add_argument("--topic", action="append", default=[], help="Assunto de dict/termos_*.csv (repita para vários), ex.: rito_ordinario, complexidade")
+    mentions.add_argument("--kind", default="", help="Só documentos deste tipo, ex.: despacho_sg")
+    mentions.add_argument("--sei-document", default="", help="Só este documento SEI (número)")
+    mentions.add_argument("--uncovered", action="store_true", help="Só as menções que nenhuma regra de texto lê hoje (candidatas a regra ou ruído)")
+    mentions.add_argument("--summary", action="store_true", help="Só a contagem por assunto e tipo de documento")
+    mentions.add_argument("--context", type=int, default=160, help="Caracteres de contexto antes e depois (padrão 160)")
     for listing in (participations, observations):
         listing.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
         listing.add_argument("--sei-document", default="", help="Só o que vem deste documento SEI (número)")
@@ -149,7 +170,35 @@ def _dictionaries(config: AppConfig) -> int:
     return 0
 
 
-_READERS = {"to-fill": _to_fill, "record": _record, "show": _show, "participations": _participations, "observations": _observations}
+def _chronology(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    events = list_events(connection, normalized_number=number, event_type=args.type, attribute=args.attribute, sei_document_id=args.sei_document)
+    if not args.as_of:
+        _emit(events)
+        return 0
+    if not number:
+        raise ValueError("--as-of exige o número do processo.")
+    _emit({"processo": events[0]["case_number"] if events else number, "as_of": args.as_of, "estado": state_as_of(list_events(connection, normalized_number=number), args.as_of)})
+    return 0
+
+
+def _mentions(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    case = next(iter(CaseRepository(connection).query_cases(normalized_number=number)), None)
+    if case is None or not case.is_case_page_collected:
+        raise ValueError(f"Processo {args.case_number} não coletado.")
+    selection = MentionFilter(tuple(args.topic), args.kind, args.sei_document, args.uncovered, args.context)
+    found = mentions_of_case(case, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, config.paths.cache / "text"), selection)
+    _emit(summarize(found) if args.summary else [{"processo": case.formatted_number, **asdict(m)} for m in found])
+    return 0
+
+
+def _party_roles(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    rows = connection.execute("SELECT v.* FROM v_case_timeline_party_roles v JOIN cases c ON c.formatted_number = v.case_number"
+                              + (" WHERE c.normalized_number = ?" if number else ""), (number,) if number else ()).fetchall()
+    _emit([dict(row) for row in rows])
+    return 0
+
+
+_READERS = {"party-roles": _party_roles, "mentions": _mentions, "chronology": _chronology, "to-fill": _to_fill, "record": _record, "show": _show, "participations": _participations, "observations": _observations}
 
 if __name__ == "__main__":
     sys.exit(main())

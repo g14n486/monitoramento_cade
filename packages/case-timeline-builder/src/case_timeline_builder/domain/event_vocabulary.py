@@ -1,0 +1,30 @@
+"""The names of the events and attributes the state of a case is read from (class, rite, complexity).
+
+One place, so that a trigger or a text rule that declares an event and the modules that derive a state from it
+cannot drift apart: renaming one name here renames it everywhere, and a test checks that every name is produced.
+"""
+
+ATTRIBUTE_CLASS, ATTRIBUTE_RITE, ATTRIBUTE_COMPLEXITY = "classe", "rito", "complexidade"
+
+CLASS_INSTALLED = "instauracao"
+CLASS_CHANGED = "classe_convertida"
+RITE_REQUESTED = "rito_pedido"
+RITE_ADOPTED = "rito_adotado"
+RITE_CHANGED = "rito_convertido"
+COMPLEXITY_DECLARED = "complexidade_declarada"
+ARCHIVED = "arquivamento"
+PHASE_CLOSED = "encerramento"
+FINAL_JUDGMENT = "transito_em_julgado"
+CASE_TYPE_AT_COLLECTION = "tipo_cadastral_na_coleta"
+
+RITES = ("sumario", "ordinario")
+CLOSING_BASES = (ARCHIVED, PHASE_CLOSED, FINAL_JUDGMENT)
+
+# What each attribute's state is read from, strongest evidence first.
+CLASS_EVIDENCE = ((CLASS_INSTALLED, CLASS_CHANGED), (CASE_TYPE_AT_COLLECTION,))
+RITE_EVIDENCE = ((RITE_ADOPTED, RITE_CHANGED), (RITE_REQUESTED,), (CASE_TYPE_AT_COLLECTION,))
+COMPLEXITY_EVIDENCE = ((COMPLEXITY_DECLARED,),)
+
+# Events that close the phase the case was in; an instauração opens one.
+PHASE_OPENING = (CLASS_INSTALLED,)
+PHASE_CLOSING = (ARCHIVED, PHASE_CLOSED)

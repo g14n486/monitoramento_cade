@@ -1,0 +1,134 @@
+"""Command line: plan (free), export-packs, import-answers, proposals, promote. No command talks to a model or to the network."""
+
+import argparse
+import json
+import sqlite3
+import sys
+import time
+from datetime import UTC, datetime
+from contextlib import closing
+from pathlib import Path
+
+from run_toolkit.config import AppConfig, load_config
+from cade_case_store.database import acquire_database_lock, open_database
+from case_timeline_builder.domain.dictionaries import load_dictionaries
+from run_toolkit.exceptions import CadeError
+from cade_case_store.identifiers import normalize_process_number
+from case_timeline_ai_filler.answer_import import evaluate_answers
+from case_timeline_ai_filler.consolidation import consolidate_runs
+from case_timeline_ai_filler.pack_builder import build_packs
+from case_timeline_ai_filler.pack_files import read_jsonl, write_jsonl
+from case_timeline_ai_filler.plan import summarize_plan
+from case_timeline_ai_filler.proposal_storage import list_proposals, promote, save_verdict
+from case_timeline_ai_filler.proposal_tables import ensure_ai_tables
+from case_timeline_ai_filler.report_files import write_report
+from case_timeline_ai_filler.run_record import answer_run_record, export_run_record, read_run_record, write_run_record
+from case_timeline_builder.extraction.case_documents import text_reader
+from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
+
+
+def _emit(payload: object, stream=None) -> None:
+    print(json.dumps(payload, ensure_ascii=False, indent=2), file=stream or sys.stdout)
+
+
+def _parse(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="case-timeline-ai-filler", description="Pacotes de contexto por documento para as linhas que as regras não preencheram; confere as respostas e só registra as confirmadas")
+    commands = parser.add_subparsers(dest="command", required=True)
+    plan = commands.add_parser("plan", help="Sem custo: quantas linhas esperam, quantos pacotes saem, o tamanho e por que algumas não saem")
+    export = commands.add_parser("export-packs", help="Gravar os pacotes em um arquivo JSONL (nada é enviado a lugar nenhum)")
+    importer = commands.add_parser("import-answers", help="Ler respostas JSONL, conferir cada uma contra o seu pacote e guardar como proposta")
+    report = commands.add_parser("report", help="Consolidar registros de execução (*.run.json) num relatório: custo estimado, rendimento e gargalos")
+    proposals = commands.add_parser("proposals", help="Listar propostas (válidas, rejeitadas, sem resposta, promovidas) e se estão desatualizadas")
+    confirm = commands.add_parser("promote", help="Registrar uma proposta válida como valor do processo, em nome de quem a confirmou")
+    for sub in (plan, export, importer, report, proposals, confirm):
+        sub.add_argument("--config", type=Path, default=Path("config.toml"))
+    for sub in (plan, export, proposals):
+        sub.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
+    for sub in (plan, export):
+        sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas)")
+    export.add_argument("--output", type=Path, required=True, help="Arquivo JSONL de saída")
+    importer.add_argument("--packs", type=Path, required=True, help="O JSONL gerado por export-packs")
+    importer.add_argument("--answers", type=Path, required=True, help="JSONL com pack_id, answer, quote, page (ou answer nulo e reason)")
+    importer.add_argument("--model", required=True, help="Quem respondeu (nome e versão do modelo, ou a pessoa); fica gravado na proposta")
+    report.add_argument("--runs", type=Path, nargs="+", required=True, help="Os arquivos *.run.json de export-packs e import-answers")
+    report.add_argument("--output", type=Path, required=True, help="Prefixo do relatório: grava <prefixo>.report.json e <prefixo>.report.md")
+    proposals.add_argument("--status", default="", help="valida, rejeitada, sem_resposta ou promovida")
+    proposals.add_argument("--variable", default="")
+    confirm.add_argument("case_number")
+    confirm.add_argument("--pack-id", required=True)
+    confirm.add_argument("--reviewer", required=True, help="Quem conferiu o trecho no documento")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse(argv)
+    try:
+        config = load_config(args.config)
+        with closing(open_database(config.paths.data / "cade.sqlite3")) as connection:
+            ensure_timeline_tables(connection)
+            ensure_ai_tables(connection)
+            number = normalize_process_number(args.case_number) if getattr(args, "case_number", "") else ""
+            return _COMMANDS[args.command](connection, args, number, config)
+    except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
+        _emit({"erro": str(exc)}, sys.stderr)
+        return 1
+
+
+def _batch(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig):
+    return build_packs(connection, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, config.paths.cache / "text"),
+                       normalized_number=number, variable=args.variable)
+
+
+def _plan(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    _emit(summarize_plan(_batch(connection, args, number, config)))
+    return 0
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def _export(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    started_at, clock = _now(), time.perf_counter()
+    batch = _batch(connection, args, number, config)
+    record = export_run_record(batch, time.perf_counter() - clock, started_at, str(args.output))
+    write_jsonl(args.output, batch.packs)
+    write_run_record(args.output, record)
+    _emit(record)
+    return 0
+
+
+def _import(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    started_at, clock = _now(), time.perf_counter()
+    packs = read_jsonl(args.packs)
+    evaluated = evaluate_answers(packs, read_jsonl(args.answers))
+    with acquire_database_lock(config.paths.data / ".cade.lock"):
+        for pack, _, verdict in evaluated.answered:
+            save_verdict(connection, pack, verdict, args.model)
+    record = answer_run_record(packs, evaluated.answered, started_at=started_at, seconds=time.perf_counter() - clock, model=args.model,
+                               packs_file=str(args.packs), answers_file=str(args.answers))
+    write_run_record(args.answers, record)
+    _emit({**record, "pacote_desconhecido": evaluated.unknown_pack_ids})
+    return 0
+
+
+def _report(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    report = consolidate_runs([read_run_record(path) for path in args.runs])
+    json_path, markdown_path = write_report(args.output, report)
+    _emit({**report, "relatorio": [str(json_path), str(markdown_path)]})
+    return 0
+
+
+def _proposals(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    _emit(list_proposals(connection, normalized_number=number, status=args.status, variable=args.variable))
+    return 0
+
+
+def _promote(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    with acquire_database_lock(config.paths.data / ".cade.lock"):
+        proposal = promote(connection, number, args.pack_id, args.reviewer)
+    _emit({"registrado": {"processo": proposal["case_number"], "variavel": proposal["variable"], "fonte": proposal["source_ref"], "valor": proposal["answer"]}})
+    return 0
+
+
+_COMMANDS = {"plan": _plan, "export-packs": _export, "import-answers": _import, "report": _report, "proposals": _proposals, "promote": _promote}

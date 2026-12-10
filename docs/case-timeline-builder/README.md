@@ -1,6 +1,6 @@
 # case-timeline-builder: a linha do tempo do processo
 
-Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabela de variáveis que mudam no tempo** (rito, representadas, advogados e escritórios, consultorias, resultado…). Cada linha diz *qual variável*, *qual valor*, *desde quando* e *de qual documento ou andamento veio*. Não há inteligência artificial: o pacote só lê metadados e títulos. O texto das peças é lido depois, por quem preencher a tabela, e entra pelo comando `record`.
+Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabela de variáveis que mudam no tempo** (rito, representadas, advogados e escritórios, consultorias, resultado…). Cada linha diz *qual variável*, *qual valor*, *desde quando* e *de qual documento ou andamento veio*. Não há inteligência artificial: o pacote usa regras declaradas, dicionários e o texto das peças já baixadas (extraído com `pdftotext`, sem OCR) para montar variáveis, participações, valores extraídos e a cronologia de fatos. O que as regras não preenchem fica `to_fill` e entra pelo comando `record`.
 
 ## A ideia em uma frase
 
@@ -20,9 +20,54 @@ caso coletado ─► registros-fonte ─► gatilhos ─► linhas da tabela ─
    - *gatilho de título* dá nome ao **tipo de documento** (`despacho_instauracao`, `procuracao`, `edital`…). Não afirma nada sobre o conteúdo (P-01);
    - *gatilho de andamento ou de tipo cadastral* **preenche variáveis** direto dos metadados (anexação, apartado restrito, cancelamento, acesso externo, classe, rito cadastrado…).
 3. **Variáveis** (`variables.py`): cada uma lista os tipos de documento que a alimentam e os perfis a que se aplica. Cada documento daquele tipo vira uma linha **`to_fill`** (a preencher) apontando a peça.
-4. **Perfis** (`case_profiles.py`): `ac`, `conduta`, `apac`, `consulta`, `desconhecido`, escolhidos pela classe. `rito` e `complexidade` só existem no `ac`; `representadas`, nos perfis de conduta. Variável que não se aplica não recebe linhas (P-20).
+4. **Perfis** (`domain/case_profiles.py`): `ac`, `pp`, `ia`, `pa`, `apac`, `consulta`, `desconhecido`, escolhidos pela classe cadastral. `rito` e `complexidade` só existem no `ac`; `representadas`, nos perfis de conduta (`pp`, `ia`, `pa`). Variável que não se aplica não recebe linhas (P-20).
 5. **Valor registrado**: quem leu a peça grava o valor com `record`. Ele fica em tabela própria, ligado à linha (processo, variável, referência da peça), e **o `build` nunca o apaga**.
 6. **Valor atual**: `show --as-of AAAA-MM-DD` devolve, por variável, a última linha preenchida e válida até a data, com contagem do histórico e das linhas ainda a preencher.
+
+## Cronologia de fatos (mudança de rito e de classe)
+
+Além das variáveis, a base guarda **fatos datados** em `case_timeline_events`, cada um com o documento ou andamento que o prova (P-29). É daí que se responde "o caso era sumário e virou ordinário?" e "quando o PP virou IA e depois PA?":
+
+```bash
+uv run case-timeline-builder chronology 08700.009531/2022-04                    # todos os fatos, em ordem
+uv run case-timeline-builder chronology 08700.009531/2022-04 --attribute classe  # só o que muda a classe
+uv run case-timeline-builder chronology 08700.009531/2022-04 --as-of 2023-06-01  # classe, rito e complexidade vigentes nesse dia
+```
+
+- **De títulos e andamentos** (`events/title_events.py`): instauração, arquivamento, encerramento, edital, distribuição ao relator, pauta, julgamento, ACC, trânsito em julgado, DOU. O gatilho declara o fato; a classe vem do título (`Despacho SG Instauração IA 8`).
+- **Do texto** (`events/text_rules.py`): rito pedido pelas requerentes, rito adotado pela SG ou pelo Tribunal, complexidade declarada e conversão explícita de rito. Só nos tipos de documento de cada regra.
+- **Derivados** (`events/state_changes.py`): `classe_convertida` e `rito_convertido`, a partir de dois valores provados e diferentes; apontam o documento do valor posterior e dizem de onde vieram.
+- **Tipo cadastral**: entra como o fato mais fraco, datado da **coleta** (`date_basis = coleta`); `--as-of` nunca o projeta para trás.
+- Views: `v_case_timeline_chronology`, `v_case_timeline_rite_history`, `v_case_timeline_class_history`. Tudo em [events.md](events.md); o que ainda falta verificar, em [pending.md](pending.md).
+
+## Auditar antes de criar regra: `mentions`
+
+Antes de transformar uma frase em regra, veja onde as palavras aparecem. Os dicionários `dict/termos_de_rito.csv` e `dict/termos_de_fases.csv` listam, por assunto, os termos que **sugerem** algo (sem provar). `mentions` mostra cada ocorrência com documento SEI, tipo, data, página, o trecho antes e depois e `covered_by` (a regra de texto que já lê aquele trecho; vazio = nenhuma regra lê, então é candidata a regra nova ou é ruído):
+
+```bash
+uv run case-timeline-builder mentions 08700.000726/2021-08 --summary
+uv run case-timeline-builder mentions 08700.000726/2021-08 --topic rito_ordinario --topic complexidade --kind despacho_sg --uncovered
+```
+
+É uma camada **à parte** dos fatos: não grava nada na base e não cria evento.
+
+## Organização do código
+
+```
+case_timeline_builder/        (cada pasta só importa as de cima da lista; um teste confere)
+  domain/       núcleo: gatilho, variável, perfil, premissa, linha da tabela, vocabulário dos eventos
+  triggers/     gatilhos declarativos (tipo cadastral, títulos, andamentos), um módulo por assunto
+  entries/      construtor das linhas da tabela e invalidação por cancelamento
+  extraction/   o que se lê do texto
+    values/       cnpj, cnae, oab, valores e processos citados, com atribuição à parte
+    parties/      partes do processo e papel do interessado
+    third_parties/ escritórios, consultorias, procuração e substabelecimento
+  events/       fatos datados: de títulos, de texto e derivados; estado numa data
+  analysis/     análise de um processo (o que ler, o que extrair) reunindo tudo acima
+  storage/      tabelas, views, migração e gravação
+  audit/        menções dos dicionários de termos, para conferência humana
+  cli.py  pipeline.py  docs_generator.py  logic_fingerprint.py
+```
 
 ## Uso
 
@@ -33,6 +78,7 @@ uv run case-timeline-builder to-fill 08700.003978/2026-95 --variable rito
 uv run case-timeline-builder record 08700.003978/2026-95 --variable rito \
     --source-ref protocol:1859894 --value '{"rito": "ordinario"}' --recorded-by revisor.exemplo
 uv run case-timeline-builder show 08700.003978/2026-95 --as-of 2026-06-30
+uv run case-timeline-builder party-roles 08700.009531/2022-04         # papel de cada interessado e o documento que o prova
 uv run case-timeline-builder docs --check                            # documentação gerada em dia?
 ```
 
@@ -40,7 +86,7 @@ uv run case-timeline-builder docs --check                            # documenta
 
 ## Dicionários editáveis, participações e valores extraídos
 
-Dois CSV em `dict/` (caminho em `config.toml`, `[paths] dict`), preenchíveis em planilha por quem não é técnico: `escritorios_de_direito.csv` e `consultorias_economicas.csv` (nome, apelidos, domínios de e-mail e pessoas conhecidas de cada um). Empresas e CNAEs **não** têm dicionário: as partes vêm da base (interessados do processo) e os CNAEs dos documentos. O carregador está em `cade_core.dictionaries`, para qualquer etapa usar. Guia para quem preenche: [`dict/README.md`](../../dict/README.md). `case-timeline-builder dictionaries` confere os arquivos (erro com arquivo e linha) e um erro para o `build`.
+Dois CSV em `dict/` (caminho em `config.toml`, `[paths] dict`), preenchíveis em planilha por quem não é técnico: `escritorios_de_direito.csv` e `consultorias_economicas.csv` (nome, apelidos, domínios de e-mail e pessoas conhecidas de cada um). Empresas e CNAEs **não** têm dicionário: as partes vêm da base (interessados do processo) e os CNAEs dos documentos. O carregador está em `case_timeline_builder.domain.dictionaries`, para qualquer etapa usar. Guia para quem preenche: [`dict/README.md`](../../dict/README.md). `case-timeline-builder dictionaries` confere os arquivos (erro com arquivo e linha) e um erro para o `build`.
 
 O `build` também **lê o texto** dos documentos baixados (camada de texto do PDF com `pdftotext`, ou HTML; sem OCR e sem IA; cache por hash em `paths.cache/text`). Só são lidos os tipos de documento que fazem sentido para o perfil do caso e para o tipo de entidade: [extraction.md](extraction.md). Duas saídas:
 

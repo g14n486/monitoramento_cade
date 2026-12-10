@@ -1,8 +1,14 @@
 # Monitoramento CADE — coleta pública do SEI
 
-Etapa 1 do pipeline descrito em [`proposta_de_arquitetura_pipeline_cade.md`](proposta_de_arquitetura_pipeline_cade.md):
-**coletar, de forma determinística e retomável, tudo o que a Pesquisa Pública do SEI/CADE expõe sobre cada processo**
-e guardar em uma base SQLite única. Não há LLM, OCR nem leitura de PDF nesta etapa — isso vem depois e consumirá a base e os arquivos produzidos aqui.
+Pipeline descrito em `proposta_de_arquitetura_pipeline_cade.md` (documento de proposta, mantido fora deste repositório), em etapas (veja [`docs/methodology.md`](docs/methodology.md)):
+
+0. **Coleta** (`sei-collector`): coletar, de forma determinística e retomável, tudo o que a Pesquisa Pública do SEI/CADE expõe sobre cada processo, em uma base SQLite única. Sem LLM e sem OCR.
+1. **Construção** (`case-timeline-builder`): a partir da base e das peças baixadas (texto por `pdftotext`), monta a linha do tempo, a cronologia de fatos (mudança de rito e de classe), os papéis das partes e a atuação de advogados e consultorias, cada fato com o documento que o prova. Sem IA.
+2. **Auditoria**: `mentions` e os dicionários de `dict/` para conferir o que as regras leem.
+3. **Preenchimento assistido** (`case-timeline-ai-filler`): pacotes de um documento por pergunta e dossiês de citação (indícios de jurisprudência), conferência das respostas e promoção confirmada por pessoa; não chama modelo nem rede.
+4. **Execução do modelo** (`case-timeline-ai-runner`): responde os pacotes com `claude-haiku-5-5` pelo CLI do Claude Code e grava as respostas para a etapa 3 conferir. Resumo: [`docs/resumo_jurisprudencia_ia.md`](docs/resumo_jurisprudencia_ia.md).
+
+As seções abaixo detalham a etapa 0.
 
 ## O que é coletado
 
@@ -18,15 +24,16 @@ e guardar em uma base SQLite única. Não há LLM, OCR nem leitura de PDF nesta 
 
 `first_seen_at` em protocolos e andamentos registra **quando o monitor viu pela primeira vez** cada item; ele é preservado quando a página do caso é relida.
 Detalhes e SQL de exemplo: [`docs/data_model.md`](docs/data_model.md).
+Dados para o painel: [`docs/dashboard_data_model.md`](docs/dashboard_data_model.md).
 
 ## Instalação e testes
 
 ```sh
 uv sync --locked --all-packages
-uv run python -m unittest discover -s tests
+tools/check.sh
 ```
 
-Os testes não acessam a rede: usam trechos reais (anonimizados) do portal em `tests/fixtures/sei/` e um portal falso (`tests/support.py`).
+Os testes ficam em cada pacote (`packages/<pacote>/tests/`), mais os de integração e de fronteira em `tests/`; `tools/check.sh` roda tudo. Eles não acessam a rede: usam trechos reais (anonimizados) do portal em `packages/sei-collector/tests/fixtures/sei/` e um portal falso (`packages/sei-collector/tests/support.py`).
 
 ## Uso
 
@@ -90,11 +97,15 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 
 | Pacote | Papel |
 |---|---|
-| `packages/cade-core` | independente de fonte: configuração, SQLite (esquema, repositórios, consultas), logging de execução, progresso, parsing de HTML, identificadores de processo |
-| `packages/sei-collector` | tudo que é específico do SEI: cliente HTTP, consulta de pesquisa, parsers, análise de andamentos, descoberta, coleta, CLI `sei-collector` |
+| `packages/run-toolkit` | base de toda etapa: configuração (`config.toml`), erros-base, gravação atômica de arquivos, log da execução |
+| `packages/text-tools` | texto e HTML: decodificação dos bytes do portal, comparação sem acento, árvore HTML tolerante |
+| `packages/cade-case-store` | a base SQLite única: esquema, modelos, repositórios, consultas e identificadores de processo |
+| `packages/sei-collector` | tudo que é específico do SEI: `portal/` (cliente HTTP, consulta, parsers, análise de andamentos, cache) e `collection/` (descoberta, coleta, progresso), CLI `sei-collector` |
+| `packages/case-timeline-ai-filler` | segunda etapa, separada: pacotes de contexto por documento (JSONL) para as linhas que as regras não preencheram, conferência das respostas e promoção confirmada por pessoa; CLI `case-timeline-ai-filler`; veja [`docs/case-timeline-ai-filler/README.md`](docs/case-timeline-ai-filler/README.md) |
+| `packages/case-timeline-ai-runner` | execução do modelo: lê os pacotes JSONL, chama `claude -p` (Haiku, sem ferramentas) e grava as respostas e o uso medido; retomável; CLI `case-timeline-ai-runner` |
 | `packages/case-timeline-builder` | linha do tempo do processo: variáveis que mudam no tempo, preenchidas pelos metadados e a partir de documentos específicos; CLI `case-timeline-builder` |
 
 Linha do tempo (`case-timeline-builder`): [`docs/case-timeline-builder/README.md`](docs/case-timeline-builder/README.md). Resumo: `uv run case-timeline-builder build` · `to-fill --variable <v> --document-kind <tipo>` · `record …` · `show <processo> --as-of <data>` · `participations --entity "LCA Consultores"` · `observations --unattributed` · `dictionaries` · `docs --check`. Dicionários editáveis: [`dict/README.md`](dict/README.md) (usados por qualquer etapa).
 
-Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem de `cade-core` e escrevem na mesma base.
-Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/architecture.md). Próximas etapas (triagem, texto, extração com LLM): proposta de arquitetura, seções 4 e 5.
+Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem das três bibliotecas (`run-toolkit`, `text-tools`, `cade-case-store`) e escrevem na mesma base.
+Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/architecture.md). Metodologia, premissas e etapas: [`docs/methodology.md`](docs/methodology.md). Próximas etapas (triagem, extração com LLM): proposta de arquitetura, seções 4 e 5.

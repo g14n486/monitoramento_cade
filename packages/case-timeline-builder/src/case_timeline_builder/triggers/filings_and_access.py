@@ -4,8 +4,8 @@ External users are recorded by name and e-mail *domain* only: the full address i
 timeline does not need.
 """
 
-from ..trigger import Trigger
-from .factory import fill, movement_trigger
+from case_timeline_builder.domain.trigger import Trigger
+from case_timeline_builder.triggers.factory import fill, movement_trigger
 
 _PERSON = r"(?P<nome>.+?)"
 _E_MAIL = r"\((?P<usuario>[^()\s@]+)@(?P<dominio>[^()\s]+)\)"

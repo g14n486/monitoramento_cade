@@ -13,9 +13,9 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from cade_core.case_repository import CaseRepository
-from cade_core.config import load_config
-from cade_core.database import open_database
+from cade_case_store.case_repository import CaseRepository
+from run_toolkit.config import load_config
+from cade_case_store.database import open_database
 
 _E_MAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")
 _ACCESS_NAME = re.compile(r"(acesso externo para )(.+?)( \()")

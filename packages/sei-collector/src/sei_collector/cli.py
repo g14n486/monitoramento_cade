@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from uuid import uuid4
 
-from cade_core.identifiers import format_process_number
+from cade_case_store.identifiers import format_process_number
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,7 +85,7 @@ def parse_cli_args(argv: list[str] | None = None) -> CliCommand:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from .commands import execute_cli_command
+    from sei_collector.commands import execute_cli_command
 
     command = parse_cli_args(argv)
     return execute_cli_command(command)

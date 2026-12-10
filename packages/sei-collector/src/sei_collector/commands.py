@@ -9,20 +9,20 @@ from pathlib import Path
 from typing import TextIO
 from urllib.parse import urlencode, urljoin
 
-from cade_core.case_repository import CaseRepository
-from cade_core.config import AppConfig, load_config
-from cade_core.database import acquire_database_lock, checkpoint_database, initialize_schema, open_database
-from cade_core.exceptions import CadeError
-from cade_core.identifiers import normalize_process_number
-from cade_core.progress import ProgressReporter
-from cade_core.run_logger import open_run_log
-from cade_core.run_repository import RunRepository
-from .case_reparse import reparse_cached_cases
-from .cli import CliCommand
-from .collector import SeiCollector
-from .document_storage import SeiDocumentStore
-from .http_client import SeiHttpClient
-from .page_cache import SeiPageCache
+from cade_case_store.case_repository import CaseRepository
+from sei_collector.settings import CollectorConfig, load_collector_config
+from cade_case_store.database import acquire_database_lock, checkpoint_database, initialize_schema, open_database
+from run_toolkit.exceptions import CadeError
+from cade_case_store.identifiers import normalize_process_number
+from sei_collector.collection.progress import ProgressReporter
+from run_toolkit.run_logger import open_run_log
+from cade_case_store.run_repository import RunRepository
+from sei_collector.collection.case_reparse import reparse_cached_cases
+from sei_collector.cli import CliCommand
+from sei_collector.collection.collector import SeiCollector
+from sei_collector.collection.document_storage import SeiDocumentStore
+from sei_collector.portal.http_client import SeiHttpClient
+from sei_collector.portal.page_cache import SeiPageCache
 
 LOG = logging.getLogger(__name__)
 SOURCE_NAME = SeiHttpClient.SOURCE_NAME
@@ -35,7 +35,7 @@ def emit_json(payload: dict[str, object], stream: TextIO | None = None) -> None:
 def execute_cli_command(command: CliCommand) -> int:
     """Load config, open the unified database, and execute the requested CLI command."""
     try:
-        config = load_config(command.config_path)
+        config = load_collector_config(command.config_path)
         db_path = config.paths.data / "cade.sqlite3"
         with closing(open_database(db_path)) as connection:
             initialize_schema(connection)
@@ -54,7 +54,7 @@ def execute_cli_command(command: CliCommand) -> int:
         return 1
 
 
-def _execute_cases_query(connection: sqlite3.Connection, config: AppConfig, command: CliCommand) -> int:
+def _execute_cases_query(connection: sqlite3.Connection, config: CollectorConfig, command: CliCommand) -> int:
     case_type = config.sei.case_types.get(command.case_type or "", command.case_type or "")
     cases = CaseRepository(connection).query_cases(
         interested=command.interested,
@@ -68,7 +68,7 @@ def _execute_cases_query(connection: sqlite3.Connection, config: AppConfig, comm
     return 0
 
 
-def _execute_reparse(connection: sqlite3.Connection, config: AppConfig, command: CliCommand) -> int:
+def _execute_reparse(connection: sqlite3.Connection, config: CollectorConfig, command: CliCommand) -> int:
     case_number = normalize_process_number(command.case_number) if command.case_number else ""
     summary = reparse_cached_cases(CaseRepository(connection), SeiPageCache(config.paths.cache), case_number)
     checkpoint_database(connection)
@@ -92,7 +92,7 @@ def _scope_key(command: CliCommand) -> str:
 
 def _execute_collection_run(
     connection: sqlite3.Connection,
-    config: AppConfig,
+    config: CollectorConfig,
     command: CliCommand,
     db_path: Path,
 ) -> int:

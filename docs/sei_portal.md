@@ -1,6 +1,6 @@
 # A Pesquisa Pública do SEI/CADE na prática
 
-Observações feitas em 09/12/2026 contra `https://sei.cade.gov.br`, com o intervalo de 3 s do `config.toml`. Verificado ao vivo com o próprio `sei-collector`: janela com 22 processos em 3 páginas (22 descobertos, 22 páginas de caso lidas, 0 erros) e 7 janelas diárias. Os trechos de HTML usados nos testes estão em `tests/fixtures/sei/` (anonimizados).
+Observações feitas em 09/12/2026 contra `https://sei.cade.gov.br`, com o intervalo de 3 s do `config.toml`. Verificado ao vivo com o próprio `sei-collector`: janela com 22 processos em 3 páginas (22 descobertos, 22 páginas de caso lidas, 0 erros) e 7 janelas diárias. Os trechos de HTML usados nos testes estão em `packages/sei-collector/tests/fixtures/sei/` (anonimizados).
 
 ## Pesquisa
 

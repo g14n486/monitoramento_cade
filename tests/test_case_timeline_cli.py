@@ -1,11 +1,17 @@
 import io
 import json
 import sqlite3
+import sys
 import unittest
 from contextlib import closing, redirect_stderr, redirect_stdout
+from pathlib import Path
 
-from case_timeline_builder.cli import main as builder_main
-from support import WorkspaceTestCase
+PACKAGES = Path(__file__).resolve().parent.parent / "packages"
+# An integration test: it runs the collector against the fake portal and then the builder, so it borrows the collector's test support on purpose.
+sys.path.insert(0, str(PACKAGES / "sei-collector" / "tests"))
+
+from case_timeline_builder.cli import main as builder_main  # noqa: E402
+from support import WorkspaceTestCase  # noqa: E402
 
 AS_OF = "2026-12-31"
 
@@ -70,7 +76,7 @@ class CaseTimelineCliTests(WorkspaceTestCase):
             tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE name LIKE 'case_timeline_%'")}
         self.assertEqual(tables, {"case_timeline_meta", "case_timeline_builds", "case_timeline_entries", "case_timeline_recorded_values",
                                   "case_timeline_observations", "case_timeline_participations", "case_timeline_documents", "case_timeline_parties",
-                                  "case_timeline_entities", "case_timeline_observation_candidates"})
+                                  "case_timeline_entities", "case_timeline_observation_candidates", "case_timeline_events", "case_timeline_party_roles", "case_timeline_case_summary", "case_timeline_cnae_sections", "case_timeline_legal_deadlines", "case_timeline_state_intervals", "case_timeline_party_companies", "case_timeline_case_citations", "case_timeline_topic_passages", "case_timeline_citation_mentions"})
 
     def write_dictionary(self, name: str, content: str) -> None:
         folder = self.cli.root / "dict"

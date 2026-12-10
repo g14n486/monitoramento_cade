@@ -4,34 +4,90 @@ requires-python = ">=3.12, <3.15"
 
 [manifest]
 members = [
-    "cade-core",
+    "cade-case-store",
+    "case-timeline-ai-filler",
+    "case-timeline-ai-runner",
     "case-timeline-builder",
+    "run-toolkit",
     "sei-collector",
+    "text-tools",
 ]
 
 [[package]]
-name = "cade-core"
+name = "cade-case-store"
 version = "0.1.0"
-source = { editable = "packages/cade-core" }
+source = { editable = "packages/cade-case-store" }
+dependencies = [
+    { name = "run-toolkit" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "run-toolkit", editable = "packages/run-toolkit" }]
+
+[[package]]
+name = "case-timeline-ai-filler"
+version = "0.1.0"
+source = { editable = "packages/case-timeline-ai-filler" }
+dependencies = [
+    { name = "cade-case-store" },
+    { name = "case-timeline-builder" },
+    { name = "run-toolkit" },
+    { name = "text-tools" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "case-timeline-builder", editable = "packages/case-timeline-builder" },
+    { name = "run-toolkit", editable = "packages/run-toolkit" },
+    { name = "text-tools", editable = "packages/text-tools" },
+]
+
+[[package]]
+name = "case-timeline-ai-runner"
+version = "0.1.0"
+source = { editable = "packages/case-timeline-ai-runner" }
 
 [[package]]
 name = "case-timeline-builder"
 version = "0.1.0"
 source = { editable = "packages/case-timeline-builder" }
 dependencies = [
-    { name = "cade-core" },
+    { name = "cade-case-store" },
+    { name = "run-toolkit" },
+    { name = "text-tools" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "cade-core", editable = "packages/cade-core" }]
+requires-dist = [
+    { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "run-toolkit", editable = "packages/run-toolkit" },
+    { name = "text-tools", editable = "packages/text-tools" },
+]
+
+[[package]]
+name = "run-toolkit"
+version = "0.1.0"
+source = { editable = "packages/run-toolkit" }
 
 [[package]]
 name = "sei-collector"
 version = "0.1.0"
 source = { editable = "packages/sei-collector" }
 dependencies = [
-    { name = "cade-core" },
+    { name = "cade-case-store" },
+    { name = "run-toolkit" },
+    { name = "text-tools" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "cade-core", editable = "packages/cade-core" }]
+requires-dist = [
+    { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "run-toolkit", editable = "packages/run-toolkit" },
+    { name = "text-tools", editable = "packages/text-tools" },
+]
+
+[[package]]
+name = "text-tools"
+version = "0.1.0"
+source = { editable = "packages/text-tools" }

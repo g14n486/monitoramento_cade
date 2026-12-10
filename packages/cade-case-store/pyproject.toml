@@ -1,0 +1,13 @@
+[project]
+name = "cade-case-store"
+version = "0.1.0"
+description = "Unified SQLite store for CADE cases: schema, models, repositories and queries"
+requires-python = ">=3.12,<3.15"
+dependencies = ["run-toolkit"]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+run-toolkit = { workspace = true }

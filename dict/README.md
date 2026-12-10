@@ -8,6 +8,11 @@ Regras gerais: a primeira linha é o cabeçalho e **não pode mudar**; vários v
 |---|---|---|
 | `escritorios_de_direito.csv` | escritórios de advocacia | `nome;apelidos;dominios;pessoas` |
 | `consultorias_economicas.csv` | consultorias econômicas | `nome;apelidos;dominios;pessoas` |
+| `termos_de_rito.csv` | palavras que sugerem rito, complexidade, conversão e prazo | `assunto;termos;tipos_de_documento` |
+| `setores_cnae.csv` | seções da CNAE 2.0 e as divisões (dois primeiros dígitos do CNAE) de cada uma; liga o CNAE do Edital ao setor | `secao;nome;divisao_de;divisao_ate` |
+| `prazos_legais.csv` | prazos fixados em lei, em dias, **com a base legal**; sem base legal a linha é recusada | `chave;dias;base_legal` |
+| `termos_de_analise.csv` | tópicos analíticos a acompanhar ao longo do processo (hoje `mercado_relevante`); só localizam passagens, nunca decidem regra nem alimentam pacotes de IA | `assunto;termos;tipos_de_documento` |
+| `termos_de_fases.csv` | palavras que sugerem instauração, arquivamento, TCC, condenação etc. | `assunto;termos;tipos_de_documento` |
 
 - **`nome`:** o nome pelo qual a entidade será chamada nas consultas; um nome vale uma única linha, em um único arquivo.
 - **`apelidos`:** outras grafias (`LCA`, `FFU`). Ajudam a achar a entidade no texto e a ligar uma consultoria à parte que ela atende.
@@ -19,3 +24,16 @@ Empresas e CNAEs **não** são listados aqui: as partes vêm da base de dados (c
 Para conferir: `uv run case-timeline-builder dictionaries` (se algo estiver errado, a mensagem diz o arquivo e a linha). Para aplicar: `uv run case-timeline-builder build`. Depois, `participations --entity "LCA Consultores"` mostra os documentos em que a entidade aparece.
 
 Fontes dos dados iniciais: nomes de sócios e advogados vêm de perfis públicos (Chambers, Legal 500, GRI); o domínio `magalhaesdias.com.br` foi confirmado nos documentos do processo 08700.003978/2026-95; o domínio da LCA **não foi confirmado** em documento algum, confira.
+
+## Dicionários de termos (para auditar, não para decidir)
+
+`termos_de_rito.csv` e `termos_de_fases.csv` dizem **onde olhar**: cada linha é um `assunto` (ex.: `rito_ordinario`), os `termos` que o sugerem (separados por `|`, sem diferenciar maiúsculas nem acentos) e, opcionalmente, os `tipos_de_documento` em que procurar (vazio = todos). Uma palavra encontrada **não prova nada**: serve para você conferir o contexto.
+
+```bash
+uv run case-timeline-builder mentions 08700.000726/2021-08 --summary                      # quantas menções, por assunto e tipo de documento
+uv run case-timeline-builder mentions 08700.000726/2021-08 --topic rito_ordinario --kind despacho_sg --uncovered
+```
+
+Cada menção traz o documento SEI, o tipo, a data, a página, o trecho antes e depois e `covered_by`: a regra de texto que já lê aquele trecho (vazio = nenhuma regra lê, então é candidata a regra nova ou é ruído). Os tipos de documento válidos são os de `docs/case-timeline-builder/triggers.md`.
+
+Fontes: `setores_cnae.csv` foi gerado da tabela de estrutura da CNAE 2.0 (2ª edição, IBGE/Concla, atualizada em 09/06/2015); as faixas foram conferidas contra o documento (21 seções, 87 divisões). `prazos_legais.csv` traz só prazos cuja norma foi conferida: o prazo de 30 dias do rito sumário **não** consta porque a norma vigente (Resolução Cade nº 33/2022) não foi confirmada.

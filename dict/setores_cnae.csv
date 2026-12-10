@@ -1,0 +1,22 @@
+secao;nome;divisao_de;divisao_ate
+A;Agricultura, pecuária, produção florestal, pesca e aquicultura;01;03
+B;Indústrias extrativas;05;09
+C;Indústrias de transformação;10;33
+D;Eletricidade e gás;35;35
+E;Água, esgoto, atividades de gestão de resíduos e descontaminação;36;39
+F;Construção;41;43
+G;"Comércio; reparação de veículos automotores e motocicletas";45;47
+H;Transporte, armazenagem e correio;49;53
+I;Alojamento e alimentação;55;56
+J;Informação e comunicação;58;63
+K;Atividades financeiras, de seguros e serviços relacionados;64;66
+L;Atividades imobiliárias;68;68
+M;Atividades profissionais, científicas e técnicas;69;75
+N;Atividades administrativas e serviços complementares;77;82
+O;Administração pública, defesa e seguridade social;84;84
+P;Educação;85;85
+Q;Saúde humana e serviços sociais;86;88
+R;Artes, cultura, esporte e recreação;90;93
+S;Outras atividades de serviços;94;96
+T;Serviços domésticos;97;97
+U;Organismos internacionais e outras instituições extraterritoriais;99;99

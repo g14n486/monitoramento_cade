@@ -7,14 +7,15 @@ registries. A test (and ``case-timeline-builder docs --check``) fails when the f
 from itertools import groupby
 from pathlib import Path
 
-from .case_profiles import PROFILES
-from .extractors import EXTRACTORS
-from .logic_fingerprint import logic_fingerprint
-from .premises import PREMISES, Coverage
-from .search_scope import OBSERVATION_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
-from .trigger import Trigger
-from .triggers import ALL_TRIGGERS
-from .variables import VARIABLES
+from case_timeline_builder.events.text_rules import RITE_RULES
+from case_timeline_builder.domain.case_profiles import PROFILES
+from case_timeline_builder.extraction.values.extractors import EXTRACTORS
+from case_timeline_builder.logic_fingerprint import logic_fingerprint
+from case_timeline_builder.domain.premises import PREMISES, Coverage
+from case_timeline_builder.extraction.search_scope import OBSERVATION_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
+from case_timeline_builder.domain.trigger import Trigger
+from case_timeline_builder.triggers import ALL_TRIGGERS
+from case_timeline_builder.domain.variables import VARIABLES
 
 DOCS_DIR_DEFAULT = "docs/case-timeline-builder"
 _HEADER = "<!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->\n"
@@ -22,7 +23,7 @@ _SECTION_TITLES = {"case_type": "Tipo cadastral do processo", "document_title": 
 
 
 def generated_documents() -> dict[str, str]:
-    return {"triggers.md": _render_triggers(), "premises.md": _render_premises(), "variables.md": _render_variables(), "extraction.md": _render_extraction()}
+    return {"triggers.md": _render_triggers(), "premises.md": _render_premises(), "variables.md": _render_variables(), "events.md": _render_events(), "extraction.md": _render_extraction()}
 
 
 def write_docs(directory: Path) -> list[str]:
@@ -102,6 +103,29 @@ def _render_variables() -> str:
     lines += ["", "## Variáveis\n", "| Variável | O que representa | Valor esperado | Perfis | Documentos-fonte (a preencher) | Premissas |", "|---|---|---|---|---|---|"]
     lines += [f"| {_code(v.key)} | {v.description} | {v.expected_value} | {', '.join(v.applies_to)} | {', '.join(_code(k) for k in v.source_document_kinds) or '—'} | {', '.join(v.premises)} |"
               for v in VARIABLES]
+    return "\n".join(lines) + "\n"
+
+
+def _render_events() -> str:
+    lines = [_HEADER, "# Cronologia de fatos (eventos)\n",
+             "Cada evento é um fato **datado** com o documento ou andamento que o prova (`case_timeline_events`). A data é a do documento ou do andamento (P-29); "
+             "o tipo cadastral só entra como último recurso, datado da coleta. Consultas: `case-timeline-builder chronology [processo] [--type] [--attribute] [--as-of AAAA-MM-DD]` "
+             "e as views `v_case_timeline_chronology`, `v_case_timeline_rite_history`, `v_case_timeline_class_history`.\n",
+             "## Eventos lidos de títulos, andamentos e do tipo cadastral\n", "| Gatilho | Evento | Atributo | Valor | Status | Amostras reais |", "|---|---|---|---|---|---|"]
+    for trigger in ALL_TRIGGERS:
+        for declared in trigger.events:
+            value = f"grupo `{declared.to_group}`" if declared.to_group else _code(declared.to_value or "—")
+            samples = ", ".join(_code(x) for x in trigger.real_samples) or "nenhuma (hipótese)"
+            lines.append(f"| {_code(trigger.trigger_id)} | {_code(declared.event_type)} | {_code(declared.attribute or '—')} | {value} | {trigger.status} | {samples} |")
+    lines += ["", "## Eventos lidos do texto dos documentos\n", "Só nos tipos de documento listados; o primeiro achado por regra e documento vira o evento.\n",
+              "| Regra | Evento | Atributo | Tipos de documento | Status | Por quê | Amostras |", "|---|---|---|---|---|---|---|"]
+    for rule in RITE_RULES:
+        samples = ", ".join(_code(x) for x in (*rule.real_samples, *rule.synthetic_positives))
+        lines.append(f"| {_code(rule.rule_id)} | {_code(rule.event_type)} | {_code(rule.attribute)} | {', '.join(_code(k) for k in rule.document_kinds)} | {rule.status} | {rule.rationale} | {samples} |")
+    lines += ["", "## Mudanças derivadas\n",
+              "- `classe_convertida` (P-30): duas instaurações datadas com classes diferentes (PP, IA, PA); a mudança aponta o documento da instauração posterior e diz de qual classe veio.",
+              "- `rito_convertido` (P-31): dois `rito_adotado` com valores diferentes, ou uma conversão explícita lida do texto. Nenhum caso coletado tem conversão ainda: a regra explícita é hipótese.",
+              "- `--as-of`: vale o fato mais forte e não posterior à data. Rito: adoção ou conversão, depois pedido da parte, depois tipo cadastral; classe: instauração ou conversão, depois tipo cadastral."]
     return "\n".join(lines) + "\n"
 
 

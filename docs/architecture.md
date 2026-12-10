@@ -2,26 +2,33 @@
 
 ## Pacotes (workspace `uv`)
 
-Três pacotes: `cade-core` (base comum), `sei-collector` (coleta, abaixo) e `case-timeline-builder` (linha do tempo do processo: variáveis preenchidas a partir de documentos específicos; ver [case-timeline-builder/README.md](case-timeline-builder/README.md)). O fluxo entre eles é pela base SQLite: o coletor escreve, o construtor da linha do tempo lê as tabelas do coletor e escreve tabelas próprias.
+Sete pacotes (etapas e metodologia em [methodology.md](methodology.md)): três **bibliotecas** abaixo de toda etapa e quatro **etapas**.
+
+| Pacote | Camada | Papel |
+|---|---|---|
+| `run-toolkit` | biblioteca | configuração, `CadeError`/`ConfigurationError`, gravação atômica, log da execução |
+| `text-tools` | biblioteca | decodificação dos bytes do portal, comparação sem acento, árvore HTML tolerante |
+| `cade-case-store` | biblioteca (depende de `run-toolkit`) | esquema, banco, modelos, repositórios, consultas, identificadores |
+| `sei-collector` | etapa 1: coleta | `portal/` fala com o SEI; `collection/` orquestra execuções |
+| `case-timeline-builder` | etapa 2: linha do tempo | regras, eventos, participações, resumo para o painel |
+| `case-timeline-ai-filler` | etapa 4: preenchimento assistido | pacotes de contexto (por documento e dossiês de citação) e respostas por arquivo; sem rede nem modelo |
+| `case-timeline-ai-runner` | etapa 5: execução do modelo | lê os pacotes, chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas; só arquivos, sem base |
 
 ```text
-cade-core                      sei-collector  (depende de cade-core)
-├─ config.py        TOML → dataclasses imutáveis      ├─ cli.py / commands.py        argumentos e execução
-├─ database.py      SQLite, versão do esquema, trava  ├─ collector.py                orquestra uma execução
-├─ schema.py        DDL STRICT + view                 ├─ discovery.py                pesquisa paginada + checkpoints
-├─ case_repository  gravação de processos             ├─ search_windows.py           tipo × janelas de datas
-├─ case_details_writer  filhos (upsert por chave)     ├─ search_query.py             filtro `partialfields`
-├─ case_queries.py  leitura/hidratação/pendências     ├─ search_parser.py            formulário e resultados
-├─ run_repository   execuções, checkpoints, pausas    ├─ case_collection.py          página do caso (cache → rede → base)
-├─ run_logger.py    arquivo de log + resumo           ├─ case_page_parser.py         autuação, protocolos, andamentos
-├─ progress.py      contadores em tempo real          ├─ movement_analyzer.py        regras sobre os andamentos
-├─ html_tree.py     HTML tolerante → ElementTree      ├─ document_collection.py      download das peças públicas
-├─ identifiers.py   número de processo                ├─ document_storage.py         gravação atômica + SHA-256
-├─ http_models.py   requisição/resposta neutras       ├─ http_client.py              HTTP educado, pausas, desafios
-└─ models.py        objetos de valor                  └─ page_cache.py / sei_dates.py / errors.py
+sei-collector
+├─ cli.py / commands.py          argumentos e execução
+├─ errors.py                     erros do portal (pausa, desafio, parse) e quais a execução sobrevive
+├─ portal/                       tudo que toca o SEI e não conhece execuções
+│   ├─ http_client.py            HTTP educado, pausas, desafios        ├─ search_query.py / search_parser.py / search_windows.py
+│   ├─ http_models.py            requisição/resposta neutras           ├─ case_page_parser.py   autuação, protocolos, andamentos
+│   └─ page_cache.py / sei_dates.py / movement_analyzer.py
+└─ collection/                   orquestra (importa `portal/`, nunca o contrário)
+    ├─ collector.py              uma execução                          ├─ discovery.py        pesquisa paginada + checkpoints
+    ├─ case_collection.py        página do caso (cache → rede → base)  ├─ document_collection.py / document_storage.py
+    └─ case_reparse.py / progress.py
 ```
 
-Regras (verificadas por `tests/test_package_boundaries.py`): `cade-core` não importa nenhum coletor nem `case_timeline_builder`; um coletor não importa outro nem `case_timeline_builder`; `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); só existem os três pacotes; nenhum módulo (em qualquer subpasta) passa de 260 linhas.
+Regras (verificadas por `tests/test_package_boundaries.py`): `run-toolkit` e `text-tools` não importam nenhum outro pacote do projeto; `cade-case-store` importa só `run-toolkit`; uma etapa não importa outra (o `case-timeline-ai-filler` usa o `case-timeline-builder` como biblioteca de leitura); `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); `case-timeline-ai-filler` não importa coletor, rede nem cliente de modelo; `case-timeline-ai-runner` não importa nenhum outro pacote do projeto, nem `sqlite3` nem rede (fala com o modelo só pelo processo `claude`); em `sei-collector`, `portal/` não importa `collection/`. A lista exata de pacotes também é testada.
 
 ## Fluxo de uma execução
 
@@ -45,16 +52,16 @@ CLI ─► trava de escrita (var/data/.cade.lock) ─► abre log da execução 
 - **Log**: `logging.getLogger(__name__)` em cada módulo; `open_run_log` anexa um `FileHandler` ao logger raiz durante a execução e atualiza `latest.log`. Não há loggers passados como parâmetro.
 - **Cache** (`var/cache/sei`): somente HTML útil — formulário, `case_page.html` por processo, `failed_pages/`. Cookies só em memória. Escrita sempre atômica (`.part` + `rename`).
 - **Dados** (`var/data`): base SQLite e arquivos originais. A base não tem JSON para entidades relacionáveis; datas são ISO-8601.
-- **Erros**: exceções tipadas em `cade_core.exceptions`; mensagens de parse citam o HTML guardado em `failed_pages/`. Os parsers validam contagens declaradas pelo portal (resultados da pesquisa, "N registros" das listas) e rejeitam a página se divergirem — mudança de layout vira erro visível, não dado errado.
+- **Erros**: exceções tipadas: `run_toolkit.exceptions` (base), `cade_case_store.errors` (banco) e `sei_collector.errors` (portal); mensagens de parse citam o HTML guardado em `failed_pages/`. Os parsers validam contagens declaradas pelo portal (resultados da pesquisa, "N registros" das listas) e rejeitam a página se divergirem — mudança de layout vira erro visível, não dado errado.
 - **Esquema**: `PRAGMA user_version` guarda a versão. Uma base de outra versão é recusada com mensagem explícita (não há migração automática; arquive a base antiga ou escreva uma migração dedicada).
 
 ## Como acrescentar uma fonte (ex.: DOU)
 
-1. Criar `packages/dou-collector` dependendo de `cade-core` (acrescentar o nome em `forbidden_by_package` e em `test_no_legacy...` no teste de fronteiras).
-2. Seção própria em `config.toml` (`[sources.dou]`) e dataclass em `cade_core/config.py`.
+1. Criar `packages/dou-collector` dependendo das bibliotecas (acrescentar o nome em `forbidden_by_package` e em `test_no_legacy...` no teste de fronteiras).
+2. Seção própria em `config.toml` (`[sources.dou]`) e dataclass em `settings.py` do pacote novo (como `sei_collector/settings.py`).
 3. Reaproveitar `RunRepository` (execuções, pausas por fonte), `open_run_log`, `ProgressReporter`, `HtmlTree`, `write_file_atomically`.
 4. Tabelas novas no `schema.py` (incrementando `SCHEMA_VERSION`) ligadas a `cases.case_id` quando houver processo.
 
 ## Fora do escopo
 
-Leitura do texto das peças (extração de texto/OCR) e a tabela de atuação interna (proposta, seções 3-B, 3-C e 4). A base já traz o que essas etapas precisam: arquivos originais com hash, `document_type`, unidade, datas, cancelamento e a timeline categorizada; e `case-timeline-builder` lista, por variável e tipo de documento, as peças a ler (`to-fill`) e guarda o valor lido (`record`), sem presumir quem ou o que o lê.
+OCR de peças digitalizadas (o texto com camada de texto já é lido por `case-timeline-builder`) e a tabela de atuação interna (proposta, seções 3-B, 3-C e 4). A base já traz o que essas etapas precisam: arquivos originais com hash, `document_type`, unidade, datas, cancelamento e a timeline categorizada; e `case-timeline-builder` lista, por variável e tipo de documento, as peças a ler (`to-fill`) e guarda o valor lido (`record`), sem presumir quem ou o que o lê.
