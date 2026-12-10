@@ -136,6 +136,8 @@ Os CSV de `dict/` continuam sendo a única fonte que alguém edita. A base guard
 | `case-timeline-builder dict versions [--versao N]` | lista as versões ou as mudanças de uma delas, com a origem (`pessoa` ou `ia`) |
 | `case-timeline-builder dict restore [--versao N] [--sobrescrever]` | reescreve os CSV de uma versão e confere o hash; não apaga edições ainda não versionadas sem `--sobrescrever` |
 | `case-timeline-builder dict rebuild-history` | numa base sem versões (perdida ou nova), cada commit do git que tocou `dict/` vira uma versão, do mais antigo ao mais novo |
+| `case-timeline-builder dict impact [--max-processos 200]` | para cada sugestão pendente em `dict/sugestoes.csv`, roda a análise do build com o dicionário acrescido e preenche quantas participações e processos ela criaria, com exemplos; não grava nada na base |
+| `case-timeline-builder dict apply` | aplica as decisões de `sugestoes.csv`: as aceitas entram no CSV certo, mudando só a linha da entidade; tudo ou nada, validado pelo carregador do build |
 | `case-timeline-builder build --dictionary-version N` | roda o build com uma versão guardada em vez dos CSV atuais |
 
 - **Tabelas próprias** (`dictionary_versions`, `dictionary_version_files`, `dictionary_changes`, versão em `dictionary_meta`), criadas **só** pelos comandos `dict` e por `build --dictionary-version`. Nenhum outro comando as cria.

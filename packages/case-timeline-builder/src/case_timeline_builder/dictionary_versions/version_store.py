@@ -111,3 +111,9 @@ def list_versions(connection: sqlite3.Connection) -> list[dict[str, object]]:
 
 def changes_of_version(connection: sqlite3.Connection, version: int) -> list[dict[str, object]]:
     return [dict(row) for row in connection.execute("SELECT * FROM dictionary_changes WHERE version = ? ORDER BY position", (version,))]
+
+
+def removed_terms(connection: sqlite3.Connection) -> set[tuple[str, str, str]]:
+    """(entity, term kind or ``entidade``, value) of every removal ever versioned: a person took it out, so it is not suggested again."""
+    rows = connection.execute("SELECT entity, term_kind, value, change FROM dictionary_changes WHERE change IN ('entidade_removida', 'termo_removido')")
+    return {(entity, term_kind, value) if change == "termo_removido" else (entity, "entidade", entity) for entity, term_kind, value, change in rows}

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from run_toolkit.exceptions import CadeError
 from case_timeline_builder.dictionary_versions.entity_changes import EntityChange, entity_changes
+from case_timeline_builder.dictionary_versions.origins import with_origins
 from case_timeline_builder.dictionary_versions.git_history import dictionary_commits, dictionary_git_state, snapshot_at
 from case_timeline_builder.dictionary_versions.snapshot import EMPTY_SNAPSHOT, DictionarySnapshot, dictionaries_of, take_snapshot, write_snapshot
 from case_timeline_builder.dictionary_versions.version_store import (NewVersion, latest_version_number, list_versions, save_version,
@@ -44,7 +45,7 @@ def version_dictionary(connection: sqlite3.Connection, dict_dir: Path, *, author
     previous = snapshot_of_version(connection, latest) if latest else EMPTY_SNAPSHOT
     if latest and previous.content_sha256 == snapshot.content_sha256:
         raise DictionaryVersionError(f"O dicionário é o mesmo da versão {latest}: nada mudou, nada a versionar.")
-    changes = entity_changes(dictionaries_of(previous).entities, dictionaries.entities)
+    changes = with_origins(entity_changes(dictionaries_of(previous).entities, dictionaries.entities), previous, snapshot)
     commit, dirty = dictionary_git_state(dict_dir)
     number = save_version(connection, NewVersion(_now(), author.strip(), message.strip(), dictionaries.fingerprint, commit, dirty, FROM_A_COMMAND),
                           snapshot, changes)
@@ -95,7 +96,7 @@ def rebuild_history_from_git(connection: sqlite3.Connection, dict_dir: Path) -> 
             continue
         try:
             dictionaries = dictionaries_of(snapshot)
-            changes = entity_changes(dictionaries_of(previous).entities, dictionaries.entities)
+            changes = with_origins(entity_changes(dictionaries_of(previous).entities, dictionaries.entities), previous, snapshot)
         except CadeError:  # an old commit with a mistake in a CSV is kept as a version, without its changes
             dictionaries, changes = Dictionaries(), []
             unreadable.append(commit.commit)

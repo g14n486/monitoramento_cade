@@ -37,12 +37,8 @@ def entity_changes(before: tuple[Entity, ...], after: tuple[Entity, ...]) -> lis
     return changes
 
 
-def terms_of(entity: Entity) -> dict[str, tuple[str, ...]]:
-    return {"apelido": entity.aliases, "dominio": entity.domains, "pessoa": entity.people}
-
-
 def _term_changes(reference: Entity, old: Entity | None, new: Entity | None) -> list[EntityChange]:
-    old_terms, new_terms = terms_of(old) if old else {}, terms_of(new) if new else {}
+    old_terms, new_terms = old.terms() if old else {}, new.terms() if new else {}
     changes = []
     for term_kind in ("apelido", "dominio", "pessoa"):
         before = {normalize_for_matching(v): v for v in old_terms.get(term_kind, ())}

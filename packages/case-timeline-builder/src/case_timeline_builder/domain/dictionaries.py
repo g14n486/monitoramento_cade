@@ -49,6 +49,10 @@ class Entity:
     domains: tuple[str, ...] = ()
     people: tuple[str, ...] = ()
 
+    def terms(self) -> dict[str, tuple[str, ...]]:
+        """The terms that find the entity besides its name, by kind: ``apelido``, ``dominio``, ``pessoa``."""
+        return {"apelido": self.aliases, "dominio": self.domains, "pessoa": self.people}
+
 
 @dataclass(frozen=True, slots=True)
 class SearchTopic:

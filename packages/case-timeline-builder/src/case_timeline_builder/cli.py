@@ -15,7 +15,7 @@ from cade_case_store.database import acquire_database_lock, checkpoint_database,
 from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
 from case_timeline_builder.domain.current_values import current_values_as_of
-from case_timeline_builder.dictionary_versions.commands import add_dictionary_commands, run_dictionary_command
+from case_timeline_builder.dictionary_cli import add_dictionary_commands, run_dictionary_command
 from case_timeline_builder.dictionary_versions.version_store import ensure_dictionary_tables
 from case_timeline_builder.dictionary_versions.versioning import load_version_dictionaries
 from case_timeline_builder.domain.dictionaries import load_dictionaries

@@ -2,6 +2,8 @@
 
 import hashlib
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,6 +41,13 @@ def write_snapshot(snapshot: DictionarySnapshot, dict_dir: Path) -> None:
 
 def dictionaries_of(snapshot: DictionarySnapshot) -> Dictionaries:
     """The dictionaries a snapshot holds, read by the same loader a build uses (so the fingerprint is the build's)."""
+    with materialized(snapshot) as directory:
+        return load_dictionaries(directory)
+
+
+@contextmanager
+def materialized(snapshot: DictionarySnapshot) -> Iterator[Path]:
+    """The snapshot written to a temporary folder, removed afterwards: any reader of ``dict/`` can then read a stored version."""
     with tempfile.TemporaryDirectory(prefix="dicionario-") as directory:
         write_snapshot(snapshot, Path(directory))
-        return load_dictionaries(Path(directory))
+        yield Path(directory)
