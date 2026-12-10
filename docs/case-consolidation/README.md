@@ -1,3 +1,5 @@
+[Documentação](../README.md) › case-consolidation
+
 # case-consolidation
 
 Última etapa do pipeline. Lê a base de processamento (`cade.sqlite3`: tabelas do `case-timeline-builder` e do `case-timeline-ai-filler`) **só por SQL** e escreve `consolidado.sqlite3`: a base que o painel e os modelos consultam. Plano e motivos: [../plano_base_consolidada.md](../plano_base_consolidada.md).
@@ -7,6 +9,11 @@ uv run case-consolidation build        # refaz var/data/consolidado.sqlite3 inte
 ```
 
 Antes de substituir o arquivo, a versão anterior é copiada para `var/data/consolidados_anteriores/` (cerca de 1 MB cada), para comparar o resultado de um método antigo com o novo. Os estágios e o que fica velho quando: [../estagios_da_base.md](../estagios_da_base.md).
+
+
+**Páginas desta etapa**
+
+- [Base de dados para o painel](../dashboard_data_model.md): o que o painel precisa e de onde vem cada dado
 
 ## Três níveis e duas tabelas de origem
 

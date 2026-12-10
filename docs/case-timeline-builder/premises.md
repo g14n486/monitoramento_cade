@@ -1,5 +1,7 @@
 <!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->
 
+[Documentação](../README.md) › [case-timeline-builder](README.md) › Premissas
+
 # Premissas
 
 Cada premissa é uma afirmação interpretativa extraída da referência documental (seção indicada). Gatilhos e variáveis citam as premissas em que se apoiam; a cobertura diz como a premissa é honrada: por gatilhos, pelo catálogo de variáveis, por restrição de desenho ou ainda não (lacuna).

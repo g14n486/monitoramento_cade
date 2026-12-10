@@ -1,3 +1,5 @@
+[Documentação](README.md) › Estágios da base
+
 # Estágios da base: preencher sem gargalo
 
 Cada estágio grava o que produziu junto com a chave que diz quando aquilo ficou velho. Só o que ficou velho é refeito. Os números abaixo foram medidos em 10/12/2026 na base real (6 processos, 1.571 documentos).
@@ -26,7 +28,7 @@ Cada estágio grava o que produziu junto com a chave que diz quando aquilo ficou
 - **Processamento por caso.** É o único estágio que escala mal: refaz todos os casos sempre. A 1,3 s por caso, 500 casos levariam 11 min a cada build. A correção é gravar, por caso, um hash das entradas (os `file_sha256` e a página do processo) junto com `logic_hash`, `dictionaries_hash` e o commit, e pular o caso cujo hash não mudou. Não foi feito: com 6 casos o ganho é zero, e o risco é pular um caso que deveria ter mudado.
 - **Consolidado.** Fica inteiro enquanto levar segundos. Só vale torná-lo incremental se uma medição mostrar mais de um minuto.
 - **IA.** Já é incremental dentro de uma execução: o runner retoma pelo arquivo de respostas, sem pedir de novo o que já foi respondido. Entre execuções, o `pack_id` só muda quando muda o documento, a pergunta, o prompt ou a lógica do construtor.
-- **Coleta.** Separar as tabelas de controle da coleta num arquivo próprio (passo 5 de `plano_base_consolidada.md`) é o que permite movê-las para um Postgres num servidor de coleta sem levar o processamento junto.
+- **Coleta.** Separar as tabelas de controle da coleta num arquivo próprio (passo 5 de [plano_base_consolidada.md](plano_base_consolidada.md)) é o que permite movê-las para um Postgres num servidor de coleta sem levar o processamento junto.
 
 ## Cuidados que valem para todos os estágios
 

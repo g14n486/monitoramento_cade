@@ -1,3 +1,5 @@
+[Documentação](README.md) › Arquitetura
+
 # Arquitetura da coleta
 
 ## Pacotes (workspace `uv`)

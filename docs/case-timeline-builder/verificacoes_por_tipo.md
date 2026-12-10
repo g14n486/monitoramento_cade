@@ -1,5 +1,7 @@
 <!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->
 
+[Documentação](../README.md) › [case-timeline-builder](README.md) › Verificações por tipo de caso
+
 # Verificações por tipo de caso
 
 Do geral para o específico: o que vale para todo caso, depois para todo AC, depois para o AC em cada estágio do rito. Cada nível herda o de cima; só se lista aqui o que o nível acrescenta. Um AC já provado ordinário não é procurado por uma conversão para ordinário.

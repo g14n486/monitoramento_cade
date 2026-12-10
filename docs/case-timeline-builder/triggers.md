@@ -1,5 +1,7 @@
 <!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->
 
+[Documentação](../README.md) › [case-timeline-builder](README.md) › Gatilhos
+
 # Gatilhos
 
 96 gatilhos: 73 **observados** (têm amostra real) e 23 **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).

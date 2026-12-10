@@ -20,6 +20,8 @@ OK = "ok"
 NO_TEXT_LAYER = "no_text_layer"
 UNSUPPORTED_FORMAT = "unsupported_format"
 UNREADABLE = "unreadable"
+# Part of the extractor's identity: texts cached before blank pages were kept have shifted page numbers and are read again.
+_PAGE_NUMBERING = "paginas-do-pdf"
 MIN_CHARS_FOR_TEXT_LAYER = 20
 PDFTOTEXT_TIMEOUT_SECONDS = 120
 _TAGS = re.compile(r"<(script|style)\b.*?</\1>|<[^>]+>", re.IGNORECASE | re.DOTALL)
@@ -58,6 +60,15 @@ def read_document_text(file_path: Path, file_format: str, sha256: str, cache_dir
     return result
 
 
+def pages_of(text: str) -> tuple[str, ...]:
+    """One string per page of the PDF, split on form feeds. A blank page in the middle stays (empty), so every page after it
+    keeps the number it has in the PDF; only the blank tail after the last page with text is dropped."""
+    pages = text.split("\f")
+    while pages and not pages[-1].strip():
+        pages.pop()
+    return tuple(pages)
+
+
 def _short_id(extractor: str) -> str:
     return hashlib.sha256(extractor.encode("utf-8")).hexdigest()[:12] if extractor else "sem-extrator"
 
@@ -70,7 +81,7 @@ def _pdf_extractor() -> str:
         version = (completed.stderr or completed.stdout).decode("utf-8", errors="replace").splitlines()[0].strip()
     except (OSError, subprocess.SubprocessError, IndexError):
         version = "pdftotext (versão desconhecida)"
-    return " ".join((version, *_PDF_OPTIONS))
+    return " ".join((version, *_PDF_OPTIONS, _PAGE_NUMBERING))
 
 
 def _extract(file_path: Path, file_format: str, extractor: str) -> DocumentText:
@@ -89,7 +100,7 @@ def _from_pdf(file_path: Path, extractor: str) -> DocumentText:
                                    timeout=PDFTOTEXT_TIMEOUT_SECONDS, check=True)
     except (OSError, subprocess.SubprocessError):
         return DocumentText(UNREADABLE, (), extractor)
-    pages = tuple(page for page in completed.stdout.decode("utf-8", errors="replace").split("\f") if page.strip())
+    pages = pages_of(completed.stdout.decode("utf-8", errors="replace"))
     has_text = sum(len(p.strip()) for p in pages) >= MIN_CHARS_FOR_TEXT_LAYER
     return DocumentText(OK, pages, extractor) if has_text else DocumentText(NO_TEXT_LAYER, (), extractor)
 

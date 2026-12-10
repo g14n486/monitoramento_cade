@@ -1,22 +1,48 @@
 # Documentação
 
-| Documento | Conteúdo |
-|---|---|
-| [methodology.md](methodology.md) | **comece aqui**: etapas, princípios de evidência, como se evita overfitting, como mudar o sistema, roteiro de uso e glossário |
-| [architecture.md](architecture.md) | pacotes, fluxo de uma execução, fronteiras, convenções de cache/log/erro e como acrescentar uma fonte |
-| [data_model.md](data_model.md) | tabelas reais da base, chaves naturais, `first_seen_at`, mapeamento para a proposta e consultas de exemplo |
-| [dashboard_data_model.md](dashboard_data_model.md) | o que o painel precisa, de onde vem cada dado, o que ainda é lacuna; tabela-resumo e views `v_dash_*` |
-| [plano_evolucao.md](plano_evolucao.md) | diagnóstico do modelo de dados, o que já foi feito, o que foi adiado e os próximos passos |
-| [resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md) | resumo: indícios de jurisprudência (citações, notas de rodapé, dossiês), integração do modelo mais barato e o resultado da execução na base |
-| [case-consolidation/README.md](case-consolidation/README.md) | última etapa: `consolidado.sqlite3` (fichas de documento e de caso, evidência, execução) lido pelo painel e pelos modelos |
-| [critica_do_projeto.md](critica_do_projeto.md) | crítica por camada, medida na base real, e as respostas sobre histórico de rito, tipo de caso, tabelas e imagens, tooltip com prova, relação entre processos e filtros |
-| [case-timeline-builder/verificacoes_por_tipo.md](case-timeline-builder/verificacoes_por_tipo.md) | o que se verifica em cada tipo de caso, do geral ao AC sumário e ordinário, com links para regras, variáveis e testes |
-| [tarefa_ocr.md](tarefa_ocr.md) | tarefa pendente de OCR de páginas sem texto: pré-requisito, desenho, testes e cuidados, para executar depois |
-| [estagios_da_base.md](estagios_da_base.md) | os estágios da base (coleta, texto, regras, IA, consolidado), o que deixa cada um velho, o custo medido e onde está o gargalo |
-| [plano_base_consolidada.md](plano_base_consolidada.md) | plano da base consolidada: três bases, fichas, proveniência, passos e decisões |
-| [case-timeline-ai-filler/README.md](case-timeline-ai-filler/README.md) | segunda etapa: pacotes de contexto por documento para as linhas sem regra, conferência das respostas e promoção confirmada por pessoa |
-| [case-timeline-builder/README.md](case-timeline-builder/README.md) | linha do tempo documental: variáveis que mudam no tempo, preenchidas a partir de documentos específicos (gatilhos, premissas, variáveis, decisões D-01…) |
-| [sei_portal.md](sei_portal.md) | como a Pesquisa Pública do SEI se comporta (verificado em dez/2026) e o que ainda não tem amostra |
+Uma árvore só. Cada página abre com a trilha até aqui, e cada nível aponta para as páginas de baixo. Comece pela [metodologia](methodology.md); depois desça pela etapa que interessa, na ordem em que os dados passam por elas.
 
-Visão do produto final (etapas de triagem, texto, LLM, RAG): `proposta_de_arquitetura_pipeline_cade.md` (mantido fora deste repositório).
-Este repositório implementa a **etapa 0** daquela proposta (coleta determinística) e a base sobre a qual as demais etapas vão operar.
+O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa 0). Visão do produto final (triagem, texto, LLM, RAG): `proposta_de_arquitetura_pipeline_cade.md`, mantida fora deste repositório.
+
+## Visão geral
+
+- [Metodologia](methodology.md): etapas, princípios de evidência, como se evita overfitting, como mudar o sistema, roteiro de uso e glossário
+- [Arquitetura](architecture.md): pacotes, fluxo de uma execução, fronteiras, convenções de cache, log e erro, como acrescentar uma fonte
+- [Estágios da base](estagios_da_base.md): o que cada estágio grava, o que o deixa velho, o custo medido e onde estava o gargalo
+
+## As etapas, na ordem do pipeline
+
+### 0. Coleta (`sei-collector`)
+
+- [A Pesquisa Pública do SEI na prática](sei_portal.md): como o portal se comporta (verificado em dez/2026) e o que ainda não tem amostra
+- [Modelo de dados da coleta](data_model.md): tabelas, chaves naturais, `first_seen_at` e consultas de exemplo
+
+### 1. Construção da linha do tempo, por regra (`case-timeline-builder`)
+
+- [case-timeline-builder](case-timeline-builder/README.md): variáveis no tempo, cronologia de fatos, partes, advogados e consultorias, cada fato com o documento que o prova
+  - [Verificações por tipo de caso](case-timeline-builder/verificacoes_por_tipo.md): do geral ao AC sumário e ordinário, com regras, variáveis e testes de cada nível
+  - [Gatilhos](case-timeline-builder/triggers.md): o que cada título, andamento e tipo cadastral dispara
+  - [Eventos](case-timeline-builder/events.md): a cronologia de fatos e as regras lidas do texto
+  - [Variáveis e perfis](case-timeline-builder/variables.md)
+  - [Extração de valores e participações](case-timeline-builder/extraction.md)
+  - [Premissas](case-timeline-builder/premises.md)
+  - [Decisões](case-timeline-builder/decisions.md)
+  - [Amostras reais e fixtures](case-timeline-builder/fixtures.md)
+  - [O que ainda falta verificar](case-timeline-builder/pending.md)
+
+### 2 e 3. Preenchimento assistido e execução do modelo (`case-timeline-ai-filler`, `case-timeline-ai-runner`)
+
+- [case-timeline-ai-filler](case-timeline-ai-filler/README.md): pacotes de contexto, conferência pelo contexto, conferência das respostas e promoção confirmada por pessoa
+  - [Indícios de jurisprudência e o modelo mais barato](resumo_jurisprudencia_ia.md): citações, dossiês e o resultado da execução na base
+
+### 4. Base consolidada (`case-consolidation`)
+
+- [case-consolidation](case-consolidation/README.md): `consolidado.sqlite3`, com fichas, evidências e seu estado de conferência, e alertas para auditoria
+  - [Base de dados para o painel](dashboard_data_model.md): o que o painel precisa, de onde vem cada dado, as views `v_dash_*`
+
+## Crítica, planos e tarefas pendentes
+
+- [Crítica do projeto, por camada](critica_do_projeto.md): medida na base real, com o andamento de cada ponto
+- [Plano de evolução](plano_evolucao.md): diagnóstico do modelo de dados, o que foi feito e o que foi adiado
+- [Plano da base consolidada](plano_base_consolidada.md): três bases, fichas, proveniência e decisões
+- [Tarefa pendente: OCR](tarefa_ocr.md): páginas sem texto, para executar depois

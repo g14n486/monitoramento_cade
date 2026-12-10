@@ -1,3 +1,5 @@
+[Documentação](README.md) › Plano de evolução
+
 # Plano de evolução da base e do pipeline
 
 Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resume a crítica ao modelo de dados, o que já foi implementado, o que foi adiado de propósito e a ordem sugerida do que vem a seguir. Detalhes técnicos: [dashboard_data_model.md](dashboard_data_model.md), [architecture.md](architecture.md), [methodology.md](methodology.md).

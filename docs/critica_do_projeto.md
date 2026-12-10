@@ -1,3 +1,5 @@
+[Documentação](README.md) › Crítica do projeto
+
 # Crítica do projeto, por camada
 
 Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração, um PP, um IA, um PA; 1.571 documentos). Cada número abaixo foi consultado na base ou no código, não estimado. O que não pude verificar está dito como tal.
@@ -25,7 +27,7 @@ Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração
 
 ### Construção (`case-timeline-builder`)
 - **Leitura de só 20% dos documentos** (307 de 1.571). O resto é descartado por tipo (e-mails 495, certidões 259, ofícios 142, questionários 57…) antes de ser lido. Um ofício ou questionário pode conter informação relevante e nunca é aberto.
-- **Regras nascem de poucos casos.** O catálogo de gatilhos (`triggers.md`) tem 146 linhas `observed` e 47 `hypothesis`, todas calibradas nos mesmos 6 processos. O teste de casos reais só trava a saída atual; não mede acerto contra um gabarito humano.
+- **Regras nascem de poucos casos.** O catálogo de gatilhos ([triggers.md](case-timeline-builder/triggers.md)) tem 146 linhas `observed` e 47 `hypothesis`, todas calibradas nos mesmos 6 processos. O teste de casos reais só trava a saída atual; não mede acerto contra um gabarito humano.
 - **Dicionário de entidades com 3 linhas** (LCA, Eduardo Pontual, Magalhães e Dias). Toda "participação" só existe para quem já está no CSV. Os outros escritórios e consultorias, e os advogados deles, são invisíveis. Não há descoberta de entidades.
 - **Dono do CNAE:** 421 de 555 CNAEs lidos sem dono provado.
 - **Resultado da decisão não é lido** (293 linhas `resultado` a preencher): falta justamente o desfecho (aprovado, com restrições, ACC).
@@ -108,9 +110,12 @@ Cada item foi feito com teste antes do código e conferido numa cópia da base r
 | Tabelas e OCR | **Bloqueado** | `tesseract` não está instalado; instalar é decisão sua |
 | 369 arquivos do PA sem download | **Bloqueado** | A coleta parou no meio (desafio de acesso do SEI) |
 | Gabarito | **Seu** | Precisa de rótulos de pessoa |
-| Agrupar processos em casos, setor único por caso, política de privacidade | **Seu** | Decisões pendentes, ver `plano_base_consolidada.md` |
+| Agrupar processos em casos, setor único por caso, política de privacidade | **Seu** | Decisões pendentes, ver [plano_base_consolidada.md](plano_base_consolidada.md) |
 | OAB truncada | **Sinalizado, não corrigido** | Duas OABs saem cortadas ("SP-2", "MG-2"); viraram o alerta `oab_incompleta`. O padrão do número precisa de mais formatos reais |
 | Regras em tabela | **Feito** | As 7 regras de texto saíram do Python para `sinais_de_texto.csv` e `amostras_de_sinais.csv`, carregadas com validação (amostra real que não casa ou negativa que casa param o carregamento). A mudança sozinha deu o mesmo `logic_hash` e os mesmos 15 eventos; o hash só mudou no passo seguinte, de perfis |
 | Busca adaptada ao tipo de caso | **Feito** | Cada regra diz em que perfis vale (rito e complexidade em AC e em caso de tipo desconhecido, onde nada é descartado; trânsito em julgado em todos), e o que cada perfil lê saiu das constantes para `leitura_por_perfil.csv`, que agora entra no `logic_hash`. Nenhum evento real mudou |
 | Conferência pelo contexto | **Feita a automática; a por modelo, pronta e não rodada** | Automática no build (`case_timeline_checks`): os 4 eventos que citam processo citam o próprio (apoia); 18 de 134 CNAEs com dono têm outra empresa no trecho (alerta). Por modelo: 149 pacotes `conferencia` gerados localmente, sem envio |
+| Numeração de páginas do PDF | **Corrigido** | Páginas em branco eram descartadas e as seguintes ficavam com o número errado (5 de 191 PDFs). Agora ficam vazias, no lugar. Na base real: 3 observações e 1 participação mudam de página, num só documento; nenhuma resposta do modelo é afetada |
+| Participações de andamento acumulando | **Corrigido** | A menção lida num andamento não tem documento nem parte, então o rebuild não a apagava: cada build somava uma cópia (150 linhas para 6 menções). O rebuild agora apaga as participações do caso, e um teste confere que guardar o mesmo caso duas vezes deixa toda tabela igual |
+| Programas fora do Python | **Cercado** | Só `git`, `claude` e `pdftotext` (dívida), com motivo no README; `tests/test_external_programs.py` falha se aparecer outro. OCR por `rapidocr` (extra `ocr`), sem `tesseract` |
 | Sinalização para agentes de auditoria | **Feito** | `evidencia.conferencia` (nao_conferida, sem_alerta, com_alerta, confirmada, contestada, incerta) com `conferida_por`; `conferencia` guarda cada leitura; `alerta_auditoria` com 10 códigos documentados em `alerta_tipo` (o que conferir em cada um). Na base real (ensaio): 652 alertas |

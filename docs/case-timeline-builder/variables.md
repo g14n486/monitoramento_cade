@@ -1,5 +1,7 @@
 <!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->
 
+[Documentação](../README.md) › [case-timeline-builder](README.md) › Variáveis e perfis
+
 # Variáveis e perfis
 
 Cada variável é preenchida a partir de documentos específicos. Onde há **tipos de documento-fonte**, cada peça daquele tipo vira uma linha *a preencher* (`to_fill`) apontando a peça; onde não há, os gatilhos já gravam o valor a partir dos metadados (`filled`). Uma variável só gera linhas para os perfis em que se aplica (P-20).

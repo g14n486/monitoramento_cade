@@ -1,3 +1,5 @@
+[Documentação](README.md) › [case-consolidation](case-consolidation/README.md) › Base para o painel
+
 # Base de dados para o painel
 
 Referência: `fix_missing_closing_parenthesis_syntaxerror.html` (Vue 3 + ECharts). **Os números dele são simulados**: usamos só a lista de dados de que ele precisa, nunca os valores.

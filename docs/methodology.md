@@ -1,3 +1,5 @@
+[Documentação](README.md) › Metodologia
+
 # Metodologia
 
 Como o projeto transforma o que o portal público do SEI/CADE mostra em uma base consultável de fatos datados, sem afirmar mais do que os documentos provam. Este arquivo é o mapa; os detalhes de cada parte estão nos documentos citados.

@@ -1,3 +1,5 @@
+[Documentação](README.md) › Plano da base consolidada
+
 # Plano: base consolidada por fichas
 
 Estado em 10/12/2026, **passos 1, 2, 4 (parcial) e 6 executados** (veja a seção 7). Responde às críticas: a base não se navega, a coleta suja a visão, as colunas internas (`attribute`, `to_value`) não dizem nada a quem lê, falta registrar como cada valor foi obtido (código, modelo) e o produto deve ser uma **ficha do caso consolidada pelas fichas dos documentos**, não uma linha do tempo. Nada foi mudado ainda.

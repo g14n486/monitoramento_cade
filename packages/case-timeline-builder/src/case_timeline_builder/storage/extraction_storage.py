@@ -39,6 +39,7 @@ def replace_case_results(connection: sqlite3.Connection, build_id: str, case_id:
     with database_transaction(connection):
         write_case_entries(connection, build_id, case_id, analysis.entries)
         connection.execute("DELETE FROM case_timeline_events WHERE case_id = ?", (case_id,))  # also the ones with no document (cadastral type, movements)
+        connection.execute("DELETE FROM case_timeline_participations WHERE case_id = ?", (case_id,))  # also the ones read from movements
         connection.execute("DELETE FROM case_timeline_documents WHERE case_id = ?", (case_id,))
         connection.execute("DELETE FROM case_timeline_parties WHERE case_id = ?", (case_id,))
         _insert_documents(connection, case_id, analysis)

@@ -1,3 +1,5 @@
+[Documentação](../README.md) › [case-timeline-builder](README.md) › Amostras reais e fixtures
+
 # Amostras reais e fixtures
 
 - `real_samples` em cada gatilho (`packages/case-timeline-builder/src/case_timeline_builder/triggers/`): textos curtos vistos no portal, já anonimizados. São o que torna o gatilho `observed`.

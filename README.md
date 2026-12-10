@@ -8,6 +8,8 @@ Pipeline descrito em `proposta_de_arquitetura_pipeline_cade.md` (documento de pr
 3. **Preenchimento assistido** (`case-timeline-ai-filler`): pacotes de um documento por pergunta e dossiês de citação (indícios de jurisprudência), conferência das respostas e promoção confirmada por pessoa; não chama modelo nem rede.
 4. **Execução do modelo** (`case-timeline-ai-runner`): responde os pacotes com `claude-haiku-5-5` pelo CLI do Claude Code e grava as respostas para a etapa 3 conferir. Resumo: [`docs/resumo_jurisprudencia_ia.md`](docs/resumo_jurisprudencia_ia.md).
 
+**Documentação:** comece por [`docs/README.md`](docs/README.md), a árvore de todas as páginas, da visão geral a cada etapa.
+
 As seções abaixo detalham a etapa 0.
 
 ## O que é coletado
@@ -32,6 +34,16 @@ Dados para o painel: [`docs/dashboard_data_model.md`](docs/dashboard_data_model.
 uv sync --locked --all-packages
 tools/check.sh
 ```
+
+Tudo o que o código usa vem com esse `uv sync`, exceto os programas da tabela abaixo: dependências declaradas no `pyproject.toml` de cada pacote e travadas no `uv.lock`, com wheels para Linux, macOS e Windows. Nada se instala pelo gerenciador de pacotes do sistema. O OCR é um extra pesado (cerca de 300 MB, com `rapidocr` e `onnxruntime`, modelos dentro da wheel): `uv sync --locked --all-packages --extra ocr`.
+
+Programas fora do Python que o código chama, cada um com o motivo (o teste `tests/test_external_programs.py` falha se aparecer outro):
+
+| Programa | Por quê | Sem ele |
+|---|---|---|
+| `git` | proveniência: o commit que gerou cada linha | a versão do código fica desconhecida; nada quebra |
+| `claude` | o acesso ao modelo, só no `case-timeline-ai-runner`; rodar é decisão do dono do projeto | a etapa do modelo não roda; as demais, sim |
+| `pdftotext` | **dívida**: a leitura de PDF ainda usa o poppler do sistema; a troca pelo `pypdfium2`, já declarado, está pendente de medir que não muda o que se extrai | o PDF fica sem texto, marcado como ilegível, e nada é inventado |
 
 Os testes ficam em cada pacote (`packages/<pacote>/tests/`), mais os de integração e de fronteira em `tests/`; `tools/check.sh` roda tudo. Eles não acessam a rede: usam trechos reais (anonimizados) do portal em `packages/sei-collector/tests/fixtures/sei/` e um portal falso (`packages/sei-collector/tests/support.py`).
 

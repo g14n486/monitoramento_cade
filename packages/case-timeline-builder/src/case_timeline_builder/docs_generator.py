@@ -20,12 +20,18 @@ from case_timeline_builder.domain.variables import VARIABLES
 
 DOCS_DIR_DEFAULT = "docs/case-timeline-builder"
 _HEADER = "<!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->\n"
+_BREADCRUMB = "[Documentação](../README.md) › [case-timeline-builder](README.md)"
 _SECTION_TITLES = {"case_type": "Tipo cadastral do processo", "document_title": "Documentos pelo título do protocolo", "movement": "Andamentos"}
 
 
 def generated_documents() -> dict[str, str]:
     return {"triggers.md": _render_triggers(), "premises.md": _render_premises(), "variables.md": _render_variables(), "events.md": _render_events(), "extraction.md": _render_extraction(),
-            "verificacoes_por_tipo.md": render_check_levels(_HEADER)}
+            "verificacoes_por_tipo.md": render_check_levels(_opening("Verificações por tipo de caso"))}
+
+
+def _opening(title: str) -> str:
+    """The generated-file notice, the way back up the documentation tree, and the title."""
+    return f"{_HEADER}\n{_BREADCRUMB} › {title}\n\n# {title}\n"
 
 
 def write_docs(directory: Path) -> list[str]:
@@ -49,7 +55,7 @@ def _code(text: str) -> str:
 def _render_triggers() -> str:
     observed = sum(bool(trigger.real_samples) for trigger in ALL_TRIGGERS)
     lines = [
-        _HEADER, "# Gatilhos\n",
+        _opening("Gatilhos"),
         f"{len(ALL_TRIGGERS)} gatilhos: {observed} **observados** (têm amostra real) e {len(ALL_TRIGGERS) - observed} **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).",
         f"Impressão digital da lógica (gatilhos, regras de texto, leitura por perfil e variáveis): `{logic_fingerprint(ALL_TRIGGERS)}`.\n",
         "O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acentos) e a linha guarda o trecho original que casou. "
@@ -83,7 +89,7 @@ def _trigger_detail(trigger: Trigger) -> str:
 def _render_premises() -> str:
     cited_by_triggers = {p.premise_id: [t.trigger_id for t in ALL_TRIGGERS if p.premise_id in t.premises] for p in PREMISES}
     cited_by_variables = {p.premise_id: [v.key for v in VARIABLES if p.premise_id in v.premises] for p in PREMISES}
-    lines = [_HEADER, "# Premissas\n",
+    lines = [_opening("Premissas"),
              "Cada premissa é uma afirmação interpretativa extraída da referência documental (seção indicada). Gatilhos e variáveis citam as premissas em que se apoiam; "
              "a cobertura diz como a premissa é honrada: por gatilhos, pelo catálogo de variáveis, por restrição de desenho ou ainda não (lacuna).\n",
              "| Premissa | Seção | Cobertura | Gatilhos | Variáveis |", "|---|---|---|---|---|"]
@@ -96,7 +102,7 @@ def _render_premises() -> str:
 
 
 def _render_variables() -> str:
-    lines = [_HEADER, "# Variáveis e perfis\n",
+    lines = [_opening("Variáveis e perfis"),
              "Cada variável é preenchida a partir de documentos específicos. Onde há **tipos de documento-fonte**, cada peça daquele tipo vira uma linha *a preencher* "
              "(`to_fill`) apontando a peça; onde não há, os gatilhos já gravam o valor a partir dos metadados (`filled`). "
              "Uma variável só gera linhas para os perfis em que se aplica (P-20).\n",
@@ -109,7 +115,7 @@ def _render_variables() -> str:
 
 
 def _render_events() -> str:
-    lines = [_HEADER, "# Cronologia de fatos (eventos)\n",
+    lines = [_opening("Cronologia de fatos (eventos)"),
              "Cada evento é um fato **datado** com o documento ou andamento que o prova (`case_timeline_events`). A data é a do documento ou do andamento (P-29); "
              "o tipo cadastral só entra como último recurso, datado da coleta. Consultas: `case-timeline-builder chronology [processo] [--type] [--attribute] [--as-of AAAA-MM-DD]` "
              "e as views `v_case_timeline_chronology`, `v_case_timeline_rite_history`, `v_case_timeline_class_history`.\n",
@@ -133,7 +139,7 @@ def _render_events() -> str:
 
 
 def _render_extraction() -> str:
-    lines = [_HEADER, "# Extração de valores e busca de participações\n",
+    lines = [_opening("Extração de valores e busca de participações"),
              "Os documentos baixados têm o texto lido (camada de texto do PDF, sem OCR e sem IA). Um valor extraído é **sempre guardado**, mesmo sem dono provado: "
              "fica com os candidatos (as partes citadas na mesma linha, parágrafo, documento ou, por último, as do processo).\n",
              "## Extratores\n", "| Extrator | Tipo de valor | Status | Por quê | Amostras |", "|---|---|---|---|---|"]

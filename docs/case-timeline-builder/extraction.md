@@ -1,5 +1,7 @@
 <!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->
 
+[Documentação](../README.md) › [case-timeline-builder](README.md) › Extração de valores e busca de participações
+
 # Extração de valores e busca de participações
 
 Os documentos baixados têm o texto lido (camada de texto do PDF, sem OCR e sem IA). Um valor extraído é **sempre guardado**, mesmo sem dono provado: fica com os candidatos (as partes citadas na mesma linha, parágrafo, documento ou, por último, as do processo).

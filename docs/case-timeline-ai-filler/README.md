@@ -1,6 +1,13 @@
+[Documentação](../README.md) › case-timeline-ai-filler
+
 # case-timeline-ai-filler
 
 Segunda etapa, **separada** do `case-timeline-builder` (que continua sem IA): prepara perguntas pequenas e específicas para as linhas que as regras não preencheram, confere as respostas que voltam e só registra as que uma pessoa confirmou.
+
+
+**Páginas desta etapa**
+
+- [Indícios de jurisprudência e o modelo mais barato](../resumo_jurisprudencia_ia.md): citações, dossiês e o resultado da execução na base
 
 ## Ideia central
 

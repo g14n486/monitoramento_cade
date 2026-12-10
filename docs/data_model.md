@@ -1,3 +1,5 @@
+[Documentação](README.md) › Coleta › Modelo de dados
+
 # Modelo de dados
 
 Uma base SQLite `STRICT` em `var/data/cade.sqlite3` (WAL, `foreign_keys=ON`, `user_version=1`). DDL em `packages/cade-case-store/src/cade_case_store/schema.py`.
@@ -32,7 +34,7 @@ Criadas por `case-timeline-ai-filler` (também fora de `SCHEMA_VERSION`): `case_
 
 | Proposta (seção 3) | Aqui | Observação |
 |---|---|---|
-| `processos` | `cases` | `status_caso` ≈ `case_status` (heurística, ver `sei_portal.md`); `estagio_atual` e `tipo` AC/PP/IA/PA ficam para a etapa de classificação — `sei_type_label` guarda o tipo literal do SEI |
+| `processos` | `cases` | `status_caso` ≈ `case_status` (heurística, ver [sei_portal.md](sei_portal.md)); `estagio_atual` e `tipo` AC/PP/IA/PA ficam para a etapa de classificação — `sei_type_label` guarda o tipo literal do SEI |
 | `documentos` (`origem='sei_publico'`) | `case_protocols` + `protocol_files` | `categoria` e `relevante` serão preenchidos na triagem (etapa 1) |
 | `timeline_eventos` | `case_movements` | aqui guarda **todos** os andamentos, com categoria; a filtragem de ruído e o agrupamento de diligências são uma visão derivada |
 | `advogados`, `processo_representantes` | `case_external_accesses` | normalização N:N por e-mail pode ser uma view/tabela derivada |

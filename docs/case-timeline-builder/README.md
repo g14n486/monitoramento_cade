@@ -1,6 +1,15 @@
+[Documentação](../README.md) › case-timeline-builder
+
 # case-timeline-builder: a linha do tempo do processo
 
 Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabela de variáveis que mudam no tempo** (rito, representadas, advogados e escritórios, consultorias, resultado…). Cada linha diz *qual variável*, *qual valor*, *desde quando* e *de qual documento ou andamento veio*. Não há inteligência artificial: o pacote usa regras declaradas, dicionários e o texto das peças já baixadas (extraído com `pdftotext`, sem OCR) para montar variáveis, participações, valores extraídos e a cronologia de fatos. O que as regras não preenchem fica `to_fill` e entra pelo comando `record`.
+
+
+**Páginas desta etapa**
+
+- [Verificações por tipo de caso](verificacoes_por_tipo.md): do geral ao AC sumário e ordinário
+- [Gatilhos](triggers.md) · [Eventos](events.md) · [Variáveis e perfis](variables.md) · [Extração de valores e participações](extraction.md)
+- [Premissas](premises.md) · [Decisões](decisions.md) · [Amostras reais e fixtures](fixtures.md) · [O que ainda falta verificar](pending.md)
 
 ## Qual código gerou a linha
 

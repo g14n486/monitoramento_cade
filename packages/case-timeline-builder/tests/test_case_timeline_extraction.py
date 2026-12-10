@@ -5,7 +5,7 @@ from pathlib import Path
 
 from case_timeline_builder.analysis.case_analysis import analyze_case
 from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
-from case_timeline_builder.extraction.document_text import HTML_EXTRACTOR, NO_TEXT_LAYER, OK, UNREADABLE, extractor_for, read_document_text
+from case_timeline_builder.extraction.document_text import HTML_EXTRACTOR, NO_TEXT_LAYER, OK, UNREADABLE, extractor_for, pages_of, read_document_text
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 from case_timeline_builder.extraction.third_parties.participations import BY_ALIAS, BY_DOMAIN, BY_NAME, BY_PERSON, DIRECT, INDICATION, UNDETERMINED
 from case_timeline_extraction_helpers import FFU, SPORTS, analyze as shared_analyze, case_with
@@ -18,6 +18,19 @@ DICTIONARIES = Dictionaries(entities=(LCA, XAVIER))
 
 def analyze(titles, texts=None, dictionaries=DICTIONARIES, **options):
     return shared_analyze(titles, texts, dictionaries, **options)
+
+
+class PdfPageNumberTests(unittest.TestCase):
+    """The page a value was read on is the page of the PDF: a blank page in the middle keeps its number."""
+
+    def test_a_blank_page_in_the_middle_keeps_the_numbering_of_the_pages_after_it(self) -> None:
+        self.assertEqual(pages_of("capa\f\fpágina três\f"), ("capa", "", "página três"))
+
+    def test_the_empty_tail_after_the_last_page_break_is_not_a_page(self) -> None:
+        self.assertEqual(pages_of("única\f"), ("única",))
+
+    def test_blank_pages_at_the_end_are_dropped_they_number_nothing(self) -> None:
+        self.assertEqual(pages_of("um\fdois\f\f  \f"), ("um", "dois"))
 
 
 class ExtractorRegistryTests(unittest.TestCase):

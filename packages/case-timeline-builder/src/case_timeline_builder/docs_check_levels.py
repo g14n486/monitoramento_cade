@@ -17,8 +17,9 @@ _GENERAL_ONLY = ("Gatilhos de título, andamento e tipo cadastral: [triggers.md]
                  f"Conferência automática do contexto: `{PROCESS_IN_EXCERPT}` e `{OTHER_COMPANY_IN_EXCERPT}` ([README](README.md#conferência-automática-do-contexto-checkscontext_checkspy))")
 
 
-def render_check_levels(header: str) -> str:
-    lines = [header, "# Verificações por tipo de caso\n",
+def render_check_levels(opening: str) -> str:
+    """``opening`` is the page's notice, breadcrumb and title, which the generator owns for every page."""
+    lines = [opening,
              "Do geral para o específico: o que vale para todo caso, depois para todo AC, depois para o AC em cada estágio do rito. "
              "Cada nível herda o de cima; só se lista aqui o que o nível acrescenta. Um AC já provado ordinário não é procurado por "
              "uma conversão para ordinário.\n",

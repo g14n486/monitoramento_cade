@@ -1,5 +1,7 @@
 <!-- Gerado por `case-timeline-builder docs` a partir dos registros. Não edite à mão. -->
 
+[Documentação](../README.md) › [case-timeline-builder](README.md) › Cronologia de fatos (eventos)
+
 # Cronologia de fatos (eventos)
 
 Cada evento é um fato **datado** com o documento ou andamento que o prova (`case_timeline_events`). A data é a do documento ou do andamento (P-29); o tipo cadastral só entra como último recurso, datado da coleta. Consultas: `case-timeline-builder chronology [processo] [--type] [--attribute] [--as-of AAAA-MM-DD]` e as views `v_case_timeline_chronology`, `v_case_timeline_rite_history`, `v_case_timeline_class_history`.

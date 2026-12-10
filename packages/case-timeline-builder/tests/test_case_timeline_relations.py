@@ -124,6 +124,31 @@ class RelationalStorageTests(unittest.TestCase):
         replace_case_results(connection, "b", 1, analysis)
         return connection
 
+    def test_rebuilding_a_case_does_not_pile_up_mentions_read_from_movements(self) -> None:
+        """A mention in a movement has no document and no party: the rebuild must still replace it, not add a copy."""
+        connection = self.stored()
+        movement = ("Disponibilizado acesso externo para Fulano de Tal (***@magalhaesdias.com.br)", "2026-05-02T10:00:00")
+        analysis = analyze((("Procuração", "2026-04-30"),), [[POWER_OF_ATTORNEY]], dictionaries=DICTIONARIES, movements=(movement,))
+        for _ in range(2):
+            replace_case_results(connection, "b", 1, analysis)
+        from_movements = connection.execute("SELECT COUNT(*) FROM case_timeline_participations WHERE movement_ref IS NOT NULL").fetchone()[0]
+        self.assertEqual(from_movements, len([p for p in analysis.participations if p.source_ref.startswith("movement:")]))
+        self.assertGreater(from_movements, 0)
+
+    def test_storing_the_same_case_twice_leaves_every_table_as_storing_it_once(self) -> None:
+        connection = self.stored()
+        movement = ("Disponibilizado acesso externo para Fulano de Tal (***@magalhaesdias.com.br)", "2026-05-02T10:00:00")
+        analysis = analyze((("Procuração", "2026-04-30"),), [[POWER_OF_ATTORNEY]], dictionaries=DICTIONARIES, movements=(movement,))
+        tables = [name for (name,) in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'case_timeline_%'")]
+
+        def counts() -> dict[str, int]:
+            return {table: connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] for table in tables}
+
+        replace_case_results(connection, "b", 1, analysis)
+        once = counts()
+        replace_case_results(connection, "b", 1, analysis)
+        self.assertEqual(counts(), once)
+
     def test_each_stored_document_says_which_extractor_read_its_text(self) -> None:
         self.assertEqual([tuple(r) for r in self.stored().execute("SELECT sei_document_id, text_extractor FROM case_timeline_documents")],
                          [("1000", TEST_EXTRACTOR)])

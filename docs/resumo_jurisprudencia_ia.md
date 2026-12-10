@@ -1,3 +1,5 @@
+[Documentação](README.md) › [case-timeline-ai-filler](case-timeline-ai-filler/README.md) › Indícios de jurisprudência
+
 # Resumo: indícios de jurisprudência e a etapa de IA com o modelo mais barato
 
 Estado em 10/12/2026 (schema 11 da linha do tempo, 400 testes). Detalhes: [case-timeline-ai-filler/README.md](case-timeline-ai-filler/README.md), [dashboard_data_model.md](dashboard_data_model.md), [architecture.md](architecture.md).
