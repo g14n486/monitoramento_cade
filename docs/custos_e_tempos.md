@@ -42,7 +42,7 @@ Hipóteses: **181 peças por processo** (média dos 10; desde 10/12/2026 a colet
 | Texto e posições (`extract`, uma vez) | ~25 min | ~4 h | medido em 10/12/2026: 1.407 peças em 2 min (texto de 444 peças nunca lidas e posições de 697 PDFs); de novo, 2,6 s |
 | Disco do texto e das posições | ~1 GB | ~10 GB | medido: 77 MiB para 1.407 peças, 51 MiB delas de posições |
 | Build completo | ~1,7 min | ~17 min | |
-| Build incremental | segundos | segundos | só os processos que mudaram (plano, passo 3) |
+| Build incremental | segundos | segundos | só os processos que mudaram; medido: 0,4 s para 10 processos sem mudança (9,9 s o completo) |
 | IA, perguntas atuais | ~5,2 mil pacotes, ~US$ 5, ~3 h | ~52 mil pacotes, ~US$ 50, ~31 h | Haiku, 3 simultâneas |
 | IA, relação do documento citado | ~3,5 mil pacotes, ~US$ 3,4, ~2 h | ~35 mil, ~US$ 34, ~21 h | teto: com a base maior, mais citações se resolvem sem IA (abaixo) |
 

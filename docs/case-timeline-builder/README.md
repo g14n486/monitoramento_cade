@@ -104,7 +104,8 @@ case_timeline_builder/        (cada pasta só importa as de cima da lista; um te
 ## Uso
 
 ```bash
-uv run case-timeline-builder build                                   # (re)constrói as linhas derivadas
+uv run case-timeline-builder build                                   # (re)constrói as linhas dos processos que mudaram
+uv run case-timeline-builder build --full                            # refaz todos
 uv run case-timeline-builder to-fill --variable representadas --document-kind despacho_instauracao
 uv run case-timeline-builder to-fill 08700.003978/2026-95 --variable rito
 uv run case-timeline-builder record 08700.003978/2026-95 --variable rito \
@@ -113,6 +114,12 @@ uv run case-timeline-builder show 08700.003978/2026-95 --as-of 2026-06-30
 uv run case-timeline-builder party-roles 08700.009531/2022-04         # papel de cada interessado e o documento que o prova
 uv run case-timeline-builder docs --check                            # documentação gerada em dia?
 ```
+
+**Build incremental.** Cada processo guarda, em `case_timeline_case_inputs`, a marca do build que o fez. A marca é um hash de tudo que a análise vê:
+- o processo guardado: página, peças com o sha256 do arquivo, andamentos, interessados;
+- o contexto: regras (`logic_hash`), dicionário, commit do código e extratores de texto.
+
+Um processo com a mesma marca é pulado e conta em `cases_unchanged`. Código com mudanças não commitadas não tem identidade estável, então refaz todos. O resumo traz o estado do processo no dia do build; esse estado só muda na data de um fato registrado para depois, e a marca vale até esse dia (`valid_until`). A marca é gravada depois das linhas do processo: um build interrompido no meio refaz o processo na próxima vez. Na base de 10/12/2026, o build sem mudança leva 0,4 s, contra 9,9 s do build completo.
 
 `to-fill` lista, para cada documento a ler: processo, variável, tipo de documento, número SEI, título, data e base da data, `public_url`, `local_file` (caminho do arquivo baixado, vazio se não baixado), `access_status` e o status do gatilho.
 
@@ -138,7 +145,7 @@ Os CSV de `dict/` continuam sendo a única fonte que alguém edita. A base guard
 | `case-timeline-builder dict versions [--versao N]` | lista as versões ou as mudanças de uma delas, com a origem (`pessoa` ou `ia`) |
 | `case-timeline-builder dict restore [--versao N] [--sobrescrever]` | reescreve os CSV de uma versão e confere o hash; não apaga edições ainda não versionadas sem `--sobrescrever` |
 | `case-timeline-builder dict rebuild-history` | numa base sem versões (perdida ou nova), cada commit do git que tocou `dict/` vira uma versão, do mais antigo ao mais novo |
-| `case-timeline-builder dict impact [--max-processos 200]` | para cada sugestão pendente em `dict/sugestoes.csv`, roda a análise do build com o dicionário acrescido e preenche quantas participações **novas** (entidade, documento e página que o dicionário atual não acha) e em quantos processos ela criaria, com exemplos; não grava nada na base |
+| `case-timeline-builder dict impact [--max-processos 200]` | para cada sugestão pendente em `dict/sugestoes.csv`, roda a análise do build com o dicionário acrescido e preenche quantas participações **novas** (entidade, documento e página que o dicionário atual não acha) ela criaria e em quantos processos, com exemplos; não grava nada na base. O que o dicionário atual já acha vem do último build, quando a marca do processo ainda vale; senão, de uma segunda análise |
 | `case-timeline-builder dict apply` | aplica as decisões de `sugestoes.csv`: as aceitas entram no CSV certo, mudando só a linha da entidade; tudo ou nada, validado pelo carregador do build |
 | `case-timeline-builder build --dictionary-version N` | roda o build com uma versão guardada em vez dos CSV atuais |
 
