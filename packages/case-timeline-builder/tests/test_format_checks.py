@@ -4,8 +4,11 @@ import unittest
 from dataclasses import replace
 
 from case_timeline_builder.checks.context_checks import ALERT
-from case_timeline_builder.checks.format_checks import CHECK_DIGIT, CNAE_DIVISION, check_formats
-from case_timeline_builder.domain.dictionaries import CnaeSection, Dictionaries
+from case_timeline_builder.checks.format_checks import CHECK_DIGIT, CNAE_DIVISION, CNAE_UNKNOWN, check_formats
+import tempfile
+from pathlib import Path
+
+from case_timeline_builder.domain.dictionaries import CnaeSection, Dictionaries, DictionaryError, load_dictionaries
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 from case_timeline_builder.extraction.values.observations import Observation
 
@@ -33,6 +36,37 @@ class FormatCheckTests(unittest.TestCase):
 
     def test_without_the_sections_table_a_cnae_is_not_judged(self) -> None:
         self.assertEqual(check_formats((replace(CNAE, value="3411-0/00"),), Dictionaries()), ())
+
+    def test_with_the_official_table_a_code_it_does_not_list_is_an_alert(self) -> None:
+        official = Dictionaries(sectors=SECTORS.sectors, cnae_subclasses=frozenset({"1066-0/00", "4634-6/02"}))
+        (check,) = check_formats((replace(CNAE, value="4364-6/02"),), official)
+        self.assertEqual((check.check_id, check.result), (CNAE_UNKNOWN, ALERT))
+        self.assertEqual(check_formats((CNAE,), official), ())
+
+    def test_with_the_official_table_a_missing_division_is_said_once(self) -> None:
+        official = Dictionaries(sectors=SECTORS.sectors, cnae_subclasses=frozenset({"1066-0/00"}))
+        self.assertEqual([c.check_id for c in check_formats((replace(CNAE, value="3411-0/00"),), official)], [CNAE_UNKNOWN])
+
+
+class OfficialTableTests(unittest.TestCase):
+    def folder(self, rows: str) -> Path:
+        directory = Path(tempfile.mkdtemp())
+        (directory / "cnae_subclasses.csv").write_text("subclasse;descricao;divisao;secao\n" + rows, encoding="utf-8")
+        return directory
+
+    def test_the_official_subclasses_are_loaded_and_change_the_fingerprint(self) -> None:
+        loaded = load_dictionaries(self.folder("1066-0/00;FABRICAÇÃO DE ALIMENTOS PARA ANIMAIS;10;C\n"))
+        self.assertEqual(loaded.cnae_subclasses, frozenset({"1066-0/00"}))
+        self.assertNotEqual(loaded.fingerprint, load_dictionaries(self.folder("")).fingerprint)
+
+    def test_a_code_in_another_format_is_refused(self) -> None:
+        with self.assertRaises(DictionaryError):
+            load_dictionaries(self.folder("10.66-0-00;X;10;C\n"))
+
+    def test_the_repository_table_has_every_subclass_with_a_known_division(self) -> None:
+        loaded = load_dictionaries(Path(__file__).resolve().parents[3] / "dict")
+        self.assertEqual(len(loaded.cnae_subclasses), 1332)
+        self.assertTrue(all(loaded.sector_of(code) for code in loaded.cnae_subclasses))
 
 
 class CnaeSpellingTests(unittest.TestCase):

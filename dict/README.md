@@ -10,6 +10,7 @@ Regras gerais: a primeira linha é o cabeçalho e **não pode mudar**; vários v
 | `consultorias_economicas.csv` | consultorias econômicas | `nome;apelidos;dominios;pessoas` |
 | `termos_de_rito.csv` | palavras que sugerem rito, complexidade, conversão e prazo | `assunto;termos;tipos_de_documento` |
 | `setores_cnae.csv` | seções da CNAE 2.0 e as divisões (dois primeiros dígitos do CNAE) de cada uma; liga o CNAE do Edital ao setor | `secao;nome;divisao_de;divisao_ate` |
+| `cnae_subclasses.csv` | tabela **oficial** das subclasses da CNAE (código, descrição, divisão e seção); um CNAE lido que não está nela recebe a nota `formato.cnae_inexistente`. Não se edita à mão: vem do IBGE | `subclasse;descricao;divisao;secao` |
 | `prazos_legais.csv` | prazos fixados em lei, em dias, **com a base legal**; sem base legal a linha é recusada | `chave;dias;base_legal` |
 | `termos_de_analise.csv` | tópicos analíticos a acompanhar ao longo do processo (hoje `mercado_relevante`); só localizam passagens, nunca decidem regra nem alimentam pacotes de IA | `assunto;termos;tipos_de_documento` |
 | `termos_de_fases.csv` | palavras que sugerem instauração, arquivamento, TCC, condenação etc. | `assunto;termos;tipos_de_documento` |
@@ -50,4 +51,4 @@ uv run case-timeline-builder mentions 08700.000726/2021-08 --topic rito_ordinari
 
 Cada menção traz o documento SEI, o tipo, a data, a página, o trecho antes e depois e `covered_by`: a regra de texto que já lê aquele trecho (vazio = nenhuma regra lê, então é candidata a regra nova ou é ruído). Os tipos de documento válidos são os de `docs/case-timeline-builder/triggers.md`.
 
-Fontes: `setores_cnae.csv` foi gerado da tabela de estrutura da CNAE 2.0 (2ª edição, IBGE/Concla, atualizada em 09/06/2015); as faixas foram conferidas contra o documento (21 seções, 87 divisões). `prazos_legais.csv` traz só prazos cuja norma foi conferida: o prazo de 30 dias do rito sumário **não** consta porque a norma vigente (Resolução Cade nº 33/2022) não foi confirmada.
+Fontes: `cnae_subclasses.csv` foi baixado em 10/12/2026 da API de serviços de dados do IBGE (`https://servicodados.ibge.gov.br/api/v2/cnae/subclasses`, mantida pela Concla), com autorização do responsável. São 1.332 subclasses nas mesmas 87 divisões de `setores_cnae.csv`. A API não informa a versão da CNAE; para atualizar, baixar de novo e conferir a diferença. `setores_cnae.csv` foi gerado da tabela de estrutura da CNAE 2.0 (2ª edição, IBGE/Concla, atualizada em 09/06/2015); as faixas foram conferidas contra o documento (21 seções, 87 divisões). `prazos_legais.csv` traz só prazos cuja norma foi conferida: o prazo de 30 dias do rito sumário **não** consta porque a norma vigente (Resolução Cade nº 33/2022) não foi confirmada.

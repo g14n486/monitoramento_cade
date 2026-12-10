@@ -24,6 +24,8 @@ ECONOMIC_CONSULTANCIES_FILE = "consultorias_economicas.csv"
 SEARCH_TERMS_FILES = ("termos_de_rito.csv", "termos_de_fases.csv")
 ANALYSIS_TOPICS_FILE = "termos_de_analise.csv"  # topics to follow over time (the relevant market); they never drive a rule or an AI pack
 CNAE_SECTIONS_FILE = "setores_cnae.csv"
+CNAE_SUBCLASSES_FILE = "cnae_subclasses.csv"  # the official table (IBGE/Concla), see dict/README.md
+_SUBCLASS_COLUMNS = ("subclasse", "descricao", "divisao", "secao")
 LEGAL_DEADLINES_FILE = "prazos_legais.csv"
 KIND_LAW_FIRM = "escritorio_de_direito"
 KIND_ECONOMIC_CONSULTANCY = "consultoria_economica"
@@ -94,6 +96,7 @@ class Dictionaries:
     sectors: tuple[CnaeSection, ...] = ()
     legal_deadlines: tuple[LegalDeadline, ...] = ()
     analysis_topics: tuple[SearchTopic, ...] = ()
+    cnae_subclasses: frozenset[str] = frozenset()  # every official subclass, as 4711-3/02; empty when the table is absent
 
     def sector_of(self, cnae: str) -> CnaeSection | None:
         """The section whose divisions hold this CNAE, or None when it is not a CNAE or no section claims it."""
@@ -117,8 +120,9 @@ def load_dictionaries(directory: Path) -> Dictionaries:
     sectors = tuple(_read_sections(directory / CNAE_SECTIONS_FILE))
     deadlines = tuple(_read_deadlines(directory / LEGAL_DEADLINES_FILE))
     analysis_topics = tuple(_read_topics(directory / ANALYSIS_TOPICS_FILE))
-    return Dictionaries(entities, topics, hashlib.sha256(repr((entities, topics, sectors, deadlines, analysis_topics)).encode("utf-8")).hexdigest(), sectors, deadlines,
-                        analysis_topics)
+    subclasses = frozenset(_read_subclasses(directory / CNAE_SUBCLASSES_FILE))
+    fingerprint = hashlib.sha256(repr((entities, topics, sectors, deadlines, analysis_topics, sorted(subclasses))).encode("utf-8")).hexdigest()
+    return Dictionaries(entities, topics, fingerprint, sectors, deadlines, analysis_topics, subclasses)
 
 
 def normalize_cnae(text: str) -> str | None:
@@ -170,6 +174,13 @@ def _read_sections(path: Path):
         require(clash is None, path, line, f"as divisões se sobrepõem às da seção {clash.section if clash else ''}")
         taken.append(section)
         yield section
+
+
+def _read_subclasses(path: Path):
+    for line, row in read_rows(path, _SUBCLASS_COLUMNS):
+        code = row["subclasse"].strip()
+        require(CNAE_FORMATS[0].fullmatch(code) is not None, path, line, "a subclasse se escreve 4711-3/02")
+        yield code
 
 
 def _require_unique_names(entities: tuple[Entity, ...]) -> None:
