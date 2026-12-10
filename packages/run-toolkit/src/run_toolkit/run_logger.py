@@ -21,6 +21,23 @@ class RunErrorRecord:
     diagnostic_cache_path: str = ""
 
 
+@dataclass(frozen=True, slots=True)
+class TrafficTotals:
+    """What one run sent to a source: requests by kind, bytes received and how many times it rested."""
+
+    requests_by_kind: dict[str, int] = field(default_factory=dict)
+    bytes_received: int = 0
+    rests: int = 0
+
+    def to_dict(self) -> dict[str, object]:
+        return {"requests_by_kind": dict(self.requests_by_kind), "bytes_received": self.bytes_received, "rests": self.rests}
+
+    def report_line(self) -> str:
+        by_kind = ", ".join(f"{kind}={count}" for kind, count in self.requests_by_kind.items()) or "nenhuma"
+        total = sum(self.requests_by_kind.values())
+        return f"  Tráfego          : requisicoes={total} ({by_kind}) | recebidos={self.bytes_received / 1048576:.1f} MiB | descansos={self.rests}"
+
+
 @dataclass(slots=True)
 class CollectionSummary:
     """Mutable accumulator for run progress, errors, and end-of-run summary."""
@@ -39,6 +56,8 @@ class CollectionSummary:
     documents_reused: int = 0
     documents_restricted: int = 0
     documents_failed: int = 0
+    documents_out_of_scope: int = 0
+    traffic: TrafficTotals = field(default_factory=TrafficTotals)
     errors: list[RunErrorRecord] = field(default_factory=list)
 
     def record_error(
@@ -97,6 +116,8 @@ class CollectionSummary:
             "documents_reused": self.documents_reused,
             "documents_restricted": self.documents_restricted,
             "documents_failed": self.documents_failed,
+            "documents_out_of_scope": self.documents_out_of_scope,
+            "traffic": self.traffic.to_dict(),
             "error_count": len(self.errors),
             "log_path": str(log_path) if log_path else "",
         }
@@ -108,7 +129,8 @@ class CollectionSummary:
             f"  Janelas de busca : ok={self.windows_succeeded} | falhas={self.windows_failed}",
             f"  Processos        : descobertos={self.cases_discovered} | total_na_base={self.total_cases_in_db}",
             f"  Paginas de caso  : coletadas={self.case_pages_collected} | cache={self.case_pages_reused} | falhas={self.case_pages_failed}",
-            f"  Documentos       : baixados={self.documents_downloaded} | ja_na_base={self.documents_reused} | restritos={self.documents_restricted} | falhas={self.documents_failed}",
+            f"  Documentos       : baixados={self.documents_downloaded} | ja_na_base={self.documents_reused} | restritos={self.documents_restricted} | fora_do_escopo={self.documents_out_of_scope} | falhas={self.documents_failed}",
+            self.traffic.report_line(),
             f"  Erros registrados ({len(self.errors)}):",
         ]
         for error in self.errors:

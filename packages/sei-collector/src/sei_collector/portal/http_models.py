@@ -28,6 +28,10 @@ class HttpResponse:
         with self.body.open("rb") as stream:
             return stream.read() if limit is None else stream.read(limit)
 
+    def size(self) -> int:
+        """Bytes in the body."""
+        return len(self.body) if isinstance(self.body, bytes) else self.body.stat().st_size
+
     def close(self) -> None:
         """Delete any temporary file backing this response."""
         if isinstance(self.body, Path):

@@ -20,6 +20,7 @@ from cade_case_store.run_repository import RunRepository
 from sei_collector.collection.case_reparse import reparse_cached_cases
 from sei_collector.cli import CliCommand
 from sei_collector.collection.collector import SeiCollector
+from sei_collector.collection.document_scope import DocumentScope
 from sei_collector.collection.document_storage import SeiDocumentStore
 from sei_collector.portal.http_client import SeiHttpClient
 from sei_collector.portal.page_cache import SeiPageCache
@@ -85,9 +86,16 @@ def _scope_key(command: CliCommand) -> str:
             "end": command.end_date.isoformat() if command.end_date else None,
             "type": command.case_type,
             "pending": command.pending,
+            "all_documents": command.all_documents,
         },
         sort_keys=True,
     )
+
+
+def _document_scope(config: CollectorConfig, command: CliCommand) -> DocumentScope:
+    if command.all_documents:
+        return DocumentScope.everything()
+    return DocumentScope(skipped_types=config.collection.skip_document_types)
 
 
 def _execute_collection_run(
@@ -109,15 +117,17 @@ def _execute_collection_run(
         LOG.info("Iniciando %s | run_id=%s | db=%s | cache=%s", command.command, run_id, db_path, config.paths.cache / SOURCE_NAME)
         print(f"[sei-collector] Log em tempo real: {log_path}", file=sys.stderr, flush=True)
 
+        progress = ProgressReporter(stream=sys.stderr)
         collector = SeiCollector(
             config=config,
             search_url=urljoin(config.sei.base_url, config.sei.search_path) + "?" + urlencode(config.sei.search_params),
-            http_client=SeiHttpClient(config.sei, run_repo, config.paths.cache),
+            http_client=SeiHttpClient(config.sei, run_repo, config.paths.cache, announce=progress.announce),
             case_repo=CaseRepository(connection),
             run_repo=run_repo,
             page_cache=SeiPageCache(config.paths.cache),
             document_store=SeiDocumentStore(config.paths.data),
-            progress=ProgressReporter(stream=sys.stderr),
+            document_scope=_document_scope(config, command),
+            progress=progress,
         )
         summary, paused_by_source = collector.run(
             run_id=run_id,

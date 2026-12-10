@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from run_toolkit.exceptions import ConfigurationError
-from sei_collector.settings import load_collector_config
+from sei_collector.settings import SessionBudget, load_collector_config
 
 SEI_SECTIONS = """
 [paths]
@@ -26,6 +26,9 @@ max_attempts = 3
 retry_budget_seconds = 120
 default_retry_after_seconds = 60
 max_download_mib = 100
+session_max_requests = 200
+session_max_mib = 500
+session_rest_minutes = 30
 
 [sources.sei.case_types]
 ordinary_merger = "100000512"
@@ -41,6 +44,15 @@ class CollectorSettingsTests(unittest.TestCase):
             self.assertEqual(config.sei.case_types["ordinary_merger"], "100000512")
             self.assertEqual(config.collection.window_days, 13)
             self.assertEqual(config.paths.data, (root / "var/data").resolve())
+            self.assertEqual(config.sei.session_budget, SessionBudget(max_requests=200, max_mib=500, rest_minutes=30))
+            self.assertEqual(config.collection.skip_document_types, ())
+
+    def test_session_budget_must_be_positive(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config_file = Path(directory) / "config.toml"
+            config_file.write_text(SEI_SECTIONS.replace("session_max_requests = 200", "session_max_requests = 0"), encoding="utf-8")
+            with self.assertRaises(ConfigurationError):
+                load_collector_config(config_file)
 
     def test_collector_config_requires_the_sei_section(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

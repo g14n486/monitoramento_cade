@@ -123,6 +123,10 @@ class ProgressReporter:
         self._log.error("[%s] %s -> %s: %s", stage, target, error_type, message)
         self._emit_line(f"[ERRO] [{stage}] {target} -> {error_type}: {message}")
 
+    def announce(self, message: str) -> None:
+        """Show a notice (e.g. a rest) on its own line; the module that raises it logs it."""
+        self._emit_line(message)
+
     def finish(self) -> None:
         if self._stream is not None and self._has_inline_line:
             self._stream.write("\n")

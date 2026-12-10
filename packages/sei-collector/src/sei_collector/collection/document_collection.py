@@ -12,6 +12,7 @@ from sei_collector.collection.progress import ProgressReporter, record_run_failu
 from run_toolkit.run_logger import CollectionSummary
 from cade_case_store.run_repository import RunRepository
 from sei_collector.portal.case_page_parser import detect_document_format
+from sei_collector.collection.document_scope import DocumentScope
 from sei_collector.collection.document_storage import SeiDocumentStore
 from sei_collector.errors import RECOVERABLE_ERRORS
 from sei_collector.portal.http_client import SeiHttpClient
@@ -21,7 +22,7 @@ _NOT_DOWNLOADABLE = {"restricted", "related_case"}
 
 
 class DocumentCollector:
-    """Downloads each public, non-cancelled document of a case exactly once."""
+    """Downloads each public, non-cancelled document of a case within the run's scope exactly once."""
 
     def __init__(
         self,
@@ -31,9 +32,11 @@ class DocumentCollector:
         case_repo: CaseRepository,
         run_repo: RunRepository,
         document_store: SeiDocumentStore,
+        document_scope: DocumentScope,
         progress: ProgressReporter,
     ) -> None:
         self._config = config
+        self._scope = document_scope
         self._http = http_client
         self._cases = case_repo
         self._runs = run_repo
@@ -44,7 +47,9 @@ class DocumentCollector:
         self, run_id: str, case: StoredCase, case_index: int, total_cases: int, revisit: bool, summary: CollectionSummary,
     ) -> None:
         summary.documents_restricted += sum(1 for p in case.protocols if p.access_status == "restricted")
-        actionable = [p for p in case.protocols if p.access_status not in _NOT_DOWNLOADABLE and not p.is_cancelled]
+        downloadable = [p for p in case.protocols if p.access_status not in _NOT_DOWNLOADABLE and not p.is_cancelled]
+        actionable = [p for p in downloadable if self._scope.includes(p.document_type)]
+        summary.documents_out_of_scope += len(downloadable) - len(actionable)
         for doc_index, protocol in enumerate(actionable, start=1):
             self._collect_one(run_id, case, protocol, (case_index, total_cases, doc_index, len(actionable)), revisit, summary)
 

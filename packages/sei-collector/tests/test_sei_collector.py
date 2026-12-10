@@ -108,6 +108,47 @@ class DiscoverAndCollectTests(WorkspaceTestCase):
         self.assertEqual((code, summary["status"], summary["case_pages_collected"]), (0, "completed", 1))
 
 
+class DocumentScopeTests(WorkspaceTestCase):
+    OUT_OF_SCOPE = ["Despacho Ordinatório", "Publicação no DOU"]
+    OUT_OF_SCOPE_IDS = ("1861830", "1862550")
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.cli.skip_document_types(self.OUT_OF_SCOPE)
+
+    def document_requests_for(self, document_ids: tuple[str, ...]) -> list[str]:
+        downloaded = [self.portal._document_id_by_url.get(r.url) for r in self.portal.requests_to("documento_consulta_externa")]
+        return [document_id for document_id in downloaded if document_id in document_ids]
+
+    def test_collect_leaves_skipped_document_types_out_and_reports_them(self) -> None:
+        code, summary = self.cli.invoke("collect", CASE_NUMBER)
+        self.assertEqual((code, summary["status"]), (0, "completed"))
+        self.assertEqual((summary["documents_downloaded"], summary["documents_out_of_scope"]), (DOCUMENTS_ON_CASE_PAGE - 2, 2))
+        self.assertEqual(self.document_requests_for(self.OUT_OF_SCOPE_IDS), [])
+
+    def test_all_documents_flag_fetches_the_skipped_types_without_repeating_the_rest(self) -> None:
+        self.cli.invoke("collect", CASE_NUMBER)
+        _, everything = self.cli.invoke("collect", CASE_NUMBER, "--all-documents")
+        self.assertEqual((everything["documents_downloaded"], everything["documents_reused"]), (2, DOCUMENTS_ON_CASE_PAGE - 2))
+        self.assertEqual(everything["documents_out_of_scope"], 0)
+
+    def test_pending_ignores_cases_whose_only_missing_documents_are_out_of_scope(self) -> None:
+        self.cli.invoke("collect", CASE_NUMBER)
+        requests_before = len(self.portal.requests)
+
+        _, nothing_left = self.cli.invoke("collect", "--pending")
+        self.assertEqual(len(self.portal.requests), requests_before)
+        self.assertEqual(nothing_left["documents_downloaded"], 0)
+
+        _, skipped_now = self.cli.invoke("collect", "--pending", "--all-documents")
+        self.assertEqual(skipped_now["documents_downloaded"], 2)
+
+    def test_summary_reports_the_traffic_sent_to_the_portal(self) -> None:
+        _, summary = self.cli.invoke("collect", CASE_NUMBER)
+        self.assertEqual(set(summary["traffic"]), {"requests_by_kind", "bytes_received", "rests"})
+        self.assertIn("Tráfego", self.cli.stderr)
+
+
 class ResilienceTests(WorkspaceTestCase):
     def test_failed_document_is_logged_and_retried_on_the_next_run_without_redownloading_the_rest(self) -> None:
         self.portal.document_failures["1861448"] = HTTPError("u", 500, "Server error", {}, None)

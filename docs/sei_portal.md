@@ -17,7 +17,7 @@ Observações feitas em 09/12/2026 contra `https://sei.cade.gov.br`, com o inter
 - Contador `Exibindo a - b de N` (ou `N resultado(s)`). Nenhum resultado: `div.sem-resultado`. O parser exige que o contador bata com as linhas lidas e que o total não mude durante a paginação.
 - **Paginação é um POST do formulário inteiro.** Os links "Próxima"/números são `javascript:pagina.ir('…&inicio=<offset>…')`; `pagina.ir` (`sistema.js`) grava a URL em `form.action`, roda `onSubmitForm()` (que recalcula `partialfields` e incrementa `click`) e envia o formulário. O HTML devolvido não repete o filtro (`partialfields` vem vazio), então o coletor **reenvia o mesmo POST para a URL da próxima página**. Isso também torna os checkpoints independentes de sessão: retomar uma janela só exige a URL guardada.
 - Cada resultado ocupa três linhas: título (`tr.pesquisaTituloRegistro`: tipo, "n°", número com link do processo, documento que casou), trecho (`resSnippet`) e metadados (`pesquisaMetatag`: unidade — o `alt` do `a.ancoraSigla` é o nome por extenso — e `Inclusão: DD/MM/AAAA`). **A linha de metadados não é a seguinte ao título**; o parser percorre até o próximo título.
-- O formulário tem um contador `click`; o JavaScript do portal o incrementa a cada envio (inclusive de páginas) e, depois de 5, exige marcar o reCAPTCHA no navegador. O coletor envia `click` incrementado a cada POST da execução (como o navegador faria) e **não** o zera para escapar do limite. Verificado ao vivo: 15 janelas seguidas (vazias) e 7 janelas com resultados (`click` até 7) foram atendidas sem token. O que acontece com centenas de envios não foi observado, e **não há amostra de como seria a página de desafio** nos resultados: se o portal passar a exigir reCAPTCHA, a janela falha no parser (HTML salvo em `failed_pages/`) em vez de pausar a execução. Para reduzir envios, aumente `collection.window_days` (cada janela e cada página custam um envio).
+- O formulário tem um contador `click`; o JavaScript do portal o incrementa a cada envio (inclusive de páginas) e, depois de 5, exige marcar o reCAPTCHA no navegador. O coletor envia `click` incrementado a cada POST da execução (como o navegador faria) e **não** o zera para escapar do limite. Verificado ao vivo: 15 janelas seguidas (vazias) e 7 janelas com resultados (`click` até 7) foram atendidas sem token. O que acontece com centenas de envios não foi observado, e **não há amostra de como seria a página de desafio** nos resultados: se o portal passar a exigir reCAPTCHA, a janela falha no parser (HTML salvo em `failed_pages/`) em vez de pausar a execução. Para reduzir envios, aumente `collection.window_days` (cada janela e cada página custam um envio). O desafio de fato observado veio pelo volume de peças, não pela pesquisa: veja [Volume e bloqueio](#volume-e-bloqueio).
 
 ## Página do caso (`md_pesq_processo_exibir.php?<token>`)
 
@@ -31,6 +31,35 @@ Observações feitas em 09/12/2026 contra `https://sei.cade.gov.br`, com o inter
 ## Documentos
 
 `md_pesq_documento_consulta_externa.php?<token>` devolveu `application/pdf;` (com `;` final) e `Content-Disposition: inline; filename=…`. O coletor valida o conteúdo (`%PDF-`, ZIP ou HTML) antes de gravar e nunca grava HTML de erro com nome de PDF.
+
+## Volume e bloqueio
+
+**O único desafio observado veio pelo volume de downloads de peças, não pela pesquisa.** Em 09/12/2026, cinco execuções de `collect` rodaram seguidas, das 19:39 às 20:51, num ritmo de cerca de 1 requisição a cada 3–4 s. Juntas baixaram cerca de 960 peças (2,3 GB). O SEI respondeu ao GET da peça seguinte (`md_pesq_documento_consulta_externa.php`) com uma página de desafio, e a fonte foi suspensa. Mais cedo, a coleta das 17:15 tinha baixado 235 peças em 12 min e parado por duas horas, sem desafio.
+
+- **O limite parece valer por IP e somar várias execuções.** A última execução começou com cookies novos e foi barrada depois de só 29 peças. Trocar de sessão, portanto, não zera o contador do portal.
+- **Os outros erros daquela noite não foram novos desafios.** As execuções seguintes pararam antes de enviar qualquer requisição, porque a suspensão fica gravada em `source_controls`.
+- **Ainda não há amostra da página de desafio.** Desde então ela é gravada em `var/cache/sei/challenges/`. A mensagem de suspensão também passou a dizer quanto a sessão já tinha enviado ("após N requisições e X MiB em Y min desde o último descanso"), para estreitar o limite a cada ocorrência.
+
+O que a coleta faz por causa disso:
+
+| Medida | Onde | Efeito |
+|---|---|---|
+| Sessão com orçamento | `sources.sei.session_max_requests`, `session_max_mib` e `session_rest_minutes` em `config.toml`; `portal/traffic.py` | Ao gastar o orçamento, o cliente descansa pelo tempo configurado e depois continua sozinho. O estado fica em `var/cache/sei/traffic_session.json`, então execuções seguidas continuam a mesma sessão. Uma pausa do mesmo tamanho entre execuções também conta como descanso. Os valores iniciais (200 requisições, 500 MiB, 30 min) são estimativas abaixo do que já passou e devem ser ajustados com os números do resumo. |
+| Só as peças que a análise lê | `collection.skip_document_types` em `config.toml`; `collection/document_scope.py` | Tipos como E-mail, Ofício e Comprovante não são baixados. Na base de dez/2026 eram 819 das 1.570 peças. `tests/test_document_scope_against_reading.py` garante que nenhum desses tipos é lido pela linha do tempo. `collect --all-documents` baixa também esses. Um processo cujas únicas peças faltantes estão fora do escopo não entra em `--pending`. |
+| Tráfego no resumo | linha `Tráfego` do resumo e chave `traffic` do JSON | Requisições por tipo (`formulario`, `pesquisa`, `ficha`, `peca`), MiB recebidos e descansos da execução. |
+| Uma coleta por vez | trava `var/data/.cade.lock` | Uma segunda execução simultânea é recusada. Assim o intervalo mínimo vale para tudo o que sai da máquina. |
+
+**O que a coleta não faz, de propósito:**
+- zerar o `click` ou os cookies para escapar do limite;
+- trocar de User-Agent ou de IP, ou usar proxies;
+- resolver CAPTCHA.
+
+Seria contornar uma proteção que o portal pôs de propósito. Pelos dados acima, também não reduziria o bloqueio.
+
+**Depois de um desafio:**
+1. Abra o portal num navegador, a partir da mesma rede. Se a pesquisa funcionar sem CAPTCHA, rode `sei-collector resume-source`.
+2. Repita o comando: a execução continua do ponto onde parou.
+3. Se o desafio voltar logo, reduza `session_max_requests` e `session_max_mib` em `config.toml`, ou aumente o descanso.
 
 ## Frases dos andamentos usadas pelas regras (`movement_analyzer.py`)
 

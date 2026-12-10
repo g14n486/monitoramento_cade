@@ -5,9 +5,10 @@ Refreshing a case page upserts protocols and movements by their natural keys, so
 """
 
 import sqlite3
+from collections.abc import Callable
 from datetime import datetime, timezone
 
-from cade_case_store.case_queries import list_pending_cases, query_stored_cases
+from cade_case_store.case_queries import every_document_type, list_pending_cases, query_stored_cases
 from cade_case_store.case_details_writer import (
     replace_attributes,
     replace_interested_parties,
@@ -126,9 +127,13 @@ class CaseRepository:
     def query_cases(self, **filters: str) -> list[StoredCase]:
         return query_stored_cases(self._db, **filters)
 
-    def list_pending(self, *, download_documents: bool, case_type: str = "") -> list[DiscoveredCase]:
-        """Known cases whose page (or, when downloading, some public document) is still missing."""
-        return list_pending_cases(self._db, download_documents=download_documents, case_type=case_type)
+    def list_pending(
+        self, *, download_documents: bool, case_type: str = "", wanted_document_type: Callable[[str], bool] = every_document_type,
+    ) -> list[DiscoveredCase]:
+        """Known cases whose page (or, when downloading, some public document of a wanted type) is still missing."""
+        return list_pending_cases(
+            self._db, download_documents=download_documents, case_type=case_type, wanted_document_type=wanted_document_type,
+        )
 
     def _case_id_for(self, normalized_number: str) -> int:
         row = self._db.execute("SELECT case_id FROM cases WHERE normalized_number = ?", (normalized_number,)).fetchone()

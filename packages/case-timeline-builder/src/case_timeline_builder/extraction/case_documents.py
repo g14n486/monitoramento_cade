@@ -46,13 +46,19 @@ class CaseDocument:
 
 def classify_documents(case: StoredCase) -> tuple[CaseDocument, ...]:
     """Every protocol with its document kind ("" when no trigger names it)."""
-    documents = []
-    for protocol in case.protocols:
-        record = SourceRecord(SourceKind.DOCUMENT_TITLE, f"protocol:{protocol.protocol_number}", protocol.document_type)
-        kinds = [t.document_kind for t, _ in firing_triggers(record, ALL_TRIGGERS) if t.document_kind]
-        documents.append(CaseDocument(record.ref, protocol.sei_document_id, protocol.document_type, kinds[0] if kinds else "",
-                                      protocol.document_date or protocol.registration_date, protocol.unit))
-    return tuple(documents)
+    return tuple(
+        CaseDocument(f"protocol:{protocol.protocol_number}", protocol.sei_document_id, protocol.document_type,
+                     document_kind_of_title(protocol.document_type),
+                     protocol.document_date or protocol.registration_date, protocol.unit)
+        for protocol in case.protocols
+    )
+
+
+def document_kind_of_title(title: str) -> str:
+    """The kind the first title trigger gives a document ("" when none names it); the trigger reads only the title."""
+    record = SourceRecord(SourceKind.DOCUMENT_TITLE, "title", title)
+    kinds = [t.document_kind for t, _ in firing_triggers(record, ALL_TRIGGERS) if t.document_kind]
+    return kinds[0] if kinds else ""
 
 
 def read_documents(case: StoredCase, kinds_to_read: frozenset[str], read_text: TextReader) -> tuple[CaseDocument, ...]:

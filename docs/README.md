@@ -14,7 +14,7 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 
 ### 0. Coleta (`sei-collector`)
 
-- [A Pesquisa Pública do SEI na prática](sei_portal.md): como o portal se comporta (verificado em dez/2026) e o que ainda não tem amostra
+- [A Pesquisa Pública do SEI na prática](sei_portal.md): como o portal se comporta (verificado em dez/2026) e o que ainda não tem amostra; o bloqueio por volume e como a coleta o evita
 - [Modelo de dados da coleta](data_model.md): tabelas, chaves naturais, `first_seen_at` e consultas de exemplo
 
 ### 1. Construção da linha do tempo, por regra (`case-timeline-builder`)

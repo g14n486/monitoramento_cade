@@ -23,6 +23,7 @@ class CliCommand:
     unit: str = ""
     revisit: bool = False
     pending: bool = False
+    all_documents: bool = False
 
 
 def parse_cli_args(argv: list[str] | None = None) -> CliCommand:
@@ -52,6 +53,10 @@ def parse_cli_args(argv: list[str] | None = None) -> CliCommand:
             sub.add_argument("--case", dest="case_flag", type=format_process_number, help=argparse.SUPPRESS)
         if name == "collect":
             sub.add_argument("--revisit", action="store_true", help="Ignorar cache fresco e revalidar documentos")
+            sub.add_argument(
+                "--all-documents", action="store_true",
+                help="Baixar também os tipos de peça de collection.skip_document_types (que a linha do tempo não lê)",
+            )
 
     parsed = parser.parse_args(argv)
     case_number = getattr(parsed, "case_flag", None) or getattr(parsed, "case_number", None)
@@ -81,6 +86,7 @@ def parse_cli_args(argv: list[str] | None = None) -> CliCommand:
         unit=getattr(parsed, "unit", ""),
         revisit=getattr(parsed, "revisit", False),
         pending=getattr(parsed, "pending", False),
+        all_documents=getattr(parsed, "all_documents", False),
     )
 
 

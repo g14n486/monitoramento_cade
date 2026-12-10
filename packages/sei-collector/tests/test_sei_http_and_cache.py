@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 from urllib.request import Request as UrllibRequest
 
-from sei_collector.settings import SeiSourceConfig
+from sei_collector.settings import SeiSourceConfig, SessionBudget
 from cade_case_store.database import initialize_schema, open_database
 from sei_collector.errors import SourceCooldownError, SourceSuspendedError
 from sei_collector.portal.http_models import HttpRequest, HttpResponse
@@ -38,6 +38,7 @@ def _test_sei_config() -> SeiSourceConfig:
         search_params={"acao_externa": "protocolo_pesquisar"},
         case_types={"ordinary_merger": "100000512"},
         headers={"User-Agent": "SeiCollector/0.1"},
+        session_budget=SessionBudget(max_requests=100, max_mib=100, rest_minutes=30),
     )
 
 
@@ -114,6 +115,44 @@ class SeiHttpAndCacheTests(unittest.TestCase):
 
                 # Zero cookie files anywhere on disk
                 self.assertEqual(list(root.rglob("*.cookies")), [])
+
+    def test_http_client_counts_every_request_by_kind_and_names_the_session_in_a_challenge(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with closing(open_database(root / "cade.sqlite3")) as conn:
+                initialize_schema(conn)
+                run_repo = RunRepository(conn)
+                client = SeiHttpClient(_test_sei_config(), run_repo, root / "cache")
+                document_url = "https://sei.cade.gov.br/sei/modulos/pesquisa/md_pesq_documento_consulta_externa.php?t"
+                pdf = HttpResponse(document_url, b"%PDF-1.7 body", "application/pdf")
+                with patch.object(client, "_download", return_value=pdf):
+                    client.fetch(HttpRequest(document_url))
+                    client.fetch(HttpRequest(document_url))
+                failure = HTTPError(document_url, 500, "Server error", {}, None)
+                with patch.object(client, "_download", side_effect=[failure, pdf]):
+                    client.fetch(HttpRequest(document_url))
+
+                totals = client.traffic.run_totals()
+                self.assertEqual(totals.requests_by_kind, {"peca": 4})
+                self.assertEqual(totals.bytes_received, 3 * len(b"%PDF-1.7 body"))
+
+                captcha = HttpResponse(document_url, b'<input name="txtCaptcha">', "text/html")
+                with patch.object(client, "_download", return_value=captcha), self.assertRaises(SourceSuspendedError) as raised:
+                    client.fetch(HttpRequest(document_url))
+                self.assertIn("5 requisições", str(raised.exception))
+                self.assertIn("5 requisições", run_repo.get_source_control("sei").suspended_reason)
+
+    def test_suspended_source_is_refused_before_any_rest(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with closing(open_database(root / "cade.sqlite3")) as conn:
+                initialize_schema(conn)
+                run_repo = RunRepository(conn)
+                client = SeiHttpClient(_test_sei_config(), run_repo, root / "cache")
+                run_repo.suspend_source("sei", "sei.cade.gov.br", "Desafio de acesso")
+                with patch.object(client.traffic, "rest_if_session_spent") as rest, self.assertRaises(SourceSuspendedError):
+                    client.fetch(HttpRequest(URL))
+                rest.assert_not_called()
 
     def test_streamed_download_discards_part_file_on_truncated_transfer(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

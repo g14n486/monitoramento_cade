@@ -23,11 +23,13 @@ sei-collector
 ├─ errors.py                     erros do portal (pausa, desafio, parse) e quais a execução sobrevive
 ├─ portal/                       tudo que toca o SEI e não conhece execuções
 │   ├─ http_client.py            HTTP educado, pausas, desafios        ├─ search_query.py / search_parser.py / search_windows.py
+│   ├─ traffic.py                tráfego por tipo, sessão e descanso
 │   ├─ http_models.py            requisição/resposta neutras           ├─ case_page_parser.py   autuação, protocolos, andamentos
 │   └─ page_cache.py / sei_dates.py / movement_analyzer.py
 └─ collection/                   orquestra (importa `portal/`, nunca o contrário)
     ├─ collector.py              uma execução                          ├─ discovery.py        pesquisa paginada + checkpoints
     ├─ case_collection.py        página do caso (cache → rede → base)  ├─ document_collection.py / document_storage.py
+    ├─ document_scope.py         tipos de peça fora do download
     └─ case_reparse.py / progress.py
 ```
 
@@ -42,10 +44,13 @@ CLI ─► trava de escrita (var/data/.cade.lock) ─► abre log da execução 
   │                        cada página: upsert em `cases` + checkpoint (índice, URL seguinte, total esperado)
   ├─ para cada processo    CasePageCollector: cache fresco + já na base? reutiliza
   │                        senão: baixa → parse → grava cache e base numa transação
-  └─ (collect) para cada peça pública não cancelada e ainda não baixada: baixa → valida formato → grava arquivo → registra SHA-256
+  └─ (collect) para cada peça pública, não cancelada, de tipo no escopo e ainda não baixada: baixa → valida formato → grava arquivo → registra SHA-256
+
+toda requisição ─► descanso se a sessão gastou o orçamento (traffic_session.json) ─► intervalo mínimo (source_controls) ─► HTTP
 ```
 
 - **Falhas não derrubam a execução.** Qualquer `RECOVERABLE_ERRORS` em janela, página de caso ou documento vira linha em `collection_errors`, linha no log e item do resumo final; a coleta segue.
+- **Descanso não derruba a execução.** Depois de `session_max_requests` requisições ou `session_max_mib` MiB sem descanso, o cliente dorme `session_rest_minutes` e continua. A sessão fica gravada em arquivo, então execuções seguidas a compartilham. Motivo e números em [sei_portal.md](sei_portal.md#volume-e-bloqueio).
 - **Pausas da fonte derrubam a execução de propósito.** HTTP 403, desafio de acesso ou cooldown (`Retry-After`) lançam `SourcePausedError`: o estado fica em `source_controls`, a execução termina com `paused_by_source` e código de saída 1. Depois de revisar, `sei-collector resume-source`.
 - **Retomada.** Um novo comando com o mesmo escopo reaproveita a execução anterior se ela terminou com erro/pausa: janelas concluídas são puladas, janelas interrompidas continuam de onde pararam, documentos já baixados não são baixados de novo.
 - **Releitura da página do caso** faz *upsert* por chave natural (nº do documento, id do andamento); nada é apagado e recriado, então `first_seen_at` é preservado.
@@ -53,7 +58,7 @@ CLI ─► trava de escrita (var/data/.cade.lock) ─► abre log da execução 
 ## Convenções
 
 - **Log**: `logging.getLogger(__name__)` em cada módulo; `open_run_log` anexa um `FileHandler` ao logger raiz durante a execução e atualiza `latest.log`. Não há loggers passados como parâmetro.
-- **Cache** (`var/cache/sei`): somente HTML útil — formulário, `case_page.html` por processo, `failed_pages/`. Cookies só em memória. Escrita sempre atômica (`.part` + `rename`).
+- **Cache** (`var/cache/sei`): somente HTML útil — formulário, `case_page.html` por processo, `failed_pages/`, `challenges/` (página de desafio recebida) — e o estado da sessão de tráfego (`traffic_session.json`). Cookies só em memória. Escrita sempre atômica (`.part` + `rename`).
 - **Dados** (`var/data`): base SQLite e arquivos originais. A base não tem JSON para entidades relacionáveis; datas são ISO-8601.
 - **Erros**: exceções tipadas: `run_toolkit.exceptions` (base), `cade_case_store.errors` (banco) e `sei_collector.errors` (portal); mensagens de parse citam o HTML guardado em `failed_pages/`. Os parsers validam contagens declaradas pelo portal (resultados da pesquisa, "N registros" das listas) e rejeitam a página se divergirem — mudança de layout vira erro visível, não dado errado.
 - **Esquema**: `PRAGMA user_version` guarda a versão. Uma base de outra versão é recusada com mensagem explícita (não há migração automática; arquive a base antiga ou escreva uma migração dedicada).

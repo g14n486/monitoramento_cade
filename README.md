@@ -62,6 +62,9 @@ uv run sei-collector collect 08700.011814/2026-31
 # Completar o que já está na base (páginas de caso e peças que faltam), sem pesquisar de novo
 uv run sei-collector collect --pending
 
+# Baixar também os tipos de peça que a linha do tempo não lê (collection.skip_document_types)
+uv run sei-collector collect --pending --all-documents
+
 # Consultar a base (uma linha JSON por processo, com timeline completa)
 uv run sei-collector cases --interested "Mitsubishi" --type "Sumário" --from 2026-01-01 --to 2026-12-31 --unit SG
 
@@ -78,7 +81,8 @@ uv run sei-collector reparse [08700.011814/2026-31]
 - `--type` aceita os apelidos de `config.toml` (`ordinary_merger`, `summary_merger`), um código do formulário ou parte do nome. Sem `--type`, **todos** os tipos do formulário (dezenas, incluindo administrativos) são percorridos — prefira sempre informar o tipo.
 - Períodos são divididos em janelas de `collection.window_days` dias; cada janela é um ponto de retomada.
 - Repetir o mesmo comando **retoma** a execução anterior que terminou com erro ou pausa; `--revisit` ignora o cache e relê páginas e documentos (versões novas de um arquivo são guardadas ao lado das antigas).
-- `stdout` emite somente JSON (resumo da execução); progresso e erros vão para `stderr` e para o log.
+- `collect` não baixa os tipos de `collection.skip_document_types` (E-mail, Ofício, Comprovante…; cerca de metade das peças), que nenhuma etapa lê; `--all-documents` inclui esses tipos. O resumo conta essas peças em `fora_do_escopo`.
+- `stdout` emite somente JSON (resumo da execução, com o tráfego enviado ao portal em `traffic`); progresso e erros vão para `stderr` e para o log.
 
 ## Onde ficam os dados, o cache e os logs
 
@@ -91,6 +95,8 @@ var/
     search_form.html                      # último formulário de pesquisa válido
     cases/<processo>/case_page.html       # página do caso (reuso por inventory_max_age_hours)
     failed_pages/<data>_<alvo>.html       # HTML que não passou no parser, para diagnóstico
+    challenges/<data>_<tipo>.html         # página de desafio (CAPTCHA/bloqueio) que suspendeu a fonte
+    traffic_session.json                  # requisições e bytes desde o último descanso
   logs/sei/
     <data>_<comando>_<run>.log            # log da execução, gravado em tempo real
     latest.log -> ...                     # aponta para a execução mais recente
@@ -102,7 +108,7 @@ var/
 
 ## Boas práticas com o portal
 
-Intervalo mínimo entre requisições, `Retry-After`, orçamento de tentativas e limites de download vêm de `config.toml`. HTTP 403 ou página de desafio (CAPTCHA) **suspendem a fonte** até `resume-source`; o programa não tenta contornar o desafio.
+Intervalo mínimo entre requisições, `Retry-After`, orçamento de tentativas e limites de download vêm de `config.toml`. Depois de `session_max_requests` requisições ou `session_max_mib` MiB seguidos, a coleta **descansa** `session_rest_minutes` e continua sozinha. Foi o volume contínuo de peças que provocou o único desafio já observado. HTTP 403 ou página de desafio (CAPTCHA) **suspendem a fonte** até `resume-source`; o programa não tenta contornar o desafio (não zera cookies nem `click`, não troca IP ou User-Agent, não resolve CAPTCHA). Detalhes: [`docs/sei_portal.md`](docs/sei_portal.md#volume-e-bloqueio).
 Como o portal funciona (filtro `partialfields`, codificação, estrutura das páginas, frases dos andamentos): [`docs/sei_portal.md`](docs/sei_portal.md).
 
 ## Estrutura do repositório

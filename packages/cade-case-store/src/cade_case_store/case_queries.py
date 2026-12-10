@@ -1,6 +1,7 @@
 """Query and hydration helpers for stored cases and pending queues in cade.sqlite3."""
 
 import sqlite3
+from collections.abc import Callable
 
 from cade_case_store.models import (
     DiscoveredCase,
@@ -55,36 +56,46 @@ def query_stored_cases(
     return [_hydrate_case(connection, row) for row in rows]
 
 
+def every_document_type(_document_type: str) -> bool:
+    return True
+
+
 def list_pending_cases(
     connection: sqlite3.Connection,
     *,
     download_documents: bool,
     case_type: str = "",
+    wanted_document_type: Callable[[str], bool] = every_document_type,
 ) -> list[DiscoveredCase]:
-    """Return known cases with uncollected case pages or pending public documents."""
+    """Known cases with an uncollected case page or, when downloading, a pending public document of a wanted type."""
     clauses = ["c.public_url <> ''"]
     params: list[object] = []
-    if download_documents:
-        clauses.append(
-            "(c.is_case_page_collected = 0 OR EXISTS ("
-            "SELECT 1 FROM case_protocols cp WHERE cp.case_id = c.case_id "
-            "AND cp.access_status = 'public' AND cp.is_cancelled = 0 AND cp.current_file_path = ''))"
-        )
-    else:
-        clauses.append("c.is_case_page_collected = 0")
     if case_type:
         clauses.append("(c.sei_type_label LIKE ? OR c.sei_type_code = ?)")
         params.extend((f"%{case_type}%", case_type))
     rows = connection.execute(
         f"""
-        SELECT c.normalized_number, c.formatted_number, c.public_url, c.sei_type_code, c.sei_type_label,
-               c.inclusion_date, c.unit, c.unit_name, c.search_url
+        SELECT c.case_id, c.is_case_page_collected, c.normalized_number, c.formatted_number, c.public_url, c.sei_type_code,
+               c.sei_type_label, c.inclusion_date, c.unit, c.unit_name, c.search_url
         FROM cases c WHERE {" AND ".join(clauses)}
         ORDER BY c.is_case_page_collected ASC, c.updated_at ASC
         """,
         params,
     ).fetchall()
-    return [discovered_case_from_row(row) for row in rows]
+    with_wanted_documents = _cases_with_pending_documents(connection, wanted_document_type) if download_documents else set()
+    return [
+        discovered_case_from_row(row)
+        for row in rows
+        if not row["is_case_page_collected"] or row["case_id"] in with_wanted_documents
+    ]
+
+
+def _cases_with_pending_documents(connection: sqlite3.Connection, wanted_document_type: Callable[[str], bool]) -> set[int]:
+    pending = connection.execute(
+        "SELECT DISTINCT case_id, document_type FROM case_protocols "
+        "WHERE access_status = 'public' AND is_cancelled = 0 AND current_file_path = ''"
+    )
+    return {case_id for case_id, document_type in pending if wanted_document_type(document_type)}
 
 
 def discovered_case_from_row(row: sqlite3.Row) -> DiscoveredCase:

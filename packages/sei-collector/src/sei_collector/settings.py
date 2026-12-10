@@ -11,6 +11,16 @@ from run_toolkit.exceptions import ConfigurationError
 class CollectionConfig:
     window_days: int
     inventory_max_age_hours: int
+    skip_document_types: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class SessionBudget:
+    """How much one session may ask of the SEI before resting: the portal answers sustained volume with a challenge."""
+
+    max_requests: int
+    max_mib: int
+    rest_minutes: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +38,7 @@ class SeiSourceConfig:
     search_params: dict[str, str]
     case_types: dict[str, str]
     headers: dict[str, str]
+    session_budget: SessionBudget
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,7 +76,10 @@ def _parse_collection(raw_collection: dict | None) -> CollectionConfig:
         raise ConfigurationError("collection.window_days deve ser positivo.")
     if max_age < 0:
         raise ConfigurationError("collection.inventory_max_age_hours deve ser não negativo.")
-    return CollectionConfig(window_days=window_days, inventory_max_age_hours=max_age)
+    skipped = raw_collection.get("skip_document_types", [])
+    if not isinstance(skipped, list) or not all(isinstance(name, str) and name.strip() for name in skipped):
+        raise ConfigurationError("collection.skip_document_types deve ser uma lista de tipos de peça.")
+    return CollectionConfig(window_days=window_days, inventory_max_age_hours=max_age, skip_document_types=tuple(skipped))
 
 
 def _parse_sei_source(raw_sei: dict | None) -> SeiSourceConfig:
@@ -78,6 +92,9 @@ def _parse_sei_source(raw_sei: dict | None) -> SeiSourceConfig:
         "retry_budget_seconds",
         "max_download_mib",
         "default_retry_after_seconds",
+        "session_max_requests",
+        "session_max_mib",
+        "session_rest_minutes",
     ):
         if raw_sei[positive_key] <= 0:
             raise ConfigurationError(f"sources.sei.{positive_key} deve ser positivo.")
@@ -97,4 +114,9 @@ def _parse_sei_source(raw_sei: dict | None) -> SeiSourceConfig:
         search_params={str(k): str(v) for k, v in raw_sei.get("search_params", {}).items()},
         case_types={str(k): str(v) for k, v in raw_sei.get("case_types", {}).items()},
         headers={str(k): str(v) for k, v in raw_sei.get("headers", {}).items()},
+        session_budget=SessionBudget(
+            max_requests=int(raw_sei["session_max_requests"]),
+            max_mib=int(raw_sei["session_max_mib"]),
+            rest_minutes=float(raw_sei["session_rest_minutes"]),
+        ),
     )

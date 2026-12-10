@@ -12,6 +12,7 @@ from run_toolkit.run_logger import CollectionSummary
 from cade_case_store.run_repository import RunRepository
 from sei_collector.collection.case_collection import CasePageCollector
 from sei_collector.collection.discovery import SeiDiscovery
+from sei_collector.collection.document_scope import DocumentScope
 from sei_collector.collection.document_collection import DocumentCollector
 from sei_collector.collection.document_storage import SeiDocumentStore
 from sei_collector.errors import RECOVERABLE_ERRORS
@@ -34,9 +35,11 @@ class SeiCollector:
         run_repo: RunRepository,
         page_cache: SeiPageCache,
         document_store: SeiDocumentStore,
+        document_scope: DocumentScope,
         progress: ProgressReporter,
     ) -> None:
         self._config = config
+        self._document_scope = document_scope
         self._http = http_client
         self._cases = case_repo
         self._runs = run_repo
@@ -50,7 +53,7 @@ class SeiCollector:
         )
         self._documents = DocumentCollector(
             config=config, http_client=http_client, case_repo=case_repo, run_repo=run_repo,
-            document_store=document_store, progress=progress,
+            document_store=document_store, document_scope=document_scope, progress=progress,
         )
 
     def run(
@@ -90,12 +93,15 @@ class SeiCollector:
             LOG.warning("Coleta pausada pela fonte (%s): %s", type(exc).__name__, exc)
         finally:
             self._progress.finish()
+            summary.traffic = self._http.traffic.run_totals()
         summary.total_cases_in_db = self._cases.count_cases()
         return summary, paused_by_source
 
     def _pending_targets(self, download_documents: bool, case_type: str | None) -> list[DiscoveredCase]:
         resolved_type = self._config.sei.case_types.get(case_type or "", case_type or "")
-        return self._cases.list_pending(download_documents=download_documents, case_type=resolved_type)
+        return self._cases.list_pending(
+            download_documents=download_documents, case_type=resolved_type, wanted_document_type=self._document_scope.includes,
+        )
 
     def _resolve_targets(
         self,

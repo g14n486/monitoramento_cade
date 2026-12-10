@@ -3,6 +3,7 @@
 import re
 import tempfile
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from http.client import HTTPException
@@ -15,6 +16,7 @@ from urllib.request import HTTPCookieProcessor, HTTPRedirectHandler, Request, bu
 from sei_collector.settings import SeiSourceConfig
 from sei_collector.errors import SourceCooldownError, SourceSuspendedError, TransportError
 from sei_collector.portal.http_models import HttpRequest, HttpResponse
+from sei_collector.portal.traffic import TrafficMeter, classify_request
 from cade_case_store.run_repository import RunRepository
 
 
@@ -32,12 +34,15 @@ class SeiHttpClient:
 
     SOURCE_NAME = "sei"
 
-    def __init__(self, config: SeiSourceConfig, run_repo: RunRepository, cache_root: Path) -> None:
+    def __init__(
+        self, config: SeiSourceConfig, run_repo: RunRepository, cache_root: Path, *, announce: Callable[[str], None] | None = None,
+    ) -> None:
         self._config = config
         self._run_repo = run_repo
         self._temp_dir = cache_root / "sei" / "tmp"
         self._challenge_dir = cache_root / "sei" / "challenges"
         self.host = urlsplit(config.base_url).hostname or ""
+        self.traffic = TrafficMeter(config.session_budget, cache_root / "sei" / "traffic_session.json", announce=announce)
         self._opener = build_opener(_CheckedRedirectHandler(self._validate_url), HTTPCookieProcessor(CookieJar()))
 
     def fetch(self, request: HttpRequest) -> HttpResponse:
@@ -46,6 +51,9 @@ class SeiHttpClient:
         headers["Accept"] = "text/html,application/pdf,*/*"
         payload = None if request.fields is None else urlencode(request.fields).encode()
         http_request = Request(request.url, data=payload, headers=headers)
+        kind = classify_request(request)
+        self._refuse_if_suspended()
+        self.traffic.rest_if_session_spent()
         deadline = time.monotonic() + self._config.retry_budget_seconds
 
         last_failure: Exception = TransportError("Falha desconhecida de transporte.")
@@ -54,18 +62,11 @@ class SeiHttpClient:
             self._run_repo.set_source_delay(self.SOURCE_NAME, self.host, time.time() + self._config.min_interval_seconds)
             try:
                 response = self._download(http_request, deadline)
-                challenge = classify_access_challenge(response)
-                if challenge:
-                    saved = self._save_challenge_page(response, challenge)
-                    response.close()
-                    reason = f"Desafio de acesso ({challenge}); página recebida em {saved}"
-                    self._run_repo.suspend_source(self.SOURCE_NAME, self.host, reason)
-                    raise SourceSuspendedError(f"SEI apresentou desafio de acesso ({challenge}). Fonte suspensa. Página: {saved}")
-                return response
             except HTTPError as exc:
+                self.traffic.record(kind, 0)
                 exc.close()
                 if exc.code == 403:
-                    self._run_repo.suspend_source(self.SOURCE_NAME, self.host, "HTTP 403")
+                    self._run_repo.suspend_source(self.SOURCE_NAME, self.host, f"HTTP 403 após {self.traffic.describe_session()}")
                     raise SourceSuspendedError("Fonte suspensa após HTTP 403.") from exc
                 if exc.code != 429 and not 500 <= exc.code < 600:
                     raise
@@ -74,6 +75,10 @@ class SeiHttpClient:
             except (URLError, TimeoutError, ConnectionError, HTTPException) as exc:
                 delay = float(2 ** (attempt - 1))
                 last_failure = exc
+            else:
+                self.traffic.record(kind, response.size())
+                self._suspend_on_challenge(response)
+                return response
 
             next_allowed = time.time() + max(self._config.min_interval_seconds, delay)
             self._run_repo.set_source_delay(self.SOURCE_NAME, self.host, next_allowed)
@@ -81,6 +86,16 @@ class SeiHttpClient:
                 raise SourceCooldownError(f"Limite de espera excedido em {self.host}: {last_failure}") from last_failure
 
         raise TransportError(f"Falha de transporte em {self.host}: {last_failure}") from last_failure
+
+    def _suspend_on_challenge(self, response: HttpResponse) -> None:
+        challenge = classify_access_challenge(response)
+        if not challenge:
+            return
+        saved = self._save_challenge_page(response, challenge)
+        response.close()
+        session = self.traffic.describe_session()
+        self._run_repo.suspend_source(self.SOURCE_NAME, self.host, f"Desafio de acesso ({challenge}) após {session}; página recebida em {saved}")
+        raise SourceSuspendedError(f"SEI apresentou desafio de acesso ({challenge}) após {session}. Fonte suspensa. Página: {saved}")
 
     def _save_challenge_page(self, response: HttpResponse, challenge: str) -> Path:
         """Keep the page the source sent instead of the case, so a person can see what was asked (never solved by code)."""
@@ -100,12 +115,16 @@ class SeiHttpClient:
         ):
             raise ValueError(f"URL fora das origens HTTPS configuradas: {url}")
 
+    def _refuse_if_suspended(self) -> None:
+        control = self._run_repo.get_source_control(self.SOURCE_NAME)
+        if control is not None and control.suspended_reason:
+            raise SourceSuspendedError(f"Fonte suspensa: {control.suspended_reason}")
+
     def _wait_for_pacing(self, deadline: float) -> None:
+        self._refuse_if_suspended()
         control = self._run_repo.get_source_control(self.SOURCE_NAME)
         if control is None:
             return
-        if control.suspended_reason:
-            raise SourceSuspendedError(f"Fonte suspensa: {control.suspended_reason}")
         remaining_delay = max(0.0, control.next_allowed_epoch - time.time())
         if time.monotonic() + remaining_delay >= deadline:
             when = datetime.fromtimestamp(control.next_allowed_epoch, timezone.utc).isoformat()

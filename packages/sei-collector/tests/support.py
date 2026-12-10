@@ -163,7 +163,17 @@ class CliRun:
         self.portal = portal
         self.config = root / "config.toml"
         self.config.write_bytes(CONFIG_TEMPLATE.read_bytes())
+        self.skip_document_types([])
         self.stderr = ""
+
+    def skip_document_types(self, types: list[str]) -> None:
+        """Replace the template's list of document types left out of the download (none by default, so tests see every document)."""
+        text = self.config.read_text(encoding="utf-8")
+        listed = ", ".join(json.dumps(name, ensure_ascii=False) for name in types)
+        text, replaced = re.subn(r"^skip_document_types = \[.*?\]", f"skip_document_types = [{listed}]", text, count=1, flags=re.DOTALL | re.MULTILINE)
+        if not replaced:
+            raise AssertionError("config.toml sem collection.skip_document_types")
+        self.config.write_text(text, encoding="utf-8")
 
     def invoke(self, *args: str) -> tuple[int, dict[str, object]]:
         with patch("sei_collector.portal.http_client.SeiHttpClient.fetch", side_effect=self.portal.fetch):
