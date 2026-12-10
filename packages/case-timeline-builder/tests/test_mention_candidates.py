@@ -31,6 +31,12 @@ class MentionCandidateTests(unittest.TestCase):
         self.assertEqual((row.party_name, row.party_basis), (None, CANDIDATES))
         self.assertEqual({name for name, _ in row.candidates}, {FFU, SPORTS})
 
+    def test_two_occurrences_on_a_page_near_different_parties_keep_every_candidate(self) -> None:
+        third = "Clube Exemplo S.A."
+        text = CITATION + "\n\nComo assentou o Conselheiro Eduardo Pontual, a Sports Media Entertainment S.A. e o Clube Exemplo S.A. concorrem."
+        (row,) = mentions(analyze((("Parecer", "2026-05-01"),), [[text]], dictionaries=DICTIONARIES, parties=(FFU, SPORTS, third)))
+        self.assertEqual({name for name, _ in row.candidates}, {FFU, SPORTS, third})
+
     def test_a_mention_near_one_party_keeps_that_party(self) -> None:
         text = "Como assentou o Conselheiro Eduardo Pontual, a Futebol Forte União atua no mercado."
         (row,) = mentions(analyze((("Parecer", "2026-05-01"),), [[text]], dictionaries=DICTIONARIES))

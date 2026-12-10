@@ -75,4 +75,6 @@ Medição na cópia reconstruída:
 | H2 linhas de menção → ocorrências → relações | 668 → 248 → 5 | 0 |
 | H4 petições: OAB nas 2 últimas páginas | 22 petições, 100% | 1 petição, sem OAB |
 
+**H2 resolvida pela representação (fase 4a, 10/12/2026).** Uma menção sem dono provado passou a ser uma linha, com as partes candidatas ao lado. No desenvolvimento são 254 linhas para 248 ocorrências. A partir daí, `patterns` mostra H2 abaixo do limiar de 2×: isso é a correção feita, não a hipótese refutada. A conferência garantiu que nenhuma parte se perdeu nos 249 grupos de menção comparáveis.
+
 O teste é pequeno demais para fechar H2, H3 e H4. Isso reforça a fase 7: uma amostra nova, escolhida antes de rodar as regras nela.

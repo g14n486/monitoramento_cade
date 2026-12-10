@@ -7,7 +7,7 @@ last the whole document; when nothing ties it, the party stays empty and the par
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
@@ -91,8 +91,19 @@ def find_participations(case: StoredCase, documents: tuple[CaseDocument, ...], p
                     parties_of_document[document.source_ref] = _parties_of(document, parties)
                 rows += _in_text(finder, document, parties, parties_of_document[document.source_ref])
         for row in rows:
-            found.setdefault(_identity(row), row)
+            _keep(found, row)
     return tuple(found.values())
+
+
+def _keep(found: dict[tuple, Participation], row: Participation) -> None:
+    """The first row of an identity stays; a later one with candidates adds the parties the first did not list."""
+    key = _identity(row)
+    kept = found.get(key)
+    if kept is None:
+        found[key] = row
+    elif row.candidates:
+        listed = {name for name, _ in kept.candidates}
+        found[key] = replace(kept, candidates=(*kept.candidates, *(c for c in row.candidates if c[0] not in listed)))
 
 
 def _identity(p: Participation) -> tuple:
