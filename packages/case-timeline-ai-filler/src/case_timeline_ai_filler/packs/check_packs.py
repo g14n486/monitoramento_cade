@@ -11,8 +11,8 @@ import sqlite3
 from dataclasses import dataclass
 
 from cade_case_store.case_repository import CaseRepository
-from cade_case_store.models import StoredProtocol
 from case_timeline_ai_filler.answers.answer_schemas import CHECK_SCHEMA, CHECK_VARIABLE
+from case_timeline_ai_filler.packs.case_protocols import ProtocolsByCase
 from case_timeline_ai_filler.packs.page_selection import DEFAULT_BUDGET_CHARS
 from case_timeline_builder.extraction.case_documents import TextReader
 from case_timeline_builder.extraction.document_text import OK
@@ -51,7 +51,7 @@ class CheckPackBatch:
 def build_check_packs(connection: sqlite3.Connection, read_text: TextReader, *, normalized_number: str = "", logic_hash: str = "",
                       budget_chars: int = DEFAULT_BUDGET_CHARS) -> CheckPackBatch:
     """A pack per item whose document has text; the others, with the reason."""
-    protocols = _ProtocolsByCase(CaseRepository(connection))
+    protocols = ProtocolsByCase(CaseRepository(connection))
     packs, unread = [], []
     for row in connection.execute(_ITEMS_SQL, (normalized_number, normalized_number)).fetchall():
         item = dict(row)
@@ -65,20 +65,6 @@ def build_check_packs(connection: sqlite3.Connection, read_text: TextReader, *, 
             continue
         packs.append(_pack(item, protocol.current_file_sha256, text.pages, logic_hash, budget_chars))
     return CheckPackBatch(tuple(packs), tuple(unread))
-
-
-class _ProtocolsByCase:
-    """The documents of each case, loaded once per case (a case has many items)."""
-
-    def __init__(self, repository: CaseRepository) -> None:
-        self._repository = repository
-        self._by_case: dict[str, dict[str, StoredProtocol]] = {}
-
-    def of(self, normalized_number: str, document_ref: str) -> StoredProtocol | None:
-        if normalized_number not in self._by_case:
-            (case,) = self._repository.query_cases(normalized_number=normalized_number)
-            self._by_case[normalized_number] = {f"protocol:{p.protocol_number}": p for p in case.protocols}
-        return self._by_case[normalized_number].get(document_ref)
 
 
 def describe_item(item: dict[str, object]) -> str:

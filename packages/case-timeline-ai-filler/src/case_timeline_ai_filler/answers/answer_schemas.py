@@ -7,6 +7,7 @@ fields: they come from the document's metadata, not from an answer.
 
 from dataclasses import dataclass
 
+from case_timeline_ai_filler.cloze.item_variables import ITEM_VARIABLES
 from case_timeline_builder.domain.event_vocabulary import ATTRIBUTE_COMPLEXITY, ATTRIBUTE_RITE, COMPLEXITY_DECLARED, RITE_ADOPTED, RITE_CHANGED
 
 
@@ -74,7 +75,7 @@ CHECK_SCHEMA = AnswerSchema(
 
 SCHEMAS_BY_VARIABLE: dict[str, AnswerSchema] = {schema.variable: schema for schema in (*SCHEMAS, CITATION_SCHEMA, CHECK_SCHEMA)}
 # Built from their own sources, not from a row to fill; confirming one marks the proposal and writes no value of the timeline.
-VARIABLES_WITHOUT_TIMELINE_VALUE = (CITATION_VARIABLE, CHECK_VARIABLE)
+VARIABLES_WITHOUT_TIMELINE_VALUE = (CITATION_VARIABLE, CHECK_VARIABLE, *ITEM_VARIABLES)
 
 
 def schema_for(variable: str) -> AnswerSchema:

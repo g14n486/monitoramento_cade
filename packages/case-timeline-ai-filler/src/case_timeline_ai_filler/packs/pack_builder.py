@@ -15,6 +15,8 @@ from text_tools.text_matching import normalize_for_matching
 from case_timeline_ai_filler.answers.answer_schemas import CHECK_VARIABLE, CITATION_VARIABLE, SCHEMAS, AnswerSchema, schema_for
 from case_timeline_ai_filler.cloze.blanks import PackTarget
 from case_timeline_ai_filler.cloze.cloze_pack import build_cloze_pack
+from case_timeline_ai_filler.cloze.item_packs import build_item_packs
+from case_timeline_ai_filler.cloze.item_questions import ITEM_QUESTIONS
 from case_timeline_ai_filler.cloze.questions.rite import RITE_VARIABLE, RiteFacts, RiteQuestion, rite_segments, rite_spec
 from case_timeline_ai_filler.packs.check_packs import build_check_packs
 from case_timeline_ai_filler.packs.citation_packs import build_citation_packs
@@ -50,12 +52,16 @@ class PackBatch:
 
 def build_packs(connection: sqlite3.Connection, dictionaries: Dictionaries, read_text: TextReader, *, normalized_number: str = "", variable: str = "",
                 budget_chars: int = DEFAULT_BUDGET_CHARS, pack_format: str = PAGES_FORMAT_NAME) -> PackBatch:
-    if pack_format == CLOZE_FORMAT_NAME and variable not in _CLOZE_VARIABLES:
+    if pack_format == CLOZE_FORMAT_NAME and variable not in (*_CLOZE_VARIABLES, *ITEM_QUESTIONS):
         raise ValueError(f"O formato {CLOZE_FORMAT_NAME} existe para: {', '.join(_CLOZE_VARIABLES)}; recebido '{variable or 'todas'}'.")
     logic_hash = _latest_logic_hash(connection)
     if variable == CHECK_VARIABLE:  # asked for by name only: never part of the default export
         checks = build_check_packs(connection, read_text, normalized_number=normalized_number, logic_hash=logic_hash, budget_chars=budget_chars)
         return PackBatch(checks.packs, tuple(Skipped(u.case_number, CHECK_VARIABLE, u.item_key, u.reason) for u in checks.unread))
+    if variable in ITEM_QUESTIONS:  # asked for by name only, like the checks
+        question, find_items = ITEM_QUESTIONS[variable]
+        items = build_item_packs(connection, read_text, question, find_items(connection, dictionaries, normalized_number), logic_hash)
+        return PackBatch(items.packs, tuple(Skipped(u.case_number, variable, u.item_key, u.reason) for u in items.unread))
     if variable == CITATION_VARIABLE:
         return PackBatch(build_citation_packs(connection, normalized_number=normalized_number, logic_hash=logic_hash), ())
     schemas = (schema_for(variable),) if variable else SCHEMAS

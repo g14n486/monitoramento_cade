@@ -55,8 +55,10 @@ SELECT a.*,
             THEN COALESCE((SELECT a.document_sha256 <> ip.current_file_sha256 FROM v_case_timeline_checkable_items i
                            JOIN case_protocols ip ON ip.case_id = i.case_id AND i.document_ref = 'protocol:' || ip.protocol_number
                            WHERE i.case_id = a.case_id AND i.item_key = a.source_ref LIMIT 1), 1)
-            ELSE COALESCE((SELECT a.document_sha256 <> p.current_file_sha256 FROM case_protocols p
-                           WHERE p.case_id = a.case_id AND a.source_ref = 'protocol:' || p.protocol_number), 1) END AS stale
+            ELSE COALESCE((SELECT a.document_sha256 <> p.current_file_sha256 FROM case_protocols p  -- an item of a document: 'protocol:N#<item key>'
+                           WHERE p.case_id = a.case_id
+                             AND 'protocol:' || p.protocol_number = CASE WHEN instr(a.source_ref, '#') > 0
+                                                                         THEN substr(a.source_ref, 1, instr(a.source_ref, '#') - 1) ELSE a.source_ref END), 1) END AS stale
 FROM case_ai_proposals a;
 DROP VIEW IF EXISTS v_case_ai_citation_assessments;
 CREATE VIEW v_case_ai_citation_assessments AS

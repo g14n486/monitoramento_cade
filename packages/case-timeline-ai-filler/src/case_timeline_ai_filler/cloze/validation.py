@@ -6,14 +6,11 @@ number, the entity's name). Then the question's own rule decides the row, or say
 """
 
 import json
-import re
 from collections.abc import Mapping
 
-from text_tools.text_matching import normalize_for_matching
 from case_timeline_ai_filler.answers.answer_validation import NO_ANSWER, REJECTED, VALID, Verdict
+from case_timeline_ai_filler.cloze.anchors import holds_anchor
 from case_timeline_ai_filler.cloze.blanks import ClozeQuestion
-
-_NON_DIGITS = re.compile(r"\D")
 
 
 def validate_cloze_answer(pack: dict[str, object], response: dict[str, object], questions: Mapping[str, ClozeQuestion]) -> Verdict:
@@ -50,9 +47,5 @@ def _evidence_problem(pack: dict[str, object], cited_ids: list[object]) -> str:
 
 def _holds_an_anchor(pack: dict[str, object], cited: list[dict[str, object]]) -> bool:
     anchors: dict[str, object] = pack["ancoras"]  # type: ignore[assignment]
-    texts = list(anchors["textos"])  # type: ignore[call-overload]
-    if not texts:
-        return True
-    squeeze = (lambda text: _NON_DIGITS.sub("", text)) if anchors["por_digitos"] else (lambda text: " ".join(normalize_for_matching(text).split()))
-    wanted = [squeeze(str(anchor)) for anchor in texts]
-    return any(anchor and anchor in squeeze(str(segment["texto"])) for segment in cited for anchor in wanted)
+    texts = [str(anchor) for anchor in anchors["textos"]]  # type: ignore[attr-defined]
+    return any(holds_anchor(str(segment["texto"]), texts, bool(anchors["por_digitos"])) for segment in cited)

@@ -46,7 +46,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     for sub in (plan, export, proposals):
         sub.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
     for sub in (plan, export):
-        sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; conferencia só quando pedida)")
+        sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; só quando pedidas: conferencia, cnae_dono, consultoria_papel, escritorio_assinatura)")
         sub.add_argument("--formato", dest="pack_format", choices=(PAGES_FORMAT_NAME, CLOZE_FORMAT_NAME), default=PAGES_FORMAT_NAME,
                          help="paginas (versão 2: páginas e trecho escrito) ou lacunas (versão 3: opções fechadas e prova por número do trecho; hoje só para rito)")
     export.add_argument("--output", type=Path, required=True, help="Arquivo JSONL de saída")
