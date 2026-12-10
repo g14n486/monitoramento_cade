@@ -31,15 +31,15 @@ Medido em 10/12/2026 na base real: 10 processos, 1.810 peças listadas e 1.443 b
 
 ## Estimativas
 
-Hipóteses: 150 peças baixadas por processo (média dos 10, descontados os tipos pulados), 52 pacotes de IA por processo nas perguntas atuais, custo e tempo por pacote iguais aos medidos com Haiku.
+Hipóteses: **181 peças por processo** (média dos 10; desde 10/12/2026 a coleta baixa todas, sem pular tipos), 52 pacotes de IA por processo nas perguntas atuais, custo e tempo por pacote iguais aos medidos com Haiku.
 
 | | 100 processos | 1.000 processos | Observação |
 |---|---|---|---|
-| Peças | 15 mil | 150 mil | |
-| Coleta (primeira vez) | ~17 dias | ~165 dias | limite do portal; só cai se o portal aceitar mais volume |
-| Disco das peças | 25 GB | 250 GB | |
-| Extração de texto (uma vez) | ~3 min | ~28 min | |
-| Disco do texto | 0,5 GB | 5 GB | |
+| Peças | 18 mil | 181 mil | |
+| Coleta (primeira vez) | ~20 dias | ~200 dias | limite do portal; só cai se o portal aceitar mais volume |
+| Disco das peças | ~30 GB | ~300 GB | tamanho médio de 1,7 MB; ofícios e e-mails são menores, então é um teto |
+| Extração de texto (uma vez) | ~4 min | ~36 min | medido: 1.415 peças em 17 s |
+| Disco do texto | 0,6 GB | 6 GB | |
 | Build completo | ~1,7 min | ~17 min | |
 | Build incremental | segundos | segundos | só os processos que mudaram (plano, passo 3) |
 | IA, perguntas atuais | ~5,2 mil pacotes, ~US$ 5, ~3 h | ~52 mil pacotes, ~US$ 50, ~31 h | Haiku, 3 simultâneas |

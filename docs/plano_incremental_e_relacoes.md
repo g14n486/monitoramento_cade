@@ -4,6 +4,10 @@
 
 Escrito em 10/12/2026. **Nada daqui está implementado.** Os tempos e custos que justificam a ordem estão em [custos_e_tempos.md](custos_e_tempos.md). Cada passo começa por um teste que falha. Termina com `tools/check.sh` verde e com o dump das tabelas derivadas igual antes e depois, quando o passo não deve mudar resultado. Nenhum passo precisa da rede nem de modelo.
 
+## Princípio: coletar tudo, amostrar na leitura
+
+A coleta baixa todas as peças públicas. Quando se procura um tipo de informação, a leitura (regra ou IA) se limita aos tipos de peça e à amostra que fazem sentido para aquela pergunta. Assim uma pergunta nova não exige coletar de novo.
+
 ## Princípio: nada é refeito sem motivo registrado
 
 Cada etapa grava, ao lado do que produziu, a chave que diz quando aquilo ficou velho ([estagios_da_base.md](estagios_da_base.md)). O plano fecha os três lugares onde isso ainda não vale:
@@ -188,9 +192,10 @@ Fundir sem limite gera blocos grandes demais. Por isso o CNAE usa **ladrilhos**:
   - faturamento para os critérios de notificação.
 
   O contexto de cada valor já fica guardado, então a classificação pode vir depois, por uma pergunta de lacuna ("este valor é: valor_da_operacao, faturamento, multa, contribuicao, outro").
-- **274 linhas "a preencher"** de diligências e publicações esperam Ofício, Questionário e Publicação no DOU, tipos que a coleta pula (`skip_document_types`). Nunca serão preenchidas. Falta decidir entre duas saídas:
-  - preencher pelo título e pela data do andamento;
-  - marcar como fora do escopo da coleta.
+- **274 linhas "a preencher"** de Ofício, Questionário e Publicação no DOU. Todos públicos; 163 já baixados e nunca lidos, 111 pulados pela coleta. **Decidido em 10/12/2026:** coletar tudo (`skip_document_types = []`). Falta:
+  - uma regra para o modelo do ofício do SEI (destinatário, assunto, prazo);
+  - uma variável "participantes do teste de mercado", porque os questionários abertos são respostas de terceiros, não perguntas do CADE (confirmar em todos);
+  - localizar o trecho do CADE dentro da página do DOU, que traz atos de outros órgãos.
 - **288 linhas de `resultado`** em certidões já lidas esperam a IA ou uma pessoa. Uma pergunta de lacuna de resultado, no formato da de rito, cobriria essas linhas.
 
 ## Plano de implementação (revisado depois da validação de padrões)

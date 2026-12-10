@@ -15,20 +15,12 @@ window_days = 13
 # parados e 7 depois de >1 ano. Um processo encerrado também anda (AC transitado em 2022 com andamento em out/2026).
 # Com 30 dias, um andamento novo é percebido em até 30 dias. Ver docs/sei_portal.md, "Quando consultar de novo".
 case_page_refresh_days = 30
-# Tipos de peça (coluna "Tipo" da ficha, nome exato ou seguido de número, ex. "Ofício 2573") que `collect` não baixa:
-# a linha do tempo não lê nenhum deles (tests/test_document_scope_against_reading.py confere). São ~metade das peças.
-# `collect --all-documents` baixa também esses. Ver docs/sei_portal.md, "Volume e bloqueio".
-skip_document_types = [
-    "E-mail",
-    "Ofício",
-    "Comprovante",
-    "Despacho Ordinatório",
-    "Solicitação de Acesso ao Processo Restrito",
-    "Publicação no DOU",
-    "Questionário",
-    "Guia de Recolhimento da União (GRU)",
-    "Aviso de Recebimento (AR)",
-]
+# Tipos de peça (coluna "Tipo" da ficha, nome exato ou seguido de número, ex. "Ofício 2573") que `collect` não baixa.
+# Decidido em 10/12/2026: **coletar tudo**. Uma peça que nenhuma etapa lê hoje pode ser lida amanhã (ofícios e respostas
+# a questionário eram pulados e têm destinatário, assunto, prazo e quem respondeu ao teste de mercado). A amostra é
+# limitada na leitura dirigida a um tipo de informação, não na coleta. Um tipo listado aqui nunca pode ser lido pela linha
+# do tempo (tests/test_document_scope_against_reading.py). Ver docs/sei_portal.md, "Volume e bloqueio".
+skip_document_types = []
 
 [sources.sei]
 base_url = "https://sei.cade.gov.br"

@@ -20,8 +20,7 @@ def kinds_read_by_any_case() -> frozenset[str]:
 
 class SkippedDocumentTypesTests(unittest.TestCase):
     def test_no_skipped_type_is_read_by_the_timeline(self) -> None:
-        skipped = load_collector_config(CONFIG).collection.skip_document_types
-        self.assertTrue(skipped, "config.toml deveria listar tipos de peça fora do download")
+        skipped = load_collector_config(CONFIG).collection.skip_document_types  # empty today (everything is collected); the rule holds for any type listed later
         read = kinds_read_by_any_case()
         for document_type in skipped:
             for title in (document_type, f"{document_type} 123"):
