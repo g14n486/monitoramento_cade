@@ -11,6 +11,7 @@ Two kinds of tables, kept apart on purpose:
 import sqlite3
 
 from cade_case_store.errors import DatabaseSchemaError
+from case_timeline_builder.storage.case_inputs import CASE_INPUTS_DDL
 from case_timeline_builder.storage.citation_schema import CITATION_TABLES_DDL, CITATION_VIEWS_DDL
 from case_timeline_builder.storage.check_schema import CHECK_TABLES_DDL, CHECK_VIEWS_DDL
 from case_timeline_builder.storage.dashboard_schema import DASHBOARD_TABLES_DDL, DASHBOARD_VIEWS_DDL
@@ -31,6 +32,7 @@ def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
     connection.executescript(DASHBOARD_TABLES_DDL)
     connection.executescript(CITATION_TABLES_DDL)
     connection.executescript(CHECK_TABLES_DDL)
+    connection.executescript(CASE_INPUTS_DDL)
     connection.executescript(FOREIGN_KEY_INDEXES_DDL)
     connection.executescript(VIEWS_DDL)
     connection.executescript(CHECK_VIEWS_DDL)

@@ -60,6 +60,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
         sub.add_argument("--config", type=Path, default=Path("config.toml"))
     build.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos os coletados)")
     build.add_argument("--dictionary-version", type=int, default=0, help="Usar esta versão guardada do dicionário em vez dos CSV atuais")
+    build.add_argument("--full", action="store_true", help="Refazer todos os processos, mesmo os que não mudaram desde o último build")
     to_fill.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
     to_fill.add_argument("--variable", default="", help="Só esta variável, ex.: representadas")
     to_fill.add_argument("--document-kind", default="", help="Só este tipo de documento, ex.: despacho_instauracao")
@@ -111,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
             ensure_timeline_tables(connection)
             number = normalize_process_number(args.case_number) if getattr(args, "case_number", "") else ""
             if args.command == "build":
-                return _build(connection, config, number, args.dictionary_version)
+                return _build(connection, config, number, args)
             if args.command == "dictionaries":
                 return _dictionaries(config)
             return _READERS[args.command](connection, args, number, config)
@@ -129,14 +130,15 @@ def _docs(args: argparse.Namespace) -> int:
     return 0
 
 
-def _build(connection: sqlite3.Connection, config: AppConfig, number: str, dictionary_version: int) -> int:
+def _build(connection: sqlite3.Connection, config: AppConfig, number: str, args: argparse.Namespace) -> int:
+    dictionary_version = args.dictionary_version
     if dictionary_version:
         ensure_dictionary_tables(connection)
         dictionaries = load_version_dictionaries(connection, dictionary_version)
     else:
         dictionaries = load_dictionaries(config.paths.dict_dir)
     with acquire_database_lock(config.paths.data / ".cade.lock"):
-        summary = build_case_timelines(connection, dictionaries, config.paths.data, text_store_of(config.paths), number)
+        summary = build_case_timelines(connection, dictionaries, config.paths.data, text_store_of(config.paths), number, full=args.full)
         checkpoint_database(connection)
     _emit(summary.to_dict())
     return 0

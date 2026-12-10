@@ -13,7 +13,8 @@ from case_timeline_builder.pattern_validation.split import SPLITS, CaseSplit
 
 SIGNATURE_KINDS = {"peticao": ("peticao",), "procuracao_e_substabelecimento": ("procuracao", "substabelecimento"),
                    "formulario_de_notificacao": ("formulario_notificacao", "notificacao")}
-WAITING = {"H3": "dono de cada linha de tabela: aguarda as posições das palavras (fase 1 do plano)"}
+WAITING = {"H3": "dono de cada linha de tabela: refutada no teste na forma por bordas; a forma revista (etiqueta estrutural mais próxima, "
+                  "sobre as posições da fase 1) entra com a fase 5 do plano"}
 
 
 def dictionary_terms(dictionaries: Dictionaries) -> tuple[str, ...]:

@@ -64,7 +64,7 @@ CHECK_LEVELS: tuple[CheckLevel, ...] = (
 INFRASTRUCTURE_TESTS = ("test_case_timeline_storage", "test_case_timeline_schema_checks", "test_case_timeline_schema_v13",
                         "test_case_timeline_schema_v14", "test_case_timeline_provenance", "test_case_timeline_docs",
                         "test_case_timeline_dashboard_export", "test_case_timeline_check_levels", "test_dictionary_versions",
-                        "test_dictionary_suggestions", "test_pattern_validation", "test_text_store", "test_document_proof", "test_proof_commands")
+                        "test_dictionary_suggestions", "test_pattern_validation", "test_text_store", "test_document_proof", "test_proof_commands", "test_incremental_build")
 
 _BRANCHES = tuple(level for level in CHECK_LEVELS if level.parent == GENERAL)
 _AC_STAGES = tuple(level for level in CHECK_LEVELS if level.parent == AC_PROFILE)

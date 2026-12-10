@@ -2,7 +2,7 @@
 
 H1 running lines exist in long documents; H1b they name the organization that wrote the document; H2 a mention without a
 proven owner becomes one row per candidate party; H4 in a party's petition the OAB numbers sit in the signature block.
-H3 (who owns each row of a table) waits for the word positions of phase 1.
+H3 (who owns each row of a table) failed on test in its border form; its revised form comes with phase 5, on the positions of phase 1.
 """
 
 import re

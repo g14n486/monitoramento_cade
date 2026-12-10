@@ -70,7 +70,8 @@ if __name__ == "__main__":
 
 
 # Foreign keys whose parent row is never deleted by a build, or whose column is already the rowid: no index needed.
-_FOREIGN_KEYS_WITHOUT_INDEX = {("case_timeline_entries", ("build_id",)), ("case_timeline_case_summary", ("case_id",))}
+_FOREIGN_KEYS_WITHOUT_INDEX = {("case_timeline_entries", ("build_id",)), ("case_timeline_case_summary", ("case_id",)),
+                               ("case_timeline_case_inputs", ("case_id",))}  # case_id is the primary key: already indexed
 
 
 class ForeignKeyIndexTests(unittest.TestCase):
