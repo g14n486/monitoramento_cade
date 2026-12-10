@@ -124,6 +124,31 @@ Só o centro do nome não basta: um nome alinhado com uma linha fica "centrado" 
 2. **Grupo que continua da página anterior:** herda a empresa.
 3. **O que sobrar (tabela sem bordas, texto corrido):** vai para a IA com a tabela já reconstruída (empresa da célula e códigos da célula), nunca como texto solto.
 
+**Menos menções, medido em 10/12/2026.** Há 668 linhas de menção. Agregando:
+
+| Nível | Linhas |
+|---|---|
+| sem repetir por parte | 246 |
+| por página | 222 |
+| por documento | 20 |
+| por relação | 5 |
+
+Três causas:
+- **Uma linha por parte candidata.** Uma menção sem dono provado vira uma linha para cada parte do documento: no Formulário de Notificação, 7 ocorrências viraram 184 linhas (28 partes). A correção: uma linha por ocorrência, com a lista de candidatas, como já se faz nas observações.
+- **Rodapé repetido.** "LCA – Consultoria Econômica 11" aparece em 96 páginas do mesmo anexo. Uma linha que se repete na mesma posição (cabeçalho ou rodapé, ignorando o número da página) vira **um** fato do documento: papel timbrado, que é prova forte de autoria, decidida por regra.
+- **Lugar no documento, por tipo de peça.** Cada par (tipo de entidade, tipo de peça) diz onde está a prova e o que uma menção fora dali significa:
+
+  | Peça | Onde procurar | O que a menção ali significa |
+  |---|---|---|
+  | procuração, substabelecimento | cláusulas (já é regra) | representação |
+  | Formulário de Notificação | seção de representantes e contatos | representação da notificante |
+  | parecer ou estudo juntado (anexo) | capa, cabeçalho ou rodapé, assinatura | autoria do estudo |
+  | petição | bloco de assinatura; "estudo/parecer da X" no corpo | quem representa a parte; a parte apresenta o estudo |
+  | lista de presença | nome e a quem representa | reunião com o CADE |
+  | nota técnica, parecer, voto e despacho do CADE | qualquer lugar | citada pelo CADE, nunca contratação |
+
+  Menção fora desses lugares fica como menção, sem pergunta, quando a relação já foi provada por um lugar forte.
+
 **Consultoria por relação.** Menção não é contratação: a maior parte das 230 está em anexos (160) e petições (58), que citam estudos. A pergunta passa a ser uma só por (processo, consultoria):
 1. **Sem IA:** se o título já prova a autoria (parecer juntado pela parte), não há pergunta.
 2. **Uma pergunta, os melhores trechos:** os trechos são ordenados por força da evidência:
