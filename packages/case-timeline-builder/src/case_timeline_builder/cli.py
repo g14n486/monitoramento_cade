@@ -17,6 +17,7 @@ from cade_case_store.identifiers import normalize_process_number
 from case_timeline_builder.domain.current_values import current_values_as_of
 from case_timeline_builder.dictionary_cli import add_dictionary_commands, run_dictionary_command
 from case_timeline_builder.pattern_cli import add_pattern_command, run_pattern_command
+from case_timeline_builder.proof_cli import add_proof_commands, run_proof_command
 from case_timeline_builder.dictionary_versions.version_store import ensure_dictionary_tables
 from case_timeline_builder.dictionary_versions.versioning import load_version_dictionaries
 from case_timeline_builder.domain.dictionaries import load_dictionaries
@@ -54,7 +55,8 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     docs = commands.add_parser("docs", help="Gerar (ou conferir) a documentação derivada dos registros")
     dictionary_commands = add_dictionary_commands(commands)
     patterns = add_pattern_command(commands)
-    for sub in (build, patterns, to_fill, record, show, participations, chronology, party_roles, mentions, observations, dictionaries, docs, *dictionary_commands):
+    proof_commands = add_proof_commands(commands)
+    for sub in (build, patterns, *proof_commands, to_fill, record, show, participations, chronology, party_roles, mentions, observations, dictionaries, docs, *dictionary_commands):
         sub.add_argument("--config", type=Path, default=Path("config.toml"))
     build.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos os coletados)")
     build.add_argument("--dictionary-version", type=int, default=0, help="Usar esta versão guardada do dicionário em vez dos CSV atuais")
@@ -100,8 +102,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "docs":
             return _docs(args)
         config = load_config(args.config)
-        if args.command == "patterns":  # read-only: never through open_database, which creates and migrates
-            _emit(run_pattern_command(args, config))
+        if args.command in ("patterns", "extract", "mostrar"):  # read-only: never through open_database, which creates and migrates
+            _emit(run_pattern_command(args, config) if args.command == "patterns" else run_proof_command(args, config))
             return 0
         with closing(open_database(config.paths.data / "cade.sqlite3")) as connection:
             if args.command == "dict":  # the version tables are created only here, never by the other commands

@@ -97,6 +97,7 @@ case_timeline_builder/        (cada pasta só importa as de cima da lista; um te
   storage/      tabelas, views, migração e gravação
   audit/        menções dos dicionários de termos, para conferência humana
   pattern_validation/  hipóteses de leitura medidas na divisão desenvolvimento/teste (comando patterns)
+  pattern_cli.py  proof_cli.py   comandos que só leem a base (patterns; extract e mostrar)
   cli.py  pipeline.py  docs_generator.py  logic_fingerprint.py
 ```
 
@@ -145,6 +146,24 @@ Os CSV de `dict/` continuam sendo a única fonte que alguém edita. A base guard
 - **Ligação com o build sem mudar o esquema:** cada versão guarda `dictionaries_fingerprint`, o mesmo valor que o build grava em `case_timeline_builds.dictionaries_hash`. Um build e a versão que ele usou se juntam por esse valor.
 - **O git continua sendo o histórico durável.** A versão guarda o commit e se `dict/` estava diferente dele (`git_dirty`). O comando nunca faz commit: versionar no git é `git add dict && git commit`. Com um remoto, a perda da máquina não leva o histórico.
 - Uma renomeação aparece como remoção e inclusão. O motivo fica na mensagem da versão.
+
+## Texto, posições e prova: `extract` e `mostrar`
+
+Os textos extraídos ficam com os dados, em `<data>/textos` (`var/data/textos`). Cada arquivo tem no nome o sha256 da peça e o extrator que a leu, e vale enquanto os dois forem os mesmos. Um texto que ainda está no cache antigo (`var/cache/text`) é copiado na primeira leitura, sem ser extraído de novo.
+
+Cada PDF tem duas camadas:
+- **texto** (`pdftotext -layout`): é o que o build lê;
+- **posições** (`pypdfium2`): os trechos de texto de cada página com a caixa de cada um. É a base para ler tabelas por linha e coluna e para mostrar uma prova.
+
+| Comando | O que faz |
+|---|---|
+| `case-timeline-builder extract [processo]` | guarda texto e posições de toda peça baixada (pdf e html) que ainda não tem; só lê a base. Primeira vez: 1.407 peças em 2 min; depois, segundos |
+| `case-timeline-builder mostrar protocol:N --pagina P --trecho "..." [--ocorrencia K]` | a caixa do trecho na página, em pontos a partir do canto superior esquerdo, e o tamanho da página; `situacao` diz `encontrado`, `nao_encontrado`, `sem_camada_de_texto`, `pagina_inexistente` ou `sem_pagina` (html) |
+| `case-timeline-builder mostrar --conferir` | resolve todos os trechos gravados (participações e observações) e conta por origem e situação |
+
+Uma prova é a peça, a página e o trecho. Ela é resolvida quando pedida, pela busca do próprio `pypdfium2` naquela página, e nada a mais é gravado. Os dois extratores quebram linhas e espaços de jeitos diferentes, então os espaços repetidos são ignorados na busca. Na base de 10/12/2026, 99,2% dos trechos em PDF com camada de texto resolvem. Os que não resolvem são nomes partidos entre linhas ou entre células de tabela.
+
+O destaque desenhado numa imagem da página ainda não existe, porque pede uma dependência nova (Pillow). Por enquanto, a saída é a caixa em JSON.
 
 ## Validar padrões de leitura: `patterns`
 

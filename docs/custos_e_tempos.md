@@ -39,7 +39,8 @@ Hipóteses: **181 peças por processo** (média dos 10; desde 10/12/2026 a colet
 | Coleta (primeira vez) | ~20 dias | ~200 dias | limite do portal; só cai se o portal aceitar mais volume |
 | Disco das peças | ~30 GB | ~300 GB | tamanho médio de 1,7 MB; ofícios e e-mails são menores, então é um teto |
 | Extração de texto (uma vez) | ~4 min | ~36 min | medido: 1.415 peças em 17 s |
-| Disco do texto | 0,6 GB | 6 GB | |
+| Texto e posições (`extract`, uma vez) | ~25 min | ~4 h | medido em 10/12/2026: 1.407 peças em 2 min (texto de 444 peças nunca lidas e posições de 697 PDFs); de novo, 2,6 s |
+| Disco do texto e das posições | ~1 GB | ~10 GB | medido: 77 MiB para 1.407 peças, 51 MiB delas de posições |
 | Build completo | ~1,7 min | ~17 min | |
 | Build incremental | segundos | segundos | só os processos que mudaram (plano, passo 3) |
 | IA, perguntas atuais | ~5,2 mil pacotes, ~US$ 5, ~3 h | ~52 mil pacotes, ~US$ 50, ~31 h | Haiku, 3 simultâneas |
