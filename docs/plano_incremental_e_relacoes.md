@@ -40,7 +40,7 @@ Cada etapa grava, ao lado do que produziu, a chave que diz quando aquilo ficou v
   - o AC 08700.000726/2021-08 transitou em julgado em 2022 e teve andamento em 27/10/2026;
   - o PA 08700.009531/2022-04 foi encerrado em 2025 e teve andamento em 29/10/2026.
 
-  Por isso nenhum processo deixa de ser consultado de vez; o intervalo cresce com o tempo desde o último andamento. Os valores ficam em `config.toml` e ainda **pedem confirmação**:
+  Por isso nenhum processo deixa de ser consultado de vez; o intervalo cresce com o tempo desde o último andamento. **Decidido em 10/12/2026:** por enquanto, um intervalo único de 30 dias (`collection.case_page_refresh_days`, já implementado; dados em [sei_portal.md](sei_portal.md#quando-consultar-de-novo-a-página-de-um-processo)). As faixas abaixo ficam como alternativa:
 
   | Último andamento | Intervalo |
   |---|---|

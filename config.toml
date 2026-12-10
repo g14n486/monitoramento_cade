@@ -9,7 +9,12 @@ dict = "dict"
 
 [collection]
 window_days = 13
-inventory_max_age_hours = 24
+# Dias em que a página de um processo já guardada é reaproveitada sem consultar o portal; `collect --revisit` ignora.
+# Cada consulta é 1 requisição do orçamento da sessão (dividido com o download de peças). Dados de 10/12/2026 (10 processos,
+# 1.006 intervalos entre dias com andamento): 39% em 1 dia, 78% em até 7, 95% em até 30; 50 retomadas depois de >30 dias
+# parados e 7 depois de >1 ano. Um processo encerrado também anda (AC transitado em 2022 com andamento em out/2026).
+# Com 30 dias, um andamento novo é percebido em até 30 dias. Ver docs/sei_portal.md, "Quando consultar de novo".
+case_page_refresh_days = 30
 # Tipos de peça (coluna "Tipo" da ficha, nome exato ou seguido de número, ex. "Ofício 2573") que `collect` não baixa:
 # a linha do tempo não lê nenhum deles (tests/test_document_scope_against_reading.py confere). São ~metade das peças.
 # `collect --all-documents` baixa também esses. Ver docs/sei_portal.md, "Volume e bloqueio".

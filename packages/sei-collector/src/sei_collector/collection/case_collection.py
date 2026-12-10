@@ -17,6 +17,7 @@ from sei_collector.portal.page_cache import SeiPageCache
 
 LOG = logging.getLogger(__name__)
 _GONE_STATUS_CODES = {404, 410}
+_SECONDS_PER_DAY = 86_400
 
 
 class CasePageCollector:
@@ -38,7 +39,7 @@ class CasePageCollector:
         self._discovery = discovery
 
     def obtain(self, run_id: str, case: DiscoveredCase, revisit: bool, summary: CollectionSummary) -> StoredCase:
-        max_age = 0.0 if revisit else float(self._config.collection.inventory_max_age_hours * 3600)
+        max_age = 0.0 if revisit else float(self._config.collection.case_page_refresh_days * _SECONDS_PER_DAY)
         existing = self._cases.get_case(case.normalized_number)
         has_fresh_cache = self._cache.load_fresh_case_page(case.normalized_number, max_age) is not None
         if has_fresh_cache and existing is not None and existing.is_case_page_collected:

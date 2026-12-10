@@ -93,7 +93,7 @@ var/
     sei/documents/<processo>/<id>_<sha>.pdf
   cache/sei/
     search_form.html                      # último formulário de pesquisa válido
-    cases/<processo>/case_page.html       # página do caso (reuso por inventory_max_age_hours)
+    cases/<processo>/case_page.html       # página do caso (reuso por case_page_refresh_days)
     failed_pages/<data>_<alvo>.html       # HTML que não passou no parser, para diagnóstico
     challenges/<data>_<tipo>.html         # página de desafio (CAPTCHA/bloqueio) que suspendeu a fonte
     traffic_session.json                  # requisições e bytes desde o último descanso

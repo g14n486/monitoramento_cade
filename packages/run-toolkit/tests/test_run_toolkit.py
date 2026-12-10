@@ -34,7 +34,7 @@ logs = "var/logs"
 
 [collection]
 window_days = 13
-inventory_max_age_hours = 24
+case_page_refresh_days = 30
 
 [sources.sei]
 base_url = "https://sei.cade.gov.br"
@@ -86,7 +86,7 @@ logs = "var/logs"
 
 [collection]
 window_days = 13
-inventory_max_age_hours = 24
+case_page_refresh_days = 30
 
 [sources.sei]
 base_url = "https://sei.cade.gov.br"

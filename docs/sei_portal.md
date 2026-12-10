@@ -65,6 +65,41 @@ Seria contornar uma proteção que o portal pôs de propósito. Pelos dados acim
 
 Outros métodos de coleta não resolvem o bloqueio. Um navegador ou uma listagem salva à mão saem do mesmo IP e pedem as mesmas peças. O raspador histórico passava porque cada rodada pedia pouco.
 
+## Quando consultar de novo a página de um processo
+
+A página guardada é reaproveitada por `collection.case_page_refresh_days` dias, hoje **30**. `collect --revisit` consulta sempre. As peças já baixadas nunca são baixadas de novo; só a página do processo é consultada.
+
+**Os dados que embasam o valor** (10/12/2026, 10 processos, só leitura da base):
+- Nos 1.006 intervalos entre dias com andamento, o próximo andamento veio:
+  - em até 1 dia em 39% dos casos;
+  - em até 7 dias em 78%;
+  - em até 30 dias em 95%;
+  - depois de mais de 180 dias em 18 casos (o maior: 2.031 dias).
+- Processos que voltaram a andar depois de parados: 50 vezes depois de mais de 30 dias, 7 vezes depois de mais de 1 ano.
+- **Encerrado não quer dizer parado:**
+  - o AC 08700.000726/2021-08 transitou em julgado em 22/03/2022 e teve andamento em 27/10/2026;
+  - o PA 08700.009531/2022-04 foi encerrado em 30/06/2025 e teve andamento em 29/10/2026.
+
+  Por isso nenhum processo deixa de ser consultado.
+
+**O custo:** cada consulta é 1 requisição do orçamento da sessão (100 requisições ou 100 MiB, depois 90 min de descanso), dividido com o download de peças. Isso dá ~1.500 requisições por dia no máximo. Com 1.000 processos:
+- consultar todos a cada 24 h gastaria ~1.000 por dia, dois terços do orçamento;
+- a cada 30 dias, ~33 por dia.
+
+**O que se perde com 30 dias:** um andamento novo é percebido em até 30 dias.
+
+**Alternativa estudada e não adotada (ainda): intervalo pela atividade.** Faixas pelo tempo desde o último andamento:
+
+| Último andamento | Intervalo |
+|---|---|
+| menos de 30 dias | 24 h |
+| menos de 1 ano | 7 dias |
+| mais de 1 ano | 30 dias |
+
+Daria ~260 consultas por dia para 1.000 processos (estimativa com 20% ativos, 30% parados há menos de um ano e 50% há mais), com atraso de 1 dia nos ativos.
+
+**Ainda não verificado:** se a busca da janela atual traz os processos que receberam peças novas. Se trouxer, ela serve de aviso de mudança, e o intervalo vira só uma rede de segurança. Verificar isso pede uma consulta real ao portal.
+
 ## Frases dos andamentos usadas pelas regras (`movement_analyzer.py`)
 
 | Regra | Frase | Situação |

@@ -10,7 +10,7 @@ from run_toolkit.exceptions import ConfigurationError
 @dataclass(frozen=True, slots=True)
 class CollectionConfig:
     window_days: int
-    inventory_max_age_hours: int
+    case_page_refresh_days: int  # a stored case page younger than this is reused instead of asking the portal again
     skip_document_types: tuple[str, ...] = ()
 
 
@@ -70,16 +70,18 @@ def load_collector_config(config_file: Path) -> CollectorConfig:
 def _parse_collection(raw_collection: dict | None) -> CollectionConfig:
     if not isinstance(raw_collection, dict):
         raise ConfigurationError("Seção [collection] ausente.")
+    if "inventory_max_age_hours" in raw_collection:
+        raise ConfigurationError("collection.inventory_max_age_hours foi substituído por collection.case_page_refresh_days (em dias); ver config.toml.")
     window_days = int(raw_collection["window_days"])
-    max_age = int(raw_collection["inventory_max_age_hours"])
+    refresh_days = int(raw_collection["case_page_refresh_days"])
     if window_days <= 0:
         raise ConfigurationError("collection.window_days deve ser positivo.")
-    if max_age < 0:
-        raise ConfigurationError("collection.inventory_max_age_hours deve ser não negativo.")
+    if refresh_days < 0:
+        raise ConfigurationError("collection.case_page_refresh_days deve ser não negativo.")
     skipped = raw_collection.get("skip_document_types", [])
     if not isinstance(skipped, list) or not all(isinstance(name, str) and name.strip() for name in skipped):
         raise ConfigurationError("collection.skip_document_types deve ser uma lista de tipos de peça.")
-    return CollectionConfig(window_days=window_days, inventory_max_age_hours=max_age, skip_document_types=tuple(skipped))
+    return CollectionConfig(window_days=window_days, case_page_refresh_days=refresh_days, skip_document_types=tuple(skipped))
 
 
 def _parse_sei_source(raw_sei: dict | None) -> SeiSourceConfig:
