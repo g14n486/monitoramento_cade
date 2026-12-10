@@ -28,6 +28,10 @@ caso coletado ─► registros-fonte ─► gatilhos ─► linhas da tabela ─
 5. **Valor registrado**: quem leu a peça grava o valor com `record`. Ele fica em tabela própria, ligado à linha (processo, variável, referência da peça), e **o `build` nunca o apaga**.
 6. **Valor atual**: `show --as-of AAAA-MM-DD` devolve, por variável, a última linha preenchida e válida até a data, com contagem do histórico e das linhas ainda a preencher.
 
+## O que se verifica em cada tipo de caso
+
+[verificacoes_por_tipo.md](verificacoes_por_tipo.md), gerado do código: do geral (todo caso) para o AC e, dentro do AC, para cada estágio do rito (sem rito provado, sumário, ordinário), e os ramos de conduta e de APAC e consulta. Cada nível herda o de cima e diz que regras, variáveis e testes acrescenta. Um AC já provado ordinário não é procurado por uma conversão para ordinário: cada regra declara o `rito_vigente` em que ainda lê, e o estágio vem dos documentos anteriores, nunca do tipo cadastral. Os níveis estão em `domain/check_levels.py`.
+
 ## Cronologia de fatos (mudança de rito e de classe)
 
 Além das variáveis, a base guarda **fatos datados** em `case_timeline_events`, cada um com o documento ou andamento que o prova (P-29). É daí que se responde "o caso era sumário e virou ordinário?" e "quando o PP virou IA e depois PA?":

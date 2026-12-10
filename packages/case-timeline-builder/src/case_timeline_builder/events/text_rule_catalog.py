@@ -11,14 +11,15 @@ from pathlib import Path
 
 from case_timeline_builder.domain.case_profiles import PROFILES
 from case_timeline_builder.domain.editable_tables import EditableTableError, cell_values, read_rows, require
-from case_timeline_builder.domain.event_vocabulary import TEXT_RULE_ATTRIBUTES, TEXT_RULE_EVENT_TYPES
+from case_timeline_builder.domain.event_vocabulary import RITE_STAGES, TEXT_RULE_ATTRIBUTES, TEXT_RULE_EVENT_TYPES
 from case_timeline_builder.events.text_rule import TextEventRule
 from text_tools.text_matching import normalize_for_matching
 
-RULE_COLUMNS = ("regra", "evento", "atributo", "perfis", "tipos_de_documento", "padrao", "grupo_do_valor", "valor", "valor_anterior", "premissas", "justificativa")
+RULE_COLUMNS = ("regra", "evento", "atributo", "perfis", "rito_vigente", "tipos_de_documento", "padrao", "grupo_do_valor", "valor", "valor_anterior", "premissas", "justificativa")
 SAMPLE_COLUMNS = ("regra", "tipo", "texto")
 REAL, SYNTHETIC, NEGATIVE = "real", "sintetica", "negativa"
 EVERY_PROFILE = "todos"
+ANY_RITE = "qualquer"
 
 
 def load_text_rules(rules_file: Path, samples_file: Path) -> tuple[TextEventRule, ...]:
@@ -43,12 +44,13 @@ def _rule_fields(path: Path, line: int, rule_id: str, row: dict[str, str]) -> di
     require(event_type in TEXT_RULE_EVENT_TYPES, path, line, f"evento '{event_type}' desconhecido (use um de: {', '.join(TEXT_RULE_EVENT_TYPES)})")
     require(attribute in TEXT_RULE_ATTRIBUTES, path, line, f"atributo '{attribute}' desconhecido (use um de: {', '.join(a or 'vazio' for a in TEXT_RULE_ATTRIBUTES)})")
     profiles = _profiles(path, line, row["perfis"])
+    rite_stages = _rite_stages(path, line, row["rito_vigente"])
     document_kinds = cell_values(row["tipos_de_documento"])
     require(document_kinds, path, line, "informe os tipos_de_documento em que a regra lê (a busca fica restrita a eles)")
     pattern = _compiled(path, line, row["padrao"])
     require(not group or group in pattern.groupindex, path, line, f"o padrão não tem o grupo '{group}' indicado em grupo_do_valor")
     require(group or value or not attribute, path, line, "informe o valor que a regra dá ou o grupo do padrão de onde ele sai")
-    return {"rule_id": rule_id, "event_type": event_type, "attribute": attribute, "profiles": profiles, "document_kinds": document_kinds, "pattern": pattern,
+    return {"rule_id": rule_id, "event_type": event_type, "attribute": attribute, "profiles": profiles, "rite_stages": rite_stages, "document_kinds": document_kinds, "pattern": pattern,
             "rationale": row["justificativa"].strip(), "to_group": group, "to_value": value, "from_value": row["valor_anterior"].strip(),
             "premises": cell_values(row["premissas"])}
 
@@ -61,6 +63,17 @@ def _profiles(path: Path, line: int, cell: str) -> tuple[str, ...]:
         return tuple(PROFILES)
     for profile in named:
         require(profile in PROFILES, path, line, f"perfil '{profile}' desconhecido (use {', '.join(PROFILES)} ou {EVERY_PROFILE})")
+    return named
+
+
+def _rite_stages(path: Path, line: int, cell: str) -> tuple[str, ...]:
+    """The stages of the AC in which a rule reads; ``qualquer`` is every stage (and every rule of a case without rite)."""
+    named = cell_values(cell)
+    require(named, path, line, f"informe o rito_vigente em que a regra lê ({', '.join(RITE_STAGES)} ou {ANY_RITE})")
+    if named == (ANY_RITE,):
+        return RITE_STAGES
+    for stage in named:
+        require(stage in RITE_STAGES, path, line, f"rito vigente '{stage}' desconhecido (use {', '.join(RITE_STAGES)} ou {ANY_RITE})")
     return named
 
 

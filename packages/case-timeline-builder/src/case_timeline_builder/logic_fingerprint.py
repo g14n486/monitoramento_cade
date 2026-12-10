@@ -20,5 +20,5 @@ def logic_fingerprint(triggers: Iterable[Trigger], logic_version: str = LOGIC_VE
         for t in triggers
     )
     variable_lines = [repr((v.key, v.applies_to, v.source_document_kinds, v.premises)) for v in VARIABLES]
-    rule_lines = sorted(repr((r.rule_id, r.event_type, r.attribute, r.profiles, r.document_kinds, r.pattern.pattern, r.to_group, r.to_value, r.from_value, r.status.value)) for r in TEXT_EVENT_RULES)
+    rule_lines = sorted(repr((r.rule_id, r.event_type, r.attribute, r.profiles, r.rite_stages, r.document_kinds, r.pattern.pattern, r.to_group, r.to_value, r.from_value, r.status.value)) for r in TEXT_EVENT_RULES)
     return hashlib.sha256("\n".join([logic_version, *trigger_lines, *variable_lines, *rule_lines, *reading.fingerprint_lines()]).encode("utf-8")).hexdigest()

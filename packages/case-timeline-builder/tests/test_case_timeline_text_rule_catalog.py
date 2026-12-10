@@ -5,8 +5,8 @@ from pathlib import Path
 from case_timeline_builder.domain.editable_tables import EditableTableError
 from case_timeline_builder.events.text_rule_catalog import load_text_rules
 
-RULE_HEADER = "regra;evento;atributo;perfis;tipos_de_documento;padrao;grupo_do_valor;valor;valor_anterior;premissas;justificativa\n"
-ASKED_RITE = 'rito_pedido.frase;rito_pedido;rito;ac;formulario_notificacao|notificacao;"requer\\w*[^.]{0,40}?\\brito\\s+(?P<rito>sumario|ordinario)\\b";rito;;;P-29|P-31;É pedido.\n'
+RULE_HEADER = "regra;evento;atributo;perfis;rito_vigente;tipos_de_documento;padrao;grupo_do_valor;valor;valor_anterior;premissas;justificativa\n"
+ASKED_RITE = 'rito_pedido.frase;rito_pedido;rito;ac;qualquer;formulario_notificacao|notificacao;"requer\\w*[^.]{0,40}?\\brito\\s+(?P<rito>sumario|ordinario)\\b";rito;;;P-29|P-31;É pedido.\n'
 SAMPLE_HEADER = "regra;tipo;texto\n"
 
 
@@ -41,14 +41,28 @@ class TextRuleCatalogTests(unittest.TestCase):
         self.assertFalse(rule.applies_to_profile("pa"))
 
     def test_todos_makes_a_rule_read_every_profile(self) -> None:
-        (rule,) = self.load(RULE_HEADER + ASKED_RITE.replace(";rito;ac;", ";rito;todos;"))
+        (rule,) = self.load(RULE_HEADER + ASKED_RITE.replace(";rito;ac;qualquer;", ";rito;todos;qualquer;"))
         self.assertTrue(all(rule.applies_to_profile(profile) for profile in ("ac", "pa", "desconhecido")))
 
     def test_an_unknown_profile_is_refused(self) -> None:
-        self.assert_refused(r"linha 2: .*perfil 'cartel'", RULE_HEADER + ASKED_RITE.replace(";rito;ac;", ";rito;ac|cartel;"))
+        self.assert_refused(r"linha 2: .*perfil 'cartel'", RULE_HEADER + ASKED_RITE.replace(";rito;ac;qualquer;", ";rito;ac|cartel;qualquer;"))
 
     def test_a_rule_without_profiles_is_refused(self) -> None:
-        self.assert_refused(r"linha 2: .*perfis", RULE_HEADER + ASKED_RITE.replace(";rito;ac;", ";rito;;"))
+        self.assert_refused(r"linha 2: .*perfis", RULE_HEADER + ASKED_RITE.replace(";rito;ac;qualquer;", ";rito;;qualquer;"))
+
+    def test_qualquer_makes_a_rule_read_whatever_rite_the_case_is_in(self) -> None:
+        (rule,) = self.load(RULE_HEADER + ASKED_RITE)
+        self.assertTrue(all(rule.reads_in_rite(state) for state in ("sem_prova", "sumario", "ordinario")))
+
+    def test_a_rule_can_be_limited_to_the_rites_where_its_fact_can_still_happen(self) -> None:
+        (rule,) = self.load(RULE_HEADER + ASKED_RITE.replace(";qualquer;", ";sem_prova|sumario;"))
+        self.assertEqual((rule.reads_in_rite("sumario"), rule.reads_in_rite("ordinario")), (True, False))
+
+    def test_an_unknown_rite_state_is_refused(self) -> None:
+        self.assert_refused(r"linha 2: .*rito vigente 'complexo'", RULE_HEADER + ASKED_RITE.replace(";qualquer;", ";complexo;"))
+
+    def test_a_rule_without_a_rite_state_is_refused(self) -> None:
+        self.assert_refused(r"linha 2: .*rito_vigente", RULE_HEADER + ASKED_RITE.replace(";qualquer;", ";;"))
 
     def test_a_rule_with_only_synthetic_samples_is_a_hypothesis(self) -> None:
         (rule,) = self.load(RULE_HEADER + ASKED_RITE, SAMPLE_HEADER + "rito_pedido.frase;sintetica;requer o rito ordinário\n")

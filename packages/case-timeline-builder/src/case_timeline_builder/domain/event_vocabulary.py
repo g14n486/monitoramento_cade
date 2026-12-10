@@ -18,11 +18,16 @@ FINAL_JUDGMENT = "transito_em_julgado"
 CASE_TYPE_AT_COLLECTION = "tipo_cadastral_na_coleta"
 
 RITES = ("sumario", "ordinario")
+# The stage of an AC on a document's date, from what earlier documents decided (adoption or conversion), never from the cadastral
+# type: that is read at collection, after any conversion, and would hide it. A rule may be limited to the stages where its fact can happen.
+RITE_NOT_PROVEN = "sem_prova"
+RITE_STAGES = (RITE_NOT_PROVEN, *RITES)
 CLOSING_BASES = (ARCHIVED, PHASE_CLOSED, FINAL_JUDGMENT)
 
 # What each attribute's state is read from, strongest evidence first.
 CLASS_EVIDENCE = ((CLASS_INSTALLED, CLASS_CHANGED), (CASE_TYPE_AT_COLLECTION,))
-RITE_EVIDENCE = ((RITE_ADOPTED, RITE_CHANGED), (RITE_REQUESTED,), (CASE_TYPE_AT_COLLECTION,))
+RITE_DECIDED = (RITE_ADOPTED, RITE_CHANGED)  # a request is not a decision: it never sets the stage
+RITE_EVIDENCE = (RITE_DECIDED, (RITE_REQUESTED,), (CASE_TYPE_AT_COLLECTION,))
 COMPLEXITY_EVIDENCE = ((COMPLEXITY_DECLARED,),)
 
 # Events that close the phase the case was in; an instauração opens one.

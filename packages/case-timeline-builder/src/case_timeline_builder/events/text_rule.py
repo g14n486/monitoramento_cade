@@ -17,6 +17,7 @@ class TextEventRule:
     event_type: str
     attribute: str
     profiles: tuple[str, ...]
+    rite_stages: tuple[str, ...]  # the stages of the AC (event_vocabulary.RITE_STAGES) in which the rule still reads
     document_kinds: tuple[str, ...]
     pattern: re.Pattern[str]
     rationale: str
@@ -34,6 +35,9 @@ class TextEventRule:
 
     def applies_to_profile(self, profile: str) -> bool:
         return profile in self.profiles
+
+    def reads_in_rite(self, stage: str) -> bool:
+        return stage in self.rite_stages
 
     def find(self, normalized_page: str) -> re.Match[str] | None:
         return self.pattern.search(normalized_page)
