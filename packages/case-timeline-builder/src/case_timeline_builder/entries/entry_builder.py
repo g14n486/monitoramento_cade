@@ -1,7 +1,6 @@
 """Builds the rows of the timeline of one case: filled from metadata, or waiting for a specific document."""
 
 from dataclasses import dataclass
-from functools import cache
 
 from cade_case_store.models import StoredCase
 from text_tools.text_matching import normalize_for_matching
@@ -39,10 +38,21 @@ def build_timeline_entries(case: StoredCase, triggers: tuple[Trigger, ...] = ALL
     return BuiltTimeline(profile, tuple(ordered), tuple(unrecognized))
 
 
-@cache
+# Each tuple of triggers grouped by source once, held with the tuple itself so its id cannot be reused by another.
+# A @cache keyed by the tuple would hash every trigger on every record: that cost more than the matching.
+_TRIGGERS_BY_SOURCE: dict[int, tuple[tuple[Trigger, ...], dict[SourceKind, tuple[Trigger, ...]]]] = {}
+
+
 def _triggers_reading(triggers: tuple[Trigger, ...], source: SourceKind) -> tuple[Trigger, ...]:
     """Only the triggers of one source are tried on a record (checked first, it is the cheapest filter)."""
-    return tuple(t for t in triggers if t.source is source)
+    held = _TRIGGERS_BY_SOURCE.get(id(triggers))
+    if held is None or held[0] is not triggers:
+        grouped: dict[SourceKind, list[Trigger]] = {}
+        for trigger in triggers:
+            grouped.setdefault(trigger.source, []).append(trigger)
+        held = (triggers, {kind: tuple(members) for kind, members in grouped.items()})
+        _TRIGGERS_BY_SOURCE[id(triggers)] = held
+    return held[1].get(source, ())
 
 
 def firing_triggers(record: SourceRecord, triggers: tuple[Trigger, ...]) -> list[tuple[Trigger, TriggerMatch]]:

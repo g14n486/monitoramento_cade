@@ -67,3 +67,26 @@ class UpgradeFromVersionEightTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Foreign keys whose parent row is never deleted by a build, or whose column is already the rowid: no index needed.
+_FOREIGN_KEYS_WITHOUT_INDEX = {("case_timeline_entries", ("build_id",)), ("case_timeline_case_summary", ("case_id",))}
+
+
+class ForeignKeyIndexTests(unittest.TestCase):
+    def test_every_foreign_key_a_rebuild_deletes_through_is_indexed(self) -> None:
+        """A build deletes the documents and parties of a case; without an index on the child's key, SQLite scans the whole
+        child table once per deleted parent row, so a rebuild slows down with the size of the base, not of the case."""
+        connection = a_database()
+        tables = [r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'case_timeline_%'")]
+        missing = []
+        for table in tables:
+            keys: dict[int, list[str]] = {}
+            for key_id, _, _, column, *_ in connection.execute(f"PRAGMA foreign_key_list('{table}')"):
+                keys.setdefault(key_id, []).append(column)
+            indexes = [[r[2] for r in connection.execute(f"PRAGMA index_info('{i[1]}')")] for i in connection.execute(f"PRAGMA index_list('{table}')")]
+            for columns in keys.values():
+                covered = any(sorted(index[:len(columns)]) == sorted(columns) for index in indexes)
+                if not covered and (table, tuple(columns)) not in _FOREIGN_KEYS_WITHOUT_INDEX:
+                    missing.append(f"{table}({', '.join(columns)})")
+        self.assertEqual(missing, [])

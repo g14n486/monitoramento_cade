@@ -221,7 +221,3 @@ def classify_access_challenge(response: HttpResponse) -> str | None:
         return CHALLENGE_BLOCK_PAGE
     has_expected_content = any(marker in lowered for marker in _EXPECTED_CONTENT_MARKERS)
     return CHALLENGE_CAPTCHA if _CAPTCHA_FIELD.search(lowered) and not has_expected_content else None
-
-
-def _is_access_challenge(response: HttpResponse) -> bool:
-    return classify_access_challenge(response) is not None

@@ -15,7 +15,7 @@ from sei_collector.errors import SourceCooldownError, SourceSuspendedError
 from sei_collector.portal.http_models import HttpRequest, HttpResponse
 from cade_case_store.run_repository import RunRepository
 from sei_collector.collection.document_storage import SeiDocumentStore
-from sei_collector.portal.http_client import CHALLENGE_BLOCK_PAGE, SeiHttpClient, _is_access_challenge, classify_access_challenge
+from sei_collector.portal.http_client import CHALLENGE_BLOCK_PAGE, SeiHttpClient, classify_access_challenge
 from sei_collector.portal.page_cache import SeiPageCache
 
 from support import fixture_bytes
@@ -47,12 +47,12 @@ class AccessChallengeDetectionTests(unittest.TestCase):
         for name in ("search_form.html", "search_results.html", "case_page.html"):
             with self.subTest(page=name):
                 page = HttpResponse(URL, fixture_bytes(name), "text/html", "iso-8859-1")
-                self.assertFalse(_is_access_challenge(page))
+                self.assertIsNone(classify_access_challenge(page))
 
     def test_bare_captcha_page_and_block_titles_are_challenges(self) -> None:
         for body in (b'<form><input id="txtCaptcha"></form>', b"<title>Acesso Negado</title>"):
             with self.subTest(body=body):
-                self.assertTrue(_is_access_challenge(HttpResponse(URL, body, "text/html")))
+                self.assertIsNotNone(classify_access_challenge(HttpResponse(URL, body, "text/html")))
 
     def test_cade_network_filter_page_is_a_block(self) -> None:
         page = HttpResponse(URL, fixture_bytes("block_page.html"), "text/html")

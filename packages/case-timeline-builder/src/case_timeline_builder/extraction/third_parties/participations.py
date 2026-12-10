@@ -22,7 +22,7 @@ from case_timeline_builder.extraction.text_blocks import context_around, paragra
 
 BY_NAME, BY_ALIAS, BY_PERSON, BY_DOMAIN, BY_INSTRUMENT = "nome", "apelido", "pessoa", "dominio", "instrumento"
 DIRECT, INDICATION = "direto", "indicio"
-IN_PARAGRAPH, IN_TITLE, IN_DOCUMENT, GRANTOR, IN_INSTRUMENT = "mesmo_paragrafo", "titulo", "mesmo_documento", "outorgante", "instrumento"
+IN_PARAGRAPH, IN_TITLE, IN_DOCUMENT, GRANTOR = "mesmo_paragrafo", "titulo", "mesmo_documento", "outorgante"
 UNDETERMINED = "indeterminado"
 FROM_TITLE, FROM_MOVEMENT, FROM_TEXT = "titulo_do_documento", "andamento", "texto_do_documento"
 RELATION_REPRESENTATION, RELATION_ECONOMIC_ADVICE, RELATION_MENTION = "representacao", "assessoria_economica", "mencao"
@@ -79,12 +79,15 @@ def find_participations(case: StoredCase, documents: tuple[CaseDocument, ...], p
     Documents in ``already_explained`` (instruments parsed structurally) are not searched again by text.
     """
     found: dict[tuple, Participation] = {}
+    parties_of_document: dict[str, _PartiesOfDocument] = {}  # the same for every entity: computed once per document
     for finder in finders:
         relevant_kinds = PARTICIPATION_DOCUMENT_KINDS[profile][finder.entity.kind]
         rows = [*_in_titles(finder, documents, parties), *_in_movements(finder, case, parties)]
         for document in documents:
             if document.kind in relevant_kinds and document.source_ref not in already_explained:
-                rows += _in_text(finder, document, parties)
+                if document.source_ref not in parties_of_document:
+                    parties_of_document[document.source_ref] = _parties_of(document, parties)
+                rows += _in_text(finder, document, parties, parties_of_document[document.source_ref])
         for row in rows:
             found.setdefault(_identity(row), row)
     return tuple(found.values())
@@ -147,10 +150,20 @@ def _in_movements(finder: EntityFinder, case: StoredCase, parties: tuple[Party, 
     return result
 
 
-def _in_text(finder: EntityFinder, document: CaseDocument, parties: tuple[Party, ...]) -> list[Participation]:
+@dataclass(frozen=True, slots=True)
+class _PartiesOfDocument:
+    in_title: tuple[tuple[str, str], ...]
+    anywhere: tuple[tuple[str, str], ...]
+
+
+def _parties_of(document: CaseDocument, parties: tuple[Party, ...]) -> _PartiesOfDocument:
+    return _PartiesOfDocument(tuple((n, IN_TITLE) for n in parties_named_or_grouped_in_text(document.title, parties)),
+                              tuple((n, IN_DOCUMENT) for n in parties_named_in(" ".join(document.normalized_pages), parties)))
+
+
+def _in_text(finder: EntityFinder, document: CaseDocument, parties: tuple[Party, ...], of_document: _PartiesOfDocument) -> list[Participation]:
     result: list[Participation] = []
-    title_parties = tuple((n, IN_TITLE) for n in parties_named_or_grouped_in_text(document.title, parties))
-    document_parties = tuple((n, IN_DOCUMENT) for n in parties_named_in(" ".join(document.normalized_pages), parties))
+    title_parties, document_parties = of_document.in_title, of_document.anywhere
     for page_number, (page_text, normalized) in enumerate(zip(document.pages, document.normalized_pages, strict=True), start=1):
         for matched_by, match in _matches(finder, normalized):
             near = tuple((n, IN_PARAGRAPH) for n in parties_named_or_grouped_in(paragraph_around(normalized, match.start(), match.end()), parties))

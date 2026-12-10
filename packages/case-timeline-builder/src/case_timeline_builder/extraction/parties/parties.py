@@ -6,6 +6,7 @@ the normalized text point at the same place in the original).
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 from text_tools.text_matching import normalize_for_matching
 
@@ -16,6 +17,7 @@ GROUP_PATTERNS: dict[str, re.Pattern[str]] = {
     "requerentes": re.compile(r"(?<!\w)requerentes?(?!\w)"),
     "representadas": re.compile(r"(?<!\w)representadas?(?!\w)"),
 }
+_PARTY_LOOKUPS_KEPT = 2048  # distinct (text, parties) answers kept; a build of 10 cases asks about ~9 thousand texts, many of them twice or more
 GROUP_BY_PROFILE = {"ac": "requerentes", "pp": "representadas", "ia": "representadas", "pa": "representadas"}
 
 
@@ -67,8 +69,13 @@ def build_parties(interested_parties: tuple[str, ...], profile: str = "") -> tup
     return tuple(Party(name, name_pattern((name,)), ORIGIN_INTERESTED, group) for name in interested_parties)
 
 
+@lru_cache(maxsize=_PARTY_LOOKUPS_KEPT)
 def parties_named_in(normalized_text: str, parties: tuple[Party, ...]) -> tuple[str, ...]:
-    """Names of the parties found by name in already-normalized text."""
+    """Names of the parties found by name in already-normalized text.
+
+    Memoized: a build asks this of the same paragraph or document several times (once per value and per entity found
+    in it), and each ask runs one search per party over the whole text.
+    """
     return tuple(party.name for party in parties if party.pattern.search(normalized_text))
 
 

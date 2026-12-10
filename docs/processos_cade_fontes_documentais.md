@@ -1,3 +1,5 @@
+[Documentação](README.md) › Processos do CADE e fontes documentais
+
 # Processos do CADE: funcionamento, evolução e fontes documentais
 
 Material descritivo de referência sobre os processos do CADE e as informações observáveis em seus autos. Os termos entre parênteses representam tipos ou títulos documentais indicativos, não uma taxonomia oficial exaustiva. A autuação, a lista de protocolos e a lista de andamentos oferecem informações cadastrais, inventário e registros temporais; o conteúdo das peças esclarece os fatos e atos processuais.
