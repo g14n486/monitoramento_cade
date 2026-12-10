@@ -34,6 +34,7 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 
 - [case-timeline-ai-filler](case-timeline-ai-filler/README.md): pacotes de contexto, conferência pelo contexto, conferência das respostas e promoção confirmada por pessoa
   - [Indícios de jurisprudência e o modelo mais barato](resumo_jurisprudencia_ia.md): citações, dossiês e o resultado da execução na base
+  - [Perguntas por lacunas: embasamento teórico e como validar](metodologia_ia_lacunas.md): a literatura por trás de cada escolha, o protocolo 2, as métricas e o gabarito
 
 ### 4. Base consolidada (`case-consolidation`)
 

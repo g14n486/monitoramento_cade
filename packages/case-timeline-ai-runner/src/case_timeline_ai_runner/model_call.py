@@ -17,6 +17,7 @@ _PACK_KEYS_FOR_MODEL = ("variable", "question", "answer_schema", "case", "citaca
 # A fill-in-the-blanks pack shows the statement, its closed blanks, the given facts and the numbered segments; the candidate and the
 # anchors stay out (they are for the check in code), and so does ``pages``, which repeats the segments for the size reports.
 _CLOZE_KEYS_FOR_MODEL = ("variable", "enunciado", "lacunas", "dados", "trechos")
+_CLOZE_OPENING = "Pacote de lacunas (JSON). Complete o 'enunciado' com as opções de 'lacunas', só com base nos 'trechos', no formato pedido."
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,10 +38,10 @@ def answer_json_schema(answer_schema: dict[str, object]) -> dict[str, object]:
 
 
 def prompt_for(pack: dict[str, object]) -> str:
-    keys = _CLOZE_KEYS_FOR_MODEL if _carries_its_schema(pack) else _PACK_KEYS_FOR_MODEL
-    body = {key: pack[key] for key in keys if key in pack}
-    return ("Pacote de contexto (JSON). Responda à pergunta 'question' só com base nele, no formato pedido.\n\n"
-            + json.dumps(body, ensure_ascii=False, indent=1))
+    cloze = _carries_its_schema(pack)
+    body = {key: pack[key] for key in (_CLOZE_KEYS_FOR_MODEL if cloze else _PACK_KEYS_FOR_MODEL) if key in pack}
+    opening = (_CLOZE_OPENING if cloze else "Pacote de contexto (JSON). Responda à pergunta 'question' só com base nele, no formato pedido.")
+    return opening + "\n\n" + json.dumps(body, ensure_ascii=False, indent=1)
 
 
 def command_for(pack: dict[str, object], model: str, effort: str = DEFAULT_EFFORT) -> list[str]:

@@ -102,6 +102,7 @@ class ModelCallTests(unittest.TestCase):
         self.assertEqual(json.loads(command[command.index("--json-schema") + 1]), schema)
         shown = json.loads(prompt_for(cloze).split("\n\n", 1)[1])
         self.assertEqual(set(shown), {"variable", "enunciado", "lacunas", "dados", "trechos"})
+        self.assertNotIn("'question'", prompt_for(cloze))  # a blanks pack has an enunciado, not a question
 
     def test_the_call_runs_without_tools_settings_or_saved_session(self) -> None:
         command = command_for(pack("a"), "claude-haiku-5-5")

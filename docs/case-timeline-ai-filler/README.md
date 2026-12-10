@@ -8,6 +8,7 @@ Segunda etapa, **separada** do `case-timeline-builder` (que continua sem IA): pr
 **Páginas desta etapa**
 
 - [Indícios de jurisprudência e o modelo mais barato](../resumo_jurisprudencia_ia.md): citações, dossiês e o resultado da execução na base
+- [Perguntas por lacunas: embasamento teórico e como validar](../metodologia_ia_lacunas.md): literatura, protocolo 2, métricas e gabarito
 
 ## Ideia central
 
@@ -87,6 +88,18 @@ uv run case-timeline-builder dict impact            # quantas participações e 
 uv run case-timeline-builder dict apply
 uv run case-timeline-builder dict version --autor ana --mensagem "sugestões aceitas"
 ```
+
+**Dois protocolos, lado a lado** (`--protocolo 1|2`, padrão 1). O protocolo 2 pede a prova antes da resposta, embaralha as opções numa ordem fixa por item (com `nao_afirma` por último) e não mostra os fatos já supostos (`priors`; no rito, o tipo no SEI hoje e o que foi provado antes). A versão do pacote registra o protocolo (`3/p2`), então as respostas dos dois ficam separadas e podem ser comparadas. O porquê de cada mudança está em [metodologia_ia_lacunas.md](../metodologia_ia_lacunas.md).
+
+**Medir, não supor:**
+
+```bash
+uv run case-timeline-ai-filler agreement --variable rito                       # concordância e kappa entre modelos e protocolos, com as divergências
+uv run case-timeline-ai-filler gold-template --variable rito --amostra 60 --semente 1 --output var/ai/gabarito_rito.csv   # amostra fixa, sem a resposta dos modelos
+uv run case-timeline-ai-filler score-gold --variable rito --gabarito var/ai/gabarito_rito.csv   # acurácia (IC 95% de Wilson), precisão, recall, tipos de erro, McNemar
+```
+
+No gabarito, a pessoa escreve `campo=valor` (vários separados por `|`) ou `sem_fato`; uma linha em branco fica para depois. Os cálculos ficam em `reports/answer_labels.py`, `reports/agreement.py`, `reports/gold_file.py` e `reports/gold_scores.py`, sem rede e sem modelo.
 
 `suggest-terms` não sugere de novo um termo que já foi sugerido (qualquer que tenha sido a decisão), um termo que já está no dicionário ou um termo que uma pessoa removeu numa versão. Na versão do dicionário, o que uma sugestão aceita trouxe fica com origem `ia` e a prova (processo, documento, página, trecho).
 

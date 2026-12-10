@@ -66,8 +66,8 @@ def rite_spec(facts: RiteFacts, rite_terms: tuple[str, ...]) -> ClozeSpec:
                 Blank("acao", ACTIONS, "adota = decide ou declara o rito em que o caso é analisado; cita_anterior = menciona decisão de outro documento"),
                 Blank("rito", RITES)),
         known={"processo": facts.case_number,
-               "tipo_no_sei_hoje": f"{facts.case_type_today or 'desconhecido'} (situação na data da coleta; não vale para a data do documento)",
-               "documento": {"titulo": facts.document_title, "tipo": facts.document_kind, "data": facts.document_date, "unidade": facts.document_unit},
-               "provado_antes_deste_documento": facts.state_before},
+               "documento": {"titulo": facts.document_title, "tipo": facts.document_kind, "data": facts.document_date, "unidade": facts.document_unit}},
+        priors={"tipo_no_sei_hoje": f"{facts.case_type_today or 'desconhecido'} (situação na data da coleta; não vale para a data do documento)",
+                "provado_antes_deste_documento": facts.state_before},
         anchors=rite_terms,
     )

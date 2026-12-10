@@ -30,6 +30,7 @@ class ClozeSpec:
     statement: str
     blanks: tuple[Blank, ...]
     known: dict[str, object] = field(default_factory=dict)  # shown to the model as given, never asked
+    priors: dict[str, object] = field(default_factory=dict)  # what is already supposed; shown only by protocols that do not blind the reading
     candidate: dict[str, object] = field(default_factory=dict)  # what the question needs to build the row (not shown)
     anchors: tuple[str, ...] = ()  # a cited segment must contain one of these (codes compared by digits, names by normalized text)
     anchor_by_digits: bool = False

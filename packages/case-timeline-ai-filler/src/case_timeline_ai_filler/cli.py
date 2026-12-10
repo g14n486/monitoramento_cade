@@ -1,4 +1,4 @@
-"""Command line: plan (free), export-packs, import-answers, proposals, promote, suggest-terms. No command talks to a model or to the network."""
+"""Command line: plan (free), export-packs, import-answers, proposals, promote, suggest-terms, agreement, gold-template, score-gold. No command talks to a model or to the network."""
 
 import argparse
 import json
@@ -15,8 +15,12 @@ from case_timeline_builder.domain.dictionaries import load_dictionaries
 from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
 from case_timeline_ai_filler.answers.answer_import import evaluate_answers
+from case_timeline_ai_filler.cloze.protocols import ORIGINAL, PROTOCOLS
 from case_timeline_ai_filler.dictionary_suggestions import suggest_terms
+from case_timeline_ai_filler.reports.agreement import pairwise_agreement
 from case_timeline_ai_filler.reports.combined_runs import consolidate_runs
+from case_timeline_ai_filler.reports.gold_file import read_gold, write_gold_template
+from case_timeline_ai_filler.reports.gold_scores import paired_comparisons, score_against_gold
 from case_timeline_ai_filler.packs.pack_builder import CLOZE_FORMAT_NAME, PAGES_FORMAT_NAME, build_packs
 from case_timeline_ai_filler.packs.pack_files import read_jsonl, write_jsonl
 from case_timeline_ai_filler.reports.plan import summarize_plan
@@ -43,7 +47,16 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     proposals = commands.add_parser("proposals", help="Listar propostas (válidas, rejeitadas, sem resposta, promovidas) e se estão desatualizadas")
     confirm = commands.add_parser("promote", help="Registrar uma proposta válida como valor do processo, em nome de quem a confirmou")
     suggest = commands.add_parser("suggest-terms", help="Levar as respostas confirmadas de dicionario_termo a dict/sugestoes.csv, para uma pessoa decidir")
-    for sub in (plan, export, importer, report, proposals, confirm, suggest):
+    agreement = commands.add_parser("agreement", help="Concordância entre modelos ou protocolos nas mesmas perguntas (proporção, kappa de Cohen, divergências)")
+    gold_template = commands.add_parser("gold-template", help="Amostra fixa de itens respondidos num CSV para uma pessoa responder, sem mostrar a resposta dos modelos")
+    score_gold = commands.add_parser("score-gold", help="Cada modelo e protocolo contra o gabarito: acurácia com IC 95%, precisão, recall e tipos de erro")
+    for sub in (agreement, gold_template, score_gold):
+        sub.add_argument("--variable", required=True, help="A variável avaliada (rito, cnae_dono, …)")
+    gold_template.add_argument("--output", type=Path, required=True, help="O CSV do gabarito a preencher")
+    gold_template.add_argument("--amostra", type=int, default=60, help="Quantos itens sortear")
+    gold_template.add_argument("--semente", type=int, default=1, help="A mesma semente sorteia a mesma amostra")
+    score_gold.add_argument("--gabarito", type=Path, required=True, help="O CSV preenchido por uma pessoa")
+    for sub in (plan, export, importer, report, proposals, confirm, suggest, agreement, gold_template, score_gold):
         sub.add_argument("--config", type=Path, default=Path("config.toml"))
     for sub in (plan, export, proposals):
         sub.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
@@ -51,6 +64,8 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
         sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; só quando pedidas: conferencia, cnae_dono, consultoria_papel, escritorio_assinatura, dicionario_termo)")
         sub.add_argument("--formato", dest="pack_format", choices=(PAGES_FORMAT_NAME, CLOZE_FORMAT_NAME), default=PAGES_FORMAT_NAME,
                          help="paginas (versão 2: páginas e trecho escrito) ou lacunas (versão 3: opções fechadas e prova por número do trecho; rito e as perguntas por item)")
+        sub.add_argument("--protocolo", dest="cloze_protocol", choices=tuple(PROTOCOLS), default=ORIGINAL.number,
+                         help="Só para lacunas: 1 (resposta antes da prova, com fatos prévios) ou 2 (prova antes, opções embaralhadas, sem fatos prévios)")
     export.add_argument("--output", type=Path, required=True, help="Arquivo JSONL de saída")
     importer.add_argument("--packs", type=Path, required=True, help="O JSONL gerado por export-packs")
     importer.add_argument("--answers", type=Path, required=True, help="JSONL com pack_id, answer, quote, page (ou answer nulo e reason)")
@@ -82,7 +97,8 @@ def main(argv: list[str] | None = None) -> int:
 
 def _batch(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig):
     return build_packs(connection, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, config.paths.cache / "text"),
-                       normalized_number=number, variable=args.variable, pack_format=args.pack_format)
+                       normalized_number=number, variable=args.variable, pack_format=args.pack_format,
+                       cloze_protocol=PROTOCOLS[args.cloze_protocol])
 
 
 def _plan(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
@@ -142,5 +158,23 @@ def _suggest_terms(connection: sqlite3.Connection, args: argparse.Namespace, num
     return 0
 
 
+def _agreement(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    _emit(pairwise_agreement(list_proposals(connection, variable=args.variable)))
+    return 0
+
+
+def _gold_template(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    sample = write_gold_template(args.output, list_proposals(connection, variable=args.variable), sample_size=args.amostra, seed=args.semente)
+    _emit({"itens": len(sample), "arquivo": str(args.output)})
+    return 0
+
+
+def _score_gold(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
+    gold = {item: label for item, label in read_gold(args.gabarito).items() if item[1] == args.variable}
+    proposals = list_proposals(connection, variable=args.variable)
+    _emit({"itens_no_gabarito": len(gold), "produtores": score_against_gold(proposals, gold), "comparacoes_pareadas": paired_comparisons(proposals, gold)})
+    return 0
+
+
 _COMMANDS = {"plan": _plan, "export-packs": _export, "import-answers": _import, "report": _report, "proposals": _proposals, "promote": _promote,
-             "suggest-terms": _suggest_terms}
+             "suggest-terms": _suggest_terms, "agreement": _agreement, "gold-template": _gold_template, "score-gold": _score_gold}

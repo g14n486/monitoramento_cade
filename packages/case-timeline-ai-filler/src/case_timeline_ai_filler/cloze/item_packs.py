@@ -15,6 +15,7 @@ from cade_case_store.case_repository import CaseRepository
 from case_timeline_ai_filler.cloze.anchors import holds_anchor
 from case_timeline_ai_filler.cloze.blanks import ClozeQuestion, ClozeSpec, PackTarget
 from case_timeline_ai_filler.cloze.cloze_pack import build_cloze_pack
+from case_timeline_ai_filler.cloze.protocols import ORIGINAL, ClozeProtocol
 from case_timeline_ai_filler.cloze.segments import Segment, segment_pages, segments_around
 from case_timeline_ai_filler.packs.case_protocols import ProtocolsByCase
 from case_timeline_ai_filler.packs.check_packs import UnreadItem
@@ -48,7 +49,7 @@ def item_source_ref(document_ref: str, item_key: str) -> str:
 
 
 def build_item_packs(connection: sqlite3.Connection, read_text: TextReader, question: ClozeQuestion, items: Iterable[ItemToAsk],
-                     logic_hash: str) -> ItemPackBatch:
+                     logic_hash: str, cloze_protocol: ClozeProtocol = ORIGINAL) -> ItemPackBatch:
     protocols = ProtocolsByCase(CaseRepository(connection))
     packs, unread = [], []
     for item in items:
@@ -65,7 +66,7 @@ def build_item_packs(connection: sqlite3.Connection, read_text: TextReader, ques
                             {"sei_document_id": protocol.sei_document_id, "title": protocol.document_type, "date": protocol.document_date,
                              "document_ref": item.document_ref, "pages_total": len(text.pages)},
                             protocol.current_file_sha256, logic_hash)
-        packs.append(build_cloze_pack(question, target, item.spec, segments))
+        packs.append(build_cloze_pack(question, target, item.spec, segments, cloze_protocol))
     return ItemPackBatch(tuple(packs), tuple(unread))
 
 

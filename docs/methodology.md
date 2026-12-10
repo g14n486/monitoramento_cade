@@ -20,7 +20,7 @@ Dado um processo do CADE, responder com **a peça que prova**: qual é a classe 
 
 | 5. Consolidação | `case-consolidation` | Lê as tabelas das etapas 1 a 3 (só por SQL) e escreve `consolidado.sqlite3`: ficha de cada documento, ficha do caso, evidência (página e trecho) e execução (regra num commit, ou modelo numa versão). | sim | `consolidado.sqlite3` ([case-consolidation/README.md](case-consolidation/README.md)) |
 
-Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependências em [architecture.md](architecture.md), conferida por teste. O `case-timeline-builder` não usa inteligência artificial. Para perguntas de leitura (por exemplo, se um processo citado funciona como precedente), o programa faz o trabalho pesado antes: conta, localiza (corpo ou nota de rodapé), classifica por regra e entrega ao modelo só um dossiê com trechos literais e um molde de resposta fechado ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)).
+Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependências em [architecture.md](architecture.md), conferida por teste. O `case-timeline-builder` não usa inteligência artificial. Para perguntas de leitura (por exemplo, se um processo citado funciona como precedente), o programa faz o trabalho pesado antes: conta, localiza (corpo ou nota de rodapé), classifica por regra e entrega ao modelo só um dossiê com trechos literais e um molde de resposta fechado ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)). As perguntas por lacunas seguem o mesmo princípio. Seu embasamento teórico e o procedimento de validação com gabarito estão em [metodologia_ia_lacunas.md](metodologia_ia_lacunas.md).
 
 ## 3. Princípios de evidência
 
