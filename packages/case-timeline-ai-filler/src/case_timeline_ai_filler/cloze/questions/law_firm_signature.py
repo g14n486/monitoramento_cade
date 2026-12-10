@@ -29,6 +29,7 @@ ORDER BY c.normalized_number, o.document_ref, o.page, o.value
 class LawFirmSignatureQuestion:
     variable = LAW_FIRM_SIGNATURE_VARIABLE
     prompt_version = "1"
+    decided_fields = {"parte": (), "escritorio": ()}
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
         if values["qualidade"] != FOR_THE_PARTY or values["parte"] == NOT_STATED:

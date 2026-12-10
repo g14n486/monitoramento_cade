@@ -1,4 +1,4 @@
-"""Protocol 2 of the blanks packs: evidence before the answer, options in a shuffled order, no prior hypothesis shown."""
+"""Protocols 2 and 3 of the blanks packs: evidence before the answer and options shuffled (2), and also no prior hypothesis shown (3)."""
 
 import unittest
 
@@ -8,7 +8,7 @@ from test_cloze_core import QUESTIONS, SEGMENTS, HorseLegs, answer
 from case_timeline_ai_filler.answers.answer_validation import VALID
 from case_timeline_ai_filler.cloze.blanks import NOT_STATED, Blank, ClozeSpec, PackTarget
 from case_timeline_ai_filler.cloze.cloze_pack import build_cloze_pack
-from case_timeline_ai_filler.cloze.protocols import BLIND_EVIDENCE_FIRST, ORIGINAL
+from case_timeline_ai_filler.cloze.protocols import BLIND_EVIDENCE_FIRST, EVIDENCE_FIRST, ORIGINAL
 from case_timeline_ai_filler.cloze.validation import validate_cloze_answer
 from case_timeline_ai_filler.packs.pack_builder import CLOZE_FORMAT_NAME, build_packs
 from case_timeline_builder.domain.dictionaries import Dictionaries, SearchTopic
@@ -31,13 +31,19 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(list(pack["response_schema"]["properties"]), ["answer", "provas"])
         self.assertEqual(pack["prompt_version"], "teste-1")
 
-    def test_the_blind_protocol_hides_the_priors_and_asks_the_evidence_first(self) -> None:
-        pack = pack_for("protocol:1#a", BLIND_EVIDENCE_FIRST)
-        self.assertEqual(pack["dados"], {"animal": "cavalo"})
+    def test_protocol_two_asks_the_evidence_first_and_still_shows_the_priors(self) -> None:
+        pack = pack_for("protocol:1#a", EVIDENCE_FIRST)
+        self.assertEqual(pack["dados"], {"animal": "cavalo", "suposto": "mamifero"})
         self.assertEqual(list(pack["response_schema"]["properties"]), ["provas", "answer"])
         self.assertEqual(pack["response_schema"]["required"], ["provas", "answer"])
         self.assertEqual(pack["prompt_version"], "teste-1/p2")
-        self.assertNotEqual(pack["pack_id"], pack_for("protocol:1#a", ORIGINAL)["pack_id"])
+
+    def test_protocol_three_differs_from_two_only_by_hiding_the_priors(self) -> None:
+        blind, seeing = pack_for("protocol:1#a", BLIND_EVIDENCE_FIRST), pack_for("protocol:1#a", EVIDENCE_FIRST)
+        self.assertEqual(blind["dados"], {"animal": "cavalo"})
+        self.assertEqual((blind["lacunas"], blind["response_schema"]), (seeing["lacunas"], seeing["response_schema"]))
+        self.assertEqual(blind["prompt_version"], "teste-1/p3")
+        self.assertEqual(len({blind["pack_id"], seeing["pack_id"], pack_for("protocol:1#a", ORIGINAL)["pack_id"]}), 3)
 
     def test_options_are_shuffled_per_item_the_same_way_every_time_with_not_stated_last(self) -> None:
         first, again, other = (pack_for(ref, BLIND_EVIDENCE_FIRST)["lacunas"]["classe"]["opcoes"] for ref in ("protocol:1#a", "protocol:1#a", "protocol:1#b"))
@@ -60,7 +66,7 @@ class RiteProtocolTests(AiFillerDatabaseTestCase):
         self.assertNotIn("tipo_no_sei_hoje", pack["dados"])
         self.assertNotIn("provado_antes_deste_documento", pack["dados"])
         self.assertEqual(pack["dados"]["documento"]["titulo"], "Despacho SG 7")
-        self.assertEqual(pack["prompt_version"], "3/p2")
+        self.assertEqual(pack["prompt_version"], "3/p3")
 
 
 if __name__ == "__main__":

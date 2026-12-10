@@ -19,7 +19,7 @@ from case_timeline_ai_filler.cloze.protocols import ORIGINAL, PROTOCOLS
 from case_timeline_ai_filler.dictionary_suggestions import suggest_terms
 from case_timeline_ai_filler.reports.agreement import pairwise_agreement
 from case_timeline_ai_filler.reports.combined_runs import consolidate_runs
-from case_timeline_ai_filler.reports.gold_file import read_gold, write_gold_template
+from case_timeline_ai_filler.reports.gold_file import eligible_items, read_gold, write_gold_template
 from case_timeline_ai_filler.reports.gold_scores import paired_comparisons, score_against_gold
 from case_timeline_ai_filler.packs.pack_builder import CLOZE_FORMAT_NAME, PAGES_FORMAT_NAME, build_packs
 from case_timeline_ai_filler.packs.pack_files import read_jsonl, write_jsonl
@@ -50,7 +50,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     agreement = commands.add_parser("agreement", help="Concordância entre modelos ou protocolos nas mesmas perguntas (proporção, kappa de Cohen, divergências)")
     gold_template = commands.add_parser("gold-template", help="Amostra fixa de itens respondidos num CSV para uma pessoa responder, sem mostrar a resposta dos modelos")
     score_gold = commands.add_parser("score-gold", help="Cada modelo e protocolo contra o gabarito: acurácia com IC 95%, precisão, recall e tipos de erro")
-    for sub in (agreement, gold_template, score_gold):
+    for sub in (agreement, score_gold):
         sub.add_argument("--variable", required=True, help="A variável avaliada (rito, cnae_dono, …)")
     gold_template.add_argument("--output", type=Path, required=True, help="O CSV do gabarito a preencher")
     gold_template.add_argument("--amostra", type=int, default=60, help="Quantos itens sortear")
@@ -60,12 +60,12 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
         sub.add_argument("--config", type=Path, default=Path("config.toml"))
     for sub in (plan, export, proposals):
         sub.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
-    for sub in (plan, export):
+    for sub in (plan, export, gold_template):
         sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; só quando pedidas: conferencia, cnae_dono, consultoria_papel, escritorio_assinatura, dicionario_termo)")
         sub.add_argument("--formato", dest="pack_format", choices=(PAGES_FORMAT_NAME, CLOZE_FORMAT_NAME), default=PAGES_FORMAT_NAME,
                          help="paginas (versão 2: páginas e trecho escrito) ou lacunas (versão 3: opções fechadas e prova por número do trecho; rito e as perguntas por item)")
         sub.add_argument("--protocolo", dest="cloze_protocol", choices=tuple(PROTOCOLS), default=ORIGINAL.number,
-                         help="Só para lacunas: 1 (resposta antes da prova, com fatos prévios) ou 2 (prova antes, opções embaralhadas, sem fatos prévios)")
+                         help="Só para lacunas: 1 (original), 2 (prova antes da resposta e opções embaralhadas) ou 3 (como 2, sem os fatos já supostos)")
     export.add_argument("--output", type=Path, required=True, help="Arquivo JSONL de saída")
     importer.add_argument("--packs", type=Path, required=True, help="O JSONL gerado por export-packs")
     importer.add_argument("--answers", type=Path, required=True, help="JSONL com pack_id, answer, quote, page (ou answer nulo e reason)")
@@ -164,7 +164,10 @@ def _agreement(connection: sqlite3.Connection, args: argparse.Namespace, number:
 
 
 def _gold_template(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    sample = write_gold_template(args.output, list_proposals(connection, variable=args.variable), sample_size=args.amostra, seed=args.semente)
+    if not args.variable:
+        raise ValueError("Informe a variável do gabarito (--variable).")
+    batch = _batch(connection, args, number, config)
+    sample = write_gold_template(args.output, eligible_items(batch.packs, batch.skipped), sample_size=args.amostra, seed=args.semente)
     _emit({"itens": len(sample), "arquivo": str(args.output)})
     return 0
 

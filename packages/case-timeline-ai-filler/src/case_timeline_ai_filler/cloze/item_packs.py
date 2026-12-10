@@ -55,12 +55,12 @@ def build_item_packs(connection: sqlite3.Connection, read_text: TextReader, ques
     for item in items:
         protocol = protocols.of(item.normalized_number, item.document_ref)
         if protocol is None or protocol.is_cancelled or not protocol.current_file_path:
-            unread.append(UnreadItem(item.case_number, item.item_key, "sem_arquivo_baixado"))
+            unread.append(UnreadItem(item.case_number, item_source_ref(item.document_ref, item.item_key), "sem_arquivo_baixado"))
             continue
         text = read_text(protocol)
         segments = _segments_with_the_item(text.pages, item) if text.status == OK else ()
         if not segments:
-            unread.append(UnreadItem(item.case_number, item.item_key, f"texto_nao_lido:{text.status}" if text.status != OK else NO_SEGMENT_WITH_THE_ITEM))
+            unread.append(UnreadItem(item.case_number, item_source_ref(item.document_ref, item.item_key), f"texto_nao_lido:{text.status}" if text.status != OK else NO_SEGMENT_WITH_THE_ITEM))
             continue
         target = PackTarget(item.case_number, item_source_ref(item.document_ref, item.item_key),
                             {"sei_document_id": protocol.sei_document_id, "title": protocol.document_type, "date": protocol.document_date,

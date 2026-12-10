@@ -40,6 +40,7 @@ class RiteFacts:
 class RiteQuestion:
     variable = RITE_VARIABLE
     prompt_version = "3"
+    decided_fields = {RITE_VARIABLE: RITES}
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
         if NOT_STATED in values.values():

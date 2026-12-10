@@ -31,6 +31,7 @@ ORDER BY c.normalized_number, p.document_ref, p.page, p.entity_name
 class ConsultancyRoleQuestion:
     variable = CONSULTANCY_ROLE_VARIABLE
     prompt_version = "1"
+    decided_fields = {"papel": ROLES, "parte": ()}
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
         if values["papel"] == NOT_STATED:

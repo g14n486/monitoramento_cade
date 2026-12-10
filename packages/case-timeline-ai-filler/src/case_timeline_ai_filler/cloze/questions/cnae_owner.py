@@ -28,6 +28,7 @@ ORDER BY c.normalized_number, o.document_ref, o.page, o.value
 class CnaeOwnerQuestion:
     variable = CNAE_OWNER_VARIABLE
     prompt_version = "1"
+    decided_fields = {"parte": (), "papel": tuple(r for r in ROLES if r != RELEVANT_MARKET)}
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
         if values["parte"] in (NOT_STATED, ANOTHER_COMPANY):

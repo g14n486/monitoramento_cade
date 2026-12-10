@@ -62,7 +62,7 @@ def _options_shown(blank: Blank, target: PackTarget, protocol: ClozeProtocol) ->
 
 
 def _response_schema(blanks: dict[str, dict[str, object]], segment_ids: list[str], evidence_first: bool) -> dict[str, object]:
-    """JSON keeps the order of the properties, and the model writes them in that order: evidence first means choosing before deciding."""
+    """Evidence first lists ``provas`` before ``answer``, assuming the model writes the properties in that order (to be checked on the first run)."""
     answer = {"type": "object", "properties": {name: {"type": "string", "enum": blank["opcoes"]} for name, blank in blanks.items()},
               "required": list(blanks), "additionalProperties": False}
     evidence = {"type": "array", "items": {"type": "string", "enum": segment_ids}, "maxItems": MAX_EVIDENCE, "uniqueItems": True}

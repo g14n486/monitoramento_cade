@@ -33,6 +33,7 @@ ORDER BY c.normalized_number, p.document_ref, p.page, p.entity_name
 class DictionaryTermQuestion:
     variable = DICTIONARY_TERM_VARIABLE
     prompt_version = "1"
+    decided_fields = {"campo": tuple(_FIELD_OF_RELATION.values())}
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
         field = _FIELD_OF_RELATION.get(values["relacao"])

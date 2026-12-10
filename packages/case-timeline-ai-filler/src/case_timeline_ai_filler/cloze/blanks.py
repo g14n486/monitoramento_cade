@@ -58,6 +58,9 @@ class Derivation:
 class ClozeQuestion(Protocol):
     variable: str
     prompt_version: str
+    # The fields of the row that the model's picks decide, with their possible values (empty when open, e.g. a party's name).
+    # The rest of the row is fixed by the item; a gold standard is compared on these fields only.
+    decided_fields: dict[str, tuple[str, ...]]
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
         """The rule, in code, from the picks to the row."""

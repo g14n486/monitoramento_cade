@@ -1,10 +1,11 @@
 import tempfile
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 
 from case_timeline_ai_filler.reports.agreement import cohen_kappa, pairwise_agreement
-from case_timeline_ai_filler.reports.answer_labels import NO_FACT, REJECTED_LABEL, answer_label, producer_of_proposal
-from case_timeline_ai_filler.reports.gold_file import GOLD_COLUMNS, GoldFileError, read_gold, write_gold_template
+from case_timeline_ai_filler.reports.answer_labels import NO_FACT, REJECTED_LABEL, answer_label, gold_label, producer_of_proposal
+from case_timeline_ai_filler.reports.gold_file import GOLD_COLUMNS, GoldFileError, eligible_items, read_gold, write_gold_template
 from case_timeline_ai_filler.reports.gold_scores import exact_mcnemar_p, paired_comparisons, score_against_gold, wilson_interval
 
 
@@ -15,9 +16,20 @@ def proposal(source_ref: str, answer=None, status="valida", model="haiku", promp
 
 class LabelTests(unittest.TestCase):
     def test_a_fact_is_labelled_by_its_fields_in_a_fixed_order_and_anything_else_by_what_happened(self) -> None:
-        self.assertEqual(answer_label(proposal("d1", {"rito": "ordinario", "autor": "sg"})), "autor=sg|rito=ordinario")
+        self.assertEqual(answer_label(proposal("d1", {"rito": "ordinario", "autor": "sg"})), "rito=ordinario")  # only what rito decides
+        self.assertEqual(answer_label(proposal("d1", {"complexo": "sim", "base": "x"}, variable="complexidade")), "base=x|complexo=sim")
         self.assertEqual(answer_label(proposal("d1", None, status="sem_resposta")), NO_FACT)
         self.assertEqual(answer_label(proposal("d1", None, status="rejeitada")), REJECTED_LABEL)
+
+    def test_only_the_fields_the_model_decides_are_compared_and_their_spelling_is_normalized(self) -> None:
+        cnae = proposal("protocol:1#cnae", {"cnae": "4711-3/02", "parte": "Empresa A S.A.", "papel": "principal"}, variable="cnae_dono")
+        self.assertEqual(answer_label(cnae), "papel=principal|parte=empresa a s.a.")
+        self.assertEqual(gold_label("cnae_dono", "parte = EMPRESA A S.A. | papel=principal"), answer_label(cnae))
+        self.assertEqual(gold_label("rito", "rito=ordinario"), answer_label(proposal("d1", {"rito": "ordinario"})))
+
+    def test_a_field_the_question_does_not_decide_is_an_error_in_the_gold_standard(self) -> None:
+        with self.assertRaisesRegex(ValueError, "parte, papel"):
+            gold_label("cnae_dono", "cnae=4711-3/02")
 
     def test_the_producer_is_the_model_and_the_prompt_version_with_its_protocol(self) -> None:
         self.assertEqual(producer_of_proposal(proposal("d1", model="haiku", prompt_version="3/p2")), "haiku · v3/p2")
@@ -43,24 +55,28 @@ class GoldFileTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "gabarito.csv"
 
-    def test_the_template_is_a_fixed_sample_of_the_items_without_any_model_answer(self) -> None:
-        proposals = [proposal(f"d{n}", {"rito": "ordinario"}) for n in range(10)] + [proposal("d1", {"rito": "sumario"}, model="sonnet")]
-        written = write_gold_template(self.path, proposals, sample_size=4, seed=7)
-        again = write_gold_template(Path(str(self.path) + ".2"), proposals, sample_size=4, seed=7)
-        self.assertEqual(written, again)
+    def test_the_template_is_a_fixed_sample_of_the_eligible_items_naming_the_fields_to_answer_and_no_model_answer(self) -> None:
+        items = [("08700.000001/2026-00", "rito", f"d{n}") for n in range(10)]
+        written = write_gold_template(self.path, items, sample_size=4, seed=7)
+        self.assertEqual(written, write_gold_template(Path(str(self.path) + ".2"), items, sample_size=4, seed=7))
         self.assertEqual(len(written), 4)
-        text = self.path.read_text(encoding="utf-8")
-        self.assertEqual(text.splitlines()[0], ";".join(GOLD_COLUMNS))
-        self.assertNotIn("ordinario", text)
-        self.assertNotIn("sumario", text)
+        lines = self.path.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[0], ";".join(GOLD_COLUMNS))
+        self.assertTrue(all(line.endswith(";rito: sumario | ordinario;;") for line in lines[1:]))
+
+    def test_the_eligible_items_include_those_skipped_for_lack_of_a_segment_or_a_text_but_not_those_a_rule_already_read(self) -> None:
+        pack = {"case": {"number": "c"}, "variable": "rito", "document": {"source_ref": "protocol:1"}}
+        skipped = [SimpleNamespace(case_number="c", variable="rito", source_ref=f"protocol:{n}", reason=reason)
+                   for n, reason in ((2, "sem_trecho_do_assunto"), (3, "texto_nao_lido:sem_texto"), (4, "ja_lido_por_regra"))]
+        self.assertEqual(eligible_items([pack], skipped), [("c", "rito", "protocol:1"), ("c", "rito", "protocol:2"), ("c", "rito", "protocol:3")])
 
     def test_the_answers_a_person_wrote_are_read_as_labels_and_blank_lines_are_left_for_later(self) -> None:
-        self.path.write_text(";".join(GOLD_COLUMNS) + "\n08700.000001/2026-00;rito;d1;rito = ordinario;\n08700.000001/2026-00;rito;d2;sem_fato;\n"
-                             "08700.000001/2026-00;rito;d3;;\n", encoding="utf-8")
+        self.path.write_text(";".join(GOLD_COLUMNS) + "\n08700.000001/2026-00;rito;d1;;rito = ordinario;\n08700.000001/2026-00;rito;d2;;sem_fato;\n"
+                             "08700.000001/2026-00;rito;d3;;;\n", encoding="utf-8")
         self.assertEqual(read_gold(self.path), {("08700.000001/2026-00", "rito", "d1"): "rito=ordinario", ("08700.000001/2026-00", "rito", "d2"): NO_FACT})
 
     def test_an_answer_that_is_not_field_equals_value_is_an_error_naming_the_line(self) -> None:
-        self.path.write_text(";".join(GOLD_COLUMNS) + "\n08700.000001/2026-00;rito;d1;ordinario;\n", encoding="utf-8")
+        self.path.write_text(";".join(GOLD_COLUMNS) + "\n08700.000001/2026-00;rito;d1;;ordinario;\n", encoding="utf-8")
         with self.assertRaisesRegex(GoldFileError, "linha 2"):
             read_gold(self.path)
 
@@ -76,9 +92,15 @@ class GoldScoreTests(unittest.TestCase):
         self.assertAlmostEqual(score["precisao_dos_fatos"], 1 / 3)  # of 3 facts given, 1 is right
         self.assertAlmostEqual(score["recall_dos_fatos"], 1 / 3)  # of 3 facts in the gold standard, 1 found
         self.assertEqual((score["abstencoes_indevidas"], score["fatos_sem_base"], score["fatos_trocados"]), (1, 1, 1))
+        self.assertAlmostEqual(score["recall_dos_fatos_no_gabarito"], 1 / 3)
         low, high = score["acuracia_ic95"]
         self.assertLess(low, 0.4)
         self.assertGreater(high, 0.4)
+
+    def test_a_fact_of_the_gold_standard_that_got_no_pack_counts_against_the_recall_over_the_whole_gold_standard(self) -> None:
+        gold = {("08700.000001/2026-00", "rito", "d0"): "rito=ordinario", ("08700.000001/2026-00", "rito", "sem_pacote"): "rito=sumario"}
+        (score,) = score_against_gold([proposal("d0", {"rito": "ordinario"})], gold)
+        self.assertEqual((score["recall_dos_fatos"], score["recall_dos_fatos_no_gabarito"]), (1.0, 0.5))
 
     def test_two_producers_are_compared_on_the_items_where_only_one_of_them_is_right(self) -> None:
         gold = {("08700.000001/2026-00", "rito", f"d{n}"): "rito=ordinario" for n in range(6)}

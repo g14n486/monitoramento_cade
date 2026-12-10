@@ -2,8 +2,10 @@
 
 - ``acuracia``: equal labels over the items of the gold standard the producer answered, with Wilson's 95% interval
   (honest for small samples and for rates near 0 or 1).
-- ``precisao_dos_fatos``: of the facts it gave, how many are right; ``recall_dos_fatos``: of the facts in the gold
-  standard, how many it gave right.
+- ``precisao_dos_fatos``: of the facts it gave, how many are right.
+- ``recall_dos_fatos``: of the facts in the gold standard **among the items it answered**, how many it gave right;
+  ``recall_dos_fatos_no_gabarito``: the same over **every** item of the gold standard, so a fact that never got a pack (the
+  segment selector found nothing) counts as missed. The gap between the two is the selector's share of the losses.
 - The errors, by kind: ``abstencoes_indevidas`` (said nothing where there was a fact: the cost of being cautious),
   ``fatos_sem_base`` (gave a fact where there was none: the error that matters most) and ``fatos_trocados`` (a fact,
   but the wrong one). An answer the code refused counts as giving no fact.
@@ -38,10 +40,12 @@ def _score(producer: str, labels: dict[ItemKey, str], gold: dict[ItemKey, str]) 
     right = sum(given == expected for given, expected in pairs)
     facts_given = [(g, e) for g, e in pairs if is_fact(g)]
     facts_expected = [(g, e) for g, e in pairs if is_fact(e)]
+    all_facts = sum(is_fact(expected) for expected in gold.values())
     return {"produtor": producer, "itens": len(pairs), "itens_do_gabarito_sem_resposta": len(gold) - len(pairs), "acertos": right,
             "acuracia": right / len(pairs) if pairs else 0.0, "acuracia_ic95": wilson_interval(right, len(pairs)),
             "precisao_dos_fatos": sum(g == e for g, e in facts_given) / len(facts_given) if facts_given else 0.0,
             "recall_dos_fatos": sum(g == e for g, e in facts_expected) / len(facts_expected) if facts_expected else 0.0,
+            "recall_dos_fatos_no_gabarito": sum(g == e for g, e in facts_expected) / all_facts if all_facts else 0.0,
             "abstencoes_indevidas": sum(not is_fact(g) for g, _ in facts_expected),
             "fatos_sem_base": sum(not is_fact(e) for _, e in facts_given),
             "fatos_trocados": sum(is_fact(e) and g != e for g, e in facts_given)}
