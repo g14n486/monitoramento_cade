@@ -9,6 +9,8 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 - [Metodologia](methodology.md): etapas, princípios de evidência, como se evita overfitting, como mudar o sistema, roteiro de uso e glossário
 - [Arquitetura](architecture.md): pacotes, fluxo de uma execução, fronteiras, convenções de cache, log e erro, como acrescentar uma fonte
 - [Processos do CADE e fontes documentais](processos_cade_fontes_documentais.md): referência do domínio, de que natureza é cada processo e em que peça cada fato aparece
+- [Custos e tempos de processamento](custos_e_tempos.md): o que cada etapa custou na base real e a estimativa para 100 e 1.000 processos
+- [Plano: base incremental e relações entre documentos](plano_incremental_e_relacoes.md): textos guardados, build incremental, coleta sem repetição e a relação do documento SEI citado
 - [Estágios da base](estagios_da_base.md): o que cada estágio grava, o que o deixa velho, o custo medido e onde estava o gargalo
 
 ## As etapas, na ordem do pipeline

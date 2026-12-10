@@ -1,0 +1,118 @@
+[Documentação](README.md) › Plano: base incremental e relações entre documentos
+
+# Plano: base incremental e relações entre documentos
+
+Escrito em 10/12/2026. **Nada daqui está implementado.** Os tempos e custos que justificam a ordem estão em [custos_e_tempos.md](custos_e_tempos.md). Cada passo começa por um teste que falha. Termina com `tools/check.sh` verde e com o dump das tabelas derivadas igual antes e depois, quando o passo não deve mudar resultado. Nenhum passo precisa da rede nem de modelo.
+
+## Princípio: nada é refeito sem motivo registrado
+
+Cada etapa grava, ao lado do que produziu, a chave que diz quando aquilo ficou velho ([estagios_da_base.md](estagios_da_base.md)). O plano fecha os três lugares onde isso ainda não vale:
+- a busca por janelas da coleta;
+- a página dos processos parados;
+- o build.
+
+## Passo 1. Textos guardados como os documentos
+
+- **Onde ficam:** `var/data/textos/<sha256 do arquivo>/<id do extrator>/`, fora do cache, junto dos dados. O conteúdo de cada pasta:
+  - `paginas.json`: o texto por página, como hoje;
+  - `normalizado.json`: o texto já preparado para busca (`normalize_for_matching`). Hoje esse passo é refeito a cada build e custa 0,7 s em 10 processos;
+  - `imagens/`: as figuras de cada página, extraídas pelo `pypdfium2`, que já é dependência. É a entrada do OCR ([tarefa_ocr.md](tarefa_ocr.md)).
+- **Chave por conteúdo.** Um arquivo repetido (8 hoje) é extraído uma vez só.
+- **Registro no banco:** tabela `document_extractions`, com (`sha256`, `extractor`, `status`, `page_count`, `chars`, `image_count`, `path`, `extracted_at`). O build pergunta ao banco o que já foi extraído, sem abrir arquivo, e o consolidado pode mostrar a cobertura.
+- **Comando `case-timeline-builder extract`:** extrai **todas** as peças baixadas, não só as que o perfil lê hoje. Hoje 701 não têm texto. Leva ~16 s para a base atual e dispensa extrair de novo quando o escopo de leitura mudar.
+- **Migração:** os 2.071 textos do cache atual são movidos, não extraídos de novo, porque a chave é a mesma. Mudar o extrator (versão do `pdftotext`, opções) cria outra pasta ao lado; as antigas ficam para comparação até um `extract --prune`.
+- **Tabelas:** ficam fora deste passo. Detectar tabelas pede uma biblioteca nova, e o `-layout` já mantém as colunas alinhadas no texto.
+
+## Passo 2. Build incremental
+
+- **Marca de entrada por processo:** gravada em `case_timeline_case_inputs`. É um hash de:
+  - o `sha256` da página do processo;
+  - a lista (peça, `sha256`, extrator);
+  - `logic_hash`, `dictionaries_hash` e o commit do código (árvore suja conta como mudança).
+- **Pular:** o processo com marca igual à do último build é pulado e conta em `cases_skipped`, que já existe. `build --full` refaz todos.
+- **Teste principal:** mudar um byte de uma peça, uma regra ou o dicionário faz o processo ser refeito.
+- **`dict impact`:** reaproveita a análise de base do build em vez de analisar cada processo duas vezes.
+
+## Passo 3. Coleta: não repetir o que já se sabe
+
+- **Janelas de busca antigas.** Hoje a marca de "janela concluída" vale só dentro de uma execução, e cada execução refaz todas as janelas. A mudança: uma janela concluída cujo fim ficou **mais de 30 dias antes** da data em que foi buscada não é buscada de novo. Peças novas de processos antigos ganham data nova e caem na janela atual, então a janela antiga não muda. `--revisit` força a busca.
+- **Página do processo, espaçada pela atividade.** Encerrar o processo **não** garante que ele parou:
+  - o AC 08700.000726/2021-08 transitou em julgado em 2022 e teve andamento em 27/10/2026;
+  - o PA 08700.009531/2022-04 foi encerrado em 2025 e teve andamento em 29/10/2026.
+
+  Por isso nenhum processo deixa de ser consultado de vez; o intervalo cresce com o tempo desde o último andamento. Os valores ficam em `config.toml` e ainda **pedem confirmação**:
+
+  | Último andamento | Intervalo |
+  |---|---|
+  | menos de 30 dias | 24 h |
+  | menos de 1 ano | 7 dias |
+  | mais de 1 ano | 30 dias |
+
+- **Peças:** já não são baixadas de novo (`_is_already_stored`). A mudança é não gravar outra vez um arquivo idêntico a outro já guardado: confere o `sha256` antes de mover para o lugar final.
+
+## Passo 4. Busca de texto mais rápida
+
+As regex ocupam ~70% do build.
+- **Partes:** uma regex com todos os nomes do processo, numa passada só, em vez de uma por parte. Nomes contidos em outros (por exemplo "Empresa A" e "Empresa A Participações") são conferidos depois, no trecho achado. Ganho estimado: 2 a 3 s em 10 processos.
+- **Termos do dicionário por página** (`_matches`, 1,5 s): uma alternância por entidade.
+- **Texto normalizado lido do passo 1**, em vez de normalizar de novo.
+
+Teste de cada mudança: dump das tabelas idêntico.
+
+## Passo 5. Relação do documento SEI citado com o processo
+
+Hoje `documento_sei_citado` gera 1.512 observações (684 pares processo-documento), e nada depois as lê. A relação é decidida em duas camadas.
+
+**5a. Sem IA (cruzamento).** O número citado é procurado em `case_protocols.sei_document_id`:
+
+| Resultado | Hoje | Relação gravada |
+|---|---|---|
+| peça do próprio processo | 336 pares | `peca_deste_processo`, com o tipo e o título da peça |
+| peça de outro processo da base | 0 (cresce com a base) | `peca_de_outro_processo`, com o número do processo |
+| fora da base | 348 pares | vai para a pergunta 5b |
+
+Quando o mesmo parágrafo traz um número de processo (`processo_citado`), o par fica registrado como pista ao lado da citação. A pista não decide nada.
+
+**5b. Pergunta de lacuna `relacao_documento_citado`.** Mesmo formato da consultoria: um item por (processo, documento citado, página), segmentos numerados, opções fechadas, `nao_afirma` e o trecho como prova.
+
+| Campo | Opções | Para quê |
+|---|---|---|
+| `relacao` | `peca_deste_processo`, `jurisprudencia`, `caso_relacionado`, `referencia_factual`, `nao_afirma` | o que o documento citado é para este processo |
+| `tipo_de_relacao` (só com `caso_relacionado`) | `processo_de_origem` (o caso que gerou este: AC que virou APAC, representação que virou PA), `apartado_ou_desmembramento`, `acordo_vinculado` (TCC, ACC), `recurso_ou_impugnacao`, `mesmas_partes_ou_mercado`, `outro` | qual o vínculo |
+| `funcao` (só com `jurisprudencia`) | `precedente_de_merito`, `precedente_procedimental` | as mesmas opções da pergunta de jurisprudência, para que as duas se comparem |
+| `tipo_do_documento` | `voto`, `parecer`, `nota_tecnica`, `despacho`, `peticao`, `outro`, `nao_afirma` | o que foi citado |
+| `processo` | um número de processo que **aparece no trecho**, ou vazio | a âncora confere que o número está no texto |
+
+O que a resposta produz:
+- `caso_relacionado` e `jurisprudencia` viram **propostas** em `case_ai_proposals`, sem status novo. Promovida por pessoa, uma resposta com processo vai para `related_cases`, que já existe no núcleo.
+- `peca_deste_processo` vinda da IA marca uma peça citada que a coleta não tem (restrita ou não listada). É um sinal de lacuna da coleta.
+- Custo estimado: 348 pacotes na base atual, ~US$ 0,35 com Haiku ([custos_e_tempos.md](custos_e_tempos.md)). Rodar é decisão do dono.
+- Validação: entra nos protocolos 1/2/3, no `gold-template` e no `score-gold` como as outras perguntas de lacuna ([metodologia_ia_lacunas.md](metodologia_ia_lacunas.md)).
+
+## Passo 6. O que ficou da rodada anterior
+
+- **Estatísticas do planejador:** `PRAGMA optimize` ao fim do build e da coleta.
+- **Comandos do builder:** num pacote `cli/` (`cli.py` e `dictionary_cli.py` hoje).
+- **Funções repetidas:** `_now` (4 cópias) e `_emit` (2) vão para o `run-toolkit`.
+- **Painel:** comando `dashboard export` sobre `export_dashboard_data`.
+- **Candidatos a dono:** procurados só para os tipos que precisam de dono (CNAE, CNPJ, OAB). Hoje são 26.440 linhas, a maior parte para citações, e só uma view as lê.
+
+## Usos ainda em aberto
+
+- **`valor_monetario`** (353 observações, 205 valores distintos) **continua sendo extraído**, sem uso por enquanto. Usos possíveis, quando decidirmos:
+  - valor da operação nos ACs (o painel tem o bloco "natureza da operação");
+  - multas e contribuições nos acordos;
+  - faturamento para os critérios de notificação.
+
+  O contexto de cada valor já fica guardado, então a classificação pode vir depois, por uma pergunta de lacuna ("este valor é: valor_da_operacao, faturamento, multa, contribuicao, outro").
+- **274 linhas "a preencher"** de diligências e publicações esperam Ofício, Questionário e Publicação no DOU, tipos que a coleta pula (`skip_document_types`). Nunca serão preenchidas. Falta decidir entre duas saídas:
+  - preencher pelo título e pela data do andamento;
+  - marcar como fora do escopo da coleta.
+- **288 linhas de `resultado`** em certidões já lidas esperam a IA ou uma pessoa. Uma pergunta de lacuna de resultado, no formato da de rito, cobriria essas linhas.
+
+## Ordem
+
+Passo 1 → 2 → 3 → 4 → 5 → 6, porque cada passo usa o anterior:
+- o build incremental (2) usa o registro de extração (1);
+- a busca mais rápida (4) lê o texto normalizado de (1);
+- a pergunta (5) se mede com a validação que já existe.
