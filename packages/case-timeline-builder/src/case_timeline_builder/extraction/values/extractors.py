@@ -40,6 +40,11 @@ def _cnpj(match: re.Match[str]) -> str | None:
     return f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}/{digits[8:12]}-{digits[12:]}"
 
 
+def _cnae_variant(match: re.Match[str]) -> str:
+    digits = re.sub(r"\D", "", match[0])
+    return f"{digits[:4]}-{digits[4]}/{digits[5:]}"
+
+
 def _oab(match: re.Match[str]) -> str:
     return f"{match['uf'].upper()}-{match['num'].replace('.', '')}"
 
@@ -53,6 +58,11 @@ EXTRACTORS: tuple[Extractor, ...] = (
               synthetic_positives=("CNAE principal: 4711-3/02",), negatives=("processo 4711-33/02", "08700.003978/2026-95")),
     Extractor("cnae_com_pontos", "cnae", re.compile(r"(?<!\d)\d{2}\.\d{2}-\d-\d{2}(?!\d)"), lambda m: normalize_cnae(m[0]),
               "Mesmo CNAE escrito como 47.11-3-02.", synthetic_positives=("CNAE 47.11-3-02",)),
+    Extractor("cnae_variante", "cnae",
+              re.compile(r"(?<![\d.])(?:\d{4}-\d-\d{2}|\d{2}\.\d{2}-\d/\d{2}|\d{2}\.?\d{2}-\s+\d[/-]\d{2})(?![\d/-])"), _cnae_variant,
+              "Grafias que misturam as duas formas exatas (1066-0-00, 61.10-8/01) ou têm espaço depois do hífen (3513- 1/00); "
+              "nunca casa uma forma exata, para o mesmo código não ser lido duas vezes.",
+              real_samples=("1066-0-00", "61.10-8/01", "3513- 1/00"), negatives=("4711-3/02", "47.11-3-02", "08700.003978/2026-95")),
     Extractor("setor_declarado", "setor_declarado",
               re.compile(r"Setor(?:es)?\s+econ[ôo]micos?\s+envolvidos?:[^()]{0,400}\(\s*CNAE\s*(?P<cnae>\d{4}-\d/\d{2}|\d{2}\.\d{2}-\d-\d{2})\s*\)", re.IGNORECASE),
               lambda m: normalize_cnae(m["cnae"]), "O setor que o edital declara para a operação (um só CNAE, em qualquer das duas grafias; o edital pode listar mais de um setor sob o mesmo CNAE), ao contrário dos CNAEs de todas as empresas do grupo no formulário.",

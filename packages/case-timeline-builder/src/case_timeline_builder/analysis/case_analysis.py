@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from case_timeline_builder.checks.context_checks import ContextCheck, check_context
+from case_timeline_builder.checks.format_checks import check_formats
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from cade_case_store.models import StoredCase
 from case_timeline_builder.extraction.case_documents import CaseDocument, TextReader, read_documents
@@ -64,7 +65,7 @@ def analyze_case(case: StoredCase, dictionaries: Dictionaries, read_text: TextRe
                         case_citations(case.formatted_number, (r.normalized_number for r in case.related_cases), observations),
                         find_topic_passages(documents, dictionaries.analysis_topics),
                         find_citation_mentions(case.formatted_number, _citing_documents(documents, built.profile)),
-                        check_context(case.formatted_number, events, observations))
+                        (*check_context(case.formatted_number, events, observations), *check_formats(observations, dictionaries)))
 
 
 def _citing_documents(documents: tuple[CaseDocument, ...], profile: str) -> tuple[CaseDocument, ...]:
