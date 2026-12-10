@@ -10,6 +10,7 @@
 | [resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md) | resumo: indícios de jurisprudência (citações, notas de rodapé, dossiês), integração do modelo mais barato e o resultado da execução na base |
 | [case-consolidation/README.md](case-consolidation/README.md) | última etapa: `consolidado.sqlite3` (fichas de documento e de caso, evidência, execução) lido pelo painel e pelos modelos |
 | [critica_do_projeto.md](critica_do_projeto.md) | crítica por camada, medida na base real, e as respostas sobre histórico de rito, tipo de caso, tabelas e imagens, tooltip com prova, relação entre processos e filtros |
+| [tarefa_ocr.md](tarefa_ocr.md) | tarefa pendente de OCR de páginas sem texto: pré-requisito, desenho, testes e cuidados, para executar depois |
 | [estagios_da_base.md](estagios_da_base.md) | os estágios da base (coleta, texto, regras, IA, consolidado), o que deixa cada um velho, o custo medido e onde está o gargalo |
 | [plano_base_consolidada.md](plano_base_consolidada.md) | plano da base consolidada: três bases, fichas, proveniência, passos e decisões |
 | [case-timeline-ai-filler/README.md](case-timeline-ai-filler/README.md) | segunda etapa: pacotes de contexto por documento para as linhas sem regra, conferência das respostas e promoção confirmada por pessoa |
