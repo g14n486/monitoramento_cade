@@ -16,8 +16,9 @@ from case_timeline_builder.dictionary_suggestions.apply import apply_decisions
 from case_timeline_builder.dictionary_suggestions.impact import suggestion_impacts, with_impact
 from case_timeline_builder.dictionary_suggestions.suggestion import PENDING
 from case_timeline_builder.dictionary_suggestions.suggestion_file import read_suggestions, write_suggestions
-from case_timeline_builder.dictionary_versions.version_store import changes_of_version, ensure_dictionary_tables, list_versions
-from case_timeline_builder.dictionary_versions.versioning import dictionary_status, rebuild_history_from_git, restore_dictionary, version_dictionary
+from case_timeline_builder.dictionary_versions.version_store import changes_of_version, ensure_dictionary_tables, has_dictionary_tables, list_versions
+from case_timeline_builder.dictionary_versions.versioning import (DictionaryVersionError, dictionary_status, rebuild_history_from_git, restore_dictionary,
+                                                                 version_dictionary)
 from case_timeline_builder.domain.dictionaries import load_dictionaries
 from case_timeline_builder.extraction.case_documents import text_reader
 
@@ -56,7 +57,12 @@ def run_dictionary_command(connection: sqlite3.Connection, args: argparse.Namesp
     return 0
 
 
+_CREATE_THE_TABLES = ("version", "rebuild-history")  # only these write; looking at a database never adds tables to it
+
+
 def _run_version_command(connection: sqlite3.Connection, args: argparse.Namespace, config: AppConfig) -> object:
+    if args.dict_command not in _CREATE_THE_TABLES and not has_dictionary_tables(connection):
+        raise DictionaryVersionError("A base ainda não tem versões do dicionário: crie a primeira com 'dict version' ou, do git, com 'dict rebuild-history'.")
     ensure_dictionary_tables(connection)
     dict_dir = config.paths.dict_dir
     if args.dict_command == "status":
@@ -76,8 +82,9 @@ def _measure_pending(connection: sqlite3.Connection, config: AppConfig, max_case
     suggestions = read_suggestions(config.paths.dict_dir)
     pending = [s for s in suggestions if s.decision == PENDING]
     if not pending:
-        return {"pendentes": 0, "processos_analisados": 0}
-    cases = [case for case in CaseRepository(connection).query_cases() if case.is_case_page_collected][:max_cases]
+        return {"pendentes": 0, "processos_analisados": 0, "processos_coletados": 0}
+    collected = [case for case in CaseRepository(connection).query_cases() if case.is_case_page_collected]
+    cases = collected[:max_cases]
     impacts = suggestion_impacts(cases, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, config.paths.cache / "text"), pending)
     write_suggestions(config.paths.dict_dir, [with_impact(s, impacts[s.suggestion_id]) if s.decision == PENDING else s for s in suggestions])
-    return {"pendentes": len(pending), "processos_analisados": len(cases)}
+    return {"pendentes": len(pending), "processos_analisados": len(cases), "processos_coletados": len(collected)}

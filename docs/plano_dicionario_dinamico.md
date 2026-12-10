@@ -64,6 +64,6 @@ Detalhes em [case-timeline-builder](case-timeline-builder/README.md#versões-do-
 
 ## 6. Para usar na base real
 
-- As tabelas `dictionary_*` são **novas**, não migram nada. São criadas pelo primeiro comando `dict` (`status`, `version`…) ou por `build --dictionary-version`. Mesmo assim, faça backup de `var/data/cade.sqlite3` antes, como em toda escrita durável.
+- As tabelas `dictionary_*` são **novas**, não migram nada. São criadas só por `dict version`, `dict rebuild-history` ou `build --dictionary-version`; `status`, `versions` e `restore` não criam nada. Mesmo assim, faça backup de `var/data/cade.sqlite3` antes, como em toda escrita durável.
 - Primeira versão: `uv run case-timeline-builder dict version --autor <nome> --mensagem "versão inicial"`.
 - Rodar `dicionario_termo` com modelo sobre o texto das peças é decisão do dono do projeto, como as demais perguntas.

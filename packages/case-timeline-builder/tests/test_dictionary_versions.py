@@ -5,6 +5,7 @@ from contextlib import closing
 from pathlib import Path
 
 from cade_case_store.database import open_database
+from case_timeline_builder.dictionary_versions.git_history import DictionaryGitError, snapshot_at
 from case_timeline_builder.dictionary_versions.version_store import ensure_dictionary_tables, list_versions
 from case_timeline_builder.dictionary_versions.versioning import (DictionaryVersionError, dictionary_status, load_version_dictionaries,
                                                                  rebuild_history_from_git, restore_dictionary, version_dictionary)
@@ -119,6 +120,18 @@ class GitHistoryTests(DictionaryVersionTestCase):
         self.assertEqual((rebuilt["versoes"], [v["message"] for v in versions]), (2, ["dicionário inicial", "acrescenta Fernando"]))
         self.assertEqual({v["author"] for v in versions}, {"Ana"})
         self.assertTrue(all(v["git_commit"] for v in versions))
+
+    def test_a_rebuilt_version_holds_the_committed_bytes(self) -> None:
+        self.git("init", "-q")
+        self.commit_dictionary(CONSULTANCIES, "dicionário inicial")
+        rebuild_history_from_git(self.connection, self.dict_dir)
+        self.assertEqual(dictionary_status(self.connection, self.dict_dir)["arquivos_alterados"], [])
+
+    def test_a_file_git_cannot_show_is_an_error_not_an_empty_file(self) -> None:
+        self.git("init", "-q")
+        self.commit_dictionary(CONSULTANCIES, "dicionário inicial")
+        with self.assertRaises(DictionaryGitError):
+            snapshot_at(self.dict_dir, "0" * 40)
 
     def test_the_history_is_rebuilt_only_into_an_empty_store(self) -> None:
         self.git("init", "-q")

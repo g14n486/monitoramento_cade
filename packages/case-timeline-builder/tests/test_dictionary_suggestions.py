@@ -110,18 +110,23 @@ class MemoryTests(SuggestionFileTestCase):
 
 
 class ImpactTests(unittest.TestCase):
-    def test_each_participation_the_trial_dictionary_finds_is_credited_to_the_suggestion_whose_term_matched(self) -> None:
-        def analyze(case, dictionaries, read_text):
-            self.assertIn("LCA Consultoria", dictionaries.entities[0].aliases)  # the analysis runs with the trial dictionary
-            found = [SimpleNamespace(entity_name="LCA Consultores", matched_text="LCA CONSULTORIA", sei_document_id="9", page=2),
-                     SimpleNamespace(entity_name="LCA Consultores", matched_text="LCA", sei_document_id="9", page=3)]
-            return SimpleNamespace(participations=found)
+    @staticmethod
+    def found(matched_text: str, page: int):
+        return SimpleNamespace(entity_name="LCA Consultores", matched_text=matched_text, source_ref="protocol:9", sei_document_id="9", page=page)
 
+    def analyze(self, case, dictionaries, read_text):
+        """Like the build: with the longer alias, a mention "LCA" already found is now found as "LCA Consultoria" (the longest match wins)."""
+        trial = "LCA Consultoria" in dictionaries.entities[0].aliases
+        if case.formatted_number.endswith("01/2026-00"):
+            return SimpleNamespace(participations=[self.found("LCA CONSULTORIA" if trial else "LCA", 2)])
+        return SimpleNamespace(participations=[self.found("LCA CONSULTORIA", 5)] if trial else [])
+
+    def test_only_participations_the_current_dictionary_does_not_find_are_credited_to_the_suggestion(self) -> None:
         cases = [SimpleNamespace(formatted_number="08700.000001/2026-00"), SimpleNamespace(formatted_number="08700.000002/2026-00")]
         dictionaries = load_dictionaries_from_text(CONSULTANCIES)
-        (impact,) = suggestion_impacts(cases, dictionaries, read_text=None, suggestions=[suggestion()], analyze=analyze).values()
-        self.assertEqual((impact.participations, impact.cases), (2, 2))
-        self.assertIn("08700.000001/2026-00 doc 9 p.2: LCA CONSULTORIA", impact.examples)
+        (impact,) = suggestion_impacts(cases, dictionaries, read_text=None, suggestions=[suggestion()], analyze=self.analyze).values()
+        self.assertEqual((impact.participations, impact.cases), (1, 1))
+        self.assertEqual(impact.examples, "08700.000002/2026-00 doc 9 p.5: LCA CONSULTORIA")
 
 
 def load_dictionaries_from_text(text: str):

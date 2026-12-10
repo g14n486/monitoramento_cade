@@ -1,8 +1,10 @@
 """What a suggestion would change, measured by the build's own analysis: participations it would create and in how many cases.
 
-The trial dictionary is the current one with every suggestion added; each collected case is analysed as a build would,
-nothing is written, and each participation is credited to the suggestion whose term it matched. Reading the texts comes
-from the text cache; the cost is that of a build without writing.
+Each case is analysed twice, as a build would and writing nothing: with the current dictionary and with every suggestion
+added. Only what the current one does not find counts, at the level of entity, document and page: a longer alias wins
+over a shorter one on the same words ("LCA Consultoria" over "LCA"), and such a mention was already found. Each new
+participation is credited to the suggestion whose term it matched. The texts come through the build's reader and cache;
+the cost is that of two builds without writing.
 """
 
 from collections import defaultdict
@@ -46,13 +48,20 @@ def suggestion_impacts(cases: Iterable[StoredCase], dictionaries: Dictionaries, 
     trial = with_suggestions(dictionaries, suggestions)
     credited: dict[str, list[tuple[str, str]]] = defaultdict(list)
     for case in cases:
+        already_found = {_place(p) for p in analyze(case, dictionaries, read_text).participations}
         for participation in analyze(case, trial, read_text).participations:
+            if _place(participation) in already_found:
+                continue
             for s in suggestions:
                 if _credits(s, participation.entity_name, participation.matched_text):
                     credited[s.suggestion_id].append((case.formatted_number, f"{case.formatted_number} doc {participation.sei_document_id}"
                                                                              f" p.{participation.page}: {participation.matched_text}"))
     return {s.suggestion_id: Impact(len(credited[s.suggestion_id]), len({c for c, _ in credited[s.suggestion_id]}),
                                     " | ".join(example for _, example in credited[s.suggestion_id][:MAX_EXAMPLES])) for s in suggestions}
+
+
+def _place(participation) -> tuple[str, str, int]:
+    return (normalize_for_matching(participation.entity_name or ""), participation.source_ref, participation.page)
 
 
 def _credits(suggestion: Suggestion, entity_name: str, matched_text: str) -> bool:

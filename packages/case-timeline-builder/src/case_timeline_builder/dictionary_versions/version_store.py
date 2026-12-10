@@ -64,6 +64,10 @@ class NewVersion:
     origin: str
 
 
+def has_dictionary_tables(connection: sqlite3.Connection) -> bool:
+    return connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'dictionary_versions'").fetchone() is not None
+
+
 def ensure_dictionary_tables(connection: sqlite3.Connection) -> None:
     connection.executescript(_DDL)
     row = connection.execute("SELECT value FROM dictionary_meta WHERE key = 'schema_version'").fetchone()
@@ -118,7 +122,7 @@ def removed_terms(connection: sqlite3.Connection) -> set[tuple[str, str, str]]:
 
     Only reads: a database where the dictionary was never versioned has no removals.
     """
-    if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'dictionary_changes'").fetchone() is None:
+    if not has_dictionary_tables(connection):
         return set()
     rows = connection.execute("SELECT entity, term_kind, value, change FROM dictionary_changes WHERE change IN ('entidade_removida', 'termo_removido')")
     return {(entity, term_kind, value) if change == "termo_removido" else (entity, "entidade", entity) for entity, term_kind, value, change in rows}
