@@ -4,6 +4,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from case_timeline_ai_filler.answers.answer_validation import Verdict, validate_answer
+from case_timeline_ai_filler.cloze.cloze_pack import is_cloze_pack
+from case_timeline_ai_filler.cloze.registry import CLOZE_QUESTIONS
+from case_timeline_ai_filler.cloze.validation import validate_cloze_answer
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,5 +23,10 @@ def evaluate_answers(packs: Iterable[dict[str, object]], responses: Iterable[dic
         if pack is None:
             unknown += 1
             continue
-        answered.append((pack, response, validate_answer(pack, response)))
+        answered.append((pack, response, judge_answer(pack, response)))
     return EvaluatedAnswers(tuple(answered), unknown)
+
+
+def judge_answer(pack: dict[str, object], response: dict[str, object]) -> Verdict:
+    """A fill-in-the-blanks pack is judged by the question that asked it; any other pack by its answer schema and literal quote."""
+    return validate_cloze_answer(pack, response, CLOZE_QUESTIONS) if is_cloze_pack(pack) else validate_answer(pack, response)

@@ -14,6 +14,9 @@ DEFAULT_MODEL = "claude-haiku-5-5"  # the cheapest current model
 DEFAULT_TIMEOUT_SECONDS = 180
 DEFAULT_EFFORT = "medium"  # the model default; "low" saved ~20% of output tokens in a trial and answered fewer dossiers
 _PACK_KEYS_FOR_MODEL = ("variable", "question", "answer_schema", "case", "citacao", "document", "pages", "truncated")
+# A fill-in-the-blanks pack shows the statement, its closed blanks, the given facts and the numbered segments; the candidate and the
+# anchors stay out (they are for the check in code), and so does ``pages``, which repeats the segments for the size reports.
+_CLOZE_KEYS_FOR_MODEL = ("variable", "enunciado", "lacunas", "dados", "trechos")
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +37,8 @@ def answer_json_schema(answer_schema: dict[str, object]) -> dict[str, object]:
 
 
 def prompt_for(pack: dict[str, object]) -> str:
-    body = {key: pack[key] for key in _PACK_KEYS_FOR_MODEL if key in pack}
+    keys = _CLOZE_KEYS_FOR_MODEL if _carries_its_schema(pack) else _PACK_KEYS_FOR_MODEL
+    body = {key: pack[key] for key in keys if key in pack}
     return ("Pacote de contexto (JSON). Responda à pergunta 'question' só com base nele, no formato pedido.\n\n"
             + json.dumps(body, ensure_ascii=False, indent=1))
 
@@ -42,7 +46,16 @@ def prompt_for(pack: dict[str, object]) -> str:
 def command_for(pack: dict[str, object], model: str, effort: str = DEFAULT_EFFORT) -> list[str]:
     return ["claude", "-p", "--model", model, "--effort", effort, "--tools", "", "--no-session-persistence", "--strict-mcp-config", "--setting-sources", "",
             "--output-format", "json", "--system-prompt", str(pack["instructions"]),
-            "--json-schema", json.dumps(answer_json_schema(pack["answer_schema"]), ensure_ascii=False)]  # type: ignore[arg-type]
+            "--json-schema", json.dumps(_schema_of(pack), ensure_ascii=False)]
+
+
+def _carries_its_schema(pack: dict[str, object]) -> bool:
+    """A fill-in-the-blanks pack brings its complete answer schema (blanks and segment ids as enums); the others are described by ``answer_schema``."""
+    return "response_schema" in pack
+
+
+def _schema_of(pack: dict[str, object]) -> dict[str, object]:
+    return pack["response_schema"] if _carries_its_schema(pack) else answer_json_schema(pack["answer_schema"])  # type: ignore[return-value, arg-type]
 
 
 def call_model(pack: dict[str, object], model: str, workdir: str, effort: str = DEFAULT_EFFORT, timeout: float = DEFAULT_TIMEOUT_SECONDS,

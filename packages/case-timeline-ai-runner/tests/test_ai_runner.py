@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from case_timeline_ai_runner.model_call import CallResult, answer_json_schema, call_model, command_for, parse_cli_output
+from case_timeline_ai_runner.model_call import CallResult, answer_json_schema, call_model, command_for, parse_cli_output, prompt_for
 from case_timeline_ai_runner.run import read_jsonl, run_packs
 from case_timeline_ai_runner.settings import DEFAULT_RUNNER_SETTINGS, load_runner_settings
 from run_toolkit.exceptions import ConfigurationError
@@ -92,6 +92,16 @@ class ModelCallTests(unittest.TestCase):
         self.assertEqual(answer["properties"]["funcao"]["enum"], ["precedente_de_merito", "indeterminado"])
         self.assertEqual(answer["properties"]["representadas"]["type"], "array")
         self.assertEqual(schema["properties"]["answer"]["anyOf"][1], {"type": "null"})
+
+    def test_a_fill_in_the_blanks_pack_is_asked_with_its_own_schema_and_shows_only_the_statement_blanks_data_and_segments(self) -> None:
+        schema = {"type": "object", "properties": {"answer": {"type": "object"}, "provas": {"type": "array"}}}
+        cloze = {"pack_id": "c", "format": "lacunas", "variable": "patas", "instructions": "Complete.", "enunciado": "O cavalo tem [patas] patas.",
+                 "lacunas": {"patas": {"opcoes": ["2", "4", "nao_afirma"]}}, "dados": {"animal": "cavalo"}, "trechos": [{"id": "F1", "pagina": 1, "texto": "4 patas"}],
+                 "candidato": {"animal": "cavalo"}, "pages": [{"page": 1, "text": "4 patas"}], "response_schema": schema}
+        command = command_for(cloze, "m")
+        self.assertEqual(json.loads(command[command.index("--json-schema") + 1]), schema)
+        shown = json.loads(prompt_for(cloze).split("\n\n", 1)[1])
+        self.assertEqual(set(shown), {"variable", "enunciado", "lacunas", "dados", "trechos"})
 
     def test_the_call_runs_without_tools_settings_or_saved_session(self) -> None:
         command = command_for(pack("a"), "claude-haiku-5-5")
