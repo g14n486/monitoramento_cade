@@ -193,9 +193,29 @@ Fundir sem limite gera blocos grandes demais. Por isso o CNAE usa **ladrilhos**:
   - marcar como fora do escopo da coleta.
 - **288 linhas de `resultado`** em certidões já lidas esperam a IA ou uma pessoa. Uma pergunta de lacuna de resultado, no formato da de rito, cobriria essas linhas.
 
-## Ordem
+## Plano de implementação (revisado depois da validação de padrões)
 
-Passo 1 → 2 → 3 → 4 → 5 → 6, porque cada passo usa o anterior:
-- o build incremental (2) usa o registro de extração (1);
-- a busca mais rápida (4) lê o texto normalizado de (1);
-- a pergunta (5) se mede com a validação que já existe.
+A [validação de padrões](validacao_de_padroes.md) mudou três coisas neste plano:
+- **Tabelas:** a regra é o rótulo estrutural mais próximo (célula mesclada **ou** título acima da tabela), localizado pela seção do formulário. As bordas são um dos sinais, não a regra. A seção "Tabela de CNAE pela geometria", acima, vale como exemplo de um dos layouts.
+- **Formatos de CNAE:** aceitar as variantes, conferidas na tabela oficial do IBGE.
+- **Dicionário:** é a fonte principal de sobreajuste. Entidades novas vêm de sinais estruturais, como sugestões para aprovação.
+
+Cada fase termina com `tools/check.sh` verde. Quando a fase não deve mudar resultado, termina também com o dump igual. Quando deve mudar, os números entram na validação.
+
+| Fase | O quê | Por que nesta ordem | Pronto quando |
+|---|---|---|---|
+| 0 | **Comando de validação de padrões:** separação fixa desenvolvimento/teste por processo, gravada em `validacao/`; verificações sem rótulo (dígito verificador, código oficial, um nome por grupo, sinais que concordam) rodadas sobre a base inteira | tudo o que vem depois é medido por ele | os quatro testes desta rodada reproduzidos por comando |
+| 1 | **Texto guardado com posições** (`var/data/textos/`, `pypdfium2`, tabela `document_extractions`, comando `extract`); **prova padronizada** (arquivo, página, caixa, posição no texto, método); comando `mostrar` | regras, tabelas e IA passam a apontar para o lugar exato | as 1.415 peças extraídas; o texto não perde nada em relação ao `pdftotext` (comparação página a página) |
+| 2 | **Build incremental** e `dict impact` sem análise dupla | barato e independente | mudar uma peça, uma regra ou o dicionário refaz só o processo afetado |
+| 3 | **Validadores:** dígito verificador do CNPJ e do processo; tabela oficial da CNAE, guardada no repositório com data e fonte; variantes de formato do CNAE | maior ganho de precisão pelo menor custo | as variantes do processo 6 aceitas e o código inexistente marcado |
+| 4 | **Estrutura da página:** cabeçalho e rodapé (H1), timbrado como autoria, bloco de assinatura por tipo de peça (H4), uma linha por ocorrência com lista de candidatas (H2) | reduz as menções e cria fontes de entidade sem dicionário | menções do desenvolvimento caem de 668 para a ordem de 20 documentos; sugestões de entidade a partir de timbrado e assinatura |
+| 5 | **Tabelas:** localizar pela seção do formulário; dono pelo rótulo estrutural mais próximo; o que não fechar vai para a IA já como tabela | precisa das posições (1) e dos validadores (3) | a verificação sem rótulo passa nos dois layouts conhecidos **e** num conjunto novo de ACs |
+| 6 | **Coleta sem repetição:** janelas antigas, consulta espaçada pela atividade, arquivo idêntico gravado uma vez | independente; pede decisão sobre os intervalos | nenhuma janela antiga buscada de novo numa segunda execução |
+| 7 | **Amostra de teste maior:** coletar um conjunto estratificado (tipos de processo × anos), dentro do limite do portal | as fases 4 e 5 só se fecham com dados que não vimos | lista da amostra gravada **antes** de rodar as regras nela |
+| 8 | **IA por fato:** relação da consultoria, relação do documento citado, tabelas que sobraram; protocolo 4 contra o 1 no mesmo gabarito | recebe a evidência já reduzida e localizada | protocolo 4 medido; custo real comparado com [custos_e_tempos.md](custos_e_tempos.md) |
+| 9 | **Busca mais rápida e pendências** (passos 4 e 6 acima) | otimização sem mudança de resultado | dump igual |
+
+Decisões ainda abertas:
+- os intervalos da fase 6;
+- as 274 linhas de Ofício, Questionário e DOU;
+- o tamanho da amostra da fase 7, que depende do tempo de coleta (~900 peças por dia).
