@@ -6,7 +6,6 @@ Refreshing a case page upserts protocols and movements by their natural keys, so
 
 import sqlite3
 from collections.abc import Callable
-from datetime import datetime, timezone
 
 from cade_case_store.case_queries import every_document_type, list_pending_cases, query_stored_cases
 from cade_case_store.case_details_writer import (
@@ -19,10 +18,7 @@ from cade_case_store.case_details_writer import (
 )
 from cade_case_store.database import database_transaction
 from cade_case_store.models import DiscoveredCase, ParsedCasePage, RelatedCaseRef, StoredCase
-
-
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+from run_toolkit.clock import utc_now_iso
 
 
 class CaseRepository:
@@ -38,7 +34,7 @@ class CaseRepository:
         """Register cases seen in a search listing without overwriting richer data."""
         if not cases:
             return 0
-        now = _utc_now()
+        now = utc_now_iso("auto")
         rows = [
             (
                 item.normalized_number, item.formatted_number, item.sei_type_code, item.sei_type_label,
@@ -77,7 +73,7 @@ class CaseRepository:
         captured_at: float,
     ) -> int:
         """Persist everything read from one case page in a single transaction."""
-        now = _utc_now()
+        now = utc_now_iso("auto")
         with database_transaction(self._db):
             case_id = self._upsert_case_row(parsed, case_page_sha256, case_page_cache_path, captured_at, now)
             replace_interested_parties(self._db, case_id, parsed.interested_parties)
@@ -99,7 +95,7 @@ class CaseRepository:
         relative_path: str,
         source_url: str,
     ) -> None:
-        now = _utc_now()
+        now = utc_now_iso("auto")
         with database_transaction(self._db):
             case_id = self._case_id_for(normalized_number)
             self._db.execute(

@@ -1,15 +1,11 @@
 """Repository for collection runs, search checkpoints, errors, and source pacing."""
 
 import sqlite3
-from datetime import datetime, timezone
 
 from cade_case_store.case_queries import discovered_case_from_row
 from cade_case_store.database import database_transaction
 from cade_case_store.models import DiscoveredCase, SearchCheckpoint, SourceControl
-
-
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+from run_toolkit.clock import utc_now_iso
 
 
 class RunRepository:
@@ -54,7 +50,7 @@ class RunRepository:
                     run_id, source_name, command_name, scope_key, status, started_at, log_path
                 ) VALUES (?, ?, ?, ?, 'running', ?, ?)
                 """,
-                (new_run_id, source_name, command_name, scope_key, _utc_now(), log_path),
+                (new_run_id, source_name, command_name, scope_key, utc_now_iso("auto"), log_path),
             )
         return new_run_id
 
@@ -79,7 +75,7 @@ class RunRepository:
                 """,
                 (
                     status,
-                    _utc_now(),
+                    utc_now_iso("auto"),
                     counters.get("windows_succeeded", 0),
                     counters.get("windows_failed", 0),
                     counters.get("cases_discovered", 0),
@@ -110,7 +106,7 @@ class RunRepository:
                     run_id, stage, target, error_type, message, diagnostic_cache_path, occurred_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                (run_id, stage, target, error_type, message, diagnostic_cache_path, _utc_now()),
+                (run_id, stage, target, error_type, message, diagnostic_cache_path, utc_now_iso("auto")),
             )
 
     def find_settled_window(self, window_key: str, window_end: str, settled_days: int) -> str | None:
@@ -172,7 +168,7 @@ class RunRepository:
                     discovered_count,
                     status,
                     last_error,
-                    _utc_now(),
+                    utc_now_iso("auto"),
                 ),
             )
 
@@ -198,7 +194,7 @@ class RunRepository:
                     next_allowed_epoch = excluded.next_allowed_epoch,
                     updated_at = excluded.updated_at
                 """,
-                (source_name, host, next_allowed_epoch, _utc_now()),
+                (source_name, host, next_allowed_epoch, utc_now_iso("auto")),
             )
 
     def suspend_source(self, source_name: str, host: str, reason: str) -> None:
@@ -212,14 +208,14 @@ class RunRepository:
                     suspended_reason = excluded.suspended_reason,
                     updated_at = excluded.updated_at
                 """,
-                (source_name, host, reason, _utc_now()),
+                (source_name, host, reason, utc_now_iso("auto")),
             )
 
     def resume_source(self, source_name: str) -> None:
         with database_transaction(self._db):
             self._db.execute(
                 "UPDATE source_controls SET suspended_reason = '', next_allowed_epoch = 0, updated_at = ? WHERE source_name = ?",
-                (_utc_now(), source_name),
+                (utc_now_iso("auto"), source_name),
             )
 
     def record_window_cases(self, run_id: str, window_key: str, normalized_numbers: list[str]) -> None:

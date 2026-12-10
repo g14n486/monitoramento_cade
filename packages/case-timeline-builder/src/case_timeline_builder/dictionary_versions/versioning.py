@@ -8,7 +8,6 @@
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 
 from run_toolkit.exceptions import CadeError
@@ -19,6 +18,7 @@ from case_timeline_builder.dictionary_versions.snapshot import EMPTY_SNAPSHOT, D
 from case_timeline_builder.dictionary_versions.version_store import (NewVersion, latest_version_number, list_versions, save_version,
                                                                      snapshot_of_version)
 from case_timeline_builder.domain.dictionaries import Dictionaries, load_dictionaries
+from run_toolkit.clock import utc_now_iso
 
 FROM_A_COMMAND, FROM_GIT = "comando", "git"
 
@@ -47,7 +47,7 @@ def version_dictionary(connection: sqlite3.Connection, dict_dir: Path, *, author
         raise DictionaryVersionError(f"O dicionário é o mesmo da versão {latest}: nada mudou, nada a versionar.")
     changes = with_origins(entity_changes(dictionaries_of(previous).entities, dictionaries.entities), previous, snapshot)
     commit, dirty = dictionary_git_state(dict_dir)
-    number = save_version(connection, NewVersion(_now(), author.strip(), message.strip(), dictionaries.fingerprint, commit, dirty, FROM_A_COMMAND),
+    number = save_version(connection, NewVersion(utc_now_iso(), author.strip(), message.strip(), dictionaries.fingerprint, commit, dirty, FROM_A_COMMAND),
                           snapshot, changes)
     return VersionSummary(number, changes, snapshot.names)
 
@@ -114,7 +114,3 @@ def _changed_files(before: DictionarySnapshot, after: DictionarySnapshot) -> lis
 def _change_dict(change: EntityChange) -> dict[str, object]:
     return {"entidade": change.entity, "tipo": change.kind, "mudanca": change.change, "tipo_termo": change.term_kind, "valor": change.value,
             "origem": change.origin, "prova": change.evidence}
-
-
-def _now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")

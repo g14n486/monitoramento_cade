@@ -43,6 +43,11 @@ def database_transaction(connection: sqlite3.Connection) -> Iterator[sqlite3.Con
         yield connection
 
 
+def optimize_database(connection: sqlite3.Connection) -> None:
+    """Refresh the query planner's statistics where they are missing or stale (0x10002: also tables never analyzed). Changes no data."""
+    connection.execute("PRAGMA optimize=0x10002")
+
+
 def checkpoint_database(connection: sqlite3.Connection) -> None:
     """Flush the WAL journal cleanly into the main database file."""
     connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")

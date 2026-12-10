@@ -1,9 +1,10 @@
+import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
 
-from cade_case_store.database import acquire_database_lock, initialize_schema, open_database
+from cade_case_store.database import acquire_database_lock, initialize_schema, open_database, optimize_database
 from cade_case_store.errors import DatabaseLockError, DatabaseSchemaError
 from cade_case_store.run_repository import RunRepository
 
@@ -66,6 +67,17 @@ class RunRepositoryTests(unittest.TestCase):
                 self.assertEqual(runs.get_source_control("sei").suspended_reason, "HTTP 403")
                 runs.resume_source("sei")
                 self.assertEqual(runs.get_source_control("sei").suspended_reason, "")
+
+
+class OptimizeTests(unittest.TestCase):
+    def test_optimizing_gathers_the_planner_statistics_without_changing_rows(self) -> None:
+        connection = sqlite3.connect(":memory:")
+        connection.execute("CREATE TABLE t (a INTEGER)")
+        connection.execute("CREATE INDEX t_a ON t (a)")
+        connection.executemany("INSERT INTO t VALUES (?)", [(n,) for n in range(100)])
+        optimize_database(connection)
+        self.assertEqual(connection.execute("SELECT count(*) FROM t").fetchone()[0], 100)
+        self.assertTrue(connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'sqlite_stat1'").fetchone())
 
 
 if __name__ == "__main__":

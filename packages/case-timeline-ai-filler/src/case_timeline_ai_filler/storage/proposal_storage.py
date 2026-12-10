@@ -2,7 +2,6 @@
 
 import json
 import sqlite3
-from datetime import datetime, timezone
 
 from cade_case_store.database import database_transaction
 from case_timeline_ai_filler.answers.answer_schemas import VARIABLES_WITHOUT_TIMELINE_VALUE
@@ -10,6 +9,7 @@ from case_timeline_ai_filler.answers.answer_validation import NAMES_OUTSIDE_PART
 from case_timeline_ai_filler.answers.producer import Producer
 from case_timeline_ai_filler.storage.proposal_tables import PRODUCER_KEY_COLUMNS
 from case_timeline_builder.storage.entry_storage import record_value
+from run_toolkit.clock import utc_now_iso
 
 PROMOTED = "promovida"
 
@@ -35,7 +35,7 @@ def save_verdict(connection: sqlite3.Connection, pack: dict[str, object], verdic
             " WHERE case_ai_proposals.status <> 'promovida'",
             (case_id, pack["variable"], document["source_ref"], pack["pack_id"], verdict.status,  # type: ignore[index]
              json.dumps(verdict.answer, ensure_ascii=False, sort_keys=True) if verdict.answer else None, verdict.quote, verdict.page, verdict.reason,
-             producer.label, producer.model_id, producer.effort, producer.runner_version, producer.git_commit, int(producer.code_modified), pack["prompt_version"], document["sha256"], pack["builder_logic_hash"], _now()))  # type: ignore[index]
+             producer.label, producer.model_id, producer.effort, producer.runner_version, producer.git_commit, int(producer.code_modified), pack["prompt_version"], document["sha256"], pack["builder_logic_hash"], utc_now_iso()))  # type: ignore[index]
 
 
 def list_proposals(connection: sqlite3.Connection, *, normalized_number: str = "", status: str = "", variable: str = "") -> list[dict[str, object]]:
@@ -71,7 +71,7 @@ def promote(connection: sqlite3.Connection, normalized_number: str, pack_id: str
     with database_transaction(connection):
         connection.execute("UPDATE case_ai_proposals SET status = ?, promoted_by = ?, promoted_at = ? WHERE case_id = ? AND variable = ? AND source_ref = ?"
                            f" AND pack_id = ? AND {' AND '.join(f'{c} = ?' for c in PRODUCER_KEY_COLUMNS)}",
-                           (PROMOTED, reviewer.strip(), _now(), _case_id(connection, str(proposal["case_number"])), proposal["variable"], proposal["source_ref"],
+                           (PROMOTED, reviewer.strip(), utc_now_iso(), _case_id(connection, str(proposal["case_number"])), proposal["variable"], proposal["source_ref"],
                             pack_id, *(proposal[c] for c in PRODUCER_KEY_COLUMNS)))
     return proposal
 
@@ -98,7 +98,3 @@ def _case_id(connection: sqlite3.Connection, case_number: str) -> int:
     if row is None:
         raise ValueError(f"Processo {case_number} não está na base.")
     return row[0]
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")

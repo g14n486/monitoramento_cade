@@ -11,7 +11,7 @@ from pathlib import Path
 
 from cade_case_store.case_repository import CaseRepository
 from run_toolkit.config import AppConfig, load_config
-from cade_case_store.database import acquire_database_lock, checkpoint_database, open_database
+from cade_case_store.database import acquire_database_lock, checkpoint_database, open_database, optimize_database
 from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
 from case_timeline_builder.domain.current_values import current_values_as_of
@@ -31,12 +31,9 @@ from case_timeline_builder.pipeline import build_case_timelines
 from case_timeline_builder.domain.timeline_entry import TO_FILL
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from case_timeline_builder.extraction.text_store import text_store_of
+from run_toolkit.json_output import emit_json
 
 _LISTING_FIELDS = ("case_number", "variable", "document_kind", "source_document_id", "source_title", "effective_date", "date_basis", "public_url", "local_file", "access_status", "trigger_status")
-
-
-def _emit(payload: object, stream=None) -> None:
-    print(json.dumps(payload, ensure_ascii=False, indent=2), file=stream or sys.stdout)
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
@@ -104,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
             return _docs(args)
         config = load_config(args.config)
         if args.command in ("patterns", "extract", "mostrar"):  # read-only: never through open_database, which creates and migrates
-            _emit(run_pattern_command(args, config) if args.command == "patterns" else run_proof_command(args, config))
+            emit_json(run_pattern_command(args, config) if args.command == "patterns" else run_proof_command(args, config))
             return 0
         with closing(open_database(config.paths.data / "cade.sqlite3")) as connection:
             if args.command == "dict":  # the version tables are created only here, never by the other commands
@@ -117,16 +114,16 @@ def main(argv: list[str] | None = None) -> int:
                 return _dictionaries(config)
             return _READERS[args.command](connection, args, number, config)
     except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
-        _emit({"erro": str(exc)}, sys.stderr)
+        emit_json({"erro": str(exc)}, sys.stderr)
         return 1
 
 
 def _docs(args: argparse.Namespace) -> int:
     if args.check:
         stale = check_docs(args.output)
-        _emit({"desatualizados": stale})
+        emit_json({"desatualizados": stale})
         return 1 if stale else 0
-    _emit({"escritos": write_docs(args.output)})
+    emit_json({"escritos": write_docs(args.output)})
     return 0
 
 
@@ -139,20 +136,21 @@ def _build(connection: sqlite3.Connection, config: AppConfig, number: str, args:
         dictionaries = load_dictionaries(config.paths.dict_dir)
     with acquire_database_lock(config.paths.data / ".cade.lock"):
         summary = build_case_timelines(connection, dictionaries, config.paths.data, text_store_of(config.paths), number, full=args.full)
+        optimize_database(connection)
         checkpoint_database(connection)
-    _emit(summary.to_dict())
+    emit_json(summary.to_dict())
     return 0
 
 
 def _to_fill(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     rows = list_rows(connection, normalized_number=number, variable=args.variable, document_kind=args.document_kind, status=TO_FILL)
-    _emit([{field: row[field] for field in _LISTING_FIELDS} | {"source_ref": row["source_ref"]} for row in rows if not row["invalidated_by"]])
+    emit_json([{field: row[field] for field in _LISTING_FIELDS} | {"source_ref": row["source_ref"]} for row in rows if not row["invalidated_by"]])
     return 0
 
 
 def _record(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     record_value(connection, number, args.variable, args.source_ref, json.loads(args.value), args.recorded_by)
-    _emit({"registrado": {"processo": number, "variavel": args.variable, "fonte": args.source_ref}})
+    emit_json({"registrado": {"processo": number, "variavel": args.variable, "fonte": args.source_ref}})
     return 0
 
 
@@ -160,18 +158,18 @@ def _show(connection: sqlite3.Connection, args: argparse.Namespace, number: str,
     rows = list_rows(connection, normalized_number=number)
     if not rows:
         raise ValueError(f"Sem linhas para o processo {number}; rode 'case-timeline-builder build'.")
-    _emit({"case_number": rows[0]["case_number"], "as_of": args.as_of, "variables": current_values_as_of(rows, args.as_of)})
+    emit_json({"case_number": rows[0]["case_number"], "as_of": args.as_of, "variables": current_values_as_of(rows, args.as_of)})
     return 0
 
 
 def _participations(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     entity = _resolve_entity(config, args.entity)
-    _emit(list_participations(connection, normalized_number=number, entity_name=entity, sei_document_id=args.sei_document, beneficiary_party=args.party, relation=args.relation))
+    emit_json(list_participations(connection, normalized_number=number, entity_name=entity, sei_document_id=args.sei_document, beneficiary_party=args.party, relation=args.relation))
     return 0
 
 
 def _observations(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    _emit(list_observations(connection, normalized_number=number, kind=args.kind, sei_document_id=args.sei_document, unattributed_only=args.unattributed))
+    emit_json(list_observations(connection, normalized_number=number, kind=args.kind, sei_document_id=args.sei_document, unattributed_only=args.unattributed))
     return 0
 
 
@@ -187,7 +185,7 @@ def _resolve_entity(config: AppConfig, text: str) -> str:
 
 def _dictionaries(config: AppConfig) -> int:
     loaded = load_dictionaries(config.paths.dict_dir)
-    _emit({"pasta": str(config.paths.dict_dir), "entidades": len(loaded.entities), "pessoas": sum(len(e.people) for e in loaded.entities),
+    emit_json({"pasta": str(config.paths.dict_dir), "entidades": len(loaded.entities), "pessoas": sum(len(e.people) for e in loaded.entities),
            "impressao_digital": loaded.fingerprint})
     return 0
 
@@ -195,11 +193,11 @@ def _dictionaries(config: AppConfig) -> int:
 def _chronology(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     events = list_events(connection, normalized_number=number, event_type=args.type, attribute=args.attribute, sei_document_id=args.sei_document)
     if not args.as_of:
-        _emit(events)
+        emit_json(events)
         return 0
     if not number:
         raise ValueError("--as-of exige o número do processo.")
-    _emit({"processo": events[0]["case_number"] if events else number, "as_of": args.as_of, "estado": state_as_of(list_events(connection, normalized_number=number), args.as_of)})
+    emit_json({"processo": events[0]["case_number"] if events else number, "as_of": args.as_of, "estado": state_as_of(list_events(connection, normalized_number=number), args.as_of)})
     return 0
 
 
@@ -209,14 +207,14 @@ def _mentions(connection: sqlite3.Connection, args: argparse.Namespace, number: 
         raise ValueError(f"Processo {args.case_number} não coletado.")
     selection = MentionFilter(tuple(args.topic), args.kind, args.sei_document, args.uncovered, args.context)
     found = mentions_of_case(case, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths)), selection)
-    _emit(summarize(found) if args.summary else [{"processo": case.formatted_number, **asdict(m)} for m in found])
+    emit_json(summarize(found) if args.summary else [{"processo": case.formatted_number, **asdict(m)} for m in found])
     return 0
 
 
 def _party_roles(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     rows = connection.execute("SELECT v.* FROM v_case_timeline_party_roles v JOIN cases c ON c.formatted_number = v.case_number"
                               + (" WHERE c.normalized_number = ?" if number else ""), (number,) if number else ()).fetchall()
-    _emit([dict(row) for row in rows])
+    emit_json([dict(row) for row in rows])
     return 0
 
 

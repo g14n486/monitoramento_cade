@@ -1,11 +1,9 @@
 """Command line: plan (free), export-packs, import-answers, proposals, promote, suggest-terms, agreement, gold-template, score-gold. No command talks to a model or to the network."""
 
 import argparse
-import json
 import sqlite3
 import sys
 import time
-from datetime import UTC, datetime
 from contextlib import closing
 from pathlib import Path
 
@@ -32,10 +30,8 @@ from case_timeline_ai_filler.reports.run_record import answer_run_record, export
 from case_timeline_builder.extraction.case_documents import text_reader
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from case_timeline_builder.extraction.text_store import text_store_of
-
-
-def _emit(payload: object, stream=None) -> None:
-    print(json.dumps(payload, ensure_ascii=False, indent=2), file=stream or sys.stdout)
+from run_toolkit.clock import utc_now_iso
+from run_toolkit.json_output import emit_json
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
@@ -92,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
             number = normalize_process_number(args.case_number) if getattr(args, "case_number", "") else ""
             return _COMMANDS[args.command](connection, args, number, config)
     except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
-        _emit({"erro": str(exc)}, sys.stderr)
+        emit_json({"erro": str(exc)}, sys.stderr)
         return 1
 
 
@@ -103,26 +99,22 @@ def _batch(connection: sqlite3.Connection, args: argparse.Namespace, number: str
 
 
 def _plan(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    _emit(summarize_plan(_batch(connection, args, number, config)))
+    emit_json(summarize_plan(_batch(connection, args, number, config)))
     return 0
 
 
-def _now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
-
-
 def _export(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    started_at, clock = _now(), time.perf_counter()
+    started_at, clock = utc_now_iso(), time.perf_counter()
     batch = _batch(connection, args, number, config)
     record = export_run_record(batch, time.perf_counter() - clock, started_at, str(args.output))
     write_jsonl(args.output, batch.packs)
     write_run_record(args.output, record)
-    _emit(record)
+    emit_json(record)
     return 0
 
 
 def _import(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    started_at, clock = _now(), time.perf_counter()
+    started_at, clock = utc_now_iso(), time.perf_counter()
     packs = read_jsonl(args.packs)
     evaluated = evaluate_answers(packs, read_jsonl(args.answers))
     with acquire_database_lock(config.paths.data / ".cade.lock"):
@@ -131,36 +123,36 @@ def _import(connection: sqlite3.Connection, args: argparse.Namespace, number: st
     record = answer_run_record(packs, evaluated.answered, started_at=started_at, seconds=time.perf_counter() - clock, model=args.model,
                                packs_file=str(args.packs), answers_file=str(args.answers))
     write_run_record(args.answers, record)
-    _emit({**record, "pacote_desconhecido": evaluated.unknown_pack_ids})
+    emit_json({**record, "pacote_desconhecido": evaluated.unknown_pack_ids})
     return 0
 
 
 def _report(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     report = consolidate_runs([read_run_record(path) for path in args.runs])
     json_path, markdown_path = write_report(args.output, report)
-    _emit({**report, "relatorio": [str(json_path), str(markdown_path)]})
+    emit_json({**report, "relatorio": [str(json_path), str(markdown_path)]})
     return 0
 
 
 def _proposals(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    _emit(list_proposals(connection, normalized_number=number, status=args.status, variable=args.variable))
+    emit_json(list_proposals(connection, normalized_number=number, status=args.status, variable=args.variable))
     return 0
 
 
 def _promote(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     with acquire_database_lock(config.paths.data / ".cade.lock"):
         proposal = promote(connection, number, args.pack_id, args.reviewer, args.answered_by)
-    _emit({"registrado": {"processo": proposal["case_number"], "variavel": proposal["variable"], "fonte": proposal["source_ref"], "valor": proposal["answer"]}})
+    emit_json({"registrado": {"processo": proposal["case_number"], "variavel": proposal["variable"], "fonte": proposal["source_ref"], "valor": proposal["answer"]}})
     return 0
 
 
 def _suggest_terms(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    _emit(suggest_terms(connection, config.paths.dict_dir, load_dictionaries(config.paths.dict_dir)))
+    emit_json(suggest_terms(connection, config.paths.dict_dir, load_dictionaries(config.paths.dict_dir)))
     return 0
 
 
 def _agreement(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
-    _emit(pairwise_agreement(list_proposals(connection, variable=args.variable)))
+    emit_json(pairwise_agreement(list_proposals(connection, variable=args.variable)))
     return 0
 
 
@@ -169,14 +161,14 @@ def _gold_template(connection: sqlite3.Connection, args: argparse.Namespace, num
         raise ValueError("Informe a variável do gabarito (--variable).")
     batch = _batch(connection, args, number, config)
     sample = write_gold_template(args.output, eligible_items(batch.packs, batch.skipped), sample_size=args.amostra, seed=args.semente)
-    _emit({"itens": len(sample), "arquivo": str(args.output)})
+    emit_json({"itens": len(sample), "arquivo": str(args.output)})
     return 0
 
 
 def _score_gold(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
     gold = {item: label for item, label in read_gold(args.gabarito).items() if item[1] == args.variable}
     proposals = list_proposals(connection, variable=args.variable)
-    _emit({"itens_no_gabarito": len(gold), "produtores": score_against_gold(proposals, gold), "comparacoes_pareadas": paired_comparisons(proposals, gold)})
+    emit_json({"itens_no_gabarito": len(gold), "produtores": score_against_gold(proposals, gold), "comparacoes_pareadas": paired_comparisons(proposals, gold)})
     return 0
 
 

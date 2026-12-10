@@ -2,12 +2,12 @@
 
 import json
 import sqlite3
-from datetime import datetime, timezone
 
 from cade_case_store.database import database_transaction
 from case_timeline_builder.domain.timeline_entry import FILLED, TO_FILL, TimelineEntry
 from case_timeline_builder.domain.variables import VARIABLES_BY_KEY
 from run_toolkit.code_version import UNKNOWN_CODE_VERSION, CodeVersion
+from run_toolkit.clock import utc_now_iso
 
 _ENTRY_COLUMNS = ("variable", "source_ref", "status", "value_json", "effective_date", "date_basis", "source_kind", "source_document_id",
                   "source_title", "document_kind", "trigger_id", "trigger_status", "matched_text", "filled_by", "invalidated_by", "invalidated_at")
@@ -18,13 +18,13 @@ def start_build(connection: sqlite3.Connection, build_id: str, logic_hash: str, 
     with database_transaction(connection):
         connection.execute("INSERT INTO case_timeline_builds (build_id, started_at, logic_hash, logic_version, dictionaries_hash, git_commit, code_modified)"
                            " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                           (build_id, _now(), logic_hash, logic_version, dictionaries_hash, code.git_commit, int(code.modified)))
+                           (build_id, utc_now_iso(), logic_hash, logic_version, dictionaries_hash, code.git_commit, int(code.modified)))
 
 
 def finish_build(connection: sqlite3.Connection, build_id: str, cases_built: int, cases_skipped: int) -> None:
     with database_transaction(connection):
         connection.execute("UPDATE case_timeline_builds SET finished_at = ?, cases_built = ?, cases_skipped = ? WHERE build_id = ?",
-                           (_now(), cases_built, cases_skipped, build_id))
+                           (utc_now_iso(), cases_built, cases_skipped, build_id))
 
 
 def replace_case_entries(connection: sqlite3.Connection, build_id: str, case_id: int, entries: tuple[TimelineEntry, ...]) -> None:
@@ -60,7 +60,7 @@ def record_value(connection: sqlite3.Connection, normalized_number: str, variabl
             "INSERT INTO case_timeline_recorded_values (case_id, variable, source_ref, value_json, recorded_by, recorded_at) VALUES (?,?,?,?,?,?)"
             " ON CONFLICT (case_id, variable, source_ref) DO UPDATE SET value_json = excluded.value_json, recorded_by = excluded.recorded_by,"
             " recorded_at = excluded.recorded_at",
-            (row[0], variable, source_ref, _dump(value), recorded_by.strip(), _now()))
+            (row[0], variable, source_ref, _dump(value), recorded_by.strip(), utc_now_iso()))
 
 
 def list_rows(connection: sqlite3.Connection, *, normalized_number: str = "", variable: str = "", document_kind: str = "",
@@ -114,7 +114,3 @@ def _row_to_dict(row: sqlite3.Row) -> dict[str, object]:
 
 def _dump(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
