@@ -10,6 +10,18 @@ database="var/data/cade.sqlite3"
 pause="${PAUSE_SECONDS:-60}"
 failed=()
 first=1
+
+suspension_reason() {
+    sqlite3 "$database" "SELECT suspended_reason FROM source_controls WHERE source_name = 'sei'" 2>/dev/null
+}
+
+# A suspensão só sai com `resume-source`: sem isso, nenhum processo novo iria à rede.
+reason="$(suspension_reason)"
+if [ -n "$reason" ]; then
+    echo "A fonte SEI já está suspensa: $reason" >&2
+    echo "Abra o portal no navegador; se a pesquisa funcionar sem CAPTCHA, rode 'uv run sei-collector resume-source' e este script de novo." >&2
+    exit 2
+fi
 while IFS=';' read -r number description; do
     number="$(echo "$number" | xargs)"
     case "$number" in ''|'#'*) continue ;; esac
@@ -17,9 +29,9 @@ while IFS=';' read -r number description; do
     first=0
     echo ">> $number ($(echo "$description" | xargs))"
     uv run sei-collector collect "$number" "$@" || failed+=("$number")
-    reason="$(sqlite3 "$database" "SELECT suspended_reason FROM source_controls WHERE source_name = 'sei'" 2>/dev/null)"
+    reason="$(suspension_reason)"
     if [ -n "$reason" ]; then
-        echo "Fonte suspensa: $reason" >&2
+        echo "Fonte suspensa durante $number: $reason" >&2
         echo "Parei em $number; os seguintes não foram tentados." >&2
         exit 2
     fi
