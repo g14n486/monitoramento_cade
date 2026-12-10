@@ -14,7 +14,7 @@ from case_timeline_builder.extraction.parties.interested_parties import build_pa
 from case_timeline_builder.extraction.topic_passages import TopicPassage, topic_passages as find_topic_passages
 from case_timeline_builder.extraction.values.citations import CaseCitation, case_citations
 from case_timeline_builder.extraction.values.observations import Observation, extract_observations
-from case_timeline_builder.extraction.parties.parties import ORIGIN_INTERESTED, Party, build_parties
+from case_timeline_builder.extraction.parties.parties import ORIGIN_INTERESTED, Party, build_parties, parties_named_in
 from case_timeline_builder.extraction.parties.party_roles import PartyRole, find_party_roles
 from case_timeline_builder.extraction.third_parties.participations import Participation, build_finders, find_participations
 from case_timeline_builder.extraction.third_parties.relation_entries import build_relation_entries
@@ -44,6 +44,7 @@ class CaseAnalysis:
 
 
 def analyze_case(case: StoredCase, dictionaries: Dictionaries, read_text: TextReader) -> CaseAnalysis:
+    parties_named_in.cache_clear()  # its answers are about this case's texts and parties: never reused by the next case, and a document can be 600 KB
     built = build_timeline_entries(case)
     parties = build_parties(case.interested_parties, built.profile)
     documents = read_documents(case, document_kinds_to_read(built.profile, {entity.kind for entity in dictionaries.entities}), read_text)
