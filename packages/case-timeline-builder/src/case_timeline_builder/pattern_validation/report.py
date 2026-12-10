@@ -8,6 +8,7 @@ from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.pattern_validation.corpus import corpus
 from case_timeline_builder.pattern_validation.hypotheses import (HYPOTHESES, dictionary_terms_in_running_lines, letterheads, mention_multiplication,
                                                                  running_line_coverage, signature_zone)
+from case_timeline_builder.extraction.text_store import TextStore
 from case_timeline_builder.pattern_validation.split import SPLITS, CaseSplit
 
 SIGNATURE_KINDS = {"peticao": ("peticao",), "procuracao_e_substabelecimento": ("procuracao", "substabelecimento"),
@@ -20,8 +21,8 @@ def dictionary_terms(dictionaries: Dictionaries) -> tuple[str, ...]:
 
 
 def validation_report(connection: sqlite3.Connection, split: CaseSplit, split_file: Path, dictionaries: Dictionaries, files_root: Path,
-                      text_cache: Path) -> dict[str, object]:
-    documents = list(corpus(connection, split, files_root, text_cache))
+                      text_store: TextStore) -> dict[str, object]:
+    documents = list(corpus(connection, split, files_root, text_store))
     terms = dictionary_terms(dictionaries)
     cases = [row[0] for row in connection.execute("SELECT formatted_number FROM cases ORDER BY formatted_number")]
     code = current_code_version()

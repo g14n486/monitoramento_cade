@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from case_timeline_builder.extraction.document_text import read_document_text
+from case_timeline_builder.extraction.text_store import TextStore
 from case_timeline_builder.pattern_validation.split import CaseSplit
 
 _DOCUMENTS_SQL = """
@@ -28,8 +29,8 @@ class CorpusDocument:
     pages: tuple[str, ...]
 
 
-def corpus(connection: sqlite3.Connection, split: CaseSplit, files_root: Path, text_cache: Path) -> Iterator[CorpusDocument]:
+def corpus(connection: sqlite3.Connection, split: CaseSplit, files_root: Path, text_store: TextStore) -> Iterator[CorpusDocument]:
     """All downloaded pdf and html files, not only the kinds the build reads: a pattern is measured where it may occur."""
     for case_number, source_ref, kind, title, path, file_format, sha256 in connection.execute(_DOCUMENTS_SQL):
-        text = read_document_text(files_root / path, file_format, sha256, text_cache)
+        text = read_document_text(files_root / path, file_format, sha256, text_store)
         yield CorpusDocument(case_number, split.of(case_number), source_ref, kind, title, text.pages)

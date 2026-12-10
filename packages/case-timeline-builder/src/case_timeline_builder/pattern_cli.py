@@ -9,6 +9,7 @@ from run_toolkit.config import AppConfig
 from case_timeline_builder.domain.dictionaries import load_dictionaries
 from case_timeline_builder.pattern_validation.report import validation_report
 from case_timeline_builder.pattern_validation.split import read_split
+from case_timeline_builder.extraction.text_store import text_store_of
 
 DEFAULT_SPLIT_FILE = Path("validacao/padroes/divisao.csv")
 _TABLES_READ = ("cases", "case_protocols", "case_timeline_documents", "case_timeline_participations")
@@ -28,7 +29,7 @@ def run_pattern_command(args: argparse.Namespace, config: AppConfig) -> dict[str
     split_file = args.divisao or args.config.resolve().parent / DEFAULT_SPLIT_FILE
     with closing(open_read_only(config.paths.data / "cade.sqlite3")) as connection:
         return validation_report(connection, read_split(split_file), split_file, load_dictionaries(config.paths.dict_dir), config.paths.data,
-                                 config.paths.cache / "text")
+                                 text_store_of(config.paths))
 
 
 def open_read_only(database: Path) -> sqlite3.Connection:

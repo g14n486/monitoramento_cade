@@ -21,6 +21,7 @@ from case_timeline_builder.dictionary_versions.versioning import (DictionaryVers
                                                                  version_dictionary)
 from case_timeline_builder.domain.dictionaries import load_dictionaries
 from case_timeline_builder.extraction.case_documents import text_reader
+from case_timeline_builder.extraction.text_store import text_store_of
 
 DEFAULT_IMPACT_CASES = 200
 
@@ -85,6 +86,6 @@ def _measure_pending(connection: sqlite3.Connection, config: AppConfig, max_case
         return {"pendentes": 0, "processos_analisados": 0, "processos_coletados": 0}
     collected = [case for case in CaseRepository(connection).query_cases() if case.is_case_page_collected]
     cases = collected[:max_cases]
-    impacts = suggestion_impacts(cases, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, config.paths.cache / "text"), pending)
+    impacts = suggestion_impacts(cases, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths)), pending)
     write_suggestions(config.paths.dict_dir, [with_impact(s, impacts[s.suggestion_id]) if s.decision == PENDING else s for s in suggestions])
     return {"pendentes": len(pending), "processos_analisados": len(cases), "processos_coletados": len(collected)}

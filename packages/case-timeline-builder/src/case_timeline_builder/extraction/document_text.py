@@ -1,7 +1,7 @@
 """Text of the downloaded documents, read without any model: the PDF text layer (``pdftotext``) or HTML.
 
 A scanned PDF has no text layer; it is reported as ``NO_TEXT_LAYER`` and never treated as "searched and found
-nothing". Results are cached by the file's sha256 and the extractor that read it (program, version and options), so a
+nothing". Results are kept in the text store by the file's sha256 and the extractor that read it (program, version and options), so a
 rebuild does not read the same file twice, and a new extractor reads every file again instead of mixing texts of two origins.
 """
 
@@ -15,6 +15,7 @@ from functools import cache
 from pathlib import Path
 
 from text_tools.text_decoding import decode_portal_bytes
+from case_timeline_builder.extraction.text_store import TextStore
 
 OK = "ok"
 NO_TEXT_LAYER = "no_text_layer"
@@ -45,18 +46,17 @@ def extractor_for(file_format: str) -> str:
     return HTML_EXTRACTOR if file_format == "html" else ""
 
 
-def read_document_text(file_path: Path, file_format: str, sha256: str, cache_directory: Path) -> DocumentText:
-    """The text of one stored file, from the cache when this exact file was read before by the same extractor."""
+def read_document_text(file_path: Path, file_format: str, sha256: str, store: TextStore) -> DocumentText:
+    """The text of one stored file, from the store when this exact file was read before by the same extractor."""
     extractor = extractor_for(file_format)
-    cache_file = cache_directory / f"{sha256}.{_short_id(extractor)}.json" if sha256 else None
-    if cache_file is not None and cache_file.is_file():
-        stored = json.loads(cache_file.read_text(encoding="utf-8"))
-        return DocumentText(stored["status"], tuple(stored["pages"]), stored["extractor"])
+    name = f"{sha256}.{short_id(extractor)}.json" if sha256 else None
+    stored = store.stored(name) if name is not None else None
+    if stored is not None:
+        kept = json.loads(stored.read_text(encoding="utf-8"))
+        return DocumentText(kept["status"], tuple(kept["pages"]), kept["extractor"])
     result = _extract(file_path, file_format, extractor)
-    if cache_file is not None and result.status != UNREADABLE:
-        cache_directory.mkdir(parents=True, exist_ok=True)
-        cache_file.write_text(json.dumps({"status": result.status, "pages": list(result.pages), "extractor": result.extractor}, ensure_ascii=False),
-                              encoding="utf-8")
+    if name is not None and result.status != UNREADABLE:
+        store.write(name, json.dumps({"status": result.status, "pages": list(result.pages), "extractor": result.extractor}, ensure_ascii=False))
     return result
 
 
@@ -69,7 +69,7 @@ def pages_of(text: str) -> tuple[str, ...]:
     return tuple(pages)
 
 
-def _short_id(extractor: str) -> str:
+def short_id(extractor: str) -> str:
     return hashlib.sha256(extractor.encode("utf-8")).hexdigest()[:12] if extractor else "sem-extrator"
 
 

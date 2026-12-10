@@ -11,6 +11,7 @@ from case_timeline_builder.analysis.case_analysis import analyze_case
 from case_timeline_builder.analysis.case_summary import summarize_case
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.extraction.case_documents import text_reader
+from case_timeline_builder.extraction.text_store import TextStore
 from case_timeline_builder.storage.entry_storage import finish_build, start_build
 from case_timeline_builder.storage.reference_storage import write_reference_tables
 from case_timeline_builder.storage.extraction_storage import replace_case_results, write_entities
@@ -45,11 +46,11 @@ class BuildSummary:
         }
 
 
-def build_case_timelines(connection: sqlite3.Connection, dictionaries: Dictionaries, files_root: Path, text_cache: Path,
+def build_case_timelines(connection: sqlite3.Connection, dictionaries: Dictionaries, files_root: Path, text_store: TextStore,
                          normalized_number: str = "") -> BuildSummary:
     """Rebuild the derived rows of every collected case (or one). Recorded values are left alone.
 
-    ``files_root`` is where the collector's ``current_file_path`` is relative to; ``text_cache`` holds extracted texts.
+    ``files_root`` is where the collector's ``current_file_path`` is relative to; ``text_store`` keeps extracted texts.
     """
     ensure_timeline_tables(connection)
     logic_hash = logic_fingerprint(ALL_TRIGGERS)
@@ -60,7 +61,7 @@ def build_case_timelines(connection: sqlite3.Connection, dictionaries: Dictionar
     cases = CaseRepository(connection).query_cases(**({"normalized_number": normalized_number} if normalized_number else {}))
     collected = [case for case in cases if case.is_case_page_collected]
 
-    read_text = text_reader(files_root, text_cache)
+    read_text = text_reader(files_root, text_store)
     as_of = date.today().isoformat()
 
     totals = dict.fromkeys(("filled", "to_fill", "unrecognized", "observations", "unattributed", "participations", "events", "without_text"), 0)

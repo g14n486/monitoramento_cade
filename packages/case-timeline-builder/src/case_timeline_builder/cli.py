@@ -29,6 +29,7 @@ from case_timeline_builder.storage.extraction_storage import list_events, list_o
 from case_timeline_builder.pipeline import build_case_timelines
 from case_timeline_builder.domain.timeline_entry import TO_FILL
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
+from case_timeline_builder.extraction.text_store import text_store_of
 
 _LISTING_FIELDS = ("case_number", "variable", "document_kind", "source_document_id", "source_title", "effective_date", "date_basis", "public_url", "local_file", "access_status", "trigger_status")
 
@@ -133,7 +134,7 @@ def _build(connection: sqlite3.Connection, config: AppConfig, number: str, dicti
     else:
         dictionaries = load_dictionaries(config.paths.dict_dir)
     with acquire_database_lock(config.paths.data / ".cade.lock"):
-        summary = build_case_timelines(connection, dictionaries, config.paths.data, config.paths.cache / "text", number)
+        summary = build_case_timelines(connection, dictionaries, config.paths.data, text_store_of(config.paths), number)
         checkpoint_database(connection)
     _emit(summary.to_dict())
     return 0
@@ -203,7 +204,7 @@ def _mentions(connection: sqlite3.Connection, args: argparse.Namespace, number: 
     if case is None or not case.is_case_page_collected:
         raise ValueError(f"Processo {args.case_number} não coletado.")
     selection = MentionFilter(tuple(args.topic), args.kind, args.sei_document, args.uncovered, args.context)
-    found = mentions_of_case(case, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, config.paths.cache / "text"), selection)
+    found = mentions_of_case(case, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths)), selection)
     _emit(summarize(found) if args.summary else [{"processo": case.formatted_number, **asdict(m)} for m in found])
     return 0
 
