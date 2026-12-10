@@ -61,6 +61,7 @@ class SeiDiscovery:
         end_date: date | None,
         case_type: str | None,
         summary: CollectionSummary,
+        revisit: bool = False,
     ) -> list[DiscoveredCase]:
         try:
             form = self._load_search_form()
@@ -82,7 +83,8 @@ class SeiDiscovery:
         discovered_by_number: dict[str, DiscoveredCase] = {}
         for index, window in enumerate(windows, start=1):
             try:
-                found = self._search_window(run_id, form, window, window_index=index, total_windows=len(windows))
+                settled = None if revisit else self._settled_cases(window)
+                found = settled if settled is not None else self._search_window(run_id, form, window, window_index=index, total_windows=len(windows))
             except SourcePausedError:
                 raise
             except RECOVERABLE_ERRORS as exc:
@@ -131,6 +133,16 @@ class SeiDiscovery:
         self._cache.save_search_form(body)
         LOG.info("Formulário de pesquisa carregado (%d tipos disponíveis)", len(form.case_types))
         return form
+
+    def _settled_cases(self, window: SearchWindow) -> list[DiscoveredCase] | None:
+        """What an earlier run found in a window it finished long after the window's end; None when the window must be searched."""
+        if window.end_date is None:
+            return None
+        settled_run = self._runs.find_settled_window(window.key, window.end_date.isoformat(), self._config.collection.search_window_settled_days)
+        if settled_run is None:
+            return None
+        LOG.info("Janela %s já assentada: reaproveitando o que a execução %s achou", window.key, settled_run)
+        return self._runs.list_window_cases(settled_run, window.key)
 
     def _search_window(
         self,

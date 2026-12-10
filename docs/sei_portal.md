@@ -65,6 +65,12 @@ Seria contornar uma proteção que o portal pôs de propósito. Pelos dados acim
 
 Outros métodos de coleta não resolvem o bloqueio. Um navegador ou uma listagem salva à mão saem do mesmo IP e pedem as mesmas peças. O raspador histórico passava porque cada rodada pedia pouco.
 
+## Quando buscar de novo uma janela de busca
+
+A descoberta divide o período pedido em janelas (tipo de processo × período de autuação, `collection.window_days`). Antes de 10/12/2026, a marca de "janela concluída" valia só dentro de uma execução, e cada execução nova buscava todas as janelas de novo.
+
+Agora, uma janela concluída **30 dias ou mais depois do seu fim** (`collection.search_window_settled_days`) está assentada: as execuções seguintes reaproveitam os processos que ela achou, sem pedir nada ao portal. O motivo: um processo autuado no período já apareceria naquela busca, e o que muda depois (andamentos, peças) chega pela página do processo, não pela busca. Uma janela recente continua sendo buscada a cada execução. `discover --revisit` e `collect --revisit` buscam de novo. Os testes rodam com um portal falso, sem rede.
+
 ## Quando consultar de novo a página de um processo
 
 A página guardada é reaproveitada por `collection.case_page_refresh_days` dias, hoje **30**. `collect --revisit` consulta sempre. As peças já baixadas nunca são baixadas de novo; só a página do processo é consultada.

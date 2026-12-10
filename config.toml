@@ -15,6 +15,10 @@ window_days = 13
 # parados e 7 depois de >1 ano. Um processo encerrado também anda (AC transitado em 2022 com andamento em out/2026).
 # Com 30 dias, um andamento novo é percebido em até 30 dias. Ver docs/sei_portal.md, "Quando consultar de novo".
 case_page_refresh_days = 30
+# Janela de busca (tipo × período de autuação) concluída 30 dias ou mais depois do seu fim: as próximas execuções reaproveitam
+# o que ela achou em vez de buscar de novo. Um processo autuado no período já apareceria; o que muda depois (andamentos,
+# peças) chega pela página do processo. `discover --revisit` busca de novo. Ver docs/sei_portal.md.
+search_window_settled_days = 30
 # Tipos de peça (coluna "Tipo" da ficha, nome exato ou seguido de número, ex. "Ofício 2573") que `collect` não baixa.
 # Decidido em 10/12/2026: **coletar tudo**. Uma peça que nenhuma etapa lê hoje pode ser lida amanhã (ofícios e respostas
 # a questionário eram pulados e têm destinatário, assunto, prazo e quem respondeu ao teste de mercado). A amostra é

@@ -1,4 +1,5 @@
 import unittest
+from datetime import date, timedelta
 from urllib.error import HTTPError
 
 from sei_collector.errors import SourceSuspendedError
@@ -106,6 +107,35 @@ class DiscoverAndCollectTests(WorkspaceTestCase):
 
         code, summary = self.cli.invoke("collect", CASE_NUMBER, "--revisit")
         self.assertEqual((code, summary["status"], summary["case_pages_collected"]), (0, "completed", 1))
+
+
+class SettledWindowTests(WorkspaceTestCase):
+    """A window searched more than search_window_settled_days after its end does not change: a later run reuses what it found."""
+
+    def discover(self, start: date, end: date, *extra: str) -> dict[str, object]:
+        _, summary = self.cli.invoke("discover", "--type", "summary_merger", "--from", start.isoformat(), "--to", end.isoformat(), *extra)
+        return summary
+
+    def test_an_old_window_is_not_searched_again_by_a_later_run(self) -> None:
+        first = self.discover(date(2025, 1, 1), date(2025, 1, 10))
+        searches = len(self.portal.search_posts())
+        second = self.discover(date(2025, 1, 1), date(2025, 1, 10))
+        self.assertEqual(len(self.portal.search_posts()), searches)
+        self.assertEqual((second["cases_discovered"], second["windows_succeeded"]), (first["cases_discovered"], 1))
+        self.assertNotEqual(second["run_id"], first["run_id"])
+
+    def test_a_recent_window_is_searched_again(self) -> None:
+        today = date.today()
+        self.discover(today - timedelta(days=5), today)
+        searches = len(self.portal.search_posts())
+        self.discover(today - timedelta(days=5), today)
+        self.assertEqual(len(self.portal.search_posts()), searches + 1)
+
+    def test_revisit_searches_an_old_window_again(self) -> None:
+        self.discover(date(2025, 1, 1), date(2025, 1, 10))
+        searches = len(self.portal.search_posts())
+        self.discover(date(2025, 1, 1), date(2025, 1, 10), "--revisit")
+        self.assertEqual(len(self.portal.search_posts()), searches + 1)
 
 
 class DocumentScopeTests(WorkspaceTestCase):

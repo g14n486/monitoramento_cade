@@ -76,7 +76,7 @@ class SeiCollector:
             targets = (
                 self._pending_targets(download_documents, case_type)
                 if pending
-                else self._resolve_targets(run_id, case_number, start_date, end_date, case_type, summary)
+                else self._resolve_targets(run_id, case_number, start_date, end_date, case_type, summary, revisit)
             )
             self._progress.start_cases(len(targets), download_documents=download_documents)
             for case_index, target in enumerate(targets, start=1):
@@ -111,9 +111,10 @@ class SeiCollector:
         end_date: date | None,
         case_type: str | None,
         summary: CollectionSummary,
+        revisit: bool = False,
     ) -> list[DiscoveredCase]:
         if not case_number:
-            return self._discovery.discover_in_windows(run_id, start_date, end_date, case_type, summary)
+            return self._discovery.discover_in_windows(run_id, start_date, end_date, case_type, summary, revisit)
         try:
             found = self._discovery.find_case_by_number(run_id, case_number)
         except SourcePausedError:

@@ -113,6 +113,18 @@ class RunRepository:
                 (run_id, stage, target, error_type, message, diagnostic_cache_path, _utc_now()),
             )
 
+    def find_settled_window(self, window_key: str, window_end: str, settled_days: int) -> str | None:
+        """The latest run that finished this window ``settled_days`` or more after ``window_end`` (AAAA-MM-DD), or None."""
+        row = self._db.execute(
+            """
+            SELECT run_id FROM search_checkpoints
+            WHERE window_key = ? AND status IN ('completed', 'empty_confirmed') AND date(updated_at) >= date(?, ?)
+            ORDER BY updated_at DESC LIMIT 1
+            """,
+            (window_key, window_end, f"+{settled_days} days"),
+        ).fetchone()
+        return str(row[0]) if row else None
+
     def get_search_checkpoint(self, run_id: str, window_key: str) -> SearchCheckpoint | None:
         row = self._db.execute(
             "SELECT * FROM search_checkpoints WHERE run_id = ? AND window_key = ?",

@@ -51,8 +51,9 @@ def parse_cli_args(argv: list[str] | None = None) -> CliCommand:
         if name in {"collect", "reparse"}:
             sub.add_argument("case_number", nargs="?", type=format_process_number, help="Número do processo")
             sub.add_argument("--case", dest="case_flag", type=format_process_number, help=argparse.SUPPRESS)
+        if name in {"discover", "collect"}:
+            sub.add_argument("--revisit", action="store_true", help="Ignorar cache fresco: buscar de novo janelas assentadas e revalidar documentos")
         if name == "collect":
-            sub.add_argument("--revisit", action="store_true", help="Ignorar cache fresco e revalidar documentos")
             sub.add_argument(
                 "--all-documents", action="store_true",
                 help="Baixar também os tipos de peça de collection.skip_document_types (que a linha do tempo não lê)",
