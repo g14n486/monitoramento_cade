@@ -46,3 +46,4 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 - [Plano de evolução](plano_evolucao.md): diagnóstico do modelo de dados, o que foi feito e o que foi adiado
 - [Plano da base consolidada](plano_base_consolidada.md): três bases, fichas, proveniência e decisões
 - [Tarefa pendente: OCR](tarefa_ocr.md): páginas sem texto, para executar depois
+- [Guia de redação para o economista](guia_redacao_economista.md): como escrever e revisar a documentação para quem vai julgar a análise econômica
