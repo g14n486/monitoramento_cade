@@ -13,6 +13,9 @@ from cade_case_store.identifiers import normalize_process_number
 from cade_case_store.models import StoredCase, StoredProtocol
 from text_tools.text_matching import normalize_for_matching
 from case_timeline_ai_filler.answers.answer_schemas import CHECK_VARIABLE, CITATION_VARIABLE, SCHEMAS, AnswerSchema, schema_for
+from case_timeline_ai_filler.cloze.blanks import PackTarget
+from case_timeline_ai_filler.cloze.cloze_pack import build_cloze_pack
+from case_timeline_ai_filler.cloze.questions.rite import RITE_VARIABLE, RiteFacts, RiteQuestion, rite_segments, rite_spec
 from case_timeline_ai_filler.packs.check_packs import build_check_packs
 from case_timeline_ai_filler.packs.citation_packs import build_citation_packs
 from case_timeline_ai_filler.packs.context_pack import PackSource, build_pack
@@ -24,6 +27,11 @@ from case_timeline_builder.extraction.document_text import OK
 from case_timeline_builder.storage.entry_storage import list_rows
 from case_timeline_builder.storage.extraction_storage import list_events
 from case_timeline_builder.domain.timeline_entry import TO_FILL
+
+
+PAGES_FORMAT_NAME, CLOZE_FORMAT_NAME = "paginas", "lacunas"  # the pages version stays the default: the two are compared on the same rows
+_CLOZE_VARIABLES = (RITE_VARIABLE,)
+NO_SEGMENT_ON_THE_TOPIC = "sem_trecho_do_assunto"
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +49,9 @@ class PackBatch:
 
 
 def build_packs(connection: sqlite3.Connection, dictionaries: Dictionaries, read_text: TextReader, *, normalized_number: str = "", variable: str = "",
-                budget_chars: int = DEFAULT_BUDGET_CHARS) -> PackBatch:
+                budget_chars: int = DEFAULT_BUDGET_CHARS, pack_format: str = PAGES_FORMAT_NAME) -> PackBatch:
+    if pack_format == CLOZE_FORMAT_NAME and variable not in _CLOZE_VARIABLES:
+        raise ValueError(f"O formato {CLOZE_FORMAT_NAME} existe para: {', '.join(_CLOZE_VARIABLES)}; recebido '{variable or 'todas'}'.")
     logic_hash = _latest_logic_hash(connection)
     if variable == CHECK_VARIABLE:  # asked for by name only: never part of the default export
         checks = build_check_packs(connection, read_text, normalized_number=normalized_number, logic_hash=logic_hash, budget_chars=budget_chars)
@@ -58,10 +68,11 @@ def build_packs(connection: sqlite3.Connection, dictionaries: Dictionaries, read
             context = _CaseContext(case, _party_names(connection, case.case_id), list_events(connection, normalized_number=case.normalized_number))
             for row in rows:
                 source = _pack_source(context, schema, row, read_text, dictionaries, logic_hash, budget_chars)
-                if isinstance(source, str):
-                    skipped.append(Skipped(case.formatted_number, schema.variable, str(row["source_ref"]), source))
+                made = source if isinstance(source, str) else _pack_of(source, pack_format)
+                if isinstance(made, str):
+                    skipped.append(Skipped(case.formatted_number, schema.variable, str(row["source_ref"]), made))
                 else:
-                    packs.append(build_pack(source))
+                    packs.append(made)
     return PackBatch(tuple(packs), tuple(skipped))
 
 
@@ -88,9 +99,26 @@ def _pack_source(context: _CaseContext, schema: AnswerSchema, row: dict[str, obj
     state = state_as_of([e for e in context.events if e["sei_document_id"] != protocol.sei_document_id], day) if day else {}
     if _already_proved_in_the_case(schema, state):
         return "caso_ja_provado_por_regra"
+    terms = _topic_terms(schema, dictionaries, context.parties)
     return PackSource(schema, context.case.formatted_number, protocol.sei_document_id, protocol.document_type, str(row["document_kind"]), day,
                       protocol.current_file_sha256, str(row["source_ref"]), text.pages, context.parties, state, logic_hash,
-                      _topic_pattern(schema, dictionaries, context.parties), budget_chars)
+                      term_pattern(terms) if terms else None, budget_chars, topic_terms=terms, document_unit=protocol.unit,
+                      case_type_today=context.case.sei_type_label)
+
+
+def _pack_of(source: PackSource, pack_format: str) -> dict[str, object] | str:
+    """The pages pack (version 2), or the blanks pack over the segments on the topic (version 3); a reason when there is nothing to ask."""
+    if pack_format != CLOZE_FORMAT_NAME:
+        return build_pack(source)
+    segments = rite_segments(source.pages, source.topic) if source.topic else ()
+    if not segments:
+        return NO_SEGMENT_ON_THE_TOPIC
+    facts = RiteFacts(source.case_number, source.document_title, source.document_kind, source.document_date, source.document_unit,
+                      source.case_type_today, source.case_state)
+    target = PackTarget(source.case_number, source.source_ref, {"sei_document_id": source.document_id, "title": source.document_title,
+                                                                 "kind": source.document_kind, "date": source.document_date, "pages_total": len(source.pages)},
+                        source.document_sha256, source.builder_logic_hash)
+    return build_cloze_pack(RiteQuestion(), target, rite_spec(facts, source.topic_terms), segments)
 
 
 def _already_read_by_a_rule(events: list[dict[str, object]], schema: AnswerSchema, sei_document_id: str) -> bool:
@@ -103,11 +131,11 @@ def _already_proved_in_the_case(schema: AnswerSchema, state: dict[str, object]) 
     return isinstance(current, dict) and current.get("pelo_evento") in schema.covered_by_events
 
 
-def _topic_pattern(schema: AnswerSchema, dictionaries: Dictionaries, parties: tuple[str, ...]):
+def _topic_terms(schema: AnswerSchema, dictionaries: Dictionaries, parties: tuple[str, ...]) -> tuple[str, ...]:
     terms = [term for topic in dictionaries.topics if topic.subject in schema.topic_subjects for term in topic.terms]
     if schema.uses_party_names:
         terms += [name for name in parties if len(normalize_for_matching(name).split()) >= 2]
-    return term_pattern(tuple(terms)) if terms else None
+    return tuple(terms)
 
 
 def _rows_to_fill(connection: sqlite3.Connection, variable: str, normalized_number: str) -> dict[str, list[dict[str, object]]]:

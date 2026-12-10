@@ -41,6 +41,9 @@ class PackSource:
     builder_logic_hash: str
     topic: re.Pattern[str] | None
     budget_chars: int = DEFAULT_BUDGET_CHARS
+    topic_terms: tuple[str, ...] = ()  # the terms ``topic`` was built from
+    document_unit: str = ""  # the SEI unit that registered the document: a strong hint of who wrote it
+    case_type_today: str = ""  # the cadastral type at collection: given as such, never as the type on the document's date
 
 
 def build_pack(source: PackSource) -> dict[str, object]:

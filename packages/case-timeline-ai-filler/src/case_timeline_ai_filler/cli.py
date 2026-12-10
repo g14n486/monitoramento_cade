@@ -16,7 +16,7 @@ from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
 from case_timeline_ai_filler.answers.answer_import import evaluate_answers
 from case_timeline_ai_filler.reports.combined_runs import consolidate_runs
-from case_timeline_ai_filler.packs.pack_builder import build_packs
+from case_timeline_ai_filler.packs.pack_builder import CLOZE_FORMAT_NAME, PAGES_FORMAT_NAME, build_packs
 from case_timeline_ai_filler.packs.pack_files import read_jsonl, write_jsonl
 from case_timeline_ai_filler.reports.plan import summarize_plan
 from case_timeline_ai_filler.answers.producer import producer_of
@@ -47,6 +47,8 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
         sub.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
     for sub in (plan, export):
         sub.add_argument("--variable", default="", help="Só esta variável (rito, complexidade, representadas, jurisprudencia; conferencia só quando pedida)")
+        sub.add_argument("--formato", dest="pack_format", choices=(PAGES_FORMAT_NAME, CLOZE_FORMAT_NAME), default=PAGES_FORMAT_NAME,
+                         help="paginas (versão 2: páginas e trecho escrito) ou lacunas (versão 3: opções fechadas e prova por número do trecho; hoje só para rito)")
     export.add_argument("--output", type=Path, required=True, help="Arquivo JSONL de saída")
     importer.add_argument("--packs", type=Path, required=True, help="O JSONL gerado por export-packs")
     importer.add_argument("--answers", type=Path, required=True, help="JSONL com pack_id, answer, quote, page (ou answer nulo e reason)")
@@ -78,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _batch(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig):
     return build_packs(connection, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, config.paths.cache / "text"),
-                       normalized_number=number, variable=args.variable)
+                       normalized_number=number, variable=args.variable, pack_format=args.pack_format)
 
 
 def _plan(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig) -> int:
