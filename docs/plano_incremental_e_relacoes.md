@@ -73,7 +73,7 @@ Hoje `documento_sei_citado` gera 1.512 observações (684 pares processo-documen
 
 Quando o mesmo parágrafo traz um número de processo (`processo_citado`), o par fica registrado como pista ao lado da citação. A pista não decide nada.
 
-**5b. Pergunta de lacuna `relacao_documento_citado`.** Mesmo formato da consultoria: um item por (processo, documento citado, página), segmentos numerados, opções fechadas, `nao_afirma` e o trecho como prova.
+**5b. Pergunta de lacuna `relacao_documento_citado`.** Um item por (processo, documento citado) com os melhores trechos (ver 5c), segmentos numerados, opções fechadas, `nao_afirma` e o trecho como prova.
 
 | Campo | Opções | Para quê |
 |---|---|---|
@@ -88,6 +88,37 @@ O que a resposta produz:
 - `peca_deste_processo` vinda da IA marca uma peça citada que a coleta não tem (restrita ou não listada). É um sinal de lacuna da coleta.
 - Custo estimado: 348 pacotes na base atual, ~US$ 0,35 com Haiku ([custos_e_tempos.md](custos_e_tempos.md)). Rodar é decisão do dono.
 - Validação: entra nos protocolos 1/2/3, no `gold-template` e no `score-gold` como as outras perguntas de lacuna ([metodologia_ia_lacunas.md](metodologia_ia_lacunas.md)).
+
+## Passo 5c. A unidade da pergunta é o fato, não a ocorrência
+
+Hoje cada pergunta de lacuna é feita por ocorrência no texto. Medido na base (10/12/2026):
+
+| Pergunta | Itens hoje | O que se quer saber | Unidade proposta | Pacotes |
+|---|---|---|---|---|
+| Dono do CNAE | 467 códigos sem dono | de quem é cada código | **uma tabela por página**: os 467 estão em só 35 páginas (até 28 códigos numa página) | 35 |
+| Papel da consultoria | 230 menções (página × documento) | quem contratou a consultoria no caso | **um pacote por (processo, consultoria)**: as 230 são de só 4 pares, e 2 já têm autoria provada pelo título | 2 a 4 |
+| Documento SEI citado | 1.512 menções | o que o documento é para o caso | um pacote por (processo, documento citado), com os melhores trechos | 348 |
+
+**CNAE em tabela.** A página vai uma vez só. Cada código é uma linha numerada com dois espaços: `parte` (opções: as partes do processo, `outra_empresa`, `nao_afirma`) e `papel`. O esquema da resposta é a lista de linhas, uma por código, e a âncora confere que o código está na linha. Antes da IA vêm três filtros:
+- (a) um código cujo dono já foi provado no mesmo processo não é perguntado de novo;
+- (b) quando o bloco da tabela tem o nome de uma parte no cabeçalho, a regra decide sem modelo;
+- (c) uma página com mais de 15 códigos é dividida em blocos da tabela, nunca em códigos soltos.
+
+Teste de qualidade: perguntar código a código contra perguntar a tabela inteira, no mesmo gabarito (protocolo 4).
+
+**Consultoria por relação.** Menção não é contratação: a maior parte das 230 está em anexos (160) e petições (58), que citam estudos. A pergunta passa a ser uma só por (processo, consultoria):
+1. **Sem IA:** se o título já prova a autoria (parecer juntado pela parte), não há pergunta.
+2. **Uma pergunta, os melhores trechos:** os trechos são ordenados por força da evidência:
+   - página de assinatura ou de rosto do estudo;
+   - "elaborado por", "parecer econômico", "contratada por";
+   - documento do tipo parecer, estudo ou petição da parte.
+
+   Vão até 6 trechos, de documentos diferentes. A pergunta: "a consultoria foi contratada por uma parte? qual? (`contratada_por_parte`, `citada_como_referencia`, `contratada_pelo_cade`, `nao_afirma`)".
+3. **Escalada:** só se a resposta for `nao_afirma`, vai o lote seguinte de trechos. Uma resposta decidida encerra a relação.
+
+A mesma regra vale para o documento citado: 684 pares, não 1.512 menções, e só os 348 fora da base.
+
+**Efeito esperado.** Em vez de 697 pacotes (CNAE + consultoria), seriam cerca de 40. Isso tira também o custo fixo de cada chamada, ~2.400 tokens de instruções. Os números entram em [custos_e_tempos.md](custos_e_tempos.md) quando forem medidos.
 
 ## Passo 6. O que ficou da rodada anterior
 
