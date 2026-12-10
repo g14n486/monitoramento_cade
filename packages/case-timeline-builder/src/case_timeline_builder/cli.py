@@ -15,6 +15,9 @@ from cade_case_store.database import acquire_database_lock, checkpoint_database,
 from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
 from case_timeline_builder.domain.current_values import current_values_as_of
+from case_timeline_builder.dictionary_versions.commands import add_dictionary_commands, run_dictionary_command
+from case_timeline_builder.dictionary_versions.version_store import ensure_dictionary_tables
+from case_timeline_builder.dictionary_versions.versioning import load_version_dictionaries
 from case_timeline_builder.domain.dictionaries import load_dictionaries
 from case_timeline_builder.docs_generator import DOCS_DIR_DEFAULT, check_docs, write_docs
 from case_timeline_builder.storage.entry_storage import list_rows, record_value
@@ -47,9 +50,11 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     observations = commands.add_parser("observations", help="Listar valores extraídos dos documentos (CNPJ, CNAE, OAB, valores), mesmo sem dono provado")
     dictionaries = commands.add_parser("dictionaries", help="Conferir os dicionários (CSV) e mostrar o que foi carregado")
     docs = commands.add_parser("docs", help="Gerar (ou conferir) a documentação derivada dos registros")
-    for sub in (build, to_fill, record, show, participations, chronology, party_roles, mentions, observations, dictionaries, docs):
+    dictionary_commands = add_dictionary_commands(commands)
+    for sub in (build, to_fill, record, show, participations, chronology, party_roles, mentions, observations, dictionaries, docs, *dictionary_commands):
         sub.add_argument("--config", type=Path, default=Path("config.toml"))
     build.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos os coletados)")
+    build.add_argument("--dictionary-version", type=int, default=0, help="Usar esta versão guardada do dicionário em vez dos CSV atuais")
     to_fill.add_argument("case_number", nargs="?", help="Número do processo (padrão: todos)")
     to_fill.add_argument("--variable", default="", help="Só esta variável, ex.: representadas")
     to_fill.add_argument("--document-kind", default="", help="Só este tipo de documento, ex.: despacho_instauracao")
@@ -93,10 +98,12 @@ def main(argv: list[str] | None = None) -> int:
             return _docs(args)
         config = load_config(args.config)
         with closing(open_database(config.paths.data / "cade.sqlite3")) as connection:
+            if args.command == "dict":  # the version tables are created only here, never by the other commands
+                return run_dictionary_command(connection, args, config)
             ensure_timeline_tables(connection)
             number = normalize_process_number(args.case_number) if getattr(args, "case_number", "") else ""
             if args.command == "build":
-                return _build(connection, config, number)
+                return _build(connection, config, number, args.dictionary_version)
             if args.command == "dictionaries":
                 return _dictionaries(config)
             return _READERS[args.command](connection, args, number, config)
@@ -114,9 +121,14 @@ def _docs(args: argparse.Namespace) -> int:
     return 0
 
 
-def _build(connection: sqlite3.Connection, config: AppConfig, number: str) -> int:
+def _build(connection: sqlite3.Connection, config: AppConfig, number: str, dictionary_version: int) -> int:
+    if dictionary_version:
+        ensure_dictionary_tables(connection)
+        dictionaries = load_version_dictionaries(connection, dictionary_version)
+    else:
+        dictionaries = load_dictionaries(config.paths.dict_dir)
     with acquire_database_lock(config.paths.data / ".cade.lock"):
-        summary = build_case_timelines(connection, load_dictionaries(config.paths.dict_dir), config.paths.data, config.paths.cache / "text", number)
+        summary = build_case_timelines(connection, dictionaries, config.paths.data, config.paths.cache / "text", number)
         checkpoint_database(connection)
     _emit(summary.to_dict())
     return 0
@@ -202,3 +214,4 @@ _READERS = {"party-roles": _party_roles, "mentions": _mentions, "chronology": _c
 
 if __name__ == "__main__":
     sys.exit(main())
+

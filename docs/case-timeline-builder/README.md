@@ -125,6 +125,24 @@ O `build` também **lê o texto** dos documentos baixados (camada de texto do PD
 
 `partes_interessadas` junta tudo por interessado: o **papel hipotético** que o tipo de caso sugere (requerente em AC, denunciante ou representada em conduta…), os CNAEs lidos nos documentos e ligados à parte e, à parte, `cnaes_candidatos`. `case_timeline_documents.text_status` diz, por documento, se o texto foi lido.
 
+## Versões do dicionário: `case-timeline-builder dict`
+
+Os CSV de `dict/` continuam sendo a única fonte que alguém edita. A base guarda **cada versão por comando**, com todos os arquivos em bytes, o hash e o que mudou nas entidades. Assim dá para saber qual dicionário gerou um resultado e recuperar um arquivo perdido.
+
+| Comando | O que faz |
+|---|---|
+| `case-timeline-builder dict status` | a última versão e o que os CSV mudaram desde ela (`mudancas_nao_versionadas`: entidade, apelido, domínio ou pessoa incluídos ou removidos) |
+| `case-timeline-builder dict version --autor ana --mensagem "acrescenta sócios"` | guarda os CSV atuais como nova versão; recusa se nada mudou ou se um CSV tem erro |
+| `case-timeline-builder dict versions [--versao N]` | lista as versões ou as mudanças de uma delas, com a origem (`pessoa` ou `ia`) |
+| `case-timeline-builder dict restore [--versao N] [--sobrescrever]` | reescreve os CSV de uma versão e confere o hash; não apaga edições ainda não versionadas sem `--sobrescrever` |
+| `case-timeline-builder dict rebuild-history` | numa base sem versões (perdida ou nova), cada commit do git que tocou `dict/` vira uma versão, do mais antigo ao mais novo |
+| `case-timeline-builder build --dictionary-version N` | roda o build com uma versão guardada em vez dos CSV atuais |
+
+- **Tabelas próprias** (`dictionary_versions`, `dictionary_version_files`, `dictionary_changes`, versão em `dictionary_meta`), criadas **só** pelos comandos `dict` e por `build --dictionary-version`. Nenhum outro comando as cria.
+- **Ligação com o build sem mudar o esquema:** cada versão guarda `dictionaries_fingerprint`, o mesmo valor que o build grava em `case_timeline_builds.dictionaries_hash`. Um build e a versão que ele usou se juntam por esse valor.
+- **O git continua sendo o histórico durável.** A versão guarda o commit e se `dict/` estava diferente dele (`git_dirty`). O comando nunca faz commit: versionar no git é `git add dict && git commit`. Com um remoto, a perda da máquina não leva o histórico.
+- Uma renomeação aparece como remoção e inclusão. O motivo fica na mensagem da versão.
+
 ## O que cada linha guarda (auditoria)
 
 | Coluna | Significado |

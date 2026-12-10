@@ -63,7 +63,7 @@ CHECK_LEVELS: tuple[CheckLevel, ...] = (
 # Tests of what the case type does not change: storage, schema migrations, generated docs, exports, provenance and these levels.
 INFRASTRUCTURE_TESTS = ("test_case_timeline_storage", "test_case_timeline_schema_checks", "test_case_timeline_schema_v13",
                         "test_case_timeline_schema_v14", "test_case_timeline_provenance", "test_case_timeline_docs",
-                        "test_case_timeline_dashboard_export", "test_case_timeline_check_levels")
+                        "test_case_timeline_dashboard_export", "test_case_timeline_check_levels", "test_dictionary_versions")
 
 _BRANCHES = tuple(level for level in CHECK_LEVELS if level.parent == GENERAL)
 _AC_STAGES = tuple(level for level in CHECK_LEVELS if level.parent == AC_PROFILE)
