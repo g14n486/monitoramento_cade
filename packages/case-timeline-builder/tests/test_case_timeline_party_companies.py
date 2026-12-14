@@ -5,7 +5,7 @@ from case_timeline_builder.extraction.values.observations import Observation
 
 
 def cnpj(value: str, subject: str = "Empresa A S.A.", kind: str = "cnpj") -> Observation:
-    return Observation(kind, value, "protocol:1", "100", 1, subject, "mesma_linha", (), "caso", value, "", "cnpj", "hypothesis")
+    return Observation(kind, value, "protocol:1", "100", 1, subject, "mesma_linha", (), "caso", value, "", "cnpj", "hipotese")
 
 
 class CompanyRootTests(unittest.TestCase):

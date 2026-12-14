@@ -5,6 +5,7 @@ a value to a company is a separate step that may fail, and the value is kept eit
 """
 
 import re
+from case_timeline_builder.domain.trigger import TriggerStatus
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -26,7 +27,7 @@ class Extractor:
 
     @property
     def status(self) -> str:
-        return "observed" if self.real_samples else "hypothesis"
+        return (TriggerStatus.OBSERVED if self.real_samples else TriggerStatus.HYPOTHESIS).value
 
 
 def _cnpj(match: re.Match[str]) -> str | None:

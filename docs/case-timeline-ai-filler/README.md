@@ -12,7 +12,7 @@ Segunda etapa, **separada** do `case-timeline-builder` (que continua sem IA): pr
 
 ## Ideia central
 
-As partes e os fatos aparecem em muitos documentos. O que se pergunta depende de **um documento específico**: cada linha `to_fill` do builder (variável × documento) vira um **pacote** com só as páginas daquele documento que importam (primeira, última e as que citam o assunto, conforme `dict/termos_*.csv`; para `representadas`, as que citam partes do caso), mais o que o caso já provou (partes, classe/rito/fase na data do documento). Nada de varrer o processo inteiro.
+As partes e os fatos aparecem em muitos documentos. O que se pergunta depende de **um documento específico**: cada linha `a_preencher` do builder (variável × documento) vira um **pacote** com só as páginas daquele documento que importam (primeira, última e as que citam o assunto, conforme `dict/termos_*.csv`; para `representadas`, as que citam partes do caso), mais o que o caso já provou (partes, classe/rito/fase na data do documento). Nada de varrer o processo inteiro.
 
 ## O que o pacote não faz
 

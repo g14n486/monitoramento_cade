@@ -9,9 +9,9 @@ from text_tools.text_matching import normalize_for_matching
 
 
 class TriggerStatus(StrEnum):
-    OBSERVED = "observed"
-    HYPOTHESIS = "hypothesis"
-    SUSPENDED = "suspended"
+    OBSERVED = "observado"
+    HYPOTHESIS = "hipotese"
+    SUSPENDED = "suspenso"
 
 
 @dataclass(frozen=True, slots=True)

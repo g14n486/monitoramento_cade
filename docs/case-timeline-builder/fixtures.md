@@ -2,7 +2,7 @@
 
 # Amostras reais e fixtures
 
-- `real_samples` em cada gatilho (`packages/case-timeline-builder/src/case_timeline_builder/triggers/`): textos curtos vistos no portal, já anonimizados. São o que torna o gatilho `observed`.
+- `real_samples` em cada gatilho (`packages/case-timeline-builder/src/case_timeline_builder/triggers/`): textos curtos vistos no portal, já anonimizados. São o que torna o gatilho `observado`.
 - `packages/case-timeline-builder/tests/fixtures/case_timeline/ac_ordinario_real.json`: processo 08700.003978/2026-95 (AC ordinário) inteiro, com pessoas anonimizadas. Alimenta `RealCaseTests`.
 
 ## Casos reais travados

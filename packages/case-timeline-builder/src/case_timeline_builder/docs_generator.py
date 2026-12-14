@@ -14,7 +14,8 @@ from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 from case_timeline_builder.logic_fingerprint import logic_fingerprint
 from case_timeline_builder.domain.premises import PREMISES, Coverage
 from case_timeline_builder.extraction.search_scope import OBSERVATION_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
-from case_timeline_builder.domain.trigger import Trigger
+from case_timeline_builder.domain.timeline_entry import FILLED, TO_FILL
+from case_timeline_builder.domain.trigger import Trigger, TriggerStatus
 from case_timeline_builder.triggers import ALL_TRIGGERS
 from case_timeline_builder.domain.variables import VARIABLES
 
@@ -56,7 +57,7 @@ def _render_triggers() -> str:
     observed = sum(bool(trigger.real_samples) for trigger in ALL_TRIGGERS)
     lines = [
         _opening("Gatilhos"),
-        f"{len(ALL_TRIGGERS)} gatilhos: {observed} **observados** (têm amostra real) e {len(ALL_TRIGGERS) - observed} **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).",
+        f"{len(ALL_TRIGGERS)} gatilhos: {observed} **observados** (têm amostra real) e {len(ALL_TRIGGERS) - observed} **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = {TriggerStatus.HYPOTHESIS.value}`).",
         f"Impressão digital da lógica (gatilhos, regras de texto, leitura por perfil e variáveis): `{logic_fingerprint(ALL_TRIGGERS)}`.\n",
         "O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acentos) e a linha guarda o trecho original que casou. "
         "Um gatilho de título nomeia o **tipo de documento**; os demais gravam valores direto dos metadados. "
@@ -104,7 +105,7 @@ def _render_premises() -> str:
 def _render_variables() -> str:
     lines = [_opening("Variáveis e perfis"),
              "Cada variável é preenchida a partir de documentos específicos. Onde há **tipos de documento-fonte**, cada peça daquele tipo vira uma linha *a preencher* "
-             "(`to_fill`) apontando a peça; onde não há, os gatilhos já gravam o valor a partir dos metadados (`filled`). "
+             f"(`{TO_FILL}`) apontando a peça; onde não há, os gatilhos já gravam o valor a partir dos metadados (`{FILLED}`). "
              "Uma variável só gera linhas para os perfis em que se aplica (P-20).\n",
              "## Perfis\n", "| Perfil | Descrição |", "|---|---|"]
     lines += [f"| `{p.name}` | {p.description} |" for p in PROFILES.values()]

@@ -32,7 +32,7 @@ class TextRuleCatalogTests(unittest.TestCase):
         self.assertEqual((rule.rule_id, rule.event_type, rule.attribute, rule.document_kinds, rule.to_group, rule.premises),
                          ("rito_pedido.frase", "rito_pedido", "rito", ("formulario_notificacao", "notificacao"), "rito", ("P-29", "P-31")))
         self.assertEqual((rule.real_samples, rule.negatives), (("as Partes requerem o rito sumário",), ("O rito sumário aplica-se às operações do art. 8º.",)))
-        self.assertEqual(rule.status.value, "observed")
+        self.assertEqual(rule.status.value, "observado")
 
     def test_a_rule_reads_only_cases_of_its_profiles(self) -> None:
         (rule,) = self.load(RULE_HEADER + ASKED_RITE)
@@ -66,7 +66,7 @@ class TextRuleCatalogTests(unittest.TestCase):
 
     def test_a_rule_with_only_synthetic_samples_is_a_hypothesis(self) -> None:
         (rule,) = self.load(RULE_HEADER + ASKED_RITE, SAMPLE_HEADER + "rito_pedido.frase;sintetica;requer o rito ordinário\n")
-        self.assertEqual(rule.status.value, "hypothesis")
+        self.assertEqual(rule.status.value, "hipotese")
 
     def test_a_real_sample_the_rule_does_not_match_is_refused_naming_its_line(self) -> None:
         self.assert_refused(r"amostras_de_sinais.csv, linha 2: .*não casa", RULE_HEADER + ASKED_RITE, SAMPLE_HEADER + "rito_pedido.frase;real;o rito foi mantido\n")

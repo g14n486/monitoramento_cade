@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass
 
-FILLED = "filled"
-TO_FILL = "to_fill"
+FILLED = "preenchido"
+TO_FILL = "a_preencher"
 
 
 @dataclass(frozen=True, slots=True)

@@ -40,7 +40,7 @@ AUDIT_FLAG_TYPES: tuple[AuditFlagType, ...] = (
                   {_FICHA_URL.format(alias="ev")}
            FROM consolidado.evidencia ev JOIN consolidado.processo pr ON pr.id_sei_process = ev.id_sei_process
            JOIN cases c ON c.formatted_number = ev.id_sei_process JOIN case_timeline_events e ON e.case_id = c.case_id AND e.event_key = ev.item_chave
-           WHERE ev.item_chave <> '' AND e.trigger_status = 'hypothesis'"""),
+           WHERE ev.item_chave <> '' AND e.trigger_status = 'hipotese'"""),
     AuditFlagType(
         "contexto_alerta", "media", "processamento", "A leitura automática do contexto achou sinal de que o valor pode não ser deste caso ou desta empresa.",
         "Ler o trecho e confirmar ou contestar (pacote de conferência ou pessoa).",

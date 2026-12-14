@@ -27,7 +27,7 @@ Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração
 
 ### Construção (`case-timeline-builder`)
 - **Leitura de só 20% dos documentos** (307 de 1.571). O resto é descartado por tipo (e-mails 495, certidões 259, ofícios 142, questionários 57…) antes de ser lido. Um ofício ou questionário pode conter informação relevante e nunca é aberto.
-- **Regras nascem de poucos casos.** O catálogo de gatilhos ([triggers.md](case-timeline-builder/triggers.md)) tem 146 linhas `observed` e 47 `hypothesis`, todas calibradas nos mesmos 6 processos. O teste de casos reais só trava a saída atual; não mede acerto contra um gabarito humano.
+- **Regras nascem de poucos casos.** O catálogo de gatilhos ([triggers.md](case-timeline-builder/triggers.md)) tem 146 linhas `observado` e 47 `hipotese`, todas calibradas nos mesmos 6 processos. O teste de casos reais só trava a saída atual; não mede acerto contra um gabarito humano.
 - **Dicionário de entidades com 3 linhas** (LCA, Eduardo Pontual, Magalhães e Dias). Toda "participação" só existe para quem já está no CSV. Os outros escritórios e consultorias, e os advogados deles, são invisíveis. Não há descoberta de entidades.
 - **Dono do CNAE:** 421 de 555 CNAEs lidos sem dono provado.
 - **Resultado da decisão não é lido** (293 linhas `resultado` a preencher): falta justamente o desfecho (aprovado, com restrições, ACC). *(14/12/2026: lido do dispositivo para os formatos vistos; ver seção 6.)*
@@ -63,7 +63,7 @@ Ver seção 3.
 
 Hoje: PDF pela camada de texto (`pdftotext -layout`), HTML por remoção de etiquetas, zip e rar ignorados (24 e 2). Formatos: 605 PDFs, 565 HTML, 374 sem arquivo. Lidos: 191 PDFs e 116 HTML.
 
-O que se perde: tabelas (participação de mercado, HHI, listas de partes) viram texto alinhado por espaços; no HTML viram linhas soltas; imagens e PDF digitalizado ficam sem texto (a base marca `no_text_layer`, sem OCR); arquivos compactados nunca são abertos.
+O que se perde: tabelas (participação de mercado, HHI, listas de partes) viram texto alinhado por espaços; no HTML viram linhas soltas; imagens e PDF digitalizado ficam sem texto (a base marca `sem_camada_de_texto`, sem OCR); arquivos compactados nunca são abertos.
 
 Como melhorar, em camadas independentes:
 1. **Classificar cada página** (texto, tabela, digitalizada, figura) e guardar essa classe com a página.

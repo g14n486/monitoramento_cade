@@ -200,7 +200,7 @@ class PackBuildingTests(AiFillerDatabaseTestCase):
                                 " VALUES (?, 'protocol:1000', '1000', 'despacho_sg', 'Despacho SG 7', '2026-05-01', 'ok', 3)", (self.case_id,))
         self.connection.execute("INSERT INTO case_timeline_events (case_id, event_type, occurred_on, date_basis, attribute, from_value, to_value, source_kind,"
                                 " document_ref, page, excerpt, trigger_id, trigger_status, evidence_strength) VALUES (?, 'rito_adotado', '2026-05-01', 'documento',"
-                                " 'rito', '', 'ordinario', 'texto_do_documento', 'protocol:1000', 2, 'x', 'rito_adotado.frase', 'observed', 'direto')", (self.case_id,))
+                                " 'rito', '', 'ordinario', 'texto_do_documento', 'protocol:1000', 2, 'x', 'rito_adotado.frase', 'observado', 'direto')", (self.case_id,))
         batch = self.packs()
         self.assertEqual(batch.packs, ())
         self.assertEqual({s.reason for s in batch.skipped}, {"ja_lido_por_regra", "sem_arquivo_baixado"})
@@ -211,7 +211,7 @@ class PackBuildingTests(AiFillerDatabaseTestCase):
                                 " VALUES (?, 'protocol:1001', '1001', 'despacho_sg', 'Despacho SG 8', ?, 'ok', 1)", (self.case_id, day))
         self.connection.execute("INSERT INTO case_timeline_events (case_id, event_type, occurred_on, date_basis, attribute, from_value, to_value, source_kind,"
                                 " document_ref, page, excerpt, trigger_id, trigger_status, evidence_strength) VALUES (?, ?, ?, 'documento',"
-                                " 'rito', '', 'ordinario', 'texto_do_documento', 'protocol:1001', 1, 'x', 'regra.frase', 'observed', 'direto')", (self.case_id, event_type, day))
+                                " 'rito', '', 'ordinario', 'texto_do_documento', 'protocol:1001', 1, 'x', 'regra.frase', 'observado', 'direto')", (self.case_id, event_type, day))
 
     def test_a_case_whose_rite_a_rule_already_proved_before_the_document_needs_no_pack(self) -> None:
         self.add_event_in_another_document("rito_adotado", "2026-04-01")
@@ -232,7 +232,7 @@ class PackBuildingTests(AiFillerDatabaseTestCase):
                                 " VALUES (?, 'protocol:1000', '1000', 'despacho_sg', 'Despacho SG 7', '2026-05-01', 'ok', 3)", (self.case_id,))
         self.connection.execute("INSERT INTO case_timeline_events (case_id, event_type, occurred_on, date_basis, attribute, from_value, to_value, source_kind,"
                                 " document_ref, page, excerpt, trigger_id, trigger_status, evidence_strength) VALUES (?, 'rito_pedido', '2026-05-01', 'documento',"
-                                " 'rito', '', 'ordinario', 'texto_do_documento', 'protocol:1000', 2, 'x', 'rito_pedido.frase', 'observed', 'direto')", (self.case_id,))
+                                " 'rito', '', 'ordinario', 'texto_do_documento', 'protocol:1000', 2, 'x', 'rito_pedido.frase', 'observado', 'direto')", (self.case_id,))
         (pack,) = self.packs().packs
         self.assertIsNone(pack["case"]["state_at_document_date"]["rito"])
 
@@ -243,8 +243,8 @@ class PackBuildingTests(AiFillerDatabaseTestCase):
         self.assertNotEqual(before["pack_id"], after["pack_id"])
 
     def test_an_unreadable_document_is_skipped_with_its_reason(self) -> None:
-        batch = build_packs(self.connection, TOPICS, lambda protocol: DocumentText("no_text_layer"), normalized_number=NUMBER, variable="rito")
-        self.assertIn("texto_nao_lido:no_text_layer", {s.reason for s in batch.skipped})
+        batch = build_packs(self.connection, TOPICS, lambda protocol: DocumentText("sem_camada_de_texto"), normalized_number=NUMBER, variable="rito")
+        self.assertIn("texto_nao_lido:sem_camada_de_texto", {s.reason for s in batch.skipped})
 
     def test_the_plan_counts_packs_characters_and_reasons_per_variable(self) -> None:
         (line,) = summarize_plan(self.packs())
@@ -273,7 +273,7 @@ class ProposalLifecycleTests(AiFillerDatabaseTestCase):
         pack = self.import_valid()
         promote(self.connection, NUMBER, pack["pack_id"], "revisora.exemplo")
         (row,) = [r for r in list_rows(self.connection, normalized_number=NUMBER, variable="rito") if r["source_ref"] == "protocol:1000"]
-        self.assertEqual((row["status"], row["value"]), ("filled", {"rito": "ordinario"}))
+        self.assertEqual((row["status"], row["value"]), ("preenchido", {"rito": "ordinario"}))
         self.assertIn("revisora.exemplo", row["filled_by"])
         self.assertIn("modelo-x", row["filled_by"])
         self.assertEqual(list_proposals(self.connection)[0]["status"], "promovida")

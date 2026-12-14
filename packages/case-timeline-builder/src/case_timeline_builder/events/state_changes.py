@@ -6,7 +6,10 @@ A change is only derived between two values the documents prove; it points to th
 
 from dataclasses import replace
 
-from case_timeline_builder.events.timeline_event import DERIVED, INDICATION, TimelineEvent
+from case_timeline_builder.domain.source_records import SourceKind
+from case_timeline_builder.domain.trigger import TriggerStatus
+from case_timeline_builder.events.timeline_event import TimelineEvent
+from case_timeline_builder.domain.evidence_strength import INDICATION
 from case_timeline_builder.domain.event_vocabulary import (ATTRIBUTE_CLASS, ATTRIBUTE_RITE, CLASS_CHANGED, CLASS_INSTALLED, RITE_ADOPTED,
                                                            RITE_CHANGED)
 
@@ -35,5 +38,6 @@ def _rite_changes(events: list[TimelineEvent]) -> list[TimelineEvent]:
 
 
 def _derived(later: TimelineEvent, event_type: str, attribute: str, from_value: str, trigger_id: str) -> TimelineEvent:
-    return replace(later, event_type=event_type, attribute=attribute, from_value=from_value, source_kind=DERIVED, trigger_id=trigger_id,
-                   trigger_status="observed" if later.trigger_status == "observed" else "hypothesis", evidence_strength=INDICATION)
+    status = TriggerStatus.OBSERVED if later.trigger_status == TriggerStatus.OBSERVED else TriggerStatus.HYPOTHESIS
+    return replace(later, event_type=event_type, attribute=attribute, from_value=from_value, source_kind=SourceKind.DERIVED, trigger_id=trigger_id,
+                   trigger_status=status.value, evidence_strength=INDICATION)

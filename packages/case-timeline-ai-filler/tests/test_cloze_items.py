@@ -49,7 +49,7 @@ class ItemQuestionTestCase(unittest.TestCase):
         for kind, value, page, matched, key in (("cnae", "4711-3/02", 2, "47.11-3-02", CNAE_KEY), ("oab", "SP-221632", 3, "OAB/SP n.º 221.632", OAB_KEY)):
             self.connection.execute(
                 "INSERT INTO case_timeline_observations (case_id, kind, value, document_ref, page, subject_party, subject_basis, candidates_scope, matched_text,"
-                " context, extractor_id, extractor_status, observation_key) VALUES (?, ?, ?, 'protocol:1000', ?, NULL, 'nenhuma', 'documento', ?, '', 'x', 'observed', ?)",
+                " context, extractor_id, extractor_status, observation_key) VALUES (?, ?, ?, 'protocol:1000', ?, NULL, 'nenhuma', 'documento', ?, '', 'x', 'observado', ?)",
                 (case_id, kind, value, page, matched, key))
         self.connection.execute("INSERT INTO case_timeline_entities (name, kind, aliases, domains, people) VALUES ('LCA Consultores', 'consultoria_economica', 'LCA', '', '')")
         self.connection.execute(

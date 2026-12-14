@@ -3,13 +3,13 @@
 # Decisões
 
 ## D-01 O produto é uma tabela de variáveis ao longo do tempo
-Cada linha liga uma variável a um valor e a uma fonte datada. Não há retrato "pronto" nem estados de confiança: o que se sabe pelos metadados está `filled`; o que depende do texto de uma peça está `to_fill`, apontando a peça. Premissas P-01 e P-26.
+Cada linha liga uma variável a um valor e a uma fonte datada. Não há retrato "pronto" nem estados de confiança: o que se sabe pelos metadados está `preenchido`; o que depende do texto de uma peça está `a_preencher`, apontando a peça. Premissas P-01 e P-26.
 
 ## D-02 Gatilhos são dados
-Padrão, tipo de registro, tipo de documento ou preenchimentos, amostras reais, sintéticas e negativas, precedência e premissas ficam num registro (`triggers/`). O status é **derivado**: `observed` só com amostra real; sem ela, `hypothesis`, e cada linha gerada carrega isso. Amostras sintéticas documentam a intenção e nunca promovem.
+Padrão, tipo de registro, tipo de documento ou preenchimentos, amostras reais, sintéticas e negativas, precedência e premissas ficam num registro (`triggers/`). O status é **derivado**: `observado` só com amostra real; sem ela, `hipotese`, e cada linha gerada carrega isso. Amostras sintéticas documentam a intenção e nunca promovem.
 
 ## D-03 Título nomeia o documento, não o efeito
-Um gatilho de título só diz "isto é um despacho de instauração". Quem decide o valor é a leitura da peça (P-01). Por isso título gera linhas `to_fill`, nunca valores.
+Um gatilho de título só diz "isto é um despacho de instauração". Quem decide o valor é a leitura da peça (P-01). Por isso título gera linhas `a_preencher`, nunca valores.
 
 ## D-04 Sobreposição exige precedência declarada
 Dois gatilhos que decidem a mesma coisa e casam o mesmo registro precisam de `supersedes`. O teste do registro percorre todas as amostras e falha se sobrar conflito. Gatilhos que decidem coisas diferentes (por exemplo, `document_moved_out` e `restricted_document_moved`) podem casar o mesmo andamento.

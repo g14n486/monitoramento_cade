@@ -20,7 +20,7 @@ from case_timeline_builder.storage.foreign_key_indexes import FOREIGN_KEY_INDEXE
 from case_timeline_builder.storage.signature_schema import SIGNATURE_TABLES_DDL, SIGNATURE_VIEWS_DDL
 from case_timeline_builder.storage.timeline_schema import AUTHOR_ROLES_SQL, TABLES_DDL, VIEWS_DDL
 
-TIMELINE_SCHEMA_VERSION = 15
+TIMELINE_SCHEMA_VERSION = 16
 
 
 def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
@@ -97,8 +97,13 @@ def _add_version_14_columns(connection: sqlite3.Connection) -> None:
 def _upgrade_older_versions(connection: sqlite3.Connection) -> None:
     """Versions 1 to 4 kept derived tables with another shape: drop and recreate them. Recorded values are untouched."""
     row = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()
-    if row is not None and row[0] in ("10", "11", "12", "13", "14"):  # 11 adds citation mentions; 12 two columns of the builds; 13 two columns (party key, text extractor); 14 item keys and checks; 15 signatures
+    # 11 adds citation mentions; 12 two columns of the builds; 13 two columns (party key, text extractor); 14 item keys and checks; 15 signatures;
+    # 16 stores the builder's values in Portuguese
+    if row is not None and row[0] in ("10", "11", "12", "13", "14", "15"):
         connection.execute("DROP TABLE IF EXISTS case_timeline_case_summary")  # 15 widens its CHECK on the class (TCC); derived, rebuilt by the next build
+        connection.execute("DROP TABLE IF EXISTS case_timeline_entries")  # 16 renames the statuses its CHECK allows; derived
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'case_timeline_case_inputs'").fetchone():
+            connection.execute("DELETE FROM case_timeline_case_inputs")  # every case is built again, so no row keeps an English value
         connection.execute("UPDATE case_timeline_meta SET value = ? WHERE key = 'schema_version'", (str(TIMELINE_SCHEMA_VERSION),))
         return
     if row is not None and row[0] == "9":  # 10 only adds a column to the documents

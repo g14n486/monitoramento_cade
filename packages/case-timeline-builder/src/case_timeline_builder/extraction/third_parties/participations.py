@@ -10,6 +10,8 @@ import re
 from dataclasses import dataclass, replace
 from functools import cache
 
+from case_timeline_builder.domain.source_records import SourceKind
+from case_timeline_builder.domain.evidence_strength import DIRECT, INDICATION
 from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
 from cade_case_store.models import StoredCase
 from text_tools.text_matching import normalize_for_matching
@@ -21,10 +23,8 @@ from case_timeline_builder.extraction.search_scope import FILING_DOCUMENT_KINDS,
 from case_timeline_builder.extraction.text_blocks import context_around, paragraph_around
 
 BY_NAME, BY_ALIAS, BY_PERSON, BY_DOMAIN, BY_INSTRUMENT = "nome", "apelido", "pessoa", "dominio", "instrumento"
-DIRECT, INDICATION = "direto", "indicio"
 IN_PARAGRAPH, IN_TITLE, IN_DOCUMENT, GRANTOR = "mesmo_paragrafo", "titulo", "mesmo_documento", "outorgante"
 UNDETERMINED = "indeterminado"
-FROM_TITLE, FROM_MOVEMENT, FROM_TEXT = "titulo_do_documento", "andamento", "texto_do_documento"
 RELATION_REPRESENTATION, RELATION_ECONOMIC_ADVICE, RELATION_MENTION = "representacao", "assessoria_economica", "mencao"
 ROLE_FILING_BY_PARTY = "peca_da_parte"
 CANDIDATES = "candidatas"  # party_basis of a mention that names several parties and proves none: one row, the parties beside it
@@ -132,7 +132,7 @@ def _classify(finder: EntityFinder, document_kind: str, role: str, party_names: 
 def _make(finder: EntityFinder, matched_by: str, text: str, match: re.Match[str], relation: str, role: str, parties: tuple[tuple[str, str], ...],
           **source: object) -> list[Participation]:
     shown = text[match.start():match.end()]
-    strength = INDICATION if matched_by == BY_DOMAIN or source["source_kind"] == FROM_MOVEMENT else DIRECT
+    strength = INDICATION if matched_by == BY_DOMAIN or source["source_kind"] == SourceKind.MOVEMENT else DIRECT
     context = redact_email_users(context_around(text, match.start(), match.end()))
     person = shown if matched_by == BY_PERSON else ""
     if relation == RELATION_MENTION and len(parties) > 1:  # a mention is one fact: not one row per party it may be about
@@ -149,7 +149,7 @@ def _in_titles(finder: EntityFinder, documents: tuple[CaseDocument, ...], partie
         named = tuple((name, IN_TITLE) for name in parties_named_or_grouped_in(normalized, parties))
         for matched_by, match in _matches(finder, normalized):
             result += _make(finder, matched_by, document.title, match, RELATION_MENTION, role_of_mention(normalized, match.start()), named,
-                            source_kind=FROM_TITLE, source_ref=document.source_ref, sei_document_id=document.sei_document_id,
+                            source_kind=SourceKind.DOCUMENT_TITLE, source_ref=document.source_ref, sei_document_id=document.sei_document_id,
                             source_title=document.title, effective_date=document.date, page=0)
     return result
 
@@ -161,7 +161,7 @@ def _in_movements(finder: EntityFinder, case: StoredCase, parties: tuple[Party, 
         named = tuple((name, IN_TITLE) for name in parties_named_or_grouped_in(normalized, parties))
         for matched_by, match in _matches(finder, normalized):
             result += _make(finder, matched_by, movement.description, match, RELATION_MENTION, role_of_mention(normalized, match.start()), named,
-                            source_kind=FROM_MOVEMENT, source_ref=f"movement:{movement.sei_movement_id}", sei_document_id=movement.referenced_document_id,
+                            source_kind=SourceKind.MOVEMENT, source_ref=f"movement:{movement.sei_movement_id}", sei_document_id=movement.referenced_document_id,
                             source_title=redact_email_users(movement.description), effective_date=movement.occurred_at, page=0)
     return result
 
@@ -186,6 +186,6 @@ def _in_text(finder: EntityFinder, document: CaseDocument, parties: tuple[Party,
             # Who filed a document (its title) comes before who is merely named near the mention.
             named = title_parties or near or document_parties
             relation, role, tied = _classify(finder, document.kind, role_of_mention(normalized, match.start()), named)
-            result += _make(finder, matched_by, page_text, match, relation, role, tied, source_kind=FROM_TEXT, source_ref=document.source_ref,
+            result += _make(finder, matched_by, page_text, match, relation, role, tied, source_kind=SourceKind.DOCUMENT_TEXT, source_ref=document.source_ref,
                             sei_document_id=document.sei_document_id, source_title=document.title, effective_date=document.date, page=page_number)
     return result

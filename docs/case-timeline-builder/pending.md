@@ -45,7 +45,7 @@ Os 4 processos de referência chegaram em 10/12/2026, mas a coleta parou no meio
 
 ## Leitura de texto
 - Base de 14/12/2026: 25 documentos sem texto (formato não suportado, p. ex. zip), 2 sem camada de texto e 1.060 não lidos por não pertencerem aos tipos do perfil. PDF digitalizado fica sem OCR. Tamanho medido: 70 de 3.813 páginas lidas têm menos de 50 caracteres, em 15 documentos; 49 delas num único anexo de 2016 do PA de cartel (ver [tarefa_ocr.md](../tarefa_ocr.md)).
-- Padrões vistos em um único caso (observed, mas não regra geral): `Edital`/`Parecer` do AC sumário, `Despacho SG Novas Alegações`, `Encerramento PA`, `Certidão de Ciência de Notificação`.
+- Padrões vistos em um único caso (observado, mas não regra geral): `Edital`/`Parecer` do AC sumário, `Despacho SG Novas Alegações`, `Encerramento PA`, `Certidão de Ciência de Notificação`.
 
 ## Participações e partes
 - Sem extrator de cartão CNPJ: CNAE sem dono provado fica como candidato. Medido em 14/12/2026: nenhuma peça da base se chama Cartão CNPJ. O CNPJ das partes vem do Formulário de Notificação, das procurações e das petições.

@@ -14,7 +14,7 @@ from case_timeline_builder.extraction.values.observations import Observation
 
 SECTORS = Dictionaries(sectors=(CnaeSection("C", "Indústrias de transformação", 10, 33), CnaeSection("D", "Eletricidade e gás", 35, 35)))
 CITED = Observation("processo_citado", "08700.002228/2024-34", "protocol:1", "1", 2, None, "", (), "", "08700.002228/2024-34", "conforme o processo",
-                    "processo_citado", "hypothesis")
+                    "processo_citado", "hipotese")
 CNAE = replace(CITED, kind="cnae", value="1066-0/00", matched_text="1066-0-00", extractor_id="cnae_variante")
 
 

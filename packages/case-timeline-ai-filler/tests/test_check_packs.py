@@ -46,12 +46,12 @@ class CheckPackTests(unittest.TestCase):
         self.connection.execute(
             "INSERT INTO case_timeline_events (case_id, event_type, occurred_on, date_basis, attribute, from_value, to_value, source_kind, document_ref, page,"
             " excerpt, trigger_id, trigger_status, evidence_strength, event_key) VALUES (?, 'rito_adotado', '2026-05-01', 'documento', 'rito', '', 'ordinario',"
-            " 'texto_do_documento', 'protocol:1000', 2, 'Ato de Concentração. Rito Ordinário.', 'text_rule.rito_adotado.ementa', 'observed', 'direto', ?)",
+            " 'texto_do_documento', 'protocol:1000', 2, 'Ato de Concentração. Rito Ordinário.', 'text_rule.rito_adotado.ementa', 'observado', 'direto', ?)",
             (self.case_id, EVENT_KEY))
         self.connection.execute(
             "INSERT INTO case_timeline_observations (case_id, kind, value, document_ref, page, subject_party, subject_basis, candidates_scope, matched_text,"
             " context, extractor_id, extractor_status, observation_key) VALUES (?, 'cnae', '6110-8/01', 'protocol:1000', 3, 'Empresa Exemplo S.A.',"
-            " 'mesma_linha', 'documento', '61.10-8-01', 'Empresa Exemplo S.A. 61.10-8-01', 'cnae.codigo', 'observed', ?)", (self.case_id, CNAE_KEY))
+            " 'mesma_linha', 'documento', '61.10-8-01', 'Empresa Exemplo S.A. 61.10-8-01', 'cnae.codigo', 'observado', ?)", (self.case_id, CNAE_KEY))
         start_build(self.connection, "b1", "logic-1", "1")
         self.connection.execute("UPDATE case_timeline_builds SET finished_at = 'now' WHERE build_id = 'b1'")
         self.connection.commit()

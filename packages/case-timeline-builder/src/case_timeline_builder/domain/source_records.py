@@ -10,9 +10,15 @@ CASE_TYPE_REF = "case_type"
 
 
 class SourceKind(StrEnum):
-    CASE_TYPE = "case_type"
-    DOCUMENT_TITLE = "document_title"
-    MOVEMENT = "movement"
+    """Where a stored fact came from (``source_kind`` of entries and events). Triggers read the first three."""
+
+    CASE_TYPE = "tipo_cadastral"
+    DOCUMENT_TITLE = "titulo_do_documento"
+    MOVEMENT = "andamento"
+    DOCUMENT_TEXT = "texto_do_documento"
+    CASE_HEADER = "cabecalho_do_caso"  # the interested parties the case page lists
+    PARTICIPATION = "participacao"
+    DERIVED = "derivado"  # worked out from other events (a change of rite from two rites)
 
 
 @dataclass(frozen=True, slots=True)

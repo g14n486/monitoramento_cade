@@ -72,6 +72,12 @@ class DocumentTextTests(unittest.TestCase):
         self.assertEqual((first.status, "LCA" in first.pages[0], "x()" in first.pages[0]), (OK, True, False))
         self.assertEqual(again, first)
 
+    def test_reading_states_are_stored_in_portuguese_and_the_proof_uses_the_same_word(self) -> None:
+        from case_timeline_builder.extraction import document_proof, document_text
+        self.assertEqual((document_text.NO_TEXT_LAYER, document_text.UNSUPPORTED_FORMAT, document_text.UNREADABLE),
+                         ("sem_camada_de_texto", "formato_nao_suportado", "ilegivel"))
+        self.assertEqual(document_proof.NO_TEXT_LAYER, document_text.NO_TEXT_LAYER)
+
     def test_a_missing_file_is_unreadable_and_not_cached(self) -> None:
         result = read_document_text(self.root / "nao-existe.pdf", "pdf", "def", TextStore(self.root / "cache"))
         self.assertEqual(result.status, UNREADABLE)

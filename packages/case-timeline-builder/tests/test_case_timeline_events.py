@@ -32,8 +32,8 @@ class TextRuleTests(unittest.TestCase):
 
     def test_a_rule_without_a_real_sample_is_a_hypothesis(self) -> None:
         by_id = {rule.rule_id: rule for rule in TEXT_EVENT_RULES}
-        self.assertEqual(by_id["rito_conversao.explicita"].status.value, "hypothesis")
-        self.assertEqual(by_id["rito_adotado.ementa"].status.value, "observed")
+        self.assertEqual(by_id["rito_conversao.explicita"].status.value, "hipotese")
+        self.assertEqual(by_id["rito_adotado.ementa"].status.value, "observado")
 
 
 class RiteRulePrecisionTests(unittest.TestCase):
@@ -124,7 +124,7 @@ class RiteChangeTests(unittest.TestCase):
         text = "Determino a conversão do rito sumário para o ordinário, nos termos da Resolução."
         analysis = analyze((("Despacho SG 55", "2021-03-03"),), [[text]])
         (event,) = events_of(analysis, "rito_convertido")
-        self.assertEqual((event.from_value, event.to_value, event.source_kind, event.trigger_status), ("sumario", "ordinario", "texto_do_documento", "hypothesis"))
+        self.assertEqual((event.from_value, event.to_value, event.source_kind, event.trigger_status), ("sumario", "ordinario", "texto_do_documento", "hipotese"))
 
     def test_the_rite_asked_by_the_requerentes_is_not_the_rite_adopted(self) -> None:
         text = "As Requerentes respeitosamente entendem que a Operação é elegível ao rito ordinário."

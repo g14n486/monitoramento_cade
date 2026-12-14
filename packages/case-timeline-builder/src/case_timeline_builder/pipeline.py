@@ -10,6 +10,8 @@ from cade_case_store.case_repository import CaseRepository
 from case_timeline_builder.analysis.case_analysis import CaseAnalysis, analyze_case
 from case_timeline_builder.analysis.case_summary import summarize_case
 from case_timeline_builder.domain.dictionaries import Dictionaries
+from case_timeline_builder.domain.timeline_entry import FILLED, TO_FILL
+from case_timeline_builder.extraction.document_text import OK
 from case_timeline_builder.extraction.case_documents import text_reader
 from case_timeline_builder.extraction.text_store import TextStore
 from case_timeline_builder.storage.entry_storage import finish_build, start_build
@@ -83,11 +85,11 @@ def build_case_timelines(connection: sqlite3.Connection, dictionaries: Dictionar
 
 
 def _add_totals(totals: dict[str, int], analysis: CaseAnalysis) -> None:
-    totals["filled"] += sum(e.status == "filled" for e in analysis.entries)
-    totals["to_fill"] += sum(e.status == "to_fill" for e in analysis.entries)
+    totals["filled"] += sum(e.status == FILLED for e in analysis.entries)
+    totals["to_fill"] += sum(e.status == TO_FILL for e in analysis.entries)
     totals["unrecognized"] += len(analysis.unrecognized_records)
     totals["observations"] += len(analysis.observations)
     totals["unattributed"] += sum(not o.subject for o in analysis.observations)
     totals["participations"] += len(analysis.participations)
     totals["events"] += len(analysis.events)
-    totals["without_text"] += sum(d.text is not None and d.text.status != "ok" for d in analysis.documents)
+    totals["without_text"] += sum(d.text is not None and d.text.status != OK for d in analysis.documents)

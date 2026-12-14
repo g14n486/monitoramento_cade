@@ -21,18 +21,18 @@ Instalar o extra: `uv sync --locked --all-packages --extra ocr`. Só a importaç
 
 ## O que já se sabe da base real (medido em 10/12/2026)
 
-- `case_timeline_documents.text_status`: 524 `ok`, 23 `unsupported_format` (zip, rar, planilha, áudio), 1.024 `nao_lido` (fora do escopo de leitura por perfil). **Nenhum** `no_text_layer` hoje.
+- `case_timeline_documents.text_status`: 524 `ok`, 23 `formato_nao_suportado` (zip, rar, planilha, áudio), 1.024 `nao_lido` (fora do escopo de leitura por perfil). **Nenhum** `sem_camada_de_texto` hoje.
 - Ou seja, o OCR não destrava documentos inteiros já coletados. Ele serve a: (1) **páginas** digitalizadas dentro de PDFs que têm texto em outras páginas; (2) documentos futuros escaneados; (3) imagens dentro dos zip e rar, quando forem abertos (tarefa à parte, ver a crítica).
 - Dos 191 PDFs lidos, 5 têm página em branco no meio. Até 10/12/2026 essas páginas eram descartadas e a numeração das seguintes ficava deslocada; agora ficam vazias, com o número certo (`pages_of` em `extraction/document_text.py`). São exatamente as páginas candidatas a OCR.
 - A primeira medida, antes de qualquer código: quantas páginas `ok` têm menos de ~50 caracteres. Isso diz o tamanho real do ganho.
-- **Medido em 14/12/2026** (10 processos, 723 documentos `ok`): 70 de 3.813 páginas (1,8%) têm menos de 50 caracteres, em 15 documentos, todos PDF. 49 delas estão num único anexo de 80 páginas do PA de cartel de 2016 (08700.004455/2016-94, documento 0225880); as outras 21 estão espalhadas em anexos, procurações e petições de 2021 a 2026. Há ainda 2 documentos inteiros `no_text_layer`. Por tipo: anexo 60, procuração 8, petição 2. Nenhuma é decisão, voto ou certidão: hoje o OCR não destrava desfecho nem rito. Vale quando chegarem os processos de 2014 a 2016 completos.
+- **Medido em 14/12/2026** (10 processos, 723 documentos `ok`): 70 de 3.813 páginas (1,8%) têm menos de 50 caracteres, em 15 documentos, todos PDF. 49 delas estão num único anexo de 80 páginas do PA de cartel de 2016 (08700.004455/2016-94, documento 0225880); as outras 21 estão espalhadas em anexos, procurações e petições de 2021 a 2026. Há ainda 2 documentos inteiros `sem_camada_de_texto`. Por tipo: anexo 60, procuração 8, petição 2. Nenhuma é decisão, voto ou certidão: hoje o OCR não destrava desfecho nem rito. Vale quando chegarem os processos de 2014 a 2016 completos.
 
 ## Desenho proposto (respeitar o que já existe)
 
 1. **Onde:** `packages/case-timeline-builder/src/case_timeline_builder/extraction/document_text.py`. O cache fica em `var/cache/text/<sha256>.<hash do extrator>.json`, e o extrator (programa, versão, opções) é gravado em cada documento (`text_extractor`).
 2. **Por página, não por documento:** cada página com texto abaixo de um limite é renderizada pelo `pypdfium2` (300 dpi) e lida pelo `rapidocr` com os modelos embutidos.
 3. **Proveniência:** o extrator passa a nomear o OCR e as versões (ex.: `...; ocr: rapidocr 3.10.1 PP-OCRv6 small 300dpi`). Isso muda a chave do cache, o que é o comportamento certo: o texto é refeito uma vez.
-4. **Marcar o que veio de OCR:** guardar quais páginas vieram de OCR (no JSON do cache e numa coluna nova de `case_timeline_documents`, por exemplo `ocr_pages`, com migração de esquema 15 → 16 e teste de migração, no padrão de `_add_version_14_columns`; a versão 15 já foi usada pelas assinaturas).
+4. **Marcar o que veio de OCR:** guardar quais páginas vieram de OCR (no JSON do cache e numa coluna nova de `case_timeline_documents`, por exemplo `ocr_pages`, com migração de esquema 16 → 17 e teste de migração, no padrão de `_add_version_14_columns`; a versão 15 já foi usada pelas assinaturas).
 5. **Conferência e alertas:** um valor lido de página de OCR aparece como sinal na conferência automática (`checks/context_checks.py`) ou como código novo em `alerta_tipo` (`texto_de_ocr`, severidade baixa), para os agentes de auditoria.
 6. **Sem o extra instalado:** o build não pode falhar nem fingir. Se `rapidocr` não importar, a página continua vazia e o extrator não menciona OCR.
 7. **Custo:** OCR é lento (segundos por página). Só páginas vazias, só documentos de tipos lidos pelo perfil, e o cache por sha256 garante que roda uma vez. Medir o tempo antes e depois e anotar em [estagios_da_base.md](estagios_da_base.md).

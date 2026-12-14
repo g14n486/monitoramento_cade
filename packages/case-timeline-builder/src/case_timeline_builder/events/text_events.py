@@ -7,7 +7,9 @@ to some stages (a conversion to ordinary, in a case not yet ordinary) reads only
 from case_timeline_builder.events.text_rule import TextEventRule
 from case_timeline_builder.domain.event_vocabulary import RITE_DECIDED, RITE_NOT_PROVEN
 from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
-from case_timeline_builder.events.timeline_event import DIRECT, FROM_DOCUMENT_TEXT, TimelineEvent
+from case_timeline_builder.domain.source_records import SourceKind
+from case_timeline_builder.events.timeline_event import TimelineEvent
+from case_timeline_builder.domain.evidence_strength import DIRECT
 from case_timeline_builder.extraction.case_documents import CaseDocument
 from case_timeline_builder.extraction.redaction import redact_email_users
 from case_timeline_builder.extraction.text_blocks import context_around
@@ -42,7 +44,7 @@ def _first_event(document: CaseDocument, rule: TextEventRule) -> TimelineEvent |
         if match:
             return TimelineEvent(
                 event_type=rule.event_type, occurred_on=document.date, date_basis="documento" if document.date else "incerta", attribute=rule.attribute,
-                from_value=rule.from_value, to_value=rule.new_value(match), source_kind=FROM_DOCUMENT_TEXT, source_ref=document.source_ref,
+                from_value=rule.from_value, to_value=rule.new_value(match), source_kind=SourceKind.DOCUMENT_TEXT, source_ref=document.source_ref,
                 source_document_id=document.sei_document_id, source_title=document.title, page=page_number,
                 excerpt=redact_email_users(context_around(page_text, match.start(), match.end())), trigger_id=f"text_rule.{rule.rule_id}",
                 trigger_status=rule.status.value, evidence_strength=DIRECT)

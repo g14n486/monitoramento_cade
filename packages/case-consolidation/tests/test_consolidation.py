@@ -22,7 +22,7 @@ _PARTICIPATION = ("INSERT INTO case_timeline_participations (case_id, entity_nam
                   " matched_text, evidence_strength, document_ref, page, effective_date, referenced_process, applies_to_case, context)"
                   " VALUES (1, ?, 'p', '', ?, ?, ?, 'titulo', 'x', 'x', 'direto', ?, 2, '2026-02-01', '', ?, ?)")
 _EVENT = ("INSERT INTO case_timeline_events (case_id, event_type, occurred_on, date_basis, attribute, from_value, to_value, source_kind, document_ref, page, excerpt,"
-          " trigger_id, trigger_status, evidence_strength, invalidated_by, invalidated_at) VALUES (1, ?, ?, 'documento', ?, ?, ?, 'texto_do_documento', ?, ?, ?, 't', 'observed', 'direto', '', '')")
+          " trigger_id, trigger_status, evidence_strength, invalidated_by, invalidated_at) VALUES (1, ?, ?, 'documento', ?, ?, ?, 'texto_do_documento', ?, ?, ?, 't', 'observado', 'direto', '', '')")
 
 
 def seed_processing_database(connection: sqlite3.Connection) -> None:
@@ -574,11 +574,11 @@ class AuditFlagTests(ConsolidationTestCase):
 
     def test_a_downloaded_document_whose_text_was_not_extracted_is_flagged_but_one_outside_the_reading_scope_is_not(self) -> None:
         self.assertEqual(self.flags("texto_nao_extraido"), [])
-        self.rebuild_after(("UPDATE case_timeline_documents SET text_status = 'unsupported_format' WHERE source_ref = 'protocol:10'",))
-        self.assertEqual([(r[1], r[3]) for r in self.flags("texto_nao_extraido")], [("10", "unsupported_format")])
+        self.rebuild_after(("UPDATE case_timeline_documents SET text_status = 'formato_nao_suportado' WHERE source_ref = 'protocol:10'",))
+        self.assertEqual([(r[1], r[3]) for r in self.flags("texto_nao_extraido")], [("10", "formato_nao_suportado")])
 
     def test_a_value_from_a_rule_still_a_hypothesis_is_flagged(self) -> None:
-        self.rebuild_after(("UPDATE case_timeline_events SET trigger_status = 'hypothesis' WHERE event_type = 'rito_adotado'",))
+        self.rebuild_after(("UPDATE case_timeline_events SET trigger_status = 'hipotese' WHERE event_type = 'rito_adotado'",))
         self.assertEqual([r[2] for r in self.flags("regra_hipotese")], [RITE_KEY])
 
     def test_two_models_that_disagree_on_the_same_pack_are_flagged(self) -> None:

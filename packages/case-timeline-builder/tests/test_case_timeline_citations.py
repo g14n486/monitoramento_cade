@@ -7,7 +7,7 @@ OWN = "08700.000001/2026-00"
 
 
 def cited(value: str, source_ref="protocol:1", page=1, kind="processo_citado") -> Observation:
-    return Observation(kind, value, source_ref, "100", page, "", "nenhuma", (), "caso", value, "", "processo_citado", "observed")
+    return Observation(kind, value, source_ref, "100", page, "", "nenhuma", (), "caso", value, "", "processo_citado", "observado")
 
 
 class CaseCitationTests(unittest.TestCase):

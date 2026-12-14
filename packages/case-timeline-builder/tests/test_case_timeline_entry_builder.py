@@ -14,7 +14,7 @@ def entries_for(case, variable: str = "", status: str = ""):
 
 class FilledFromMetadataTests(unittest.TestCase):
     def test_the_cadastral_type_fills_class_nature_and_rite_dated_at_collection_because_sei_keeps_no_type_history(self) -> None:
-        entries = {e.variable: e for e in entries_for(synthetic_case(), status=FILLED) if e.source_kind == "case_type"}
+        entries = {e.variable: e for e in entries_for(synthetic_case(), status=FILLED) if e.source_kind == "tipo_cadastral"}
         self.assertEqual(entries["classe_processual"].value, {"classe": "AC"})
         self.assertEqual(entries["natureza"].value, {"natureza": "ato_de_concentracao"})
         self.assertEqual(entries["rito"].value, {"rito": "ordinario"})
@@ -46,7 +46,7 @@ class ToFillFromSourceDocumentsTests(unittest.TestCase):
         self.assertEqual(set(rows), {"rito", "complexidade"})
         row = rows["rito"]
         self.assertEqual((row.value, row.filled_by, row.source_kind, row.source_title, row.document_kind),
-                         (None, "", "document_title", "Despacho SG 840", "despacho_sg"))
+                         (None, "", "titulo_do_documento", "Despacho SG 840", "despacho_sg"))
         self.assertEqual((row.source_document_id, row.effective_date, row.date_basis), ("1000", "2026-05-02", "documento"))
 
     def test_variables_that_do_not_apply_to_the_profile_get_no_rows(self) -> None:

@@ -17,10 +17,7 @@ from pathlib import Path
 from text_tools.text_decoding import decode_portal_bytes
 from case_timeline_builder.extraction.text_store import TextStore
 
-OK = "ok"
-NO_TEXT_LAYER = "no_text_layer"
-UNSUPPORTED_FORMAT = "unsupported_format"
-UNREADABLE = "unreadable"
+OK, NO_TEXT_LAYER, UNSUPPORTED_FORMAT, UNREADABLE = "ok", "sem_camada_de_texto", "formato_nao_suportado", "ilegivel"  # stored as text_status
 # Part of the extractor's identity: texts cached before blank pages were kept have shifted page numbers and are read again.
 _PAGE_NUMBERING = "paginas-do-pdf"
 MIN_CHARS_FOR_TEXT_LAYER = 20

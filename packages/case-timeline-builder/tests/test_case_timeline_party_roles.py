@@ -30,11 +30,11 @@ class PartyRoleFromCaptionTests(unittest.TestCase):
     def test_a_party_named_only_in_the_body_after_the_caption_keeps_the_hypothesis(self) -> None:
         self.assertNotIn("Alelo S.A.", roles_of(self.analysis()))
         entry = next(e for e in self.analysis().entries if e.variable == "partes_interessadas" and e.value["nome"] == "Alelo S.A.")
-        self.assertEqual((entry.value["papel"], entry.trigger_status), ("denunciante_ou_representada", "hypothesis"))
+        self.assertEqual((entry.value["papel"], entry.trigger_status), ("denunciante_ou_representada", "hipotese"))
 
     def test_the_party_row_says_which_document_proves_the_role(self) -> None:
         entry = next(e for e in self.analysis().entries if e.variable == "partes_interessadas" and e.value["nome"] == "Apple Inc")
-        self.assertEqual((entry.value["papel"], entry.trigger_status), ("representada", "observed"))
+        self.assertEqual((entry.value["papel"], entry.trigger_status), ("representada", "observado"))
         self.assertIn("1000", entry.value["papel_base"])
 
     def test_the_role_comes_with_the_page_the_date_and_the_excerpt_to_check(self) -> None:

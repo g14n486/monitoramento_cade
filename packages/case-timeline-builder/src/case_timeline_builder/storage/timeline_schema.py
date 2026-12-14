@@ -173,7 +173,7 @@ CREATE TABLE IF NOT EXISTS case_timeline_entries (
     variable TEXT NOT NULL,
     source_ref TEXT NOT NULL,
     build_id TEXT NOT NULL REFERENCES case_timeline_builds(build_id),
-    status TEXT NOT NULL CHECK (status IN ('filled', 'to_fill')),
+    status TEXT NOT NULL CHECK (status IN ('preenchido', 'a_preencher')),
     value_json TEXT,
     effective_date TEXT NOT NULL,
     date_basis TEXT NOT NULL,

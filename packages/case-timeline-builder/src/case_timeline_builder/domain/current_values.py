@@ -2,6 +2,8 @@
 
 from collections.abc import Iterable
 
+from case_timeline_builder.domain.timeline_entry import TO_FILL
+
 
 def current_values_as_of(rows: Iterable[dict[str, object]], as_of: str) -> dict[str, dict[str, object]]:
     """Per variable: the current value, since when, how many filled rows, how many rows still wait for a document.
@@ -12,7 +14,7 @@ def current_values_as_of(rows: Iterable[dict[str, object]], as_of: str) -> dict[
     summary: dict[str, dict[str, object]] = {}
     for row in sorted(rows, key=lambda r: (str(r["effective_date"]), str(r["source_ref"]))):
         variable = summary.setdefault(str(row["variable"]), {"current": None, "since": "", "source_ref": "", "filled_rows": 0, "to_fill_rows": 0})
-        if row["status"] == "to_fill":
+        if row["status"] == TO_FILL:
             variable["to_fill_rows"] = int(variable["to_fill_rows"]) + 1
             continue
         variable["filled_rows"] = int(variable["filled_rows"]) + 1

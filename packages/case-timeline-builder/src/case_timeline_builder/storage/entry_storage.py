@@ -89,9 +89,9 @@ def _filters(normalized_number: str, variable: str, document_kind: str, status: 
             conditions.append(f"{column} = ?")
             parameters.append(wanted)
     if status == TO_FILL:
-        conditions.append("e.status = 'to_fill' AND r.value_json IS NULL")
+        conditions.append(f"e.status = '{TO_FILL}' AND r.value_json IS NULL")
     elif status == FILLED:
-        conditions.append("(e.status = 'filled' OR r.value_json IS NOT NULL)")
+        conditions.append(f"(e.status = '{FILLED}' OR r.value_json IS NOT NULL)")
     elif status:
         raise ValueError(f"Situação desconhecida: {status} (use {FILLED} ou {TO_FILL})")
     return conditions, parameters

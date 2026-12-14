@@ -91,7 +91,7 @@ class RepresentationTests(unittest.TestCase):
     def test_only_relations_that_apply_to_this_case_become_timeline_rows(self) -> None:
         _, own = self.rows("Procuração", POWER_OF_ATTORNEY)
         _, other = self.rows("Substabelecimento", SUBSTITUTION)
-        filled = lambda analysis: [e for e in analysis.entries if e.variable == "advogados_e_escritorios" and e.status == "filled"]  # noqa: E731
+        filled = lambda analysis: [e for e in analysis.entries if e.variable == "advogados_e_escritorios" and e.status == "preenchido"]  # noqa: E731
         self.assertTrue(filled(own))
         self.assertFalse(filled(other))
 
@@ -100,7 +100,7 @@ class RepresentationTests(unittest.TestCase):
         analysis = analyze((("Parecer", "2026-05-01"),), [[text]], dictionaries=DICTIONARIES)
         found = {(p.relation, p.role) for p in analysis.participations if p.entity_name == PONTUAL.name}
         self.assertEqual(found, {("assessoria_economica", AUTHOR), ("mencao", CITED)})
-        self.assertEqual([e.value["entidade"] for e in analysis.entries if e.variable == "consultorias_economicas" and e.status == "filled"],
+        self.assertEqual([e.value["entidade"] for e in analysis.entries if e.variable == "consultorias_economicas" and e.status == "preenchido"],
                          [PONTUAL.name])
 
     def test_a_group_word_in_the_title_ties_the_filing_to_every_notifying_party(self) -> None:

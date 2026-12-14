@@ -9,7 +9,8 @@ import re
 from dataclasses import dataclass
 
 from cade_case_store.identifiers import normalize_process_number
-from case_timeline_builder.events.timeline_event import FROM_DOCUMENT_TEXT, TimelineEvent
+from case_timeline_builder.domain.source_records import SourceKind
+from case_timeline_builder.events.timeline_event import TimelineEvent
 from case_timeline_builder.extraction.parties.parties import party_key
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 from case_timeline_builder.extraction.values.observations import Observation
@@ -45,7 +46,7 @@ def check_context(case_number: str, events: tuple[TimelineEvent, ...], observati
 
 def _is_read_from_text(event: TimelineEvent) -> bool:
     """The same events as ``v_case_timeline_checkable_items``: read from a text, of a document not cancelled."""
-    return event.source_kind == FROM_DOCUMENT_TEXT and not event.is_invalidated
+    return event.source_kind == SourceKind.DOCUMENT_TEXT and not event.is_invalidated
 
 
 def _is_owned_cnae(observation: Observation) -> bool:

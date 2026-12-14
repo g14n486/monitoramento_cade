@@ -30,7 +30,7 @@ Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependência
 4. **Estado numa data (`--as-of`)** = a evidência mais forte que não é posterior à data. Instauração abre fase; arquivamento e encerramento fecham (P-30).
 5. **Autoria decide o que o trecho prova** (P-34): pedido de parte, ementa da SG e citação de um ato anterior são coisas diferentes.
 6. **Mudança é derivada, nunca inventada**: só se afirma mudança entre dois valores provados e diferentes; se falta o anterior, `from_value` fica vazio (P-30, P-31).
-7. **Hipótese é declarada.** Gatilho ou regra sem amostra real é `hypothesis`; com amostra real é `observed`. Linha de papel de parte sem legenda é hipótese do tipo de caso (P-27, P-32). `evidence_strength` separa `direto` de `indicio`.
+7. **Hipótese é declarada.** Gatilho ou regra sem amostra real é `hipotese`; com amostra real é `observado`. Linha de papel de parte sem legenda é hipótese do tipo de caso (P-27, P-32). `evidence_strength` separa `direto` de `indicio`.
 8. **Documento cancelado invalida** o que dele saiu, sem apagar: o fato fica marcado com quem o invalidou.
 9. **Nada é descartado em silêncio**: valores sem dono provado ficam com a lista de candidatos; registros não reconhecidos são contados; documentos sem texto aparecem com o motivo.
 10. **Valor registrado nunca é apagado pelo `build`** (P-26). As tabelas derivadas são refeitas por processo, em uma transação.
@@ -40,7 +40,7 @@ As premissas P-01 a P-35 estão em [case-timeline-builder/premises.md](case-time
 ## 4. Como o texto é lido
 
 - Só peças públicas, não canceladas e baixadas; só os tipos de documento que fazem sentido para a classe do caso (`extraction/search_scope.py`), para manter a busca relevante e barata.
-- `pdftotext -layout`, em cache por SHA-256. PDF digitalizado não tem texto (sem OCR) e aparece como `no_text_layer`.
+- `pdftotext -layout`, em cache por SHA-256. PDF digitalizado não tem texto (sem OCR) e aparece como `sem_camada_de_texto`.
 - O texto é normalizado (sem acento, minúsculas) mantendo o mesmo comprimento, então a posição achada vale no original.
 - E-mails têm o usuário ocultado nos trechos guardados.
 
@@ -49,7 +49,7 @@ As premissas P-01 a P-35 estão em [case-timeline-builder/premises.md](case-time
 Cada regra nasce de poucos casos reais, então a metodologia desconfia dela:
 
 1. **Auditar antes de criar regra**: `case-timeline-builder mentions <processo> [--topic …] [--uncovered]` mostra cada menção dos dicionários de termos (`dict/termos_*.csv`) com contexto e a regra que a cobre. O que não é coberto é candidato a regra ou ruído (P-33).
-2. **Amostra real e negativos em cada regra**: uma regra só é `observed` com trecho real, e traz exemplos que não deve casar (citações, trechos de outro autor). Testes conferem as duas listas.
+2. **Amostra real e negativos em cada regra**: uma regra só é `observado` com trecho real, e traz exemplos que não deve casar (citações, trechos de outro autor). Testes conferem as duas listas.
 3. **Casos reais travados**: `packages/case-timeline-builder/tests/test_case_timeline_real_cases.py` fixa a cronologia dos processos coletados. Se um ajuste muda um fato, falha.
 4. **Casos de reserva**: processos ainda não coletados servem de teste cego: congelam-se as regras e mede-se quanto elas acham.
 5. **Cada estado confere seus nomes**: o vocabulário de eventos é único (`domain/event_vocabulary.py`) e um teste confere que cada nome é produzido.
@@ -103,6 +103,6 @@ tools/check.sh                          # verificação
 - **SG**: Superintendência-Geral. **Tribunal**: Tribunal Administrativo do CADE.
 - **Rito sumário / ordinário**: formas de análise de um AC. **Complexidade**: declaração expressa da SG.
 - **Gatilho**: regra declarativa que reconhece um registro-fonte. **Evento**: fato datado. **Variável**: informação que muda no tempo. **Perfil**: conjunto de variáveis conforme a classe do caso.
-- **`to_fill`**: linha que aponta uma peça a ler. **Valor registrado**: valor lido de uma peça, gravado à parte e nunca apagado pelo `build`.
+- **`a_preencher`**: linha que aponta uma peça a ler. **Valor registrado**: valor lido de uma peça, gravado à parte e nunca apagado pelo `build`.
 - **Pacote de contexto**: um documento, as páginas relevantes e o que o caso já provou, para uma pergunta.
 - **Dossiê de citação**: tudo o que as regras sabem sobre um processo citado por outro (menções, notas de rodapé, classes, relação), com os trechos literais, para o modelo classificar a função da citação.

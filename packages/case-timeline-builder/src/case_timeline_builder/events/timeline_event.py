@@ -2,8 +2,6 @@
 
 from dataclasses import dataclass
 
-DIRECT, INDICATION = "direto", "indicio"
-FROM_DOCUMENT_TITLE, FROM_MOVEMENT, FROM_CASE_TYPE, FROM_DOCUMENT_TEXT, DERIVED = "titulo_do_documento", "andamento", "tipo_cadastral", "texto_do_documento", "derivado"
 
 
 @dataclass(frozen=True, slots=True)

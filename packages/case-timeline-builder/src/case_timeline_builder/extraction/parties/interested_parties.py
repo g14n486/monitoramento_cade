@@ -9,7 +9,9 @@ from cade_case_store.models import StoredCase
 from case_timeline_builder.extraction.values.observations import Observation
 from case_timeline_builder.extraction.parties.parties import Party
 from case_timeline_builder.extraction.parties.party_roles import PartyRole, latest_role_by_party
+from case_timeline_builder.domain.source_records import SourceKind
 from case_timeline_builder.domain.timeline_entry import FILLED, TimelineEntry
+from case_timeline_builder.domain.trigger import TriggerStatus
 
 VARIABLE = "partes_interessadas"
 
@@ -52,6 +54,6 @@ def _entry(case: StoredCase, profile: str, role: str, basis: str, is_proven: boo
         "cnaes_candidatos": "|".join(sorted({o.value for o in undecided if o.kind == "cnae"} - set(cnaes))),
     }
     return TimelineEntry(
-        variable=VARIABLE, status=FILLED, value=value, effective_date=case.registration_date, date_basis="autuacao", source_kind="case_header",
+        variable=VARIABLE, status=FILLED, value=value, effective_date=case.registration_date, date_basis="autuacao", source_kind=SourceKind.CASE_HEADER.value,
         source_ref=f"party:{party.name}", source_document_id="", source_title=party.name, document_kind="", trigger_id="party_role.caption" if is_proven else f"party_role.{profile}",
-        trigger_status="observed" if is_proven else "hypothesis", matched_text=party.name, filled_by="case-timeline-builder")
+        trigger_status=(TriggerStatus.OBSERVED if is_proven else TriggerStatus.HYPOTHESIS).value, matched_text=party.name, filled_by="case-timeline-builder")

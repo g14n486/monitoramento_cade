@@ -2,7 +2,7 @@
 
 # case-timeline-builder: a linha do tempo do processo
 
-Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabela de variáveis que mudam no tempo** (rito, representadas, advogados e escritórios, consultorias, resultado…). Cada linha diz *qual variável*, *qual valor*, *desde quando* e *de qual documento ou andamento veio*. Não há inteligência artificial: o pacote usa regras declaradas, dicionários e o texto das peças já baixadas (extraído com `pdftotext`, sem OCR) para montar variáveis, participações, valores extraídos e a cronologia de fatos. O que as regras não preenchem fica `to_fill` e entra pelo comando `record`.
+Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabela de variáveis que mudam no tempo** (rito, representadas, advogados e escritórios, consultorias, resultado…). Cada linha diz *qual variável*, *qual valor*, *desde quando* e *de qual documento ou andamento veio*. Não há inteligência artificial: o pacote usa regras declaradas, dicionários e o texto das peças já baixadas (extraído com `pdftotext`, sem OCR) para montar variáveis, participações, valores extraídos e a cronologia de fatos. O que as regras não preenchem fica `a_preencher` e entra pelo comando `record`.
 
 
 **Páginas desta etapa**
@@ -23,7 +23,7 @@ Pacote que lê o que o `sei-collector` guardou e monta, por processo, uma **tabe
 
 ```
 caso coletado ─► registros-fonte ─► gatilhos ─► linhas da tabela ─► valor atual numa data
- (SEI)           tipo cadastral     (regex)     filled | to_fill     (show --as-of)
+ (SEI)           tipo cadastral     (regex)     preenchido | a_preencher    (show --as-of)
                  títulos dos docs
                  andamentos
 ```
@@ -32,7 +32,7 @@ caso coletado ─► registros-fonte ─► gatilhos ─► linhas da tabela ─
 2. **Gatilhos** (`triggers/`): dados, não código. Cada gatilho lê um tipo de registro, casa um padrão e faz uma de duas coisas:
    - *gatilho de título* dá nome ao **tipo de documento** (`despacho_instauracao`, `procuracao`, `edital`…). Não afirma nada sobre o conteúdo (P-01);
    - *gatilho de andamento ou de tipo cadastral* **preenche variáveis** direto dos metadados (anexação, apartado restrito, cancelamento, acesso externo, classe, rito cadastrado…).
-3. **Variáveis** (`variables.py`): cada uma lista os tipos de documento que a alimentam e os perfis a que se aplica. Cada documento daquele tipo vira uma linha **`to_fill`** (a preencher) apontando a peça.
+3. **Variáveis** (`variables.py`): cada uma lista os tipos de documento que a alimentam e os perfis a que se aplica. Cada documento daquele tipo vira uma linha **`a_preencher`** (a preencher) apontando a peça.
 4. **Perfis** (`domain/case_profiles.py`): `ac`, `pp`, `ia`, `pa`, `apac`, `consulta`, `desconhecido`, escolhidos pela classe cadastral. `rito` e `complexidade` só existem no `ac`; `representadas`, nos perfis de conduta (`pp`, `ia`, `pa`). Variável que não se aplica não recebe linhas (P-20).
 5. **Valor registrado**: quem leu a peça grava o valor com `record`. Ele fica em tabela própria, ligado à linha (processo, variável, referência da peça), e **o `build` nunca o apaga**.
 6. **Valor atual**: `show --as-of AAAA-MM-DD` devolve, por variável, a última linha preenchida e válida até a data, com contagem do histórico e das linhas ainda a preencher.
@@ -53,7 +53,7 @@ uv run case-timeline-builder chronology 08700.009531/2022-04 --as-of 2023-06-01 
 
 - **De títulos e andamentos** (`events/title_events.py`): instauração, arquivamento, encerramento, edital, distribuição ao relator, pauta, julgamento, ACC, trânsito em julgado, DOU. O gatilho declara o fato; a classe vem do título (`Despacho SG Instauração IA 8`).
 - **Do texto** (`events/text_rules.py`): rito pedido pelas requerentes, rito adotado pela SG ou pelo Tribunal, complexidade declarada, conversão explícita de rito e certidão de trânsito em julgado. Só nos casos dos **perfis** e nos tipos de documento de cada regra: rito e complexidade em `ac` e `desconhecido` (onde nada é descartado), trânsito em julgado em todos. Uma ementa de AC citada num PA não é rito do PA.
-- **Catálogo de regras em tabela** (`events/sinais_de_texto.csv` e `events/amostras_de_sinais.csv`): uma regra por linha (evento, atributo, perfis, tipos de documento, padrão, valor, premissas, justificativa) e uma amostra por linha (`real`, `sintetica` ou `negativa`). Um analista pode propor uma regra sem ler Python. Ao carregar, uma amostra real que a regra não casa, uma negativa que casa, um evento fora do vocabulário ou um padrão inválido param tudo, com arquivo e linha. A regra é `observed` só com amostra real. As amostras não entram no `logic_hash`: juntar uma amostra não deixa nada velho.
+- **Catálogo de regras em tabela** (`events/sinais_de_texto.csv` e `events/amostras_de_sinais.csv`): uma regra por linha (evento, atributo, perfis, tipos de documento, padrão, valor, premissas, justificativa) e uma amostra por linha (`real`, `sintetica` ou `negativa`). Um analista pode propor uma regra sem ler Python. Ao carregar, uma amostra real que a regra não casa, uma negativa que casa, um evento fora do vocabulário ou um padrão inválido param tudo, com arquivo e linha. A regra é `observado` só com amostra real. As amostras não entram no `logic_hash`: juntar uma amostra não deixa nada velho.
 - **O que cada perfil lê** (`extraction/leitura_por_perfil.csv`): por perfil de caso (`ac`, `pp`, `ia`, `pa`, `apac`, `consulta`, `desconhecido`), os tipos de documento lidos para identificar as partes e para achar cada tipo de terceiro. Todo perfil tem todas as finalidades, ou o carregamento para. Entra no `logic_hash`.
 - **Derivados** (`events/state_changes.py`): `classe_convertida` e `rito_convertido`, a partir de dois valores provados e diferentes; apontam o documento do valor posterior e dizem de onde vieram.
 - **Tipo cadastral**: entra como o fato mais fraco, datado da **coleta** (`date_basis = coleta`); `--as-of` nunca o projeta para trás.
@@ -187,11 +187,11 @@ Os limiares estão no código (`extraction/running_lines.py`, `pattern_validatio
 
 | Coluna | Significado |
 |---|---|
-| `variable`, `value` | variável e valor (`null` enquanto `to_fill`) |
+| `variable`, `value` | variável e valor (`null` enquanto `a_preencher`) |
 | `effective_date`, `date_basis` | data e em que ela se apoia: `documento`, `juntada`, `andamento`, `coleta` ou `incerta` (P-11) |
 | `source_kind`, `source_ref`, `source_document_id`, `source_title` | de onde veio: tipo cadastral, `protocol:N` ou `movement:N`; o texto original |
 | `document_kind` | tipo de documento dado pelo gatilho |
-| `trigger_id`, `trigger_status`, `matched_text` | gatilho, se é `observed` (tem amostra real) ou `hypothesis`, e o trecho exato que casou |
+| `trigger_id`, `trigger_status`, `matched_text` | gatilho, se é `observado` (tem amostra real) ou `hipotese`, e o trecho exato que casou |
 | `filled_by` | `case-timeline-builder` (metadados) ou quem registrou o valor |
 | `invalidated_by`, `invalidated_at` | documento cancelado: a linha fica, marcada (P-10) |
 
@@ -211,7 +211,7 @@ cases ─┬─ case_timeline_documents ────────┐ (todo docume
 
 | Tabela | Papel |
 |---|---|
-| `case_timeline_documents` | cada documento do processo: número SEI, tipo, título, data e `text_status` (`ok`, `no_text_layer`, `unsupported_format`, `unreadable`, `nao_lido`): ausência de achado só vale para os `ok` |
+| `case_timeline_documents` | cada documento do processo: número SEI, tipo, título, data e `text_status` (`ok`, `sem_camada_de_texto`, `formato_nao_suportado`, `ilegivel`, `nao_lido`): ausência de achado só vale para os `ok` |
 | `case_timeline_parties` | partes do processo; `origin` (`interessado`, `outorgante`), `role` e `role_basis` (hipótese pelo tipo de caso) |
 | `case_timeline_entities` | foto dos dicionários (escritórios e consultorias) usada pelas participações |
 | `case_timeline_participations` | **relação provada por documento**: `relation` = `representacao` (advogados), `assessoria_economica` (autor do parecer) ou `mencao`; `role` (`outorgado`, `substabelecido`, `peca_da_parte`, `autor_do_parecer`, `citado`, `mencionado`); `party_name` + `party_basis` (`outorgante`, `titulo`, `mesmo_paragrafo`, `mesmo_documento`, `indeterminado`, `candidatas`); `document_ref` **ou** `movement_ref`; `referenced_process` e `applies_to_case` (substabelecimento de outro processo fica registrado e marcado como não aplicável) |
@@ -236,7 +236,7 @@ Ordem das verificações na construção (da mais barata e específica para a ma
 
 - **O tipo cadastral é o de agora.** O SEI não registra mudança de tipo nos andamentos; por isso `classe_processual`, `natureza` e `rito` vindos do tipo têm data de **coleta**. O histórico do rito vem das peças (`edital`, `despacho_conversao`, `despacho_sg`, `despacho_decisorio`), a registrar.
 - **Gatilhos hipótese** (sem amostra real) existem e marcam toda linha que geram; ver `trigger_status`.
-- **Sem OCR:** PDF digitalizado fica `no_text_layer`; nada é inferido dele.
+- **Sem OCR:** PDF digitalizado fica `sem_camada_de_texto`; nada é inferido dele.
 - **CNAE/CNPJ por valor, não por consulta:** nenhum dado vem de fonte externa; sem texto lido o CNAE de uma parte fica vazio.
 - **Rodadas de diligência (P-23)** não são agrupadas: cada ofício e questionário é uma linha. "Questionário <empresa>" pode ser a resposta, não o questionário enviado.
 - A referência cita "despacho ordinário"; o único tipo de título parecido é `Despacho Ordinatório` (impulso do processo, sem variável). Para as representadas a referência aponta representação, despacho de instauração, nota técnica e despachos da SG.

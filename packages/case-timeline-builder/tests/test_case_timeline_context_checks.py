@@ -2,7 +2,8 @@ import unittest
 from dataclasses import replace
 
 from case_timeline_builder.checks.context_checks import ALERT, SUPPORTS, check_context
-from case_timeline_builder.events.timeline_event import FROM_DOCUMENT_TEXT, FROM_DOCUMENT_TITLE, TimelineEvent
+from case_timeline_builder.domain.source_records import SourceKind
+from case_timeline_builder.events.timeline_event import TimelineEvent
 from case_timeline_builder.extraction.values.observations import Observation
 
 OWN_NUMBER = "08700.005422/2019-12"
@@ -15,10 +16,10 @@ OI_GROUP_TABLE = ("s de telecomunicações não Paggo Administradora de Ltda. es
 SEARA_GROUP_TABLE = (".A. 10.12-1-01 - Abate de aves Seara Alimentos Norte Ltda. (nova 10.12-1-01 - Abate de aves; denominação da Anhambi "
                      "Alimentos Norte 01.55-5-05 - Produção de ovos; Ltda.)")
 
-EVENT = TimelineEvent("transito_em_julgado", "2019-12-20", "documento", "", "", "", FROM_DOCUMENT_TEXT, "protocol:77", "777", "Certidão", 1, CERTIFICATE,
-                      "text_rule.transito_em_julgado.certidao", "observed", "direto")
+EVENT = TimelineEvent("transito_em_julgado", "2019-12-20", "documento", "", "", "", SourceKind.DOCUMENT_TEXT, "protocol:77", "777", "Certidão", 1, CERTIFICATE,
+                      "text_rule.transito_em_julgado.certidao", "observado", "direto")
 CNAE = Observation("cnae", "6491-3/00", "protocol:30", "300", 31, "Oi S.A", "mesmo_paragrafo", ("Oi S.A",), "documento", "64.91-3-00", OI_GROUP_TABLE,
-                   "cnae.codigo", "observed")
+                   "cnae.codigo", "observado")
 
 
 def checks_of(events=(), observations=()):
@@ -41,7 +42,7 @@ class EventContextTests(unittest.TestCase):
         self.assertEqual(checks_of([replace(EVENT, invalidated_by="movement:9", invalidated_at="2020-01-01")]), [])
 
     def test_only_events_read_from_a_text_are_checked_by_their_excerpt(self) -> None:
-        self.assertEqual(checks_of([replace(EVENT, source_kind=FROM_DOCUMENT_TITLE)]), [])
+        self.assertEqual(checks_of([replace(EVENT, source_kind=SourceKind.DOCUMENT_TITLE)]), [])
 
     def test_the_check_names_the_item_by_its_stable_key(self) -> None:
         (check,) = check_context(OWN_NUMBER, (EVENT,), ())

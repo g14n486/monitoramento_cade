@@ -10,12 +10,11 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 
-from case_timeline_builder.extraction.document_text import MIN_CHARS_FOR_TEXT_LAYER
+from case_timeline_builder.extraction.document_text import MIN_CHARS_FOR_TEXT_LAYER, NO_TEXT_LAYER
 from case_timeline_builder.extraction.pdf_geometry import Box, box_from_top, merge_into_lines
 
 FOUND = "encontrado"
 NOT_FOUND = "nao_encontrado"  # usually a passage split across lines or table cells
-NO_TEXT_LAYER = "sem_camada_de_texto"
 PAGE_OUT_OF_RANGE = "pagina_inexistente"
 NOT_A_PDF = "sem_pagina"  # an HTML document: the passage is found in its text, there is no page to point at
 
