@@ -455,6 +455,31 @@ class RiteTrajectoryTests(ConsolidationTestCase):
         self.assertEqual(self.rows("SELECT rito_inicial, trajetoria FROM caso_rito_trajetoria WHERE id_case = '08700000002202602'"), [(None, "sem_prova")])
 
 
+class OutcomeTests(ConsolidationTestCase):
+    """The outcome is read from the decision's dispositive part, never from a title; a session with no decision decides nothing."""
+
+    def test_the_ficha_carries_the_outcome_only_on_the_document_that_decides(self) -> None:
+        self.rebuild_after((_EVENT, ("decisao_sg", "2026-02-05", "", "", "impugnado_ao_tribunal", "protocol:12", 1, "decido pela impugnação")))
+        self.assertEqual((self.ficha("12", "resultado, decisor"), self.ficha("11", "resultado, decisor")), (("impugnado_ao_tribunal", "sg"), ("", "")))
+
+    def test_the_case_outcome_is_the_latest_decision_with_every_decision_listed(self) -> None:
+        self.rebuild_after((_EVENT, ("decisao_sg", "2026-02-01", "", "", "impugnado_ao_tribunal", "protocol:11", 1, "decido pela impugnação")),
+                           (_EVENT, ("decisao_plenario", "2026-02-05", "", "", "aprovado_com_acc", "protocol:12", 1, "Decisão: aprovou-a condicionada")))
+        self.assertEqual(self.rows("SELECT id_sei_document, decisor, resultado, ordem_desc FROM caso_resultado WHERE id_case = '08700000001202601' ORDER BY document_date"),
+                         [("11", "sg", "impugnado_ao_tribunal", 2), ("12", "plenario", "aprovado_com_acc", 1)])
+
+    def test_a_ruling_on_motions_for_clarification_does_not_replace_the_merits(self) -> None:
+        self.rebuild_after((_EVENT, ("decisao_plenario", "2026-02-01", "", "", "aprovado_com_acc", "protocol:11", 1, "Decisão: aprovou-a condicionada")),
+                           (_EVENT, ("decisao_plenario", "2026-02-05", "", "", "embargos_julgados", "protocol:12", 1, "Decisão: embargos de declaração")))
+        self.assertEqual(self.rows("SELECT resultado, merito, ordem_desc FROM caso_resultado WHERE id_case = '08700000001202601' ORDER BY document_date"),
+                         [("aprovado_com_acc", 1, 1), ("embargos_julgados", 0, None)])
+
+    def test_an_invalidated_decision_is_not_an_outcome(self) -> None:
+        self.rebuild_after((_EVENT, ("decisao_plenario", "2026-02-05", "", "", "condenacao", "protocol:12", 1, "Decisão: condenação")),
+                           ("UPDATE case_timeline_events SET invalidated_by = 'cancelado' WHERE event_type = 'decisao_plenario'",))
+        self.assertEqual(self.rows("SELECT COUNT(*) FROM caso_resultado"), [(0,)])
+
+
 class ConferenceTests(ConsolidationTestCase):
     """What was checked, how and by whom: the flags an auditing agent starts from."""
 

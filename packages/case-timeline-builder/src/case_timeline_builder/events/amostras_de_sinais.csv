@@ -18,3 +18,20 @@ rito_conversao.explicita;negativa;O rito sumário foi mantido.
 transito_em_julgado.certidao;real;nesta data transcorreu em branco o prazo cabível para interposição de recurso ou avocação, transitando em julgado o Ato de Concentração nº
 transito_em_julgado.certidao;negativa;Certifico, em atenção ao Pedido de Renúncia, que o cadastro do advogado foi desativado.
 transito_em_julgado.certidao;negativa;como no AC, já transitado em julgado
+resultado.sg_aprovacao_sem_restricoes;real;Advogados: Marcos Paulo Veríssimo e outros. Decido pela aprovação, sem restrições. Publique-se.
+resultado.sg_aprovacao_sem_restricoes;negativa;Ante o exposto, recomenda-se a aprovação sem restrições da operação.
+resultado.sg_aprovacao_sem_restricoes;negativa;as Partes requerem a aprovação sem restrições da Operação Proposta sob o rito sumário
+resultado.sg_impugnacao;real;Nos termos dos arts. 13, XII, e art. 57, II, da Lei nº 12.529, de 2011, decido pela impugnação do presente Ato de Concentração com recomendação de aprovação mediante a celebração de Acordo em Controle de Concentrações. Publique-se.
+resultado.sg_impugnacao;negativa;os terceiros interessados pedem a impugnação do Ato de Concentração
+resultado.plenario_aprovacao_acc;real;Decisão: O Plenário, unanimidade, conheceu da operação e por maioria aprovou-a condicionada à celebração e ao cumprimento de Acordo em Controle de Concentrações, nos termos do voto da Conselheira Lenisa Prado
+resultado.plenario_aprovacao_acc;negativa;a SG decidiu pela impugnação com recomendação de aprovação mediante a celebração de Acordo em Controle de Concentrações
+resultado.plenario_condenacao;real;Decisão: O Plenário, por unanimidade, determinou a condenação de Comercial Armarinho Oliveira Ltda. ME; Inforecife Comércio de Informática e Papelaria Ltda. ME, com aplicação de multa nos termos do voto do Relator.
+resultado.plenario_condenacao;negativa;Após o voto do Conselheiro Relator i) pela condenação dos seguintes Representados, por infração à ordem econômica, o julgamento do processo foi suspenso em razão de pedido de vista
+resultado.plenario_tcc_homologado;real;Decisão: O Plenário, por unanimidade, homologou a proposta de compromisso de cessação de conduta, nos termos do Despacho da Presidência nº 91/2023.
+resultado.plenario_tcc_homologado;negativa;recomendo a homologação pelo Tribunal do Cade da proposta de termo de compromisso de cessação
+resultado.plenario_embargos;real;Decisão: O Plenário, por unanimidade, conheceu dos embargos de declaração e, deu-lhes parcial provimento, nos termos do voto do Presidente do Cade.
+resultado.plenario_embargos;real;Decisão: O Plenário, por unanimidade, conheceu dos embargos de declaração opostos pela Algar e pela TELCOMP e, no mérito, por maioria, deu-lhes parcial provimento
+resultado.plenario_embargos;negativa;Embargos de Declaração no Ato de Concentração nº 08700.000726/2021-08 Requerentes: Claro S.A.
+resultado.plenario_sem_decisao;real;para ciência e para adoção de eventuais providências cabíveis, o julgamento do processo foi suspenso em razão de pedido de vista do Conselheiro Sérgio Costa Ravagnani.
+resultado.plenario_sem_decisao;real;Relator: Conselheiro Luiz Augusto Azevedo de Almeida Hoffmann Voto-Vista: Conselheiro Sérgio Costa Ravagnani O julgamento do processo foi adiado pelo Conselheiro Sérgio Costa Ravagnani.
+resultado.plenario_sem_decisao;negativa;Decisão: O Plenário, por unanimidade, determinou a condenação, nos termos do voto do Relator.

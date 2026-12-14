@@ -16,6 +16,14 @@ ARCHIVED = "arquivamento"
 PHASE_CLOSED = "encerramento"
 FINAL_JUDGMENT = "transito_em_julgado"
 CASE_TYPE_AT_COLLECTION = "tipo_cadastral_na_coleta"
+# The dispositive part of a decision (the outcome), read from the text: the SG's despacho or the "Decisão:" field of the
+# Plenary's certidão de julgamento. A session with no decision (a request to review, an adjournment) says the title's
+# "julgado_pelo_tribunal" did not happen in that session.
+SG_DECISION = "decisao_sg"
+PLENARY_DECISION = "decisao_plenario"
+SESSION_WITHOUT_DECISION = "sessao_sem_decisao"
+JUDGED_BY_TITLE = "julgado_pelo_tribunal"
+OUTCOME_EVENTS = (SG_DECISION, PLENARY_DECISION)
 
 RITES = ("sumario", "ordinario")
 # The stage of an AC on a document's date, from what earlier documents decided (adoption or conversion), never from the cadastral
@@ -35,5 +43,6 @@ PHASE_OPENING = (CLASS_INSTALLED,)
 PHASE_CLOSING = (ARCHIVED, PHASE_CLOSED)
 
 # What a text rule may declare: a rule in the catalogue naming anything else is a typo, refused when the catalogue loads.
-TEXT_RULE_EVENT_TYPES = (RITE_REQUESTED, RITE_ADOPTED, RITE_CHANGED, COMPLEXITY_DECLARED, CLASS_INSTALLED, ARCHIVED, PHASE_CLOSED, FINAL_JUDGMENT)
+TEXT_RULE_EVENT_TYPES = (RITE_REQUESTED, RITE_ADOPTED, RITE_CHANGED, COMPLEXITY_DECLARED, CLASS_INSTALLED, ARCHIVED, PHASE_CLOSED, FINAL_JUDGMENT,
+                         SG_DECISION, PLENARY_DECISION, SESSION_WITHOUT_DECISION)
 TEXT_RULE_ATTRIBUTES = ("", ATTRIBUTE_CLASS, ATTRIBUTE_RITE, ATTRIBUTE_COMPLEXITY)

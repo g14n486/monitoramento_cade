@@ -104,6 +104,8 @@ CREATE TABLE ficha_documento (
     rito_basis TEXT NOT NULL CHECK (rito_basis IN ('', 'convertido', 'adotado', 'pedido')),
     rito_de TEXT NOT NULL,         -- the rite a conversion started from ("sumario" -> rito "ordinario"); empty otherwise
     complexidade TEXT NOT NULL,
+    resultado TEXT NOT NULL,       -- the outcome this document decides, read from its dispositive part ("aprovado_sem_restricoes"); empty otherwise
+    decisor TEXT NOT NULL CHECK (decisor IN ('', 'sg', 'plenario')),
     mercado_relevante INTEGER NOT NULL CHECK (mercado_relevante IN (0, 1)),  -- the topic is discussed here (pages in evidencia); not which market was adopted
     url TEXT NOT NULL,             -- the document on the SEI portal, as collected; empty when the portal gave none
     PRIMARY KEY (id_sei_process, id_sei_document)
@@ -142,6 +144,19 @@ SELECT id_case, rito_pedido, rito_inicial, rito_atual, conversoes,
             WHEN rito_pedido IS NOT NULL AND rito_pedido <> rito_inicial THEN 'adotado_diferente_do_pedido'
             ELSE 'manteve' END AS trajetoria
 FROM resumo;
+
+-- Every decision of a case, read from the dispositive part of the SG's despacho or of the Plenary's certidão de julgamento,
+-- with merito = 0 for a ruling on motions for clarification (embargos), which does not replace the merits. Among the merits,
+-- newest first: ordem_desc = 1 is the outcome as it stands (an SG's impugnação is followed by the Plenary's decision).
+-- A title never gives an outcome, and a session with a request to review decides nothing. Per-party outcomes (who was
+-- convicted) are in the excerpt, not in a column.
+CREATE VIEW caso_resultado AS
+WITH decisoes AS (SELECT id_case, id_sei_process, id_sei_document, document_type, document_date, decisor, resultado,
+                         CASE WHEN resultado = 'embargos_julgados' THEN 0 ELSE 1 END AS merito
+                  FROM ficha_documento WHERE resultado <> '')
+SELECT id_case, id_sei_process, id_sei_document, document_type, document_date, decisor, resultado, merito,
+       CASE WHEN merito = 1 THEN ROW_NUMBER() OVER (PARTITION BY id_case, merito ORDER BY document_date DESC, id_sei_document DESC) END AS ordem_desc
+FROM decisoes;
 
 CREATE TABLE processo_cnae (
     id_sei_process TEXT NOT NULL,

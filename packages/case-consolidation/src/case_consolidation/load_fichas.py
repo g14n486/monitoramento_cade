@@ -8,9 +8,11 @@ _FICHA_SQL = """
 WITH converted AS (SELECT case_id, document_ref, MIN(to_value) AS value, MIN(from_value) AS from_value FROM case_timeline_events
                    WHERE event_type = 'rito_convertido' AND invalidated_by = '' GROUP BY 1, 2),
      adopted AS (SELECT case_id, document_ref, MIN(to_value) AS value FROM case_timeline_events WHERE event_type = 'rito_adotado' AND invalidated_by = '' GROUP BY 1, 2),
+     decided AS (SELECT case_id, document_ref, MIN(to_value) AS value, MIN(CASE event_type WHEN 'decisao_sg' THEN 'sg' ELSE 'plenario' END) AS decisor
+                 FROM case_timeline_events WHERE event_type IN ('decisao_sg', 'decisao_plenario') AND invalidated_by = '' GROUP BY 1, 2),
      requested AS (SELECT case_id, document_ref, MIN(to_value) AS value FROM case_timeline_events WHERE event_type = 'rito_pedido' AND invalidated_by = '' GROUP BY 1, 2)
 INSERT INTO consolidado.ficha_documento (id_case, id_sei_process, id_sei_document, document_type, document_kind, document_date, author_role, signatures, drafting_unit, drafting_role,
-                                         approving_unit, approving_role, text_status, text_extractor, pages, file_sha256, rito, rito_basis, rito_de, complexidade, mercado_relevante, url)
+                                         approving_unit, approving_role, text_status, text_extractor, pages, file_sha256, rito, rito_basis, rito_de, complexidade, resultado, decisor, mercado_relevante, url)
 SELECT pr.id_case, c.formatted_number, d.sei_document_id, d.title, d.document_kind, d.document_date, d.author_role, COALESCE(s.signatures, 0),
        COALESCE(s.drafting_unit, ''), COALESCE(s.drafting_role, ''), COALESCE(s.approving_unit, ''), COALESCE(s.approving_role, ''), d.text_status, d.text_extractor, d.pages,
        COALESCE(p.current_file_sha256, ''),
@@ -19,6 +21,7 @@ SELECT pr.id_case, c.formatted_number, d.sei_document_id, d.title, d.document_ki
        COALESCE(v.from_value, ''),
        CASE WHEN EXISTS (SELECT 1 FROM case_timeline_events e WHERE e.case_id = d.case_id AND e.document_ref = d.source_ref AND e.event_type IN ({complexity_events})
                          AND e.invalidated_by = '') THEN 'sim' ELSE '' END,
+       COALESCE(o.value, ''), COALESCE(o.decisor, ''),
        EXISTS (SELECT 1 FROM case_timeline_topic_passages t WHERE t.case_id = d.case_id AND t.document_ref = d.source_ref AND t.subject = 'mercado_relevante'),
        COALESCE(p.public_url, '')
 FROM case_timeline_documents d
@@ -28,6 +31,7 @@ LEFT JOIN case_protocols p ON p.case_id = d.case_id AND d.source_ref = 'protocol
 LEFT JOIN v_case_timeline_document_authorship s ON s.case_id = d.case_id AND s.sei_document_id = d.sei_document_id
 LEFT JOIN converted v ON v.case_id = d.case_id AND v.document_ref = d.source_ref
 LEFT JOIN adopted a ON a.case_id = d.case_id AND a.document_ref = d.source_ref
+LEFT JOIN decided o ON o.case_id = d.case_id AND o.document_ref = d.source_ref
 LEFT JOIN requested r ON r.case_id = d.case_id AND r.document_ref = d.source_ref
 """
 _CITED_SQL = """
