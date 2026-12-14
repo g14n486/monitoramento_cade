@@ -13,7 +13,7 @@ from case_timeline_builder.events.state_intervals import state_intervals
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.storage.entry_storage import write_case_entries
 from case_timeline_builder.storage.participation_candidates import insert_candidates
-from case_timeline_builder.extraction.parties.interested_parties import party_role_and_basis
+from case_timeline_builder.extraction.parties.interested_parties import grantor_role_and_basis, party_role_and_basis
 from case_timeline_builder.extraction.parties.party_companies import company_roots
 from case_timeline_builder.extraction.parties.party_roles import latest_role_by_party
 from case_timeline_builder.extraction.parties.parties import ORIGIN_INTERESTED, party_key
@@ -94,7 +94,10 @@ def _insert_parties(connection: sqlite3.Connection, case_id: int, analysis: Case
     proven = latest_role_by_party(analysis.party_roles)
     rows = []
     for party in analysis.parties:
-        role, basis, _ = party_role_and_basis(analysis.profile, party.name, proven) if party.origin == ORIGIN_INTERESTED else ("", "", False)
+        if party.origin == ORIGIN_INTERESTED:
+            role, basis, _ = party_role_and_basis(analysis.profile, party.name, proven)
+        else:
+            role, basis = grantor_role_and_basis(party.name, proven)
         rows.append((case_id, party.name, party.origin, role, basis, party_key(party.name)))
     connection.executemany("INSERT INTO case_timeline_parties (case_id, name, origin, role, role_basis, name_key) VALUES (?,?,?,?,?,?)", rows)
 

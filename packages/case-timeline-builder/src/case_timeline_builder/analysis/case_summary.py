@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from case_timeline_builder.analysis.case_analysis import CaseAnalysis
-from case_timeline_builder.domain.event_vocabulary import FINAL_JUDGMENT, RITE_CHANGED, CLASS_CHANGED, COMPLEXITY_DECLARED
+from case_timeline_builder.domain.event_vocabulary import ARCHIVED, FINAL_JUDGMENT, RITE_CHANGED, CLASS_CHANGED, COMPLEXITY_DECLARED
 from case_timeline_builder.events.state_as_of import state_as_of
 from case_timeline_builder.events.timeline_event import TimelineEvent
 from cade_case_store.models import StoredCase
@@ -93,8 +93,12 @@ def _count(events: list[TimelineEvent], event_type: str) -> int:
 
 
 def _closing(valid: list[TimelineEvent], phase: dict[str, object] | None) -> tuple[str | None, str | None]:
-    """The latest closing fact: the phase closed by an archiving or closing, or a final judgment."""
-    candidates = [(_since(phase), _basis(phase))] if phase and phase["valor"] == "encerrada" else []
+    """The latest fact that closes the case: an archiving or a final judgment.
+
+    The end of the SG phase (``encerramento``, "Despacho SG Encerramento PA") closes the phase only: the case goes on to the Tribunal.
+    """
+    closes_the_case = phase and phase["valor"] == "encerrada" and _basis(phase) == ARCHIVED
+    candidates = [(_since(phase), _basis(phase))] if closes_the_case else []
     candidates += [(e.occurred_on[:10], e.event_type) for e in valid if e.event_type == FINAL_JUDGMENT and e.occurred_on]
     return max(candidates, default=(None, None))
 

@@ -67,6 +67,22 @@ class PartyRoleFromCaptionTests(unittest.TestCase):
         self.assertEqual(roles_of(analysis)["Alelo S.A."], "requerente")
 
 
+class GrantorRoleTests(unittest.TestCase):
+    """A company that signs a power of attorney is a party, but the instrument does not say on which side (docs/vocabulario.md)."""
+
+    def test_a_grantor_no_caption_names_is_to_be_classified_and_says_why(self) -> None:
+        from case_timeline_builder.extraction.parties.interested_parties import grantor_role_and_basis
+        role, basis = grantor_role_and_basis("Empresa Outorgante S.A.", {})
+        self.assertEqual(role, "a_classificar")
+        self.assertTrue(basis.startswith("hipotese: "))
+
+    def test_a_grantor_the_caption_names_takes_the_caption_role(self) -> None:
+        from case_timeline_builder.extraction.parties.interested_parties import grantor_role_and_basis
+        from case_timeline_builder.extraction.parties.party_roles import PartyRole
+        proven = {"Empresa A": PartyRole("Empresa A", "representada", "protocol:1", "1", "Despacho SG 1", "2026-01-01", 1, "Representadas: Empresa A")}
+        self.assertEqual(grantor_role_and_basis("Empresa A", proven), ("representada", "documento: Despacho SG 1 (SEI 1), página 1"))
+
+
 class MigrationTests(unittest.TestCase):
     def test_a_version_5_database_gets_the_party_roles_table_and_keeps_its_data(self) -> None:
         connection = sqlite3.connect(":memory:")

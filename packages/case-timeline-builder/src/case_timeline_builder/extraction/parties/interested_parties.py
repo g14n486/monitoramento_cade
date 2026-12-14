@@ -15,6 +15,11 @@ from case_timeline_builder.domain.trigger import TriggerStatus
 
 VARIABLE = "partes_interessadas"
 
+TO_CLASSIFY = "a_classificar"
+_GRANTOR_WHY = ("Outorgante de procuração: é parte, mas o instrumento não diz o lado (requerente, representada, terceiro); "
+                "só a legenda de um despacho ou o pedido de ingresso dizem.")
+
+
 # profile -> (role, why). "interessado" is the SEI word; the role is what the kind of case makes likely.
 ROLE_BY_PROFILE: dict[str, tuple[str, str]] = {
     "ac": ("requerente", "Em ato de concentração os interessados do cabeçalho são, em regra, as notificantes; terceiros entram depois por pedido de ingresso."),
@@ -23,17 +28,25 @@ ROLE_BY_PROFILE: dict[str, tuple[str, str]] = {
     "pa": ("denunciante_ou_representada", "No processo administrativo o cabeçalho mistura denunciante e representada; só a leitura da instauração distingue."),
     "apac": ("investigada_ou_requerente", "Na apuração de ato de concentração o cabeçalho traz as partes da operação sob apuração."),
     "consulta": ("consulente", "Em consulta o interessado é quem consulta."),
-    "desconhecido": ("a_classificar", "Tipo cadastral sem gatilho: o papel não pode ser sugerido."),
+    "desconhecido": (TO_CLASSIFY, "Tipo cadastral sem gatilho: o papel não pode ser sugerido."),
 }
 
 
 def party_role_and_basis(profile: str, party_name: str, proven: dict[str, PartyRole]) -> tuple[str, str, bool]:
     """(role, basis, proven by a document): the caption's role when a document names the party, else the hypothesis of the kind of case."""
     if party_name in proven:
-        found = proven[party_name]
-        return found.role, f"documento: {found.document_title} (SEI {found.sei_document_id}), página {found.page}", True
+        return *_proven_role(proven[party_name]), True
     role, why = ROLE_BY_PROFILE[profile]
     return role, f"hipotese: {why}", False
+
+
+def grantor_role_and_basis(party_name: str, proven: dict[str, PartyRole]) -> tuple[str, str]:
+    """A party found only as the grantor of a power of attorney: the caption's role if a document names it, else to be classified."""
+    return _proven_role(proven[party_name]) if party_name in proven else (TO_CLASSIFY, f"hipotese: {_GRANTOR_WHY}")
+
+
+def _proven_role(found: PartyRole) -> tuple[str, str]:
+    return found.role, f"documento: {found.document_title} (SEI {found.sei_document_id}), página {found.page}"
 
 
 def build_party_entries(case: StoredCase, profile: str, parties: tuple[Party, ...], observations: tuple[Observation, ...],

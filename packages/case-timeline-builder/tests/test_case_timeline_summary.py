@@ -59,6 +59,17 @@ class CaseSummaryTests(unittest.TestCase):
         summary = summary_of((("Parecer 3", "2026-01-10"),), [[text]])
         self.assertEqual(summary.closed_on, None)
 
+    def test_the_end_of_the_sg_phase_closes_the_phase_but_not_the_case(self) -> None:
+        # Real shape (PA 08700.009531/2022-04): "Despacho SG Encerramento PA - Condenação" sends the case to the Tribunal.
+        summary = summary_of((("Despacho SG Instauração PA 1", "2022-12-06"), ("Despacho SG Encerramento PA - Condenação 12", "2025-06-30")), type_label=PP)
+        self.assertEqual((summary.phase, summary.closed_on, summary.closing_basis, summary.days_to_closing), ("encerrada", None, None, None))
+
+    def test_a_final_judgment_after_the_sg_phase_ended_closes_the_case(self) -> None:
+        text = "CERTIFICO que transitou em julgado o Processo Administrativo nº 08700.009531/2022-04."
+        summary = summary_of((("Despacho SG Encerramento PA - Condenação 12", "2025-06-30"), ("Certidão de Trânsito em Julgado", "2025-12-01")),
+                             [[], [text]], type_label=PP, registration_date="2022-12-05")
+        self.assertEqual((summary.closed_on, summary.closing_basis), ("2025-12-01", "transito_em_julgado"))
+
     def test_an_open_case_has_no_closing_and_no_duration(self) -> None:
         summary = summary_of((("Despacho SG Instauração PP 1", "2022-01-10"),), type_label=PP)
         self.assertEqual((summary.phase, summary.closed_on, summary.days_to_closing), ("aberta", None, None))
