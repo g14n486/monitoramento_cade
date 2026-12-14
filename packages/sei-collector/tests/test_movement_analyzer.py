@@ -72,14 +72,14 @@ class MovementAnalyzerTests(unittest.TestCase):
         analysis = analyze_movements(newest_first("Conclusão do processo na unidade", "Reabertura do processo na unidade"))
         self.assertEqual(analysis.case_status, "active")
 
+    def test_a_reopening_in_a_unit_is_named_for_the_unit_not_for_the_case(self) -> None:
+        analysis = analyze_movements(newest_first("Reabertura do processo na unidade"))
+        self.assertEqual(analysis.movements[0].event_category, "unit_reopened")
+
     def test_archived_case_reopened_later_is_active_again(self) -> None:
         archived = analyze_movements(newest_first("Processo arquivado", "Processo recebido na unidade"))
         reopened = analyze_movements(newest_first("Reabertura do processo na unidade", "Processo arquivado"))
         self.assertEqual((archived.case_status, reopened.case_status), ("archived", "active"))
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class AnnexationTests(unittest.TestCase):
@@ -115,3 +115,7 @@ class AnnexationTests(unittest.TestCase):
     def test_annexation_movements_have_their_own_category(self) -> None:
         analysis = analyze_movements(newest_first("Processo 08700.000271/2022-01 desanexado. erro técnico", "Processo 08700.000271/2022-01 anexado"))
         self.assertEqual([m.event_category for m in analysis.movements], ["process_detached", "process_annexed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

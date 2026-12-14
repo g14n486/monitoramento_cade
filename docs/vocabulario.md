@@ -5,14 +5,15 @@
 Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o sistema usa para dar um tipo a um documento, a um trecho, a um fato ou a uma pessoa. Para cada conjunto, diz onde o termo nasce no código, onde fica gravado e em que língua está escrito. Os achados estão na seção final.
 
 - A lista completa de tipos de documento, gatilhos e eventos não está repetida aqui. Ela sai do código pelo `case-timeline-builder docs`: [gatilhos](case-timeline-builder/triggers.md), [eventos](case-timeline-builder/events.md), [variáveis e perfis](case-timeline-builder/variables.md).
-- Nenhum termo foi renomeado neste levantamento. As trocas de nome sugeridas estão em [Achados](#achados-14122026) como perguntas.
-- As contagens são da base viva, já reconstruída com `LOGIC_VERSION 5`: 10 processos e 1.810 documentos. Um termo com zero ocorrências em 10 processos não está morto: pode faltar só o caso que o usa.
+- **Convenção (decidida em 14/12/2026):** os valores gravados do builder em diante (builder, IA, consolidado) são em português, e uma coisa tem um nome só em todos os pacotes. A coleta fica em inglês, como as suas tabelas e colunas: ela registra a página do SEI, e traduzi-la seria migrar dados duráveis. Nomes de código (identificadores, ids de gatilho como `movement.*`) continuam em inglês.
+- `tests/test_vocabulary_between_packages.py` confere as palavras que a consolidação copia do builder (ela não pode importá-lo).
+- As contagens são da base viva de 14/12/2026: 10 processos e 1.810 documentos. Um termo com zero ocorrências em 10 processos não está morto: pode faltar só o caso que o usa.
 
 ## 0. Coleta (`sei-collector`), em inglês
 
 | Conjunto | Termos | Onde nasce | Onde fica |
 |---|---|---|---|
-| Categoria do andamento | `unit_transfer`, `document_registered`, `document_signed`, `case_reopened`, `case_archived`, `document_moved`, `document_cancelled`, `external_access_granted`, `external_access_revoked`, `document_published`, `restricted_appendix_created`, `process_annexed`, `process_detached`, `other` | `portal/movement_analyzer.py` (`_CATEGORY_RULES`; vence a primeira regra) | `case_movements.event_category` |
+| Categoria do andamento | `unit_transfer`, `document_registered`, `document_signed`, `unit_reopened`, `case_archived`, `document_moved`, `document_cancelled`, `external_access_granted`, `external_access_revoked`, `document_published`, `restricted_appendix_created`, `process_annexed`, `process_detached`, `other` | `portal/movement_analyzer.py` (`_CATEGORY_RULES`; vence a primeira regra) | `case_movements.event_category` |
 | Relação entre processos | `linked` (linha de processo na lista de protocolos), `restricted_appendix`, `document_moved`, `annexed` | `portal/case_page_parser.py`, `portal/movement_analyzer.py` | `related_cases.relation_type` |
 | Acesso ao protocolo | `public`, `restricted`, `missing_url`, `related_case` | `portal/case_page_parser.py` | `case_protocols.access_status` |
 | Acesso externo | `granted`, `revoked` | `portal/movement_analyzer.py` | `case_external_accesses.access_status` |
@@ -25,8 +26,8 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Conjunto | Termos | Onde nasce | Onde fica |
 |---|---|---|---|
 | Tipo de documento (`document_kind`) | 62 tipos. Vêm **só do título**, pelo primeiro gatilho de título que casa: `email`, `certidao`, `oficio`, `despacho_sg`, `nota_tecnica`, `voto`, `certidao_julgamento`… | `triggers/documents.py`; lista em [gatilhos](case-timeline-builder/triggers.md) | `case_timeline_documents.document_kind`, `case_timeline_entries.document_kind` |
-| Estado do texto | `ok`, `no_text_layer`, `unsupported_format`, `nao_lido` | `extraction/document_text.py`, `storage/extraction_storage.py` | `case_timeline_documents.text_status` |
-| Prova por página | `sem_camada_de_texto`, … | `extraction/document_proof.py` | saída do `proof` |
+| Estado do texto | `ok`, `sem_camada_de_texto`, `formato_nao_suportado`, `ilegivel`, `nao_lido` | `extraction/document_text.py`, `storage/extraction_storage.py` | `case_timeline_documents.text_status` |
+| Prova por página | `encontrado`, `nao_encontrado`, `sem_camada_de_texto` (a mesma constante do estado do texto), `pagina_inexistente`, `sem_pagina` | `extraction/document_proof.py` | saída do `proof` |
 | Papel do autor (pela unidade) | `externo`, `superintendencia_geral`, `tribunal`, `dee`, `procuradoria`, `apoio_administrativo`, `outro_orgao`, `desconhecido` | `domain/author_roles.py` (prefixo da unidade) | `case_timeline_documents.author_role`, `case_timeline_document_signatures.role`, view `v_case_timeline_document_authorship` |
 | Por que ler o documento | `identificacao_das_partes`, `consultoria_economica`, `escritorio_de_direito`, mais os conjuntos de peças da parte e de decisão | `extraction/reading_table.py`, `extraction/search_scope.py` (`FILING_DOCUMENT_KINDS`, `DECISION_DOCUMENT_KINDS`) | tabela de leitura por perfil |
 
@@ -43,13 +44,13 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 
 | Conjunto | Termos | Onde nasce | Onde fica |
 |---|---|---|---|
-| Tipo de evento | 22 tipos, de gatilho de título ou andamento (`publicado_no_dou`, `julgado_pelo_tribunal`…) e de regra de texto (`rito_pedido`, `rito_adotado`, `rito_convertido`, `complexidade_declarada`, `decisao_sg`, `decisao_plenario`, `sessao_sem_decisao`…) | `domain/event_vocabulary.py`, gatilhos, `events/sinais_de_texto.csv` (14 regras) | `case_timeline_events.event_type` |
-| Resultado da decisão | `aprovado_sem_restricoes`, `impugnado_ao_tribunal`, `aprovado_com_acc`, `condenacao`, `tcc_homologado`, `embargos_julgados`, `pedido_de_vista_ou_adiamento` | coluna `valor` de `events/sinais_de_texto.csv` | `case_timeline_events.to_value`; `ficha_documento.resultado` |
-| De onde veio o fato (`source_kind`) | no evento: `titulo_do_documento`, `andamento`, `tipo_cadastral`, `texto_do_documento`, `derivado`. Na entrada: `movement`, `document_title`, `case_type`, `case_header`, `participation` | `events/timeline_event.py`; `domain/source_records.py` | `case_timeline_events.source_kind`; `case_timeline_entries.source_kind` |
-| Estado da regra | `observed`, `hypothesis`, `suspended` | `domain/trigger.py` (`TriggerStatus`) | `trigger_status`, `extractor_status` |
-| Força da prova | `direto`, `indicio` | `events/timeline_event.py`, `extraction/third_parties/participations.py` (definidos duas vezes) | `evidence_strength` de eventos e participações |
-| Base da data | `documento`, `coleta` | `entries/entry_builder.py` | `date_basis` |
-| Estado da entrada | `filled`, `to_fill` | `entries` | `case_timeline_entries.status` |
+| Tipo de evento | 22 tipos, de gatilho de título ou andamento (`publicado_no_dou`, `julgado_pelo_tribunal`…) e de regra de texto (`rito_pedido`, `rito_adotado`, `rito_convertido`, `complexidade_declarada`, `decisao_superintendencia_geral`, `decisao_tribunal`, `sessao_sem_decisao`…) | `domain/event_vocabulary.py`, gatilhos, `events/sinais_de_texto.csv` (14 regras) | `case_timeline_events.event_type` |
+| Resultado da decisão | lista fechada `OUTCOMES`: `aprovado_sem_restricoes`, `impugnado_ao_tribunal`, `aprovado_com_acc`, `condenacao`, `tcc_homologado`, `embargos_julgados`; e `pedido_de_vista_ou_adiamento` para a sessão sem decisão. O catálogo recusa outro valor | `domain/event_vocabulary.py`; usada em `events/sinais_de_texto.csv` | `case_timeline_events.to_value`; `ficha_documento.resultado` |
+| De onde veio o fato (`source_kind`) | `tipo_cadastral`, `titulo_do_documento`, `andamento`, `texto_do_documento`, `cabecalho_do_caso`, `participacao`, `derivado`, iguais na entrada e no evento | `domain/source_records.py` (`SourceKind`) | `case_timeline_events.source_kind`; `case_timeline_entries.source_kind` |
+| Estado da regra | `observado`, `hipotese`, `suspenso` | `domain/trigger.py` (`TriggerStatus`) | `trigger_status`, `extractor_status` |
+| Força da prova | `direto`, `indicio` | `domain/evidence_strength.py` | `evidence_strength` de eventos e participações |
+| Base da data | `documento`, `coleta`, `andamento`, `autuacao` | `entries/entry_builder.py` | `date_basis` |
+| Estado da entrada | `preenchido`, `a_preencher` | `entries` | `case_timeline_entries.status` |
 
 ### O trecho
 
@@ -77,7 +78,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Conjunto | Termos | Onde nasce |
 |---|---|---|
 | Esquemas de resposta | `rito`, `complexidade`, `representadas`, `jurisprudencia` (função `precedente_de_merito`…, assunto, uso `segue`/`distingue`/`apenas_menciona`), `conferencia` | `answers/answer_schemas.py` |
-| Lacunas (cloze) | decisor `sg`/`tribunal`; autor `sg`/`tribunal`/`parte`/`outro`; papel da consultoria `autora_do_estudo`/`citada_pela_parte`/`citada_pelo_cade`/`outra_mencao`; dono do CNAE `principal`/`secundaria`/`do_grupo_economico`/`mercado_relevante`; quem assina `advogado_de_terceiro`… | `cloze/questions/*.py` |
+| Lacunas (cloze) | autor `superintendencia_geral`/`tribunal` (os que decidem)/`parte`/`outro`; papel da consultoria `autor_do_parecer`/`citada_pela_parte`/`citada_pelo_cade`/`outra_mencao`; dono do CNAE `principal`/`secundaria`/`do_grupo_economico`/`mercado_relevante`; quem assina `advogado_de_terceiro`… | `cloze/questions/*.py` |
 | Estado da proposta | `valida`, `nome_fora_das_partes`, `rejeitada`, `sem_resposta`, `promovida` | `storage/proposal_tables.py` |
 
 ## 4. Base consolidada (`case-consolidation`)
@@ -85,7 +86,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Conjunto | Termos | Onde fica |
 |---|---|---|
 | Regra de agrupamento | `anexacao_provisoria`, `um_processo_por_caso_provisorio` | `caso.grouping_rule` |
-| Quem decidiu | `sg`, `plenario` | `ficha_documento.decisor` |
+| Quem decidiu | `superintendencia_geral`, `tribunal` (os nomes do papel do autor) | `ficha_documento.decisor` |
 | Fundamento do rito na ficha | `pedido`, `adotado`, `convertido` | `ficha_documento.rito_basis` |
 | Situação do caso | `transito_em_julgado`, `encerramento`, `fase_aberta`, `sem_prova` | `caso.situacao_basis` |
 | Origem da evidência | `mencao_de_citacao`, `passagem_do_tema`, `observacao:<tipo>`, `<tipo de evento>` | `evidencia.origem` |
@@ -95,26 +96,29 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 
 ## Achados (14/12/2026)
 
-### Corrigido neste levantamento
+### Corrigido depois do levantamento (14/12/2026)
 
 - **`class_basis` empilhava o prefixo.** Numa enumeração longa ficava "lista: lista: … Atos de Concentração", até 8 vezes. Além disso, 60 menções sem classe tinham o fundamento "lista: " vazio, herdado de um número também sem classe. Corrigido em 6405e1e (`LOGIC_VERSION 5`). Hoje: 565 menções `desconhecido` com fundamento vazio, e 41 com `lista: <rótulo>`.
+- **Valores do builder em português** (0b8522b, esquema 16, `LOGIC_VERSION 6`):
+  - estado da regra e do extrator: `observado`, `hipotese`, `suspenso`;
+  - estado da entrada: `preenchido`, `a_preencher`;
+  - origem do fato (`source_kind`): um só vocabulário (`SourceKind`) para entradas e eventos;
+  - estado do texto: `sem_camada_de_texto`, `formato_nao_suportado`, `ilegivel`. A prova da página usa a mesma constante.
+- **Um literal, um lugar.** `direto` e `indicio` ficam em `domain/evidence_strength.py`. `titulo_do_documento` e as outras origens ficam em `SourceKind`.
+- **Quem decide** (05839bd):
+  - os eventos se chamam `decisao_superintendencia_geral` e `decisao_tribunal`;
+  - `decisor` e a lacuna do rito usam `superintendencia_geral` e `tribunal`, os nomes do papel do autor;
+  - a lacuna da consultoria chama a autora de `autor_do_parecer`, como as participações.
+- **`resultado` tem lista fechada** (05839bd). A lista `OUTCOMES` fica no builder. O catálogo recusa uma regra de decisão com valor fora dela ou capturado do texto, e `ficha_documento.resultado` tem `CHECK`.
+- **Cópias entre pacotes conferidas.** `tests/test_vocabulary_between_packages.py` compara com o builder os eventos de rito e complexidade, o decisor e os desfechos que a consolidação copia.
+- **`case_reopened` virou `unit_reopened`**, porque "Reabertura do processo na unidade" é a reabertura da tarefa numa unidade (P-09). O estado do processo (`case_status`) não mudou de regra.
 
-### A mesma coisa com nomes diferentes (renomear? decisão do dono do projeto)
+### O que continua
 
-1. **Quem decide.** O consolidado diz `sg`/`plenario` (`decisor`). O papel do autor diz `superintendencia_geral`/`tribunal`. A lacuna da IA diz `sg`/`tribunal`. São três grafias para dois órgãos.
-2. **A mesma constante com valor diferente.** `NO_TEXT_LAYER` vale `no_text_layer` em `document_text.py` e `sem_camada_de_texto` em `document_proof.py`. `AUTHOR` vale `autor_do_parecer` no builder e `autora_do_estudo` na lacuna da IA.
-3. **Duas línguas na mesma ideia.**
-   - `source_kind` é português no evento (`titulo_do_documento`) e inglês na entrada (`document_title`).
-   - `text_status` mistura `nao_lido` com `ok`, `no_text_layer` e `unsupported_format`.
-   - `trigger_status`/`extractor_status` são inglês, e `evidence_strength` é português.
-   - A coleta toda é em inglês (`process_annexed`, `annexed`). O builder diz `anexo_recebido` para o mesmo fato.
-4. **A mesma frase lida duas vezes.** "Processo X anexado/desanexado" é lida pela coleta (`movement_analyzer.py`, categoria e `related_cases`) e pelo builder (`movement.attachment_received`/`attachment_removed`), cada um com sua regex. O mesmo vale para o arquivamento: `case_archived` na coleta e `movement.archived` no builder, com a mesma regex sem amostra real.
-5. **Literais repetidos entre módulos.**
-   - `direto`/`indicio` estão em dois módulos.
-   - `titulo_do_documento` também está em dois.
-   - `assessoria_economica` está em quatro: `participations.py`, `case_summary.py`, `dashboard_export.py` e as escolhas do `cli.py`.
-   - Os tipos de evento de rito estão copiados em `case-consolidation/evidence_vocabulary.py`. Hoje são iguais aos do builder, conferido byte a byte. Nada avisa se um dos lados mudar.
-6. **`case_reopened` diz mais do que é.** As 588 ocorrências são todas "Reabertura do processo na unidade". Isso é uma reabertura local de tarefa (premissa P-09), não a retomada do processo. O builder já a trata assim (`conclusao_e_reabertura_na_unidade`); o nome da coleta, não.
+- **A coleta segue em inglês** (`process_annexed`, `annexed`…), por convenção. O builder diz `anexo_recebido` para o mesmo fato. Isso fica como fronteira entre coleta e builder.
+- **A mesma frase lida duas vezes.** A coleta (`movement_analyzer.py`) e o builder (`movement.attachment_received`/`attachment_removed`) leem "Processo X anexado/desanexado", cada um com sua regex. O mesmo vale para o arquivamento: `case_archived` na coleta e `movement.archived` no builder, com a mesma regex sem amostra real. Juntar as duas leituras exigiria o builder ler a categoria da coleta, ou a coleta exportar a regex.
+- **`assessoria_economica`** ainda aparece como literal em `case_summary.py`, `dashboard_export.py` e nas escolhas do `cli.py`, além de `participations.py`.
+- **Ids de regra** como `resultado.sg_impugnacao` e `resultado.plenario_condenacao` mantêm `sg` e `plenario` no nome. São identificadores, não valores: a regra guarda o id em `trigger_id`.
 
 ### Valores fora de qualquer vocabulário
 
@@ -123,18 +127,17 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
   - `class_basis` guarda o rótulo literal, com 24 grafias.
   - `role_basis` guarda um prefixo (`hipotese:` ou `documento:`) seguido de prosa.
   - Servem de prova, não de vocabulário. Não devem ser agrupadas por valor.
-- **`resultado` sem lista fechada.** O valor vem da coluna `valor` do CSV de regras de texto. Nenhum `CHECK` na base, nem teste, limita os valores possíveis. Uma regra nova com um valor mal escrito passaria.
 
 ### Quanto da classificação vem só do título
 
 - Todos os 1.810 tipos de documento vêm do título; 24 documentos ficam sem tipo.
 - 101 dos 144 eventos vêm do título (`titulo_do_documento`), 31 do texto, 9 do tipo cadastral e 3 são derivados.
-- As 889 entradas `to_fill` nascem do título. Entre elas estão as 335 de `resultado`.
+- As 889 entradas `a_preencher` nascem do título. Entre elas estão as 335 de `resultado`.
 - Só 14 regras leem o texto: as de rito, complexidade e desfecho.
 
 ### Registrados e nunca vistos nos 10 processos
 
-- **Tipos de documento:** `acordao`, `ata`, `defesa`, `denuncia`, `despacho_complexidade`, `despacho_conversao`, `estudo`, `pedido_ingresso`, `recurso`, `revogacao`. São todos `hypothesis`.
+- **Tipos de documento:** `acordao`, `ata`, `defesa`, `denuncia`, `despacho_complexidade`, `despacho_conversao`, `estudo`, `pedido_ingresso`, `recurso`, `revogacao`. São todos `hipotese`.
 - **Gatilhos de andamento que preencheriam algo:**
   - `attached`/`detached`: a frase do lado do anexado, sem amostra real;
   - `archived`, `related`, `unrelated`, `split`, `access_revoked`.

@@ -52,7 +52,7 @@ _CATEGORY_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("document_signed", re.compile(r"Assinado Documento", re.IGNORECASE)),
     ("document_published", re.compile(r"Publica[çc][ãa]o do documento", re.IGNORECASE)),
     ("case_archived", _ARCHIVING),
-    ("case_reopened", _REOPENING),
+    ("unit_reopened", _REOPENING),  # "Reabertura do processo na unidade": a unit takes the task up again (P-09), not the case
     ("unit_transfer", re.compile(r"Processo (?:remetido|recebido)|Conclus[ãa]o do processo na unidade", re.IGNORECASE)),
 )
 
