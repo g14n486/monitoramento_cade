@@ -24,23 +24,74 @@ Regras:
 - **Andamentos são os reais.** O painel não precisa fabricá-los a partir das datas das peças.
 - **Agregados só com o N.** Não há universo conhecido (a descoberta por período não rodou), então participação percentual e ranking não têm denominador.
 
-### O que ainda falta para o painel ler direto
+## O arquivo publicado (contrato 2)
 
-- O painel lê hoje o contrato `report` / `cases` / `documents` com JSON. Falta um passo `publish` que monte esse arquivo a partir das views acima, com teste de contrato. A forma dos `report` (séries por mês, matrizes) é decisão desse passo.
-- As descrições dos andamentos trazem logins de usuários do SEI e nomes em linhas de acesso externo. O texto é público no portal; se ele entra no arquivo publicado é escolha do passo de publicação.
+`case-consolidation publish` lê as views acima e grava o que o painel baixa. O destino é `[dashboard] archive` no
+`config.toml`, relativo ao próprio arquivo de configuração; sem a seção, vai para `<data>/publicado/archive.db`.
+`tools/atualizar_painel.sh` encadeia três passos e **nunca coleta**:
+
+1. `case-timeline-builder build`;
+2. `case-consolidation build`;
+3. `case-consolidation publish`.
+
+| Parte | Conteúdo | Por quê |
+|---|---|---|
+| `meta` | `contrato` = 2, `data_extracao` (última página lida pelo coletor), `publicado_em` | o painel mostra de quando é o dado |
+| `report` | seções JSON na forma que o painel já lê (`base`, `universo`, `situacao_classe`, `prazos_analise`, `atuacao_filtros`, `reunioes`...) e `metodologia_contagem` | gráficos sem recálculo no navegador |
+| `cases` | uma linha por caso; classe, rito, situação, status, complexo, parecer, terceiro e DEE **em colunas**; `record` JSON | os filtros não leem JSON; `record` só é lido nas linhas da página mostrada |
+| `case_tags` | (tipo, nome, processo) para setor, escritório e consultoria | filtro por nome é busca exata na chave primária, não `instr` no JSON |
+| `dossies/<id>.bin` | documentos, andamentos, etapas e fatos do caso, JSON em zlib, num arquivo por caso ao lado do banco | baixado só quando o dossiê abre |
+
+### Como o arquivo é escrito
+
+- Os dossiês são gravados primeiro, e um arquivo com os mesmos bytes não é regravado.
+- O banco é escrito ao lado do destino, sem journal. Índice e `ANALYZE` vêm depois das linhas; em seguida `VACUUM` e modo `DELETE`, porque o sql.js não lê WAL. Por fim uma troca atômica (`os.replace`).
+- Os dossiês de casos que saíram da publicação são removidos depois da troca.
+
+### O que muda no texto publicado
+
+O consolidado guarda tudo. No arquivo publicado, os andamentos perdem três coisas:
+
+- o login de quem assinou ("Assinado Documento N (tipo) por login");
+- o nome e o e-mail de quem recebeu acesso externo;
+- qualquer outro e-mail, trocado por "[e-mail omitido]".
+
+`reunioes.participantes` vai vazio. A escolha é reversível: está em `publication/text.py`.
+
+### Indicadores
+
+- Todos são contagens da base coletada, com o N; não há universo.
+- `situacao_classe` usa `encerrado`, `em_tramitacao` e `sem_prova`.
+- `prazos_analise` traz a duração só de casos com encerramento provado. Não há prazo legal nem taxa no prazo.
+- O fator de alongamento só aparece com ao menos 5 casos de cada lado.
+
+### Medições (base ampliada ×300: 3.000 casos, 1,5 milhão de andamentos)
+
+| | Antes | Depois |
+|---|---|---|
+| Arquivo baixado na abertura | 84,5 MB (dossiês dentro do banco) | 17,6 MB; dossiês à parte, 67 MB, um por vez |
+| Publicação | 20,4 s | 16,5 s (zlib nível 6; redação só em andamento com "@"); repetida sem mudança, nenhum dossiê regravado |
+| Carga do painel (sql.js, node) | — | 115 ms; busca de casos 5–6 ms; contagem do recorte 20 ms; dossiê 51 ms |
+| `painel_caso` | 629 ms | 11 ms (caso calculado numa passada, índices `ficha_documento (id_case, document_kind)` e `processo (id_case)`) |
+
+## Painel
+
+Em `monitoramento_cade_dashboard`, em teste de integração:
+
+- os filtros usam as colunas e `case_tags`;
+- os indicadores do recorte são contados (rota `case-totals`); saíram os fatores de escala;
+- as etapas são as publicadas, sem "etapa X de N", percentual nem modelos por palavra-chave;
+- os andamentos são os reais;
+- conduta, mercado e pedidos da peça inicial aparecem como "Não lido";
+- os pontos de atenção são só fatos registrados;
+- duração e complexidade desconhecidas ficam "—".
+
+`ARCHIVE_DB=public/data/archive.db npm test` roda todas as rotas sobre o arquivo publicado.
 
 ### Superado
 
-As views `v_dash_*` do builder e `export_dashboard_data` (`case_timeline_builder.dashboard_export`) foram a primeira tentativa, sobre a base de processamento. Ficam até se decidir removê-las; não recebem campos novos. A tabela abaixo é o mapa delas, mantido para registro.
-
-| Bloco / métrica | Fonte (builder) | Situação |
-|---|---|---|
-| Total de ACs, sumário × ordinário, fluxo por ano | `v_dash_case_flow` | substituído por `painel_caso` |
-| Participação das consultorias, carteira dos escritórios | `v_dash_consultancy_activity`, `v_dash_firm_portfolio`, `v_dash_partnership` | `caso_participacao`, `painel_caso_lista` |
-| Requerentes recorrentes × escritórios | `v_dash_requerentes_by_firm` | `parte` e `caso_participacao` |
-| Duração mediana por rito | `v_dash_duration_by_rite` | `painel_caso.duracao_dias` |
-| Prazo legal | `dict/prazos_legais.csv` (240 e 330 dias, com a norma) | não levado ao consolidado |
-| Tempestividade, fatores de alongamento | exigem as suspensões de prazo, não coletadas | lacuna |
+As views `v_dash_*` do builder e `export_dashboard_data` foram a primeira tentativa, sobre a base de processamento. Saíram
+em 14/12/2026: o builder apaga qualquer `v_dash_%` que encontre numa base antiga.
 
 ## Decisões de modelagem e desempenho (camada do builder)
 
@@ -56,7 +107,7 @@ As views `v_dash_*` do builder e `export_dashboard_data` (`case_timeline_builder
 | `case_timeline_state_intervals` | classe, rito, complexidade e fase como intervalos `[valid_from, valid_to)`, gerados do próprio `state_as_of` (nunca uma segunda implementação da precedência); permite "quantos casos estavam no rito X em D" em SQL, com índice | testado contra `state_as_of` em cada data de evento e no dia anterior, também na base real |
 | `case_timeline_party_companies` | a empresa da parte pela **raiz do CNPJ** (8 primeiros dígitos; matriz e filiais coincidem), só quando um CNPJ foi atribuído à parte e todos concordam | na base atual 28 de 153 partes têm raiz (18%; eram 5, 3%, antes de ler os instrumentos antes dos CNPJs). As demais são pessoas físicas (sem CNPJ), clubes cujo nome no texto difere do cadastrado e CNPJs em tabelas achatadas pelo PDF, onde nome e número se misturam e atribuir seria adivinhar. **Grupo econômico não é inferível por regra** e continua lacuna |
 | `case_timeline_case_citations` | processos citados nos documentos de um caso, `relacionado` (o portal os lista) ou `citado`; sem autocitação | **um número citado não é precedente**: dizer que algo é precedente, e para quê, exige leitura |
-| `case_timeline_topic_passages` | onde (documento, página) e quantas vezes um tópico analítico é discutido (`dict/termos_de_analise.csv`, hoje `mercado_relevante`); a view `v_dash_topic_timeline` dá a evolução por mês e tipo de peça | localiza a discussão; **não lê autor nem posição**. Na base: 229 páginas em 78 documentos |
+| `case_timeline_topic_passages` | onde (documento, página) e quantas vezes um tópico analítico é discutido (`dict/termos_de_analise.csv`, hoje `mercado_relevante`); a evolução por mês e tipo de peça sai dela | localiza a discussão; **não lê autor nem posição**. Na base: 229 páginas em 78 documentos |
 | `case_timeline_documents.author_role` | de onde vem a peça, pela unidade que a registrou no SEI: `externo` (protocolo: parte ou terceiro), `superintendencia_geral`, `tribunal`, `dee`, `procuradoria`, `apoio_administrativo`, `outro_orgao`, `desconhecido` | **não separa parte de terceiro** dentro do protocolo (761 documentos), o que pede ligar a peça a uma parte; unidade nova cai em `desconhecido`, nunca é adivinhada |
 | `case_timeline_document_signatures` e a view `v_case_timeline_document_authorship` (esquema 15) | quem assinou cada peça, lido dos andamentos "Assinado Documento N (tipo) por login": unidade e papel de cada assinatura, na ordem; a primeira dá a unidade **redatora**, a última a **aprovadora**. Vai para `ficha_documento` (`signatures`, `drafting_unit`, `drafting_role`, `approving_unit`, `approving_role`) | 265 de 830 assinaturas vêm de unidade diferente da que registrou a peça (Despacho Ordinatório registrado pela DIAP e assinado pela CGAA11; Nota Técnica da CGAA assinada depois pela SG). Peça protocolada pela parte não tem assinatura no SEI |
 | `case_timeline_citation_mentions` | **cada** vez que um documento escreve o número de outro processo: página, posição, se está em **nota de rodapé** (e qual), a classe do processo citado pelo rótulo do texto ("Ato de Concentração nº", "Processo Administrativo nº"…, ou herdada da enumeração), o trecho literal e, para nota, a frase que a chama | o rótulo não existe em 1 de cada 2 menções (`desconhecido`); notas só quando o texto extraído as traz (11 de 17 notas técnicas com chamadas) |
@@ -64,12 +115,12 @@ As views `v_dash_*` do builder e `export_dashboard_data` (`case_timeline_builder
 
 `CHECK`s fechados (`cited_class`, `author_role`, `rite`, `case_class`, `closing_basis`) vêm das constantes de `event_vocabulary` e de `CLASS_TO_PROFILE`; um teste garante que o DDL e o vocabulário não se afastam.
 
-Correção: as views de requerentes somavam linhas duplicadas pelo join com participações (um processo aparecia com 12 casos ordinários). Agora contam processos distintos (`v_dash_requerente_cases`, `v_dash_requerentes`, `v_dash_requerentes_by_firm`), com teste de regressão.
+Correção: as views de requerentes somavam linhas duplicadas pelo join com participações (um processo aparecia com 12 casos ordinários). As views saíram; o consolidado conta processos distintos.
 
 ### Debate do mercado relevante e jurisprudência
 
 - **Feito**: as âncoras acima (onde, quando, em que tipo de peça). Já respondem "a discussão se concentra em quais peças e quando".
 - **Não feito, de propósito**: a tese (dimensão de produto e geográfica, quem a defende, mudança de posição). É leitura: o caminho é uma variável nova no `case-timeline-ai-filler` com campos de texto livre (a conferência continuaria exigindo o trecho literal, e nada seria promovido sem pessoa). Os trechos reais são argumentos de autores diferentes (parte, terceiro, SG, voto): não cabem em lista fechada, e isso pede estender a validação de respostas. Falta também saber o autor de cada peça; hoje só há o tipo do documento.
 - **Jurisprudência, por indícios**: `v_case_timeline_precedent_signals` reúne o que uma regra prova sobre cada citação (frequência, nota de rodapé de nota técnica, tipo do documento, classes, relação). O `case-timeline-ai-filler` monta um dossiê por citação e o modelo (via `case-timeline-ai-runner`) classifica a função (precedente de mérito ou procedimental, processo conexo, referência factual), a matéria e o uso; o resultado fica em `v_case_ai_citation_assessments`, como proposta conferida em código. As decisões do Tribunal como acervo próprio (outra coleta, com rede) continuam fora.
-- **Adiados**: `build` incremental por `sha256`/`logic_hash` (só compensa com milhares de processos) e base de leitura separada (não há vários usuários; a camada de views e `export_dashboard_data` já é o contrato).
+- **Adiados**: `build` incremental por `sha256`/`logic_hash` (só compensa com milhares de processos) e base de leitura separada (o arquivo publicado é o contrato).
 

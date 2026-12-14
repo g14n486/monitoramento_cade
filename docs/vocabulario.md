@@ -121,7 +121,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 
 - **A coleta segue em inglês** (`process_annexed`, `annexed`…), por convenção. O builder diz `anexo_recebido` para o mesmo fato. Isso fica como fronteira entre coleta e builder.
 - **A mesma frase lida duas vezes.** A coleta (`movement_analyzer.py`) e o builder (`movement.attachment_received`/`attachment_removed`) leem "Processo X anexado/desanexado", cada um com sua regex. O mesmo vale para o arquivamento: `case_archived` na coleta e `movement.archived` no builder, com a mesma regex sem amostra real. Juntar as duas leituras exigiria o builder ler a categoria da coleta, ou a coleta exportar a regex.
-- **`assessoria_economica`** ainda aparece como literal em `case_summary.py`, `dashboard_export.py` e nas escolhas do `cli.py`, além de `participations.py`.
+- **`assessoria_economica`** ainda aparece como literal em `case_summary.py` e nas escolhas do `cli.py`, além de `participations.py`.
 - **Ids de regra** como `resultado.sg_impugnacao` e `resultado.plenario_condenacao` mantêm `sg` e `plenario` no nome. São identificadores, não valores: a regra guarda o id em `trigger_id`.
 
 ### Valores fora de qualquer vocabulário

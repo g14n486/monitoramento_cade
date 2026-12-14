@@ -7,7 +7,7 @@ Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resu
 ## 1. Diagnóstico (base real: 6 processos, 6,4 MB, WAL)
 
 - **Desempenho não é o problema hoje.** Com ~7.400 processos sintéticos as views do painel responderam em 6 a 35 ms. O que importa é a **forma do modelo**.
-- **O painel não precisa de uma base separada agora.** A camada de leitura (tabela-resumo, views `v_dash_*` e `export_dashboard_data`) já é derivada e descartável. Uma segunda base só se justifica com vários usuários simultâneos ou hospedagem externa.
+- **O painel não precisa de uma base separada agora.** O arquivo publicado (`case-consolidation publish`) já é derivado e descartável. Uma segunda base só se justifica com vários usuários simultâneos ou hospedagem externa.
 - **Quatro padrões que o SQL responde mal**: estado do caso numa data passada; parcerias que dependem de `party_name`; empresas duplicadas por nome; linhagem entre processos.
 - **A base é de fatos extraíveis por regra.** "Debate do mercado relevante" e jurisprudência são de outra natureza (N posições por processo, autores diferentes, evolução no tempo, fontes externas).
 
@@ -18,8 +18,8 @@ Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resu
 | Valores fechados | `CHECK` em `rite`, `case_class` e `closing_basis`, com listas vindas do vocabulário de eventos (teste impede divergência) | — |
 | Estado no tempo | `case_timeline_state_intervals` (classe, rito, complexidade, fase como `[valid_from, valid_to)`), gerada de `state_as_of`; consulta "casos no rito X em D" com índice | testada contra `state_as_of` em cada data de evento, inclusive na base real |
 | Empresa canônica | `case_timeline_party_companies` pela raiz do CNPJ | 28 de 153 partes (18%) têm raiz, depois de os instrumentos passarem a ser lidos antes dos CNPJs (eram 5, 3%); grupo econômico não é inferível por regra |
-| Citações entre processos | `case_timeline_case_citations` (`relacionado`/`citado`, sem autocitação) e `v_dash_citation_graph` | um número citado **não** é precedente |
-| Mercado relevante (âncoras) | `dict/termos_de_analise.csv`, `case_timeline_topic_passages`, `v_dash_topic_timeline` | localiza onde e quando se discute; não lê autor nem posição |
+| Citações entre processos | `case_timeline_case_citations` (`relacionado`/`citado`, sem autocitação) | um número citado **não** é precedente |
+| Mercado relevante (âncoras) | `dict/termos_de_analise.csv`, `case_timeline_topic_passages` | localiza onde e quando se discute; não lê autor nem posição |
 | Setor e prazos | `dict/setores_cnae.csv` (IBGE, 21 seções, 87 divisões), setor declarado no Edital, `dict/prazos_legais.csv` (240 e 330 dias, com base legal) | prazo do rito sumário (30 dias) **não confirmado**, fora |
 | Correções | views de requerentes contavam linhas duplicadas (um processo aparecia com 12 casos); `main_cnae` usava a moda dos CNAEs do grupo | com testes de regressão |
 | Estrutura | `cade-core` dissolvido em `run-toolkit`, `text-tools` e `cade-case-store`; `sei-collector` em `portal/` e `collection/`; testes por pacote; `tools/check.sh` | `run_toolkit.config` guarda só caminhos e log; `[collection]` e `[sources.sei]` são lidos por `sei_collector/settings.py` do mesmo `config.toml`, sem mudar o formato |
@@ -35,7 +35,7 @@ Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resu
 | Item | Por quê |
 |---|---|
 | `build` incremental (por `sha256` e `logic_hash`) | só compensa com milhares de processos |
-| Base de leitura separada | não há vários usuários; as views e o `export_dashboard_data` já são o contrato |
+| Base de leitura separada | não há vários usuários; o arquivo publicado é o contrato |
 | Posições no debate (tese, autor, mudança de posição) | é leitura de argumento; pede variável nova no `case-timeline-ai-filler` com texto livre e trecho literal obrigatório, e extensão da validação de respostas |
 | Jurisprudência como acervo (decisões do Tribunal) | outra coleta, com rede; os indícios nas peças já coletadas foram feitos (veja a seção 2) |
 | Tempestividade, fatores de alongamento, resultado da decisão | sem fonte coletada (suspensões de prazo, emenda, terceiro interessado) |

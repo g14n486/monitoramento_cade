@@ -6,6 +6,8 @@
 
 ```bash
 uv run case-consolidation build        # refaz var/data/consolidado.sqlite3 inteiro, de forma atômica
+uv run case-consolidation publish      # grava o arquivo do painel ([dashboard] archive no config.toml) e os dossiês ao lado
+tools/atualizar_painel.sh              # builder, consolidado e publicação em sequência; nunca coleta
 ```
 
 Antes de substituir o arquivo, a versão anterior é copiada para `var/data/consolidados_anteriores/` (cerca de 1 MB cada), para comparar o resultado de um método antigo com o novo. Os estágios e o que fica velho quando: [../estagios_da_base.md](../estagios_da_base.md).
@@ -13,7 +15,7 @@ Antes de substituir o arquivo, a versão anterior é copiada para `var/data/cons
 
 **Páginas desta etapa**
 
-- [Base de dados para o painel](../dashboard_data_model.md): o que o painel precisa e de onde vem cada dado
+- [Base de dados para o painel](../dashboard_data_model.md): o que o painel precisa, de onde vem cada dado e o arquivo publicado (contrato 2)
 - [Levantamento: cobertura, linha do tempo e estrutura](../levantamento_painel_e_base.md): o que o painel `monitoramento_cade_dashboard` pede e o que mudar na base (14/12/2026)
 
 ## Três níveis e duas tabelas de origem

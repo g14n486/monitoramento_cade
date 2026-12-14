@@ -181,7 +181,7 @@ Fundir sem limite gera blocos grandes demais. Por isso o CNAE usa **ladrilhos**:
 - **Estatísticas do planejador:** `PRAGMA optimize` ao fim do build e da coleta.
 - **Comandos do builder:** num pacote `cli/` (`cli.py` e `dictionary_cli.py` hoje).
 - **Funções repetidas:** `_now` (4 cópias) e `_emit` (2) vão para o `run-toolkit`.
-- **Painel:** comando `dashboard export` sobre `export_dashboard_data`.
+- **Painel:** `case-consolidation publish` (feito em 14/12/2026).
 - **Candidatos a dono:** procurados só para os tipos que precisam de dono (CNAE, CNPJ, OAB). Hoje são 26.440 linhas, a maior parte para citações, e só uma view as lê.
 
 ## Usos ainda em aberto
