@@ -8,7 +8,8 @@ from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY,
 from case_timeline_builder.extraction.text_store import TextStore
 from case_timeline_builder.extraction.document_text import HTML_EXTRACTOR, NO_TEXT_LAYER, OK, UNREADABLE, extractor_for, pages_of, read_document_text
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
-from case_timeline_builder.extraction.third_parties.participations import BY_ALIAS, BY_DOMAIN, BY_NAME, BY_PERSON, DIRECT, INDICATION, UNDETERMINED
+from case_timeline_builder.domain.evidence_strength import DIRECT, INDICATION
+from case_timeline_builder.extraction.third_parties.participations import BY_ALIAS, BY_DOMAIN, BY_NAME, BY_PERSON, UNDETERMINED
 from case_timeline_extraction_helpers import FFU, SPORTS, analyze as shared_analyze, case_with
 from case_timeline_fixtures import AC_ORDINARIO_LABEL, INQUERITO_LABEL
 
@@ -71,6 +72,16 @@ class DocumentTextTests(unittest.TestCase):
         again = read_document_text(page, "html", "abc", TextStore(self.root / "cache"))
         self.assertEqual((first.status, "LCA" in first.pages[0], "x()" in first.pages[0]), (OK, True, False))
         self.assertEqual(again, first)
+
+    def test_a_text_stored_before_the_states_were_portuguese_is_read_with_todays_word(self) -> None:
+        import json
+        from case_timeline_builder.extraction.document_text import UNSUPPORTED_FORMAT, short_id
+        store = TextStore(self.root / "textos")
+        for sha256, old in (("a1", "no_text_layer"), ("b2", "unsupported_format")):
+            extractor = extractor_for("html" if sha256 == "a1" else "zip")
+            store.write(f"{sha256}.{short_id(extractor)}.json", json.dumps({"status": old, "pages": [], "extractor": extractor}))
+        self.assertEqual((read_document_text(self.root / "x.html", "html", "a1", store).status,
+                          read_document_text(self.root / "x.zip", "zip", "b2", store).status), (NO_TEXT_LAYER, UNSUPPORTED_FORMAT))
 
     def test_reading_states_are_stored_in_portuguese_and_the_proof_uses_the_same_word(self) -> None:
         from case_timeline_builder.extraction import document_proof, document_text

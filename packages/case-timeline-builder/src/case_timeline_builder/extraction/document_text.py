@@ -18,6 +18,8 @@ from text_tools.text_decoding import decode_portal_bytes
 from case_timeline_builder.extraction.text_store import TextStore
 
 OK, NO_TEXT_LAYER, UNSUPPORTED_FORMAT, UNREADABLE = "ok", "sem_camada_de_texto", "formato_nao_suportado", "ilegivel"  # stored as text_status
+# Texts stored before the builder wrote its values in Portuguese (schema 16) keep the English word; the store is durable, so it is read as today's.
+_STATUS_STORED_BEFORE_16 = {"no_text_layer": NO_TEXT_LAYER, "unsupported_format": UNSUPPORTED_FORMAT}
 # Part of the extractor's identity: texts cached before blank pages were kept have shifted page numbers and are read again.
 _PAGE_NUMBERING = "paginas-do-pdf"
 MIN_CHARS_FOR_TEXT_LAYER = 20
@@ -50,7 +52,7 @@ def read_document_text(file_path: Path, file_format: str, sha256: str, store: Te
     stored = store.stored(name) if name is not None else None
     if stored is not None:
         kept = json.loads(stored.read_text(encoding="utf-8"))
-        return DocumentText(kept["status"], tuple(kept["pages"]), kept["extractor"])
+        return DocumentText(_STATUS_STORED_BEFORE_16.get(kept["status"], kept["status"]), tuple(kept["pages"]), kept["extractor"])
     result = _extract(file_path, file_format, extractor)
     if name is not None and result.status != UNREADABLE:
         store.write(name, json.dumps({"status": result.status, "pages": list(result.pages), "extractor": result.extractor}, ensure_ascii=False))
