@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from case_consolidation.case_grouping import ONE_PROCESS_PER_CASE, CaseGrouping
+from case_consolidation.case_grouping import BY_ANNEXATION, CaseGrouping
 from case_consolidation.consolidated_schema import CONSOLIDATED_DDL
 from case_consolidation.contract import check_contract
 from case_consolidation.load_cases import load_cases, load_processes
@@ -39,7 +39,7 @@ class ConsolidatedSummary:
     audit_flags: int
 
 
-def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseGrouping = ONE_PROCESS_PER_CASE, archive: Path | None = None) -> ConsolidatedSummary:
+def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseGrouping = BY_ANNEXATION, archive: Path | None = None) -> ConsolidatedSummary:
     check_contract(source)
     temporary = target.with_name(target.name + ".tmp")
     temporary.parent.mkdir(parents=True, exist_ok=True)
@@ -80,7 +80,7 @@ def _create_empty(path: Path) -> None:
 def _load(source: sqlite3.Connection, grouping: CaseGrouping) -> ConsolidatedSummary:
     source.row_factory = sqlite3.Row
     executions = load_rule_executions(source)
-    case_of_process = load_processes(source, grouping.case_of)
+    case_of_process = load_processes(source, grouping)
     fichas = load_fichas(source)
     load_participations(source)
     load_parties(source)

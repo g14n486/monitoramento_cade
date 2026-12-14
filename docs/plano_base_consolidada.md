@@ -79,7 +79,7 @@ Um único `excerpt` não prova ao mesmo tempo rito, CNAE e LCA. Por isso a ficha
 
 ## 6. Decisões suas
 
-- **O que junta processos num caso:** `restricted_appendix` (apartado restrito) parece o mesmo caso; `document_moved` é incerto; citação nunca junta.
+- **O que junta processos num caso:** decidido em 14/12/2026, a princípio, só a anexação (`annexed`), com a regra `anexacao_provisoria`. Antes se cogitava `restricted_appendix`; `document_moved` é incerto; citação nunca junta.
 - **Quais documentos ganham ficha:** todos os 1.571, ou só os tipos relevantes? (495 são e-mails, 259 certidões.)
 - **O "etc." da ficha:** que outras colunas (partes, advogados, valor da operação, resultado)?
 - **Por onde começar.**

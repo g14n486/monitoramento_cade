@@ -59,7 +59,7 @@ CREATE TABLE parte (
 CREATE TABLE processo_relacao (
     id_sei_process TEXT NOT NULL,
     related_process TEXT NOT NULL,
-    relation_type TEXT NOT NULL,   -- the source's own word: restricted_appendix, document_moved, linked (portal); citado, relacionado (text)
+    relation_type TEXT NOT NULL,   -- the source's own word: restricted_appendix, document_moved, linked, annexed (portal); citado, relacionado (text)
     fonte TEXT NOT NULL CHECK (fonte IN ('portal', 'texto')),
     id_sei_document TEXT NOT NULL, -- the citing document; empty for a link listed by the portal
     page INTEGER NOT NULL,

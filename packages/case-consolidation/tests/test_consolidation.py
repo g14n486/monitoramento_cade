@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 
 from cade_case_store.database import initialize_schema, open_database
-from case_consolidation.case_grouping import ONE_PROCESS_PER_CASE, CaseGrouping
+from case_consolidation.case_grouping import BY_ANNEXATION, ONE_PROCESS_PER_CASE, CaseGrouping, ProcessLink
 from case_consolidation.consolidated_build import write_consolidated
 from case_consolidation.consolidated_schema import CONSOLIDATED_DDL, CONSOLIDATED_TABLES
 from case_consolidation.contract import EXPECTED_AI_SCHEMA, EXPECTED_TIMELINE_SCHEMA, ContractError
@@ -301,14 +301,22 @@ class ContractTests(unittest.TestCase):
 
 
 class CaseAndNavigationTests(ConsolidationTestCase):
-    def test_while_no_rule_joins_processes_each_process_is_its_own_case_and_says_so(self) -> None:
+    def test_processes_not_annexed_to_each_other_are_separate_cases_and_the_rule_says_so(self) -> None:
+        """An appendix or a moved document does not join processes; only annexation does (provisional rule)."""
         self.assertEqual(self.rows("SELECT id_case, id_sei_process, case_class FROM processo ORDER BY id_sei_process"),
                          [("08700000001202601", PROCESS, "AC"), ("08700000002202602", OTHER_PROCESS, "AC")])
-        self.assertEqual({r[0] for r in self.rows("SELECT grouping_rule FROM caso")}, {ONE_PROCESS_PER_CASE.rule})
+        self.assertEqual({r[0] for r in self.rows("SELECT grouping_rule FROM caso")}, {BY_ANNEXATION.rule})
+
+    def test_a_process_annexed_to_another_in_the_base_joins_its_case_as_a_secondary_process(self) -> None:
+        self.rebuild_after(("INSERT INTO related_cases (case_id, related_normalized_number, related_formatted_number, relation_type) VALUES (2, '08700000001202601', ?, 'annexed')",
+                            (PROCESS,)),)
+        self.assertEqual(self.rows("SELECT id_sei_process, id_case, is_principal FROM processo ORDER BY id_sei_process"),
+                         [(PROCESS, "08700000002202602", 0), (OTHER_PROCESS, "08700000002202602", 1)])
+        self.assertEqual(self.rows("SELECT id_case, id_sei_process_principal FROM caso"), [("08700000002202602", OTHER_PROCESS)])
 
     def test_another_grouping_rule_names_itself_on_every_case(self) -> None:
         with closing(open_database(self.target.parent / "cade.sqlite3")) as source:
-            write_consolidated(source, self.target, CaseGrouping("teste", lambda number: "mesmo"))
+            write_consolidated(source, self.target, CaseGrouping("teste", lambda numbers, links: dict.fromkeys(numbers, "mesmo")))
         with closing(sqlite3.connect(self.target)) as again:
             self.assertEqual(again.execute("SELECT id_case, grouping_rule, id_sei_process_principal, document_count FROM caso").fetchall(), [("mesmo", "teste", PROCESS, 4)])
 
@@ -453,6 +461,28 @@ class RiteTrajectoryTests(ConsolidationTestCase):
 
     def test_a_case_with_no_document_asserting_a_rite_is_not_given_one(self) -> None:
         self.assertEqual(self.rows("SELECT rito_inicial, trajetoria FROM caso_rito_trajetoria WHERE id_case = '08700000002202602'"), [(None, "sem_prova")])
+
+
+class CaseGroupingTests(unittest.TestCase):
+    """The rule alone, without a base: which processes are one case and which one leads it."""
+
+    def test_a_chain_of_annexations_is_one_case_led_by_the_process_that_received_the_others(self) -> None:
+        links = (ProcessLink("a", "b", "annexed"), ProcessLink("b", "c", "annexed"))
+        self.assertEqual(BY_ANNEXATION.case_of_processes(("a", "b", "c", "d"), links), {"a": "a", "b": "a", "c": "a", "d": "d"})
+
+    def test_a_link_to_a_process_outside_the_base_joins_nothing(self) -> None:
+        self.assertEqual(BY_ANNEXATION.case_of_processes(("a",), (ProcessLink("a", "x", "annexed"),)), {"a": "a"})
+
+    def test_other_kinds_of_link_join_nothing(self) -> None:
+        links = (ProcessLink("a", "b", "restricted_appendix"), ProcessLink("a", "c", "document_moved"), ProcessLink("a", "d", "linked"))
+        self.assertEqual(BY_ANNEXATION.case_of_processes(("a", "b", "c", "d"), links), {"a": "a", "b": "b", "c": "c", "d": "d"})
+
+    def test_a_cycle_of_annexations_ends_in_one_case_without_looping(self) -> None:
+        links = (ProcessLink("a", "b", "annexed"), ProcessLink("b", "a", "annexed"))
+        self.assertEqual(BY_ANNEXATION.case_of_processes(("a", "b"), links), {"a": "a", "b": "a"})
+
+    def test_one_process_per_case_ignores_every_link(self) -> None:
+        self.assertEqual(ONE_PROCESS_PER_CASE.case_of_processes(("a", "b"), (ProcessLink("a", "b", "annexed"),)), {"a": "a", "b": "b"})
 
 
 class OutcomeTests(ConsolidationTestCase):

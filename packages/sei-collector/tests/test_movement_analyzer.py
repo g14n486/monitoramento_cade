@@ -80,3 +80,38 @@ class MovementAnalyzerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnnexationTests(unittest.TestCase):
+    """Real phrases, read in the receiving process (08700.004588/2020-47 and 08700.009531/2022-04): the last movement of a pair decides."""
+
+    def test_a_process_annexed_and_never_detached_is_annexed(self) -> None:
+        analysis = analyze_movements(newest_first("Processo 08700.006672/2020-03 anexado"))
+        self.assertEqual([(r.formatted_number, r.relation_type) for r in analysis.related_cases], [("08700.006672/2020-03", "annexed")])
+
+    def test_the_last_of_several_attachments_and_detachments_in_the_same_minute_wins(self) -> None:
+        # newest first, as the portal lists them (08700.009531/2022-04, 12/01/2023 16:50-17:08)
+        analysis = analyze_movements(newest_first(
+            "Processo 08700.000271/2022-01 desanexado. erro técnico",
+            "Processo 08700.000271/2022-01 anexado",
+            "Processo 08700.000271/2022-01 desanexado. erro técnico",
+            "Processo 08700.000271/2022-01 desanexado. restrição - erro técnico",
+            "Processo 08700.000271/2022-01 anexado",
+            "Processo 08700.000271/2022-01 anexado",
+            "Processo 08700.000271/2022-01 desanexado. processo restrito",
+            "Processo 08700.000271/2022-01 anexado"))
+        self.assertEqual(analysis.related_cases, ())
+
+    def test_an_annexation_is_kept_beside_another_link_to_the_same_process(self) -> None:
+        """Annexation is a fact of its own, not a rank among links: an appendix that was later annexed keeps both rows."""
+        analysis = analyze_movements(newest_first("Processo 08700.000727/2021-44 anexado",
+                                                  "Gerado apartado restrito sob nº 08700.000727/2021-44"))
+        self.assertEqual(sorted(r.relation_type for r in analysis.related_cases), ["annexed", "restricted_appendix"])
+
+    def test_a_document_attached_by_mistake_is_not_an_annexation(self) -> None:
+        analysis = analyze_movements(newest_first("Cancelado documento 0890995 (Questionário). Documento anexado erroneamente. Anexei outro em PDF"))
+        self.assertEqual(analysis.related_cases, ())
+
+    def test_annexation_movements_have_their_own_category(self) -> None:
+        analysis = analyze_movements(newest_first("Processo 08700.000271/2022-01 desanexado. erro técnico", "Processo 08700.000271/2022-01 anexado"))
+        self.assertEqual([m.event_category for m in analysis.movements], ["process_detached", "process_annexed"])

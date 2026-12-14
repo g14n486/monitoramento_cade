@@ -114,6 +114,7 @@ Daria ~260 consultas por dia para 1.000 processos (estimativa com 20% ativos, 30
 | documento registrado / assinado / publicado | `Registro de documento externo público\|restrito <n> (<tipo>)`, `Assinado Documento <n> …`, `Publicação do documento <n> …` | **verificada** |
 | apartado restrito | `Gerado apartado de acesso restrito … sob o nº <processo>` | **verificada** |
 | documento movido | `Documento <n> (<tipo>) movido para o processo <processo>` | **verificada** |
+| processo anexado / desanexado | `Processo <processo> anexado` e `Processo <processo> desanexado. <motivo>`, no processo que **recebe** (vale o último do par; vários no mesmo minuto) | **verificada** (IA 2020-47, PA 2022-04). A frase do lado do processo anexado não tem amostra. A página do recebedor lista o anexado como linha de processo na lista de protocolos (`linked`) |
 | movimentação entre unidades | `Processo remetido/recebido…`, `Conclusão do processo na unidade`, `Reabertura do processo na unidade` | **verificada** (rotina; não indicam encerramento) |
 | documento cancelado | `Cancelado documento <n>` | **sem amostra** — segue a proposta |
 | acesso externo cancelado | `Cancelada disponibilização … para <nome> (<e-mail>)` | **sem amostra** — segue a proposta |

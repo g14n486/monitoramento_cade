@@ -2,7 +2,8 @@
 
 From the movement descriptions it derives: an event category per movement, the
 documents that were cancelled, the external users who were granted (or lost)
-access, linked processes (restricted appendices) and whether the case was archived.
+access, linked processes (restricted appendices, moved documents, annexed
+processes) and whether the case was archived.
 The phrases come from real SEI/CADE pages; those marked "unverified" follow the
 architecture proposal and have no sample yet.
 """
@@ -19,6 +20,7 @@ CASE_ACTIVE = "active"
 CASE_ARCHIVED = "archived"
 RELATION_RESTRICTED_APPENDIX = "restricted_appendix"
 RELATION_DOCUMENT_MOVED = "document_moved"
+RELATION_ANNEXED = "annexed"  # annexed to this process, as it stands after the last attach or detach
 
 _PROCESS_NUMBER = r"\d{5}\.\d{6}/\d{4}-\d{2}"
 _EXTERNAL_ACCESS = re.compile(
@@ -30,6 +32,8 @@ _CANCELLED_DOCUMENT = re.compile(r"Cancelad[ao] documento\s+(\d+)", re.IGNORECAS
 _DOCUMENT_REFERENCE = re.compile(r"documento(?: externo (?:p[úu]blico|restrito))?\s+(\d{5,})", re.IGNORECASE)
 _RESTRICTED_APPENDIX = re.compile(rf"Gerado apartado.*?sob\s+(?:o\s+)?n\.?[º°o]\.?\s*({_PROCESS_NUMBER})", re.IGNORECASE)
 _DOCUMENT_MOVED = re.compile(rf"movido para o processo\s+({_PROCESS_NUMBER})", re.IGNORECASE)
+# Read in the receiving process: "Processo 08700.006672/2020-03 anexado", "Processo … desanexado. erro técnico".
+_ANNEXATION = re.compile(rf"^Processo\s+({_PROCESS_NUMBER})\s+(anexado|desanexado)\b", re.IGNORECASE)
 _ARCHIVING = re.compile(
     r"processo (?:foi )?arquivado|arquivamento do processo|arquivad[oa] o processo|conclu[ií]d[oa] e arquivad[oa]",
     re.IGNORECASE,
@@ -42,6 +46,8 @@ _CATEGORY_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("document_cancelled", _CANCELLED_DOCUMENT),
     ("restricted_appendix_created", _RESTRICTED_APPENDIX),
     ("document_moved", _DOCUMENT_MOVED),
+    ("process_detached", re.compile(rf"^Processo\s+{_PROCESS_NUMBER}\s+desanexado\b", re.IGNORECASE)),
+    ("process_annexed", re.compile(rf"^Processo\s+{_PROCESS_NUMBER}\s+anexado\b", re.IGNORECASE)),
     ("document_registered", re.compile(r"Registro de documento externo", re.IGNORECASE)),
     ("document_signed", re.compile(r"Assinado Documento", re.IGNORECASE)),
     ("document_published", re.compile(r"Publica[çc][ãa]o do documento", re.IGNORECASE)),
@@ -68,7 +74,7 @@ def analyze_movements(movements: tuple[ParsedMovement, ...]) -> MovementAnalysis
         movements=categorized,
         cancelled_document_ids=frozenset(_cancelled_document_ids(categorized)),
         external_accesses=tuple(_external_accesses(oldest_first)),
-        related_cases=tuple(_related_cases(oldest_first)),
+        related_cases=(*_related_cases(oldest_first), *_annexed_processes(oldest_first)),
         case_status=_final_case_status(oldest_first),
     )
 
@@ -118,6 +124,17 @@ def _related_cases(oldest_first: list[ParsedMovement]) -> list[RelatedCaseRef]:
         RelatedCaseRef(normalize_process_number(number), format_process_number(number), relation)
         for number, relation in relation_by_number.items()
     ]
+
+
+def _annexed_processes(oldest_first: list[ParsedMovement]) -> list[RelatedCaseRef]:
+    """Processes annexed to this one now: the last attach or detach of each pair decides (several can share the same minute).
+    Kept apart from the other links, which rank against each other: being annexed is a fact of its own."""
+    is_annexed: dict[str, bool] = {}
+    for movement in oldest_first:
+        if match := _ANNEXATION.search(movement.description.strip()):
+            is_annexed[match[1]] = match[2].lower() == "anexado"
+    return [RelatedCaseRef(normalize_process_number(number), format_process_number(number), RELATION_ANNEXED)
+            for number, annexed in is_annexed.items() if annexed]
 
 
 def _final_case_status(oldest_first: list[ParsedMovement]) -> str:

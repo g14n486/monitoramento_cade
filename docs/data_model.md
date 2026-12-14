@@ -15,7 +15,7 @@ Uma base SQLite `STRICT` em `var/data/cade.sqlite3` (WAL, `foreign_keys=ON`, `us
 | `protocol_files` | `(case_id, sei_document_id, sha256)` | todas as versões baixadas de cada peça (formato, tamanho, caminho relativo, URL, quando) |
 | `case_movements` | `(case_id, sei_movement_id)` | andamentos: `occurred_at` ISO-8601, unidade, descrição, `event_category`, `referenced_document_id`, `movement_order` (0 = mais recente), `first_seen_at`. O id é o comentário numérico que o portal coloca antes de cada linha |
 | `case_external_accesses` | único `(case_id, nome, e-mail, status, data)` | advogados/usuários externos com acesso concedido (`granted`) ou cancelado (`revoked`), com domínio do e-mail |
-| `related_cases` | `(case_id, número relacionado, tipo)` | processos ligados: `linked` (linha na lista de protocolos), `restricted_appendix` (apartado restrito), `document_moved` |
+| `related_cases` | `(case_id, número relacionado, tipo)` | processos ligados: `linked` (linha de processo na lista de protocolos; no único caso visto, é o processo anexado), `restricted_appendix` (apartado restrito), `document_moved`, `annexed` (anexado a este processo, pelo último "anexado"/"desanexado" dos andamentos) |
 | `collection_runs` | `run_id` | execução: comando, escopo, status, contadores, caminho do log |
 | `collection_errors` | `error_id` | erro de uma execução: etapa, alvo, tipo, mensagem, HTML de diagnóstico |
 | `search_checkpoints` | `(run_id, window_key)` | posição de retomada de cada janela de pesquisa |

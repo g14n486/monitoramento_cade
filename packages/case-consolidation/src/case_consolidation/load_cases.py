@@ -1,13 +1,18 @@
 """``processo`` and ``caso``. The case ficha is the aggregate of the fichas of its documents, so it is loaded last."""
 
 import sqlite3
-from collections.abc import Callable
+
+from case_consolidation.case_grouping import CaseGrouping, ProcessLink, principal_processes
 
 _PROCESSES_SQL = """
 SELECT c.normalized_number, c.formatted_number, COALESCE(s.case_class, '') AS case_class, COALESCE(c.sei_type_label, '') AS registered_type,
        COALESCE(s.opened_on, '') AS opened_on, COALESCE(s.closed_on, '') AS closed_on, COALESCE(s.operation_nature, '') AS operation_nature, c.public_url
 FROM cases c JOIN case_timeline_case_summary s USING (case_id)
 ORDER BY c.formatted_number
+"""
+_LINKS_SQL = """
+SELECT c.normalized_number AS host, r.related_normalized_number AS member, r.relation_type AS relation
+FROM related_cases r JOIN cases c USING (case_id)
 """
 _CASES_SQL = """
 INSERT INTO consolidado.caso (id_case, grouping_rule, id_sei_process_principal, case_class, rito, complexidade, phase, situacao, situacao_basis, opened_on, closed_on,
@@ -24,20 +29,17 @@ WHERE pr.is_principal = 1
 """
 
 
-def load_processes(source: sqlite3.Connection, case_of: Callable[[str], str]) -> dict[str, str]:
-    """One row per built process; returns the case of each process. The first process of a case (by number) is its principal one."""
-    case_of_process: dict[str, str] = {}
-    principals: set[str] = set()
-    rows = []
-    for row in source.execute(_PROCESSES_SQL).fetchall():
-        id_case = case_of(row["normalized_number"])
-        rows.append((row["formatted_number"], id_case, int(id_case not in principals), row["case_class"], row["registered_type"], row["opened_on"], row["closed_on"],
-                     row["operation_nature"], row["public_url"]))
-        principals.add(id_case)
-        case_of_process[row["formatted_number"]] = id_case
+def load_processes(source: sqlite3.Connection, grouping: CaseGrouping) -> dict[str, str]:
+    """One row per built process; returns the case of each process (by formatted number). The grouping rule decides the case and its principal process."""
+    processes = source.execute(_PROCESSES_SQL).fetchall()
+    links = tuple(ProcessLink(row["host"], row["member"], row["relation"]) for row in source.execute(_LINKS_SQL))
+    case_of_number = grouping.case_of_processes(tuple(row["normalized_number"] for row in processes), links)
+    principals = principal_processes(case_of_number)
+    rows = [(row["formatted_number"], case_of_number[row["normalized_number"]], int(row["normalized_number"] in principals), row["case_class"], row["registered_type"],
+             row["opened_on"], row["closed_on"], row["operation_nature"], row["public_url"]) for row in processes]
     source.executemany("INSERT INTO consolidado.processo (id_sei_process, id_case, is_principal, case_class, registered_type, opened_on, closed_on, natureza_operacao, url)"
                        " VALUES (?,?,?,?,?,?,?,?,?)", rows)
-    return case_of_process
+    return {row["formatted_number"]: case_of_number[row["normalized_number"]] for row in processes}
 
 
 def load_cases(source: sqlite3.Connection, grouping_rule: str) -> None:

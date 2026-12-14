@@ -55,7 +55,11 @@ Regras da ficha:
 
 ## Provisório
 
-- `grouping_rule = um_processo_por_caso_provisorio`: cada processo é um caso, porque os 15 vínculos do portal apontam para processos que não foram coletados. Quais vínculos juntam processos é decisão do dono do projeto; a regra mora em `case_grouping.py`.
+- `grouping_rule = anexacao_provisoria` (decidido em 14/12/2026, a princípio): só a **anexação** junta processos. O processo anexado entra no caso do processo que o recebeu, e o recebedor é o principal; numa cadeia, o principal é o primeiro recebedor.
+  - Apartados, documentos movidos e citações não juntam.
+  - Só se juntam processos que estão na base.
+  - A regra é pura e mora em `case_grouping.py`. `um_processo_por_caso_provisorio` continua disponível.
+  - Efeito na base de 14/12/2026: nenhum. O único processo anexado (08700.006672/2020-03, no IA 08700.004588/2020-47) não foi coletado, e o outro par (08700.000271/2022-01) terminou desanexado.
 - A ficha existe para os 1.571 documentos, inclusive os sem texto lido (`text_status`).
 
 ## RAG (cuidados já incorporados)
