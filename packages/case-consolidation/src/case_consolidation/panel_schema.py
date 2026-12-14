@@ -11,7 +11,9 @@ PANEL_DDL = f"""
 CREATE VIEW painel_caso AS
 SELECT c.id_sei_process_principal AS processo, c.id_case, c.case_class AS classe, c.rito, c.opened_on AS data_autuacao,
        CAST(SUBSTR(c.opened_on, 1, 4) AS INTEGER) AS ano,
-       c.situacao, c.situacao_basis, c.closed_on AS data_encerramento, c.dias_ate_encerramento AS duracao_dias,
+       c.situacao, c.situacao_basis,
+       CASE c.situacao WHEN 'encerrado' THEN 'Encerrado' WHEN 'em_tramitacao' THEN 'Em tramitação' ELSE 'Sem prova de encerramento' END AS status,
+       c.closed_on AS data_encerramento, c.dias_ate_encerramento AS duracao_dias,
        (SELECT r.document_date FROM caso_resultado r WHERE r.id_case = c.id_case AND r.ordem_desc = 1
         ORDER BY r.document_date DESC, r.id_sei_document DESC LIMIT 1) AS data_decisao,
        (SELECT r.resultado FROM caso_resultado r WHERE r.id_case = c.id_case AND r.ordem_desc = 1

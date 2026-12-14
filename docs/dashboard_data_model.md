@@ -10,7 +10,7 @@ A fonte é a base consolidada (`consolidado.sqlite3`), por views `painel_*`. Tod
 
 | View | Uma linha por | Campos |
 |---|---|---|
-| `painel_caso` | caso | `classe`, `rito`, `data_autuacao`, `ano`, `situacao` e `situacao_basis`, `data_encerramento`, `duracao_dias`, `data_decisao` e `resultado` (o desfecho vigente de `caso_resultado`), `declarado_complexo`, `dee`, `processo_url`, `n_documentos`, `ultimo_andamento_em` e `ultimo_andamento_unidade` |
+| `painel_caso` | caso | `classe`, `rito`, `data_autuacao`, `ano`, `situacao` e `situacao_basis`, `status` ("Encerrado", "Em tramitação" ou "Sem prova de encerramento": sem ele o painel mostra todo caso como em tramitação), `data_encerramento`, `duracao_dias`, `data_decisao` e `resultado` (o desfecho vigente de `caso_resultado`), `declarado_complexo`, `dee`, `processo_url`, `n_documentos`, `ultimo_andamento_em` e `ultimo_andamento_unidade` |
 | `painel_caso_lista` | nome numa lista do caso | `lista` = `partes`, `escritorios` (representação), `consultorias` (assessoria econômica) ou `setores` (só o setor **declarado no edital**; os CNAEs das partes ficam em `processo_cnae`) |
 | `painel_documento` | peça | `sei`, `titulo`, `tipo`, `categoria` (do tipo da peça, por `categoria_por_tipo_de_documento.csv`; nunca por palavras do título), `data`, `unidade` (aprovadora, senão redatora), `papel_do_autor`, `situacao_do_texto`, `documento_url`, `processo_origem` |
 | `painel_andamento` | andamento real do portal | `data` e hora, `unidade`, `categoria`, `descricao`, peça citada. Sem as remessas entre unidades (ficam em `processo_andamento`) |

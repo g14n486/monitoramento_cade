@@ -103,6 +103,12 @@ class PanelCaseTests(ConsolidationTestCase):
     def test_the_duration_is_given_only_for_a_closed_case(self) -> None:
         self.assertEqual(self.panel("situacao, duracao_dias"), [("em_tramitacao", None), ("encerrado", 31)])
 
+    def test_the_status_says_closed_running_or_that_nothing_proves_either(self) -> None:
+        # The dashboard falls back to "Em tramitação" when no status comes: every case must bring its own.
+        self.assertEqual(self.panel("status"), [("Em tramitação",), ("Encerrado",)])
+        self.rebuild_after(("UPDATE case_timeline_case_summary SET phase = NULL WHERE case_id = 1",))
+        self.assertEqual(self.rows("SELECT status FROM painel_caso WHERE processo = ?", PROCESS), [("Sem prova de encerramento",)])
+
     def test_what_no_source_says_is_null_never_zero_or_false(self) -> None:
         self.assertEqual(self.panel("tem_terceiro_interessado, status_prazo, no_prazo, resumo"), [(None, None, None, None)] * 2)
 
