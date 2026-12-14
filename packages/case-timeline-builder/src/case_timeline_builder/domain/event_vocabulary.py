@@ -19,11 +19,16 @@ CASE_TYPE_AT_COLLECTION = "tipo_cadastral_na_coleta"
 # The dispositive part of a decision (the outcome), read from the text: the SG's despacho or the "Decisão:" field of the
 # Plenary's certidão de julgamento. A session with no decision (a request to review, an adjournment) says the title's
 # "julgado_pelo_tribunal" did not happen in that session.
-SG_DECISION = "decisao_sg"
-PLENARY_DECISION = "decisao_plenario"
+# The decision events name the deciding body in the words of the author roles (superintendencia_geral, tribunal).
+SG_DECISION = "decisao_superintendencia_geral"
+PLENARY_DECISION = "decisao_tribunal"
 SESSION_WITHOUT_DECISION = "sessao_sem_decisao"
 JUDGED_BY_TITLE = "julgado_pelo_tribunal"
 OUTCOME_EVENTS = (SG_DECISION, PLENARY_DECISION)
+# The closed list of outcomes a decision rule may give; a new outcome is added here first (a typo in the catalogue is refused).
+OUTCOMES = ("aprovado_sem_restricoes", "impugnado_ao_tribunal", "aprovado_com_acc", "condenacao", "tcc_homologado", "embargos_julgados")
+NO_DECISION = "pedido_de_vista_ou_adiamento"  # the only value of a session without decision
+OUTCOMES_OF_EVENT = {SG_DECISION: OUTCOMES, PLENARY_DECISION: OUTCOMES, SESSION_WITHOUT_DECISION: (NO_DECISION,)}
 
 RITES = ("sumario", "ordinario")
 # The stage of an AC on a document's date, from what earlier documents decided (adoption or conversion), never from the cadastral

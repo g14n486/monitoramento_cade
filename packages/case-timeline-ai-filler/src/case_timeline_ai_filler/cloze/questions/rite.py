@@ -1,4 +1,4 @@
-"""The rite as blanks (prompt version 3): who speaks of the rite, what they do with it, and which rite.
+"""The rite as blanks (prompt version 4): who speaks of the rite, what they do with it, and which rite.
 
 The pages version (2) asks "in which rite does this document say the case is analysed?" and leaves the model to tell an
 adoption from a party's request. Here the model only classifies the sentence; the rule that only the SG or the Tribunal
@@ -11,11 +11,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from text_tools.text_matching import normalize_for_matching
+from case_timeline_builder.domain.author_roles import SUPERINTENDENCE, TRIBUNAL
 from case_timeline_ai_filler.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation
 from case_timeline_ai_filler.cloze.segments import Segment, segment_pages, segments_around
 
 RITE_VARIABLE = "rito"
-DECIDERS = ("sg", "tribunal")
+DECIDERS = (SUPERINTENDENCE, TRIBUNAL)  # the author roles of the units that decide
 AUTHORS = (*DECIDERS, "parte", "outro")
 ADOPTS = "adota"
 ACTIONS = (ADOPTS, "pede", "cita_anterior", "nega")
@@ -39,7 +40,7 @@ class RiteFacts:
 
 class RiteQuestion:
     variable = RITE_VARIABLE
-    prompt_version = "3"
+    prompt_version = "4"  # 4: the deciders are named as the author roles (superintendencia_geral, tribunal)
     decided_fields = {RITE_VARIABLE: RITES}
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
@@ -63,7 +64,7 @@ def rite_segments(pages: Sequence[str], topic: re.Pattern[str]) -> tuple[Segment
 def rite_spec(facts: RiteFacts, rite_terms: tuple[str, ...]) -> ClozeSpec:
     return ClozeSpec(
         statement="Neste documento, quem fala do rito é {autor}; o que faz com ele é {acao}; o rito de que fala é {rito}.",
-        blanks=(Blank("autor", AUTHORS, "sg = Superintendência-Geral; tribunal = Tribunal do Cade; parte = requerente ou seu advogado"),
+        blanks=(Blank("autor", AUTHORS, f"{SUPERINTENDENCE} = Superintendência-Geral; {TRIBUNAL} = Tribunal do Cade; parte = requerente ou seu advogado"),
                 Blank("acao", ACTIONS, "adota = decide ou declara o rito em que o caso é analisado; cita_anterior = menciona decisão de outro documento"),
                 Blank("rito", RITES)),
         known={"processo": facts.case_number,

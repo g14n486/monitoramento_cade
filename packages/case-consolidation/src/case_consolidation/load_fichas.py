@@ -2,14 +2,14 @@
 
 import sqlite3
 
-from case_consolidation.evidence_vocabulary import COMPLEXITY_EVENT_TYPES, sql_list
+from case_consolidation.evidence_vocabulary import COMPLEXITY_EVENT_TYPES, DECIDER_OF_EVENT, sql_list
 
 _FICHA_SQL = """
 WITH converted AS (SELECT case_id, document_ref, MIN(to_value) AS value, MIN(from_value) AS from_value FROM case_timeline_events
                    WHERE event_type = 'rito_convertido' AND invalidated_by = '' GROUP BY 1, 2),
      adopted AS (SELECT case_id, document_ref, MIN(to_value) AS value FROM case_timeline_events WHERE event_type = 'rito_adotado' AND invalidated_by = '' GROUP BY 1, 2),
-     decided AS (SELECT case_id, document_ref, MIN(to_value) AS value, MIN(CASE event_type WHEN 'decisao_sg' THEN 'sg' ELSE 'plenario' END) AS decisor
-                 FROM case_timeline_events WHERE event_type IN ('decisao_sg', 'decisao_plenario') AND invalidated_by = '' GROUP BY 1, 2),
+     decided AS (SELECT case_id, document_ref, MIN(to_value) AS value, MIN(CASE event_type {decider_of_event} END) AS decisor
+                 FROM case_timeline_events WHERE event_type IN ({decision_events}) AND invalidated_by = '' GROUP BY 1, 2),
      requested AS (SELECT case_id, document_ref, MIN(to_value) AS value FROM case_timeline_events WHERE event_type = 'rito_pedido' AND invalidated_by = '' GROUP BY 1, 2)
 INSERT INTO consolidado.ficha_documento (id_case, id_sei_process, id_sei_document, document_type, document_kind, document_date, author_role, signatures, drafting_unit, drafting_role,
                                          approving_unit, approving_role, text_status, text_extractor, pages, file_sha256, rito, rito_basis, rito_de, complexidade, resultado, decisor, mercado_relevante, url)
@@ -46,6 +46,8 @@ GROUP BY c.formatted_number, d.sei_document_id, m.cited_process
 
 
 def load_fichas(source: sqlite3.Connection) -> int:
-    source.execute(_FICHA_SQL.format(complexity_events=sql_list(COMPLEXITY_EVENT_TYPES)))
+    decider_of_event = " ".join(f"WHEN '{event}' THEN '{decider}'" for event, decider in DECIDER_OF_EVENT.items())
+    source.execute(_FICHA_SQL.format(complexity_events=sql_list(COMPLEXITY_EVENT_TYPES), decider_of_event=decider_of_event,
+                                     decision_events=sql_list(tuple(DECIDER_OF_EVENT))))
     source.execute(_CITED_SQL)
     return source.execute("SELECT COUNT(*) FROM consolidado.ficha_documento").fetchone()[0]

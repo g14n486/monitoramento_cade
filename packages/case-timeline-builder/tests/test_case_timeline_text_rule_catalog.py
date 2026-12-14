@@ -83,6 +83,14 @@ class TextRuleCatalogTests(unittest.TestCase):
     def test_an_event_outside_the_vocabulary_is_refused(self) -> None:
         self.assert_refused(r"sinais_de_texto.csv, linha 2: .*evento 'rito_sugerido'", RULE_HEADER + ASKED_RITE.replace(";rito_pedido;", ";rito_sugerido;"))
 
+    def test_a_decision_with_an_outcome_outside_the_closed_list_is_refused(self) -> None:
+        decision = 'resultado.x;decisao_tribunal;;todos;qualquer;certidao_julgamento;"decisao\\s*:";;condenado;;P-21;Erro de grafia.\n'
+        self.assert_refused(r"linha 2: .*resultado 'condenado'", RULE_HEADER + decision)
+
+    def test_a_decision_must_give_its_outcome_as_a_value_not_a_captured_group(self) -> None:
+        decision = 'resultado.x;decisao_tribunal;;todos;qualquer;certidao_julgamento;"decisao\\s*:(?P<r>\\w+)";r;;;P-21;Grupo.\n'
+        self.assert_refused(r"linha 2: .*resultado", RULE_HEADER + decision)
+
     def test_a_pattern_that_does_not_compile_is_refused(self) -> None:
         self.assert_refused(r"linha 2: .*padrão", RULE_HEADER + ASKED_RITE.replace("(?P<rito>", "(?P<rito"))
 

@@ -108,8 +108,8 @@ class CnaeOwnerTests(ItemQuestionTestCase):
 
 class ConsultancyRoleTests(ItemQuestionTestCase):
     def test_a_study_authored_for_a_party_becomes_economic_advice(self) -> None:
-        _, verdict = self.judge(CONSULTANCY_ROLE_VARIABLE, {"papel": "autora_do_estudo", "parte": "Empresa A S.A."}, provas=("LCA",))
-        self.assertEqual(verdict.answer, {"entidade": "LCA Consultores", "relacao": "assessoria_economica", "papel": "autora_do_estudo", "parte": "Empresa A S.A."})
+        _, verdict = self.judge(CONSULTANCY_ROLE_VARIABLE, {"papel": "autor_do_parecer", "parte": "Empresa A S.A."}, provas=("LCA",))
+        self.assertEqual(verdict.answer, {"entidade": "LCA Consultores", "relacao": "assessoria_economica", "papel": "autor_do_parecer", "parte": "Empresa A S.A."})
 
     def test_a_citation_by_the_cade_cannot_name_a_client(self) -> None:
         _, verdict = self.judge(CONSULTANCY_ROLE_VARIABLE, {"papel": "citada_pelo_cade", "parte": "Empresa A S.A."}, provas=("LCA",))

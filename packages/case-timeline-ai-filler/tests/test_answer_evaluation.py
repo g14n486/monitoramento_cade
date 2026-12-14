@@ -16,7 +16,7 @@ def proposal(source_ref: str, answer=None, status="valida", model="haiku", promp
 
 class LabelTests(unittest.TestCase):
     def test_a_fact_is_labelled_by_its_fields_in_a_fixed_order_and_anything_else_by_what_happened(self) -> None:
-        self.assertEqual(answer_label(proposal("d1", {"rito": "ordinario", "autor": "sg"})), "rito=ordinario")  # only what rito decides
+        self.assertEqual(answer_label(proposal("d1", {"rito": "ordinario", "autor": "superintendencia_geral"})), "rito=ordinario")  # only what rito decides
         self.assertEqual(answer_label(proposal("d1", {"complexo": "sim", "base": "x"}, variable="complexidade")), "base=x|complexo=sim")
         self.assertEqual(answer_label(proposal("d1", None, status="sem_resposta")), NO_FACT)
         self.assertEqual(answer_label(proposal("d1", None, status="rejeitada")), REJECTED_LABEL)

@@ -18,7 +18,7 @@ class RiteClozeTests(AiFillerDatabaseTestCase):
     def cloze_packs(self):
         return build_packs(self.connection, TOPICS, self.reader(), normalized_number=NUMBER, variable="rito", pack_format=CLOZE_FORMAT_NAME).packs
 
-    def judge(self, autor="sg", acao="adota", rito="ordinario", provas=("F2",)):
+    def judge(self, autor="superintendencia_geral", acao="adota", rito="ordinario", provas=("F2",)):
         (pack,) = self.cloze_packs()
         response = {"pack_id": pack["pack_id"], "answer": {"autor": autor, "acao": acao, "rito": rito}, "provas": list(provas)}
         ((_, _, verdict),) = evaluate_answers([pack], [response]).answered
@@ -26,7 +26,7 @@ class RiteClozeTests(AiFillerDatabaseTestCase):
 
     def test_the_rite_is_asked_as_blanks_over_the_segments_that_mention_it_with_the_known_facts_given(self) -> None:
         (pack,) = self.cloze_packs()
-        self.assertEqual((pack["variable"], pack["prompt_version"], pack["format"]), ("rito", "3", "lacunas"))
+        self.assertEqual((pack["variable"], pack["prompt_version"], pack["format"]), ("rito", "4", "lacunas"))
         self.assertEqual(set(pack["lacunas"]), {"autor", "acao", "rito"})
         self.assertTrue(any("rito ordinário" in s["texto"] for s in pack["trechos"]))
         self.assertIn("não vale para a data do documento", pack["dados"]["tipo_no_sei_hoje"])
@@ -46,7 +46,7 @@ class RiteClozeTests(AiFillerDatabaseTestCase):
         self.assertEqual(row["value"], {"rito": "ordinario"})
 
     def test_a_request_of_a_party_or_a_citation_is_no_adoption(self) -> None:
-        for autor, acao in (("parte", "pede"), ("sg", "cita_anterior")):
+        for autor, acao in (("parte", "pede"), ("superintendencia_geral", "cita_anterior")):
             with self.subTest(acao=acao):
                 _, verdict = self.judge(autor=autor, acao=acao)
                 self.assertEqual(verdict.status, NO_ANSWER)

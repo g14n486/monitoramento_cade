@@ -11,7 +11,7 @@ from pathlib import Path
 
 from case_timeline_builder.domain.case_profiles import PROFILES
 from case_timeline_builder.domain.editable_tables import EditableTableError, cell_values, read_rows, require
-from case_timeline_builder.domain.event_vocabulary import RITE_STAGES, TEXT_RULE_ATTRIBUTES, TEXT_RULE_EVENT_TYPES
+from case_timeline_builder.domain.event_vocabulary import OUTCOMES_OF_EVENT, RITE_STAGES, TEXT_RULE_ATTRIBUTES, TEXT_RULE_EVENT_TYPES
 from case_timeline_builder.events.text_rule import TextEventRule
 from text_tools.text_matching import normalize_for_matching
 
@@ -50,9 +50,18 @@ def _rule_fields(path: Path, line: int, rule_id: str, row: dict[str, str]) -> di
     pattern = _compiled(path, line, row["padrao"])
     require(not group or group in pattern.groupindex, path, line, f"o padrão não tem o grupo '{group}' indicado em grupo_do_valor")
     require(group or value or not attribute, path, line, "informe o valor que a regra dá ou o grupo do padrão de onde ele sai")
+    _require_a_listed_outcome(path, line, event_type, group, value)
     return {"rule_id": rule_id, "event_type": event_type, "attribute": attribute, "profiles": profiles, "rite_stages": rite_stages, "document_kinds": document_kinds, "pattern": pattern,
             "rationale": row["justificativa"].strip(), "to_group": group, "to_value": value, "from_value": row["valor_anterior"].strip(),
             "premises": cell_values(row["premissas"])}
+
+
+def _require_a_listed_outcome(path: Path, line: int, event_type: str, group: str, value: str) -> None:
+    """A decision gives one of the closed outcomes as a literal value: a captured word could be anything."""
+    if event_type not in OUTCOMES_OF_EVENT:
+        return
+    allowed = OUTCOMES_OF_EVENT[event_type]
+    require(not group and value in allowed, path, line, f"resultado '{value or group}' fora da lista de {event_type} (use um de: {', '.join(allowed)})")
 
 
 def _profiles(path: Path, line: int, cell: str) -> tuple[str, ...]:

@@ -489,31 +489,31 @@ class OutcomeTests(ConsolidationTestCase):
     """The outcome is read from the decision's dispositive part, never from a title; a session with no decision decides nothing."""
 
     def test_the_ficha_carries_the_outcome_only_on_the_document_that_decides(self) -> None:
-        self.rebuild_after((_EVENT, ("decisao_sg", "2026-02-05", "", "", "impugnado_ao_tribunal", "protocol:12", 1, "decido pela impugnação")))
-        self.assertEqual((self.ficha("12", "resultado, decisor"), self.ficha("11", "resultado, decisor")), (("impugnado_ao_tribunal", "sg"), ("", "")))
+        self.rebuild_after((_EVENT, ("decisao_superintendencia_geral", "2026-02-05", "", "", "impugnado_ao_tribunal", "protocol:12", 1, "decido pela impugnação")))
+        self.assertEqual((self.ficha("12", "resultado, decisor"), self.ficha("11", "resultado, decisor")), (("impugnado_ao_tribunal", "superintendencia_geral"), ("", "")))
 
     def test_the_case_outcome_is_the_latest_decision_with_every_decision_listed(self) -> None:
-        self.rebuild_after((_EVENT, ("decisao_sg", "2026-02-01", "", "", "impugnado_ao_tribunal", "protocol:11", 1, "decido pela impugnação")),
-                           (_EVENT, ("decisao_plenario", "2026-02-05", "", "", "aprovado_com_acc", "protocol:12", 1, "Decisão: aprovou-a condicionada")))
+        self.rebuild_after((_EVENT, ("decisao_superintendencia_geral", "2026-02-01", "", "", "impugnado_ao_tribunal", "protocol:11", 1, "decido pela impugnação")),
+                           (_EVENT, ("decisao_tribunal", "2026-02-05", "", "", "aprovado_com_acc", "protocol:12", 1, "Decisão: aprovou-a condicionada")))
         self.assertEqual(self.rows("SELECT id_sei_document, decisor, resultado, ordem_desc FROM caso_resultado WHERE id_case = '08700000001202601' ORDER BY document_date"),
-                         [("11", "sg", "impugnado_ao_tribunal", 2), ("12", "plenario", "aprovado_com_acc", 1)])
+                         [("11", "superintendencia_geral", "impugnado_ao_tribunal", 2), ("12", "tribunal", "aprovado_com_acc", 1)])
 
     def test_a_ruling_on_motions_for_clarification_does_not_replace_the_merits(self) -> None:
-        self.rebuild_after((_EVENT, ("decisao_plenario", "2026-02-01", "", "", "aprovado_com_acc", "protocol:11", 1, "Decisão: aprovou-a condicionada")),
-                           (_EVENT, ("decisao_plenario", "2026-02-05", "", "", "embargos_julgados", "protocol:12", 1, "Decisão: embargos de declaração")))
+        self.rebuild_after((_EVENT, ("decisao_tribunal", "2026-02-01", "", "", "aprovado_com_acc", "protocol:11", 1, "Decisão: aprovou-a condicionada")),
+                           (_EVENT, ("decisao_tribunal", "2026-02-05", "", "", "embargos_julgados", "protocol:12", 1, "Decisão: embargos de declaração")))
         self.assertEqual(self.rows("SELECT resultado, merito, ordem_desc FROM caso_resultado WHERE id_case = '08700000001202601' ORDER BY document_date"),
                          [("aprovado_com_acc", 1, 1), ("embargos_julgados", 0, None)])
 
     def test_each_process_keeps_its_own_outcome_even_inside_one_case(self) -> None:
         """P-21: a TCC homologated in an appendix grouped into the case does not become the outcome of the main process."""
-        self.rebuild_after((_EVENT, ("decisao_plenario", "2026-02-01", "", "", "aprovado_com_acc", "protocol:11", 1, "Decisão: aprovou-a condicionada")),
-                           (_EVENT.replace("VALUES (1,", "VALUES (2,"), ("decisao_plenario", "2026-03-01", "", "", "tcc_homologado", "protocol:20", 1, "Decisão: homologou")))
+        self.rebuild_after((_EVENT, ("decisao_tribunal", "2026-02-01", "", "", "aprovado_com_acc", "protocol:11", 1, "Decisão: aprovou-a condicionada")),
+                           (_EVENT.replace("VALUES (1,", "VALUES (2,"), ("decisao_tribunal", "2026-03-01", "", "", "tcc_homologado", "protocol:20", 1, "Decisão: homologou")))
         self.assertEqual(self.rows("SELECT id_sei_process, resultado, ordem_desc FROM caso_resultado ORDER BY id_sei_process"),
                          [(PROCESS, "aprovado_com_acc", 1), (OTHER_PROCESS, "tcc_homologado", 1)])
 
     def test_an_invalidated_decision_is_not_an_outcome(self) -> None:
-        self.rebuild_after((_EVENT, ("decisao_plenario", "2026-02-05", "", "", "condenacao", "protocol:12", 1, "Decisão: condenação")),
-                           ("UPDATE case_timeline_events SET invalidated_by = 'cancelado' WHERE event_type = 'decisao_plenario'",))
+        self.rebuild_after((_EVENT, ("decisao_tribunal", "2026-02-05", "", "", "condenacao", "protocol:12", 1, "Decisão: condenação")),
+                           ("UPDATE case_timeline_events SET invalidated_by = 'cancelado' WHERE event_type = 'decisao_tribunal'",))
         self.assertEqual(self.rows("SELECT COUNT(*) FROM caso_resultado"), [(0,)])
 
 

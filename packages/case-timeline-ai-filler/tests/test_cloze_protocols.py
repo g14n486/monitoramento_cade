@@ -66,7 +66,7 @@ class RiteProtocolTests(AiFillerDatabaseTestCase):
         self.assertNotIn("tipo_no_sei_hoje", pack["dados"])
         self.assertNotIn("provado_antes_deste_documento", pack["dados"])
         self.assertEqual(pack["dados"]["documento"]["titulo"], "Despacho SG 7")
-        self.assertEqual(pack["prompt_version"], "3/p3")
+        self.assertEqual(pack["prompt_version"], "4/p3")
 
 
 if __name__ == "__main__":

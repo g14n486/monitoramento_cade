@@ -106,8 +106,9 @@ CREATE TABLE ficha_documento (
     rito_basis TEXT NOT NULL CHECK (rito_basis IN ('', 'convertido', 'adotado', 'pedido')),
     rito_de TEXT NOT NULL,         -- the rite a conversion started from ("sumario" -> rito "ordinario"); empty otherwise
     complexidade TEXT NOT NULL,
-    resultado TEXT NOT NULL,       -- the outcome this document decides, read from its dispositive part ("aprovado_sem_restricoes"); empty otherwise
-    decisor TEXT NOT NULL CHECK (decisor IN ('', 'sg', 'plenario')),
+    resultado TEXT NOT NULL CHECK (resultado IN ('', 'aprovado_sem_restricoes', 'impugnado_ao_tribunal', 'aprovado_com_acc', 'condenacao', 'tcc_homologado',
+                                                 'embargos_julgados')),  -- read from the dispositive part; the builder's closed list
+    decisor TEXT NOT NULL CHECK (decisor IN ('', 'superintendencia_geral', 'tribunal')),
     mercado_relevante INTEGER NOT NULL CHECK (mercado_relevante IN (0, 1)),  -- the topic is discussed here (pages in evidencia); not which market was adopted
     url TEXT NOT NULL,             -- the document on the SEI portal, as collected; empty when the portal gave none
     PRIMARY KEY (id_sei_process, id_sei_document)

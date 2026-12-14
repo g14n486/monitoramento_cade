@@ -7,12 +7,12 @@ stays a mention, now with its kind.
 
 import sqlite3
 
+from case_timeline_builder.extraction.third_parties.mention_roles import AUTHOR
 from case_timeline_ai_filler.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation
 from case_timeline_ai_filler.cloze.case_facts import party_names_by_case
 from case_timeline_ai_filler.cloze.item_packs import ItemToAsk
 from case_timeline_ai_filler.cloze.item_variables import CONSULTANCY_ROLE_VARIABLE
 
-AUTHOR = "autora_do_estudo"
 ROLES = (AUTHOR, "citada_pela_parte", "citada_pelo_cade", "outra_mencao")
 ECONOMIC_ADVICE, MENTION = "assessoria_economica", "mencao"
 
@@ -30,7 +30,7 @@ ORDER BY c.normalized_number, p.document_ref, p.page, p.entity_name
 
 class ConsultancyRoleQuestion:
     variable = CONSULTANCY_ROLE_VARIABLE
-    prompt_version = "1"
+    prompt_version = "2"  # 2: the author is called autor_do_parecer, as in the participations
     decided_fields = {"papel": ROLES, "parte": ()}
 
     def derive(self, values: dict[str, str], candidate: dict[str, object]) -> Derivation:
@@ -51,7 +51,7 @@ def weak_consultancy_mentions(connection: sqlite3.Connection, normalized_number:
         matched = tuple(sorted(set(str(row["matched"]).split(","))))
         spec = ClozeSpec(
             statement=f"Nestes trechos, {row['entity_name']} aparece como {{papel}}, a serviço de {{parte}}.",
-            blanks=(Blank("papel", ROLES, "autora_do_estudo = assina ou elaborou o parecer ou estudo econômico apresentado"),
+            blanks=(Blank("papel", ROLES, f"{AUTHOR} = assina ou elaborou o parecer ou estudo econômico apresentado"),
                     Blank("parte", parties.get(row["case_id"], ()), "a parte para quem a consultoria trabalhou, se o texto disser")),
             known={"processo": row["formatted_number"], "consultoria": row["entity_name"], "encontrada_no_texto_como": list(matched)},
             candidate={"entidade": row["entity_name"]},
