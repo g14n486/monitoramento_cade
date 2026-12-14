@@ -14,6 +14,7 @@ Antes de substituir o arquivo, a versão anterior é copiada para `var/data/cons
 **Páginas desta etapa**
 
 - [Base de dados para o painel](../dashboard_data_model.md): o que o painel precisa e de onde vem cada dado
+- [Levantamento: cobertura, linha do tempo e estrutura](../levantamento_painel_e_base.md): o que o painel `monitoramento_cade_dashboard` pede e o que mudar na base (14/12/2026)
 
 ## Três níveis e duas tabelas de origem
 
