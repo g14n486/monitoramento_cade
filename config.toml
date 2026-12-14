@@ -65,5 +65,10 @@ model = "claude-haiku-5-5"
 effort = "medium"
 workers = 3
 
+[dashboard]
+# Onde `case-consolidation publish` grava o arquivo que o painel baixa (e a pasta dossies/ ao lado), relativo a este arquivo.
+# Sem esta seção, vai para <data>/publicado/archive.db.
+archive = "../monitoramento_cade_dashboard/public/data/archive.db"
+
 [logging]
 level = "INFO"

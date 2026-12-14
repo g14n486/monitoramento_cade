@@ -13,7 +13,7 @@ SELECT c.id_sei_process_principal AS processo, c.id_case, c.case_class AS classe
        CAST(SUBSTR(c.opened_on, 1, 4) AS INTEGER) AS ano,
        c.situacao, c.situacao_basis,
        CASE c.situacao WHEN 'encerrado' THEN 'Encerrado' WHEN 'em_tramitacao' THEN 'Em tramitação' ELSE 'Sem prova de encerramento' END AS status,
-       c.closed_on AS data_encerramento, c.dias_ate_encerramento AS duracao_dias,
+       c.closed_on AS data_encerramento, c.dias_ate_encerramento AS duracao_dias, NULLIF(c.natureza_operacao, '') AS natureza,
        NULLIF(c.data_decisao, '') AS data_decisao, NULLIF(c.resultado, '') AS resultado,
        CASE WHEN c.complexidade = 'sim' THEN 1 END AS declarado_complexo, c.dee,
        CAST(NULL AS INTEGER) AS tem_terceiro_interessado,  -- no party role says "terceiro interessado" yet
