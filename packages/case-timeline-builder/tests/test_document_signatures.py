@@ -38,6 +38,11 @@ class SignatureReadingTests(unittest.TestCase):
             ("1000", 2, "SG", "superintendente.sg", SUPERINTENDENCE, "2021-05-04T18:30:00"),
         ])
 
+    def test_a_signature_movement_without_the_document_type_is_read_too(self) -> None:
+        """Real shape in 08700.004455/2016-94: "Assinado Documento 0971305 por login"; leading zeros are kept."""
+        case, _ = case_with(TECHNICAL_NOTE, movements=(("Assinado Documento 0971305 por servidor.pfe", "2021-10-01T10:00:00", "PFE-CADE"),))
+        self.assertEqual([(s.sei_document_id, s.signer) for s in document_signatures(case.movements)], [("0971305", "servidor.pfe")])
+
     def test_other_movements_are_not_signatures(self) -> None:
         case, _ = case_with(TECHNICAL_NOTE, movements=(("Disponibilizado acesso externo para Fulano", "2021-05-03T10:00:00", "PROT"),
                                                        ("Cancelada assinatura do Documento 1000", "2021-05-03T11:00:00", "CGAA11")))

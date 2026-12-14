@@ -16,7 +16,7 @@ Os 4 processos de referência chegaram em 10/12/2026, mas a coleta parou no meio
 - O AC sumário novo saiu certo sem regra nova: rito pedido (3 peças), rito adotado, edital e trânsito em julgado.
 - `julgado_pelo_tribunal`, dado pelo título da certidão de julgamento, estava errado em 2 de 3 certidões do PA de cartel, que registram pedido de vista ou adiamento. Agora a regra `resultado.plenario_sem_decisao` invalida o evento do título (`invalidated_by`, usado pela primeira vez).
 - A consulta interna era classificada como consulta concorrencial, e o requerimento de TCC ficava sem classe. Os dois foram corrigidos.
-- Os três processos lidos para escrever as regras de desfecho passaram ao desenvolvimento (`validacao/padroes/divisao.csv`). No teste restam o PP 2021, o PA 2022 e a consulta interna: é preciso coletar mais processos antes da próxima regra.
+- Os processos cujas peças foram lidas para escrever as regras de desfecho (5, incluindo trechos do PP 2021 e do PA 2022 vistos na busca de frases) passaram ao desenvolvimento (`validacao/padroes/divisao.csv`). **O conjunto de teste se esgotou**: sobra só a consulta interna, sem nenhuma peça lida. A próxima regra precisa de processos novos coletados.
 
 ## Rito
 - **Nenhum AC sumário que virou ordinário foi coletado.** A regra `rito_conversao.explicita` é hipótese (só amostra sintética). A derivação por dois ritos adotados diferentes tem teste, mas nenhum caso real a exercitou.
@@ -35,6 +35,8 @@ Os 4 processos de referência chegaram em 10/12/2026, mas a coleta parou no meio
   - **Aprovação com restrições sem ACC, reprovação, arquivamento de PP e IA e a decisão monocrática do Conselheiro** ainda não têm regra nem amostra.
   - A condenação é global: quem foi condenado e a multa ficam no trecho.
   - Numa certidão com vários processos na mesma sessão, o "Decisão:" pode ser de outro processo. Nas 8 certidões da base isso não acontece, e nenhuma conferência automática olha isso.
+  - Se duas regras de desfecho casarem na mesma peça, a ficha fica com a menor em ordem alfabética. Na base, nenhuma peça tem dois resultados.
+  - As 335 linhas `resultado` "a preencher" vêm de gatilhos de título: certidões genéricas, despacho decisório, voto, ACC e TCC. Os eventos de desfecho caem em outras peças (certidão de julgamento, despacho SG) e não preenchem essas linhas, assim como o rito lido por regra. O desfecho lido fica nos eventos e em `caso_resultado`.
 
 ## Leitura de texto
 - Base de 14/12/2026: 25 documentos sem texto (formato não suportado, p. ex. zip), 2 sem camada de texto e 1.060 não lidos por não pertencerem aos tipos do perfil. PDF digitalizado fica sem OCR. Tamanho medido: 70 de 3.813 páginas lidas têm menos de 50 caracteres, em 15 documentos; 49 delas num único anexo de 2016 do PA de cartel (ver [tarefa_ocr.md](../tarefa_ocr.md)).

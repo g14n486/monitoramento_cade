@@ -18,11 +18,11 @@ def _consolidated(path: Path, outcome: str = "aprovado_sem_restricoes") -> None:
         connection.executescript(
             "CREATE TABLE processo (id_sei_process TEXT, id_case TEXT, is_principal INTEGER);"
             "CREATE TABLE caso (id_case TEXT, case_class TEXT, rito TEXT, closed_on TEXT);"
-            "CREATE TABLE caso_resultado (id_case TEXT, resultado TEXT, id_sei_document TEXT, ordem_desc INTEGER);"
+            "CREATE TABLE caso_resultado (id_sei_process TEXT, resultado TEXT, id_sei_document TEXT, ordem_desc INTEGER);"
             "CREATE TABLE parte (id_sei_process TEXT, party_name TEXT, role TEXT);"
             "CREATE TABLE caso_participacao (id_case TEXT, entity_name TEXT, person_name TEXT, party_name TEXT, relation TEXT);"
             f"INSERT INTO processo VALUES ('{PROCESS}', 'c1', 1); INSERT INTO caso VALUES ('c1', 'AC', 'sumario', '2026-03-01');"
-            f"INSERT INTO caso_resultado VALUES ('c1', '{outcome}', '55', 1);"
+            f"INSERT INTO caso_resultado VALUES ('{PROCESS}', '{outcome}', '55', 1);"
             f"INSERT INTO parte VALUES ('{PROCESS}', 'Empresa A', 'requerente'), ('{PROCESS}', 'Fulano', 'requerente');"
             "INSERT INTO caso_participacao VALUES ('c1', 'Banca', 'Beltrana', 'Empresa A', 'representacao');")
         connection.commit()

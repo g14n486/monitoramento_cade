@@ -31,7 +31,7 @@ _FACTS = (
     ("rito", "SELECT p.id_sei_process, '', COALESCE(c.rito, ''), '' FROM processo p JOIN caso c ON c.id_case = p.id_case"),
     ("encerrado_em", "SELECT p.id_sei_process, '', COALESCE(c.closed_on, ''), '' FROM processo p JOIN caso c ON c.id_case = p.id_case"),
     ("desfecho", "SELECT p.id_sei_process, '', COALESCE(r.resultado, ''), COALESCE(r.id_sei_document, '') FROM processo p"
-                 " LEFT JOIN caso_resultado r ON r.id_case = p.id_case AND r.ordem_desc = 1"),
+                 " LEFT JOIN caso_resultado r ON r.id_sei_process = p.id_sei_process AND r.ordem_desc = 1"),
     ("papel_da_parte", "SELECT id_sei_process, party_name, role, '' FROM parte"),
     ("representacao", "SELECT p.id_sei_process, COALESCE(NULLIF(x.person_name, ''), x.entity_name) || ' -> ' || COALESCE(x.party_name, '?'), 'representa',"
                       " '' FROM caso_participacao x JOIN processo p ON p.id_case = x.id_case AND p.is_principal = 1 WHERE x.relation = 'representacao'"),

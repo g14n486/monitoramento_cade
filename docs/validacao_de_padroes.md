@@ -89,6 +89,6 @@ Os 4 processos chegaram em parte em 10/12 (PA de cartel 2016, AC sumário 2019, 
   - A consulta interna foi tratada como consulta concorrencial.
   - O requerimento de TCC ficou sem classe.
 
-As correções, e as regras de desfecho escritas a partir das certidões e dos despachos, fizeram 3 processos passar ao desenvolvimento. No teste restam 3 (`validacao/padroes/divisao.csv`).
+As correções e as regras de desfecho foram escritas lendo certidões e despachos, e trechos do PP 2021 e do PA 2022 foram vistos na busca de frases. Por isso 5 processos passaram ao desenvolvimento (`validacao/padroes/divisao.csv`), e **o conjunto de teste se esgotou**: sobra a consulta interna, sem nenhuma peça lida. A próxima hipótese precisa de processos novos.
 
 **Gabarito:** `uv run python tools/gabarito.py modelo var/data/consolidado.sqlite3 var/validacao/gabarito.csv` gera a planilha com o valor do sistema e o documento de cada fato. A pessoa preenche `valor_correto`, e `avaliar` mede o sistema contra ela. Refazer o modelo não apaga o que foi preenchido. Ver [critica_do_projeto.md](critica_do_projeto.md#6-andamento-14122026-os-quatro-problemas-estruturais).

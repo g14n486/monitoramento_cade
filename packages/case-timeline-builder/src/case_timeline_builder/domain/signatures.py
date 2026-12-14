@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from cade_case_store.models import StoredMovement
 from case_timeline_builder.domain.author_roles import author_role
 
-_SIGNED = re.compile(r"^Assinado Documento (\d+) \(.*\) por (\S+)\s*$")
+_SIGNED = re.compile(r"^Assinado Documento (\d+)(?: \(.*\))? por (\S+)\s*$")  # the type in parentheses is missing in some (2021)
 
 
 @dataclass(frozen=True, slots=True)
