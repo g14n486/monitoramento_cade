@@ -17,6 +17,7 @@ Cada evento é um fato **datado** com o documento ou andamento que o prova (`cas
 | `case_type.processo_administrativo` | `tipo_cadastral_na_coleta` | `classe` | `PA` | observed | `Finalístico: Processo Administrativo` |
 | `case_type.apac` | `tipo_cadastral_na_coleta` | `classe` | `APAC` | hypothesis | nenhuma (hipótese) |
 | `case_type.consulta` | `tipo_cadastral_na_coleta` | `classe` | `CONSULTA` | hypothesis | nenhuma (hipótese) |
+| `case_type.requerimento_tcc` | `tipo_cadastral_na_coleta` | `classe` | `TCC` | observed | `Finalístico: Requerimento de TCC` |
 | `document_title.formulario_notificacao` | `notificacao_protocolada` | `—` | `—` | observed | `Formulário de Notificação de AC` |
 | `document_title.edital` | `edital_publicado` | `—` | `—` | observed | `Edital 487`, `Edital 402`, `Edital 149` |
 | `document_title.despacho_instauracao` | `instauracao` | `classe` | grupo `classe` | observed | `Despacho SG Instauração PP 7`, `Despacho SG Instauração IA 8`, `Despacho SG Instauração PA 24` |

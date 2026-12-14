@@ -98,6 +98,7 @@ def _upgrade_older_versions(connection: sqlite3.Connection) -> None:
     """Versions 1 to 4 kept derived tables with another shape: drop and recreate them. Recorded values are untouched."""
     row = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()
     if row is not None and row[0] in ("10", "11", "12", "13", "14"):  # 11 adds citation mentions; 12 two columns of the builds; 13 two columns (party key, text extractor); 14 item keys and checks; 15 signatures
+        connection.execute("DROP TABLE IF EXISTS case_timeline_case_summary")  # 15 widens its CHECK on the class (TCC); derived, rebuilt by the next build
         connection.execute("UPDATE case_timeline_meta SET value = ? WHERE key = 'schema_version'", (str(TIMELINE_SCHEMA_VERSION),))
         return
     if row is not None and row[0] == "9":  # 10 only adds a column to the documents

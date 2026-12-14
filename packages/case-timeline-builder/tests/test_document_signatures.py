@@ -71,6 +71,19 @@ class StoredSignatureTests(unittest.TestCase):
         self.assertTrue({"case_timeline_document_signatures", "v_case_timeline_document_authorship"} <= tables)
         self.assertEqual(connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()[0], str(TIMELINE_SCHEMA_VERSION))
 
+    def test_the_migrated_summary_accepts_a_tcc_request(self) -> None:
+        """Version 15 names the class of a requerimento de TCC; the summary of a version 14 base had a CHECK without it."""
+        connection = sqlite3.connect(":memory:")
+        connection.execute("CREATE TABLE cases (case_id INTEGER PRIMARY KEY, formatted_number TEXT, normalized_number TEXT)")
+        connection.execute("INSERT INTO cases VALUES (1, 'x', 'y')")
+        ensure_timeline_tables(connection)
+        connection.execute("DROP TABLE case_timeline_case_summary")
+        connection.execute("CREATE TABLE case_timeline_case_summary (case_id INTEGER PRIMARY KEY, case_class TEXT CHECK (case_class IN ('AC')))")
+        connection.execute("UPDATE case_timeline_meta SET value = '14' WHERE key = 'schema_version'")
+        ensure_timeline_tables(connection)
+        ddl = connection.execute("SELECT sql FROM sqlite_master WHERE name = 'case_timeline_case_summary'").fetchone()[0]
+        self.assertIn("'TCC'", ddl)
+
 
 class SigningUnitRoleTests(unittest.TestCase):
     def test_units_that_sign_decisions_have_a_role(self) -> None:

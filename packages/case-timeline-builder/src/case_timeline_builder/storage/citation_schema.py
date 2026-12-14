@@ -8,7 +8,7 @@ from case_timeline_builder.domain.case_profiles import CLASS_TO_PROFILE
 from case_timeline_builder.extraction.search_scope import DECISION_DOCUMENT_KINDS
 from case_timeline_builder.extraction.values.citation_mentions import UNKNOWN_CLASS
 
-CITED_CLASSES = (*CLASS_TO_PROFILE, "TCC", UNKNOWN_CLASS)
+CITED_CLASSES = tuple(dict.fromkeys((*CLASS_TO_PROFILE, "TCC", UNKNOWN_CLASS)))
 _CLASSES_SQL = ", ".join(f"'{value}'" for value in CITED_CLASSES)
 _DECISION_KINDS_SQL = ", ".join(f"'{kind}'" for kind in DECISION_DOCUMENT_KINDS)
 

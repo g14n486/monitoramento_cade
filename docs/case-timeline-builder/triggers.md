@@ -4,8 +4,8 @@
 
 # Gatilhos
 
-96 gatilhos: 73 **observados** (têm amostra real) e 23 **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).
-Impressão digital da lógica (gatilhos, regras de texto, leitura por perfil e variáveis): `1791cc24e5eec3eb49fdbd56a6f0e73a1c26f8a439ffb1318336c3edac8bfb42`.
+97 gatilhos: 74 **observados** (têm amostra real) e 23 **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).
+Impressão digital da lógica (gatilhos, regras de texto, leitura por perfil e variáveis): `56f02d49281266c8683d15412914f21913d5f305596ed77803987ce4b4eb5d8d`.
 
 O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acentos) e a linha guarda o trecho original que casou. Um gatilho de título nomeia o **tipo de documento**; os demais gravam valores direto dos metadados. Quando dois gatilhos casam o mesmo registro e decidem a mesma coisa, vale o que o outro lista em `supersedes`; o teste do registro rejeita sobreposição sem precedência declarada.
 
@@ -20,6 +20,7 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 | `case_type.processo_administrativo` | observed | — | `classe_processual` | — | P-02, P-03, P-04, P-29 |
 | `case_type.apac` | hypothesis | — | `classe_processual`, `natureza` | — | P-02, P-03, P-04, P-29 |
 | `case_type.consulta` | hypothesis | — | `classe_processual`, `natureza` | — | P-02, P-03, P-04, P-29 |
+| `case_type.requerimento_tcc` | observed | — | `classe_processual` | — | P-02, P-03, P-04, P-29 |
 
 ### case_type.ato_concentracao_ordinario (v1, observed)
 - Padrão: `ato de concentracao ordinario`
@@ -66,11 +67,18 @@ O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acen
 - exemplo sintético: `Finalístico: Processo Administrativo de Apuração de Ato de Concentração`
 
 ### case_type.consulta (v1, hypothesis)
-- Padrão: `\bconsulta\b`
-- Por quê: Consulta concorrencial.
+- Padrão: `\bconsulta\b(?!\s+interna)`
+- Por quê: Consulta concorrencial. A consulta interna é institucional (pergunta de uma unidade do CADE a outra), não de um administrado.
 - Preenche `classe_processual`: classe=CONSULTA
 - Preenche `natureza`: natureza=consulta_concorrencial
 - exemplo sintético: `Finalístico: Consulta`
+- não deve casar: `Institucional: Consulta Interna`
+
+### case_type.requerimento_tcc (v1, observed)
+- Padrão: `requerimento de tcc\b`
+- Por quê: Requerimento de TCC: autuado à parte, ligado ao IA ou PA da conduta; não tem rito nem perfil próprio (lê-se tudo).
+- Preenche `classe_processual`: classe=TCC
+- amostra real: `Finalístico: Requerimento de TCC`
 
 ## Documentos pelo título do protocolo
 

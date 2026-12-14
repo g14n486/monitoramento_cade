@@ -35,7 +35,9 @@ CASE_TYPE_TRIGGERS: tuple[Trigger, ...] = (
     _type("apac", r"apuracao de ato de concentracao", "APAC: não significa necessariamente gun jumping.",
           (fill("classe_processual", {"classe": "APAC"}), fill("natureza", {"natureza": "apac"})),
           attribute="classe", to_value="APAC", synthetic=("Finalístico: Processo Administrativo de Apuração de Ato de Concentração",)),
-    _type("consulta", r"\bconsulta\b", "Consulta concorrencial.",
+    _type("consulta", r"\bconsulta\b(?!\s+interna)", "Consulta concorrencial. A consulta interna é institucional (pergunta de uma unidade do CADE a outra), não de um administrado.",
           (fill("classe_processual", {"classe": "CONSULTA"}), fill("natureza", {"natureza": "consulta_concorrencial"})),
-          attribute="classe", to_value="CONSULTA", synthetic=("Finalístico: Consulta",)),
+          attribute="classe", to_value="CONSULTA", synthetic=("Finalístico: Consulta",), negatives=("Institucional: Consulta Interna",)),
+    _type("requerimento_tcc", r"requerimento de tcc\b", "Requerimento de TCC: autuado à parte, ligado ao IA ou PA da conduta; não tem rito nem perfil próprio (lê-se tudo).",
+          (fill("classe_processual", {"classe": "TCC"}),), attribute="classe", to_value="TCC", real=("Finalístico: Requerimento de TCC",)),
 )

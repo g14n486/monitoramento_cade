@@ -21,7 +21,8 @@ PROFILES: dict[str, CaseProfile] = {p.name: p for p in (
     CaseProfile(UNKNOWN_PROFILE, "Tipo cadastral sem gatilho conhecido: nada é descartado, só as variáveis comuns se aplicam."),
 )}
 
-CLASS_TO_PROFILE: dict[str, str] = {"AC": "ac", "PP": "pp", "IA": "ia", "PA": "pa", "APAC": "apac", "CONSULTA": "consulta"}
+# A requerimento de TCC has no profile of its own yet (one collected case): it is read as an unknown type, where nothing is discarded.
+CLASS_TO_PROFILE: dict[str, str] = {"AC": "ac", "PP": "pp", "IA": "ia", "PA": "pa", "APAC": "apac", "CONSULTA": "consulta", "TCC": UNKNOWN_PROFILE}
 
 
 def profile_for_class(process_class: str) -> str:
