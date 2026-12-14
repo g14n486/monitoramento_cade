@@ -22,7 +22,7 @@ Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração
 ### Coleta (`sei-collector`)
 - **Amostra de 6 processos.** Três ACs, nenhum cartel, nenhum com conversão de rito. Os 4 casos de referência (PA de cartel, APAC, Consulta, TCC) não foram coletados: o SEI bloqueou por desafio de acesso. Todo perfil além de AC ordinário e sumário é hipótese.
 - **374 documentos públicos e não cancelados sem arquivo baixado.** Não investiguei o motivo; é 24% dos documentos.
-- **Um instantâneo por processo.** Não se guarda como a página do caso mudou entre coletas, então não dá para saber quando algo apareceu no portal.
+- **Um instantâneo por processo.** Não se guarda como a página do caso mudou entre coletas, então não dá para saber quando algo apareceu no portal. *(Resolvido em 14/12/2026: cada versão distinta fica em `historico/`; ver seção 6.)*
 - Os testes de fronteira citam `dou_collector` e `cade_collector`, pacotes que não existem.
 
 ### Construção (`case-timeline-builder`)

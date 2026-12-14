@@ -60,6 +60,25 @@ class AccessChallengeDetectionTests(unittest.TestCase):
 
 
 class SeiHttpAndCacheTests(unittest.TestCase):
+    def test_every_distinct_case_page_is_kept_by_hash_with_its_capture_log(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            cache = SeiPageCache(cache_dir)
+            first = cache.save_case_page("08700001234202612", b"<html>Sumario</html>")
+            cache.save_case_page("08700001234202612", b"<html>Sumario</html>")
+            second = cache.save_case_page("08700001234202612", b"<html>Ordinario</html>")
+
+            history = cache_dir / "sei" / "cases" / "08700001234202612" / "historico"
+            self.assertEqual((history / f"{first.sha256}.html").read_bytes(), b"<html>Sumario</html>")
+            self.assertEqual((history / f"{second.sha256}.html").read_bytes(), b"<html>Ordinario</html>")
+            self.assertEqual(len(list(history.glob("*.html"))), 2)
+            log_lines = (history / "capturas.tsv").read_text(encoding="utf-8").splitlines()
+            self.assertEqual([line.split("\t")[1] for line in log_lines[1:]], [first.sha256, second.sha256])
+            self.assertEqual(log_lines[0], "capturado_em\tsha256")
+            self.assertEqual(cache.case_page_history("08700001234202612"), [
+                (log_lines[1].split("\t")[0], first.sha256), (log_lines[2].split("\t")[0], second.sha256)])
+            self.assertEqual(cache.load_fresh_case_page("08700001234202612", max_age_seconds=3600), b"<html>Ordinario</html>")
+
     def test_page_cache_stores_only_useful_html_with_zero_cookie_or_header_bloat(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             cache_dir = Path(directory) / "cache"
