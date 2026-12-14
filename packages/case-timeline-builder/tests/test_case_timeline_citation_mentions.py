@@ -47,6 +47,15 @@ class CitationMentionTests(unittest.TestCase):
         self.assertEqual(listed.class_basis, "lista: atos de concentração")
         self.assertIn("dentre outros[2]", listed.marker_excerpt)
 
+    def test_a_long_enumeration_names_the_label_once_and_not_once_per_item(self) -> None:
+        text = "os atos de concentração nº 08700.000001/2020-01; nº 08700.000002/2020-02; nº 08700.000003/2020-03; nº 08700.000004/2020-04."
+        mentions = find_citation_mentions("08700.999999/2026-99", (document(text),))
+        self.assertEqual({m.class_basis for m in mentions[1:]}, {"lista: atos de concentração"})
+
+    def test_a_number_after_one_of_unknown_class_inherits_nothing(self) -> None:
+        mentions = find_citation_mentions("08700.999999/2026-99", (document("processos 08700.000001/2020-01 e 08700.000002/2020-02."),))
+        self.assertEqual({(m.cited_class, m.class_basis) for m in mentions}, {(UNKNOWN_CLASS, "")})
+
     def test_the_label_closest_to_the_number_wins_and_a_far_one_is_ignored(self) -> None:
         self.assertEqual(class_from_label("no âmbito do Processo Administrativo para Imposição de Sanções Processuais nº ")[0], "APAC")
         self.assertEqual(class_from_label("o Inquérito Administrativo nº ")[0], "IA")

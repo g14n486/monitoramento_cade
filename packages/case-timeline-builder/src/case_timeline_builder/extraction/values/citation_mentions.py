@@ -16,6 +16,7 @@ from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 UNKNOWN_CLASS = "desconhecido"
 _PROCESS_NUMBER = next(e.pattern for e in EXTRACTORS if e.kind == "processo_citado")
 _LABEL_WINDOW = 70
+_LISTED = "lista: "  # the class was inherited from an earlier number of the same enumeration; the label follows, once
 EXCERPT_CHARS = 700  # a whole sentence or two: 420 cut too many mid-sentence in the first trial
 # Longest and most specific first: "APAC" before "AC", "Processo Administrativo para Imposição de Sanções ... Atos de Concentração" before "PA".
 _CLASS_LABELS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -51,8 +52,8 @@ def find_citation_mentions(own_number: str, documents: tuple[CaseDocument, ...])
             previous: tuple[int, str, str] | None = None  # end, class and basis of the last number on the page
             for match in _PROCESS_NUMBER.finditer(text):
                 cited_class, basis = class_from_label(text[max(0, match.start() - _LABEL_WINDOW): match.start()])
-                if cited_class == UNKNOWN_CLASS and previous and _same_list(text[previous[0]: match.start()]):
-                    cited_class, basis = previous[1], f"lista: {previous[2]}"
+                if cited_class == UNKNOWN_CLASS and previous and previous[1] != UNKNOWN_CLASS and _same_list(text[previous[0]: match.start()]):
+                    cited_class, basis = previous[1], _LISTED + previous[2].removeprefix(_LISTED)
                 previous = (match.end(), cited_class, basis)
                 if match[0] == own_number:
                     continue
