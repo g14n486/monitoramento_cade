@@ -477,7 +477,7 @@ class OutcomeTests(ConsolidationTestCase):
     def test_each_process_keeps_its_own_outcome_even_inside_one_case(self) -> None:
         """P-21: a TCC homologated in an appendix grouped into the case does not become the outcome of the main process."""
         self.rebuild_after((_EVENT, ("decisao_plenario", "2026-02-01", "", "", "aprovado_com_acc", "protocol:11", 1, "Decisão: aprovou-a condicionada")),
-                           (_EVENT.replace("VALUES (1,", "VALUES (2,"), ("decisao_plenario", "2026-03-01", "", "", "tcc_homologado", "protocol:20", 1, "Decisão: homologou"))))
+                           (_EVENT.replace("VALUES (1,", "VALUES (2,"), ("decisao_plenario", "2026-03-01", "", "", "tcc_homologado", "protocol:20", 1, "Decisão: homologou")))
         self.assertEqual(self.rows("SELECT id_sei_process, resultado, ordem_desc FROM caso_resultado ORDER BY id_sei_process"),
                          [(PROCESS, "aprovado_com_acc", 1), (OTHER_PROCESS, "tcc_homologado", 1)])
 
