@@ -12,6 +12,7 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 - [Custos e tempos de processamento](custos_e_tempos.md): o que cada etapa custou na base real e a estimativa para 100 e 1.000 processos
 - [Validação de padrões de leitura](validacao_de_padroes.md): como uma regra prova que serve a outros processos, e o primeiro teste em processos não vistos
 - [Plano: base incremental e relações entre documentos](plano_incremental_e_relacoes.md): textos guardados, build incremental, coleta sem repetição e a relação do documento SEI citado
+- [Vocabulário de classificação](vocabulario.md): todos os termos que dão tipo a documentos, trechos, fatos e pessoas, onde nascem e onde ficam, com os achados de 14/12/2026
 - [Estágios da base](estagios_da_base.md): o que cada estágio grava, o que o deixa velho, o custo medido e onde estava o gargalo
 
 ## As etapas, na ordem do pipeline

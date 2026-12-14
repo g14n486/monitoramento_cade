@@ -37,6 +37,11 @@ Os 4 processos de referência chegaram em 10/12/2026, mas a coleta parou no meio
   - Numa certidão com vários processos na mesma sessão, o "Decisão:" pode ser de outro processo. Nas 8 certidões da base isso não acontece, e nenhuma conferência automática olha isso.
   - Se duas regras de desfecho casarem na mesma peça, a ficha fica com a menor em ordem alfabética. Na base, nenhuma peça tem dois resultados.
   - As 335 linhas `resultado` "a preencher" vêm de gatilhos de título: certidões genéricas, despacho decisório, voto, ACC e TCC. Os eventos de desfecho caem em outras peças (certidão de julgamento, despacho SG) e não preenchem essas linhas, assim como o rito lido por regra. O desfecho lido fica nos eventos e em `caso_resultado`.
+- **Sugestão, não construída: uma fonte de desfecho independente do SEI (14/12/2026).** Hoje o desfecho é lido só das peças do próprio processo. Uma segunda fonte serviria de conferência: um desfecho que as duas fontes dão igual seria confirmado; um que divergisse viraria alerta. O que se apurou:
+  - **Dados abertos do CADE** (dados.gov.br): a série de atos de concentração cobre só os julgados em 2016 e 2017. A API do portal respondeu 401 sem chave.
+  - **Diário Oficial da União, pela busca e pela base mensal de in.gov.br:** o site responde a programas com uma página de verificação de robô. A regra do projeto é não contornar bloqueios, então isso não foi tentado.
+  - **INLABS** (inlabs.in.gov.br): é o acesso oficial e gratuito ao XML do DOU. Exige uma conta do usuário e guarda só os últimos 4 meses.
+  - **Por onde entraria, se construída:** um coletor próprio, separado do `sei-collector`, gravando numa tabela de fonte externa. Na consolidação, entraria como nova `origem` da `evidencia` do campo de desfecho, ao lado de `caso_resultado`, sem substituí-lo. Os 45 documentos `publicacao_dou` já coletados no SEI são cópias que o próprio CADE junta ao processo; por isso não contam como fonte independente.
 
 ## Leitura de texto
 - Base de 14/12/2026: 25 documentos sem texto (formato não suportado, p. ex. zip), 2 sem camada de texto e 1.060 não lidos por não pertencerem aos tipos do perfil. PDF digitalizado fica sem OCR. Tamanho medido: 70 de 3.813 páginas lidas têm menos de 50 caracteres, em 15 documentos; 49 delas num único anexo de 2016 do PA de cartel (ver [tarefa_ocr.md](../tarefa_ocr.md)).
