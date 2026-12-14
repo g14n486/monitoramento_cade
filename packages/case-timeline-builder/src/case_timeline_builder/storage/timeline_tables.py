@@ -15,7 +15,7 @@ from case_timeline_builder.storage.case_inputs import CASE_INPUTS_DDL
 from case_timeline_builder.storage.participation_candidates import PARTICIPATION_CANDIDATES_DDL
 from case_timeline_builder.storage.citation_schema import CITATION_TABLES_DDL, CITATION_VIEWS_DDL
 from case_timeline_builder.storage.check_schema import CHECK_TABLES_DDL, CHECK_VIEWS_DDL
-from case_timeline_builder.storage.dashboard_schema import DASHBOARD_TABLES_DDL, DASHBOARD_VIEWS_DDL
+from case_timeline_builder.storage.dashboard_schema import DASHBOARD_TABLES_DDL
 from case_timeline_builder.storage.foreign_key_indexes import FOREIGN_KEY_INDEXES_DDL
 from case_timeline_builder.storage.signature_schema import SIGNATURE_TABLES_DDL, SIGNATURE_VIEWS_DDL
 from case_timeline_builder.storage.timeline_schema import AUTHOR_ROLES_SQL, TABLES_DDL, VIEWS_DDL
@@ -42,7 +42,7 @@ def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
     connection.executescript(CHECK_VIEWS_DDL)
     connection.executescript(CITATION_VIEWS_DDL)
     connection.executescript(SIGNATURE_VIEWS_DDL)
-    _recreate_dashboard_views(connection)
+    _drop_legacy_dashboard_views(connection)
     row = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()
     if row is None:
         connection.execute("INSERT INTO case_timeline_meta (key, value) VALUES ('schema_version', ?)", (str(TIMELINE_SCHEMA_VERSION),))
@@ -130,8 +130,7 @@ def _upgrade_older_versions(connection: sqlite3.Connection) -> None:
     connection.execute("PRAGMA foreign_keys = ON")
 
 
-def _recreate_dashboard_views(connection: sqlite3.Connection) -> None:
-    """Views hold no data, so a changed definition replaces the old one instead of lingering behind ``IF NOT EXISTS``."""
+def _drop_legacy_dashboard_views(connection: sqlite3.Connection) -> None:
+    """The ``v_dash_*`` views fed an early dashboard export; the dashboard now reads the consolidated base (``case-consolidation publish``)."""
     for (name,) in connection.execute("SELECT name FROM sqlite_master WHERE type = 'view' AND name LIKE 'v_dash_%'").fetchall():
         connection.execute(f'DROP VIEW "{name}"')
-    connection.executescript(DASHBOARD_VIEWS_DDL)

@@ -91,3 +91,14 @@ class ForeignKeyIndexTests(unittest.TestCase):
                 if not covered and (table, tuple(columns)) not in _FOREIGN_KEYS_WITHOUT_INDEX:
                     missing.append(f"{table}({', '.join(columns)})")
         self.assertEqual(missing, [])
+
+
+class DashboardViewsTests(unittest.TestCase):
+    """The dashboard reads the consolidated base (case-consolidation publish); the processing base keeps no view for it."""
+
+    def test_the_views_once_made_for_the_dashboard_are_dropped_from_an_existing_base(self) -> None:
+        connection = a_database()
+        connection.execute("CREATE VIEW v_dash_case_header AS SELECT 1 AS x")
+        ensure_timeline_tables(connection)
+        views = [row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'view' AND name LIKE 'v_dash_%'")]
+        self.assertEqual(views, [])
