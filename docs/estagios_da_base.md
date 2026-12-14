@@ -25,6 +25,10 @@ Cada estágio grava o que produziu junto com a chave que diz quando aquilo ficou
 5. **Partes procuradas de novo no mesmo texto** (dez/2026, 10 casos). As mesmas ~9 mil passagens eram varridas 31 mil vezes, uma regex por parte a cada vez (3,1 s). `parties_named_in` agora guarda a resposta por texto, as partes nomeadas em cada documento são calculadas uma vez para todas as entidades, e os gatilhos são agrupados por fonte sem refazer o hash de cada um a cada registro. O build caiu de 11,9 para 8,4 s, com as tabelas derivadas idênticas byte a byte (dump comparado antes e depois).
 6. **Chave estrangeira sem índice.** Refazer um caso apaga os documentos e as partes dele; o `ON DELETE CASCADE` procurava os filhos varrendo a tabela-filha inteira, uma vez por linha apagada. Com 10 casos não se nota; com 1.000 seriam ~30 s por caso (8 ms com índice, medido numa base sintética do mesmo formato). Os índices estão em `storage/foreign_key_indexes.py`, e um teste falha se uma chave estrangeira nova ficar sem índice.
 
+## OCR: tamanho medido (14/12/2026)
+
+70 de 3.813 páginas lidas (1,8%) têm menos de 50 caracteres; 49 estão num só anexo de 2016. Nenhuma é decisão. Detalhes em [tarefa_ocr.md](tarefa_ocr.md).
+
 ## O que fazer quando a base crescer
 
 - **Processamento por caso.** É o único estágio que escala mal: refaz todos os casos sempre. A ~0,85 s por caso, 500 casos levariam 7 min a cada build. A correção é gravar, por caso, um hash das entradas (os `file_sha256` e a página do processo) junto com `logic_hash`, `dictionaries_hash` e o commit, e pular o caso cujo hash não mudou. Não foi feito: com 6 casos o ganho é zero, e o risco é pular um caso que deveria ter mudado.

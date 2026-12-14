@@ -25,6 +25,7 @@ Instalar o extra: `uv sync --locked --all-packages --extra ocr`. Só a importaç
 - Ou seja, o OCR não destrava documentos inteiros já coletados. Ele serve a: (1) **páginas** digitalizadas dentro de PDFs que têm texto em outras páginas; (2) documentos futuros escaneados; (3) imagens dentro dos zip e rar, quando forem abertos (tarefa à parte, ver a crítica).
 - Dos 191 PDFs lidos, 5 têm página em branco no meio. Até 10/12/2026 essas páginas eram descartadas e a numeração das seguintes ficava deslocada; agora ficam vazias, com o número certo (`pages_of` em `extraction/document_text.py`). São exatamente as páginas candidatas a OCR.
 - A primeira medida, antes de qualquer código: quantas páginas `ok` têm menos de ~50 caracteres. Isso diz o tamanho real do ganho.
+- **Medido em 14/12/2026** (10 processos, 723 documentos `ok`): 70 de 3.813 páginas (1,8%) têm menos de 50 caracteres, em 15 documentos, todos PDF. 49 delas estão num único anexo de 80 páginas do PA de cartel de 2016 (08700.004455/2016-94, documento 0225880); as outras 21 estão espalhadas em anexos, procurações e petições de 2021 a 2026. Há ainda 2 documentos inteiros `no_text_layer`. Por tipo: anexo 60, procuração 8, petição 2. Nenhuma é decisão, voto ou certidão: hoje o OCR não destrava desfecho nem rito. Vale quando chegarem os processos de 2014 a 2016 completos.
 
 ## Desenho proposto (respeitar o que já existe)
 

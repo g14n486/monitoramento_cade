@@ -107,7 +107,7 @@ Cada item foi feito com teste antes do código e conferido numa cópia da base r
 | Pasta de dicionários errada | **Corrigido** | Antes produzia um build sem participações, em silêncio; agora é erro |
 | Testes de fronteira com pacotes inexistentes | **Corrigido** | |
 | Zip e rar | **Desenhado, não feito** | Contêm PDFs, planilhas e um áudio, até 96 MB cada. Precisa de tabela de membros, limite de tamanho e leitor de planilha (dependência nova) |
-| Tabelas e OCR | **Bloqueado** | `tesseract` não está instalado; instalar é decisão sua |
+| Tabelas e OCR | **Desenhado; tamanho medido** | Sem `tesseract`: o OCR usa `rapidocr` (extra `ocr`), ver [tarefa_ocr.md](tarefa_ocr.md). Em 14/12/2026: 70 de 3.813 páginas (1,8%) quase sem texto, nenhuma em decisão |
 | 369 arquivos do PA sem download | **Bloqueado** | A coleta parou no meio (desafio de acesso do SEI) |
 | Gabarito | **Seu** | Precisa de rótulos de pessoa |
 | Agrupar processos em casos, setor único por caso, política de privacidade | **Seu** | Decisões pendentes, ver [plano_base_consolidada.md](plano_base_consolidada.md) |
@@ -119,3 +119,22 @@ Cada item foi feito com teste antes do código e conferido numa cópia da base r
 | Participações de andamento acumulando | **Corrigido** | A menção lida num andamento não tem documento nem parte, então o rebuild não a apagava: cada build somava uma cópia (150 linhas para 6 menções). O rebuild agora apaga as participações do caso, e um teste confere que guardar o mesmo caso duas vezes deixa toda tabela igual |
 | Programas fora do Python | **Cercado** | Só `git`, `claude` e `pdftotext` (dívida), com motivo no README; `tests/test_external_programs.py` falha se aparecer outro. OCR por `rapidocr` (extra `ocr`), sem `tesseract` |
 | Sinalização para agentes de auditoria | **Feito** | `evidencia.conferencia` (nao_conferida, sem_alerta, com_alerta, confirmada, contestada, incerta) com `conferida_por`; `conferencia` guarda cada leitura; `alerta_auditoria` com 10 códigos documentados em `alerta_tipo` (o que conferir em cada um). Na base real (ensaio): 652 alertas |
+
+## 6. Andamento (14/12/2026): os quatro problemas estruturais
+
+Revisão feita contra a base real, e não só contra a documentação. Duas premissas da revisão estavam erradas:
+- **"Faltam arquétipos na coleta."** Os 4 processos de referência já estavam na base desde 10/12, coletados em parte, mas nunca tinham sido construídos.
+- **"Congelar o Cartão CNPJ."** Não há nenhuma peça com esse título na base, então não havia o que congelar.
+
+| Ponto | Situação | O que mudou |
+|---|---|---|
+| Sobrescrita da página do caso | **Feito** | Cada versão distinta fica em `var/cache/sei/cases/<processo>/historico/<sha256>.html`, com `capturas.tsv`; as 10 páginas atuais semearam o histórico. Limite: o passado não volta. O SEI não registra troca de tipo nos andamentos (procurado nos 4,7 mil), então uma conversão anterior só se prova pelo texto |
+| Arquétipos e sobreajuste | **Construídos fora da amostra** | Os 4 casos foram construídos sem regra nova:<ul><li>O AC sumário saiu certo.</li><li>3 erros reais apareceram: certidão de julgamento sem decisão tratada como julgamento, consulta interna tratada como consulta concorrencial, TCC sem classe. Os 3 foram corrigidos com teste.</li><li>Não há APAC real: o 2019-26 é AC sumário.</li><li>Os processos lidos para escrever regras passaram ao desenvolvimento; no teste restam 3.</li></ul> |
+| Títulos genéricos e autoria | **Feito: assinaturas** | A unidade que **assina** cada peça agora é lida dos andamentos (esquema 15): `case_timeline_document_signatures`, `v_case_timeline_document_authorship` e, na ficha, `drafting_*` (1ª assinatura) e `approving_*` (última). 265 de 830 assinaturas vêm de unidade diferente da que registrou a peça; 101 peças "da DIAP" são da SG. Unidades que assinam decisões ganharam papel (PRES e CGP: tribunal; SGA*: SG; CGCJ, CGEP, CGMA: procuradoria) |
+| Desfecho | **Feito para os formatos vistos** | Lido do dispositivo (regras `resultado.*`):<ul><li>"Decido pela aprovação, sem restrições" e "pela impugnação" (SG);</li><li>campo "Decisão:" da certidão de julgamento (ACC, condenação, TCC homologado, embargos);</li><li>sessão com pedido de vista invalida o "julgado" do título.</li></ul>`ficha_documento.resultado`/`decisor` e a view `caso_resultado` (mérito separado de embargos). Na base: 9 decisões em 6 processos. Falta regra para aprovação com restrições sem ACC, reprovação, arquivamento de PP e IA e decisão monocrática |
+| Fonte externa de desfecho (DOU, dados abertos do CADE) | **Decisão sua** | Não construída: é fonte nova e rede. Serviria de gabarito independente para os ACs |
+| Gabarito | **Pronto para preencher; o preenchimento é seu** | `tools/gabarito.py modelo` gerou `var/validacao/gabarito.csv`, fora do git porque tem nomes de advogados: 516 fatos (classe, rito, encerramento, desfecho, papel de 219 partes, 257 representações), cada um com o valor do sistema e o documento. A pessoa preenche `valor_correto` e `avaliar` mede certas, erradas, não achadas e falsos positivos. Nada preenchido por modelo conta |
+| Unificação de empresas e advogados | **Não feito** | Depende do gabarito para medir. Fontes estruturais já identificadas: Formulário de Notificação, procurações e, agora, a lista de advogados e representados da certidão de julgamento |
+| OCR | **Medido, não implementado** | 70 de 3.813 páginas (1,8%), 49 num só anexo de 2016; nenhuma em decisão. Implementar segue [tarefa_ocr.md](tarefa_ocr.md) quando os processos de 2014 a 2016 chegarem completos |
+| Completar a coleta dos 4 processos | **Decisão sua** | Faltam 74 + 7 + 28 peças. Isso exige ir ao portal, que já bloqueou por volume |
+

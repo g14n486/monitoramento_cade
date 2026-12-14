@@ -78,3 +78,17 @@ Medição na cópia reconstruída:
 **H2 resolvida pela representação (fase 4a, 10/12/2026).** Uma menção sem dono provado passou a ser uma linha, com as partes candidatas ao lado. No desenvolvimento são 254 linhas para 248 ocorrências. A partir daí, `patterns` mostra H2 abaixo do limiar de 2×: isso é a correção feita, não a hipótese refutada. A conferência garantiu que nenhuma parte se perdeu nos 249 grupos de menção comparáveis.
 
 O teste é pequeno demais para fechar H2, H3 e H4. Isso reforça a fase 7: uma amostra nova, escolhida antes de rodar as regras nela.
+
+## Segundo teste (14/12/2026): os 4 processos de referência
+
+Os 4 processos chegaram em parte em 10/12 (PA de cartel 2016, AC sumário 2019, requerimento de TCC 2023, consulta interna 2014) e foram construídos com as regras existentes, sem olhar o texto antes.
+
+- **O que generalizou:** no AC sumário, rito pedido, rito adotado, edital e trânsito em julgado.
+- **O que falhou:**
+  - O título "Certidão de Julgamento" deu `julgado_pelo_tribunal` em sessões com pedido de vista (2 de 3 no PA).
+  - A consulta interna foi tratada como consulta concorrencial.
+  - O requerimento de TCC ficou sem classe.
+
+As correções, e as regras de desfecho escritas a partir das certidões e dos despachos, fizeram 3 processos passar ao desenvolvimento. No teste restam 3 (`validacao/padroes/divisao.csv`).
+
+**Gabarito:** `uv run python tools/gabarito.py modelo var/data/consolidado.sqlite3 var/validacao/gabarito.csv` gera a planilha com o valor do sistema e o documento de cada fato. A pessoa preenche `valor_correto`, e `avaliar` mede o sistema contra ela. Refazer o modelo não apaga o que foi preenchido. Ver [critica_do_projeto.md](critica_do_projeto.md#6-andamento-14122026-os-quatro-problemas-estruturais).

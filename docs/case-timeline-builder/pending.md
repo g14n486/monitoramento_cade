@@ -2,29 +2,47 @@
 
 # O que ainda falta verificar
 
-Estado: base com 6 processos coletados (AC ordinário 2026 e 2021, AC sumário 2019, PP, IA, PA). Itens abaixo **não** estão provados.
+Estado (14/12/2026): base com 10 processos coletados e construídos (AC ordinário 2026 e 2021, AC sumário 2019 ×2, PP, IA, PA ×2, consulta interna, requerimento de TCC). Itens abaixo **não** estão provados.
 
-## Casos que não foram coletados
-- 08700.004455/2016-94 (PA de cartel), 08700.001008/2019-26 (APAC), 08700.002393/2014-14 (Consulta) e 08700.006166/2023-59 (TCC apartado): a coleta parou por desafio de acesso do SEI. Os perfis `apac` e `consulta` e todo o fluxo de TCC e medida preventiva seguem como **hipótese**. Rode `tools/collect_reference_cases.sh` quando a fonte liberar.
+## Casos coletados em parte
+Os 4 processos de referência chegaram em 10/12/2026, mas a coleta parou no meio (desafio de acesso do SEI) e só foram construídos em 14/12/2026. Peças baixadas: PA de cartel 08700.004455/2016-94, 65 de 139; AC sumário 08700.001008/2019-26, 10 de 17; requerimento de TCC 08700.006166/2023-59, 54 de 82; consulta 08700.002393/2014-14, 1 de 1. Completar exige `collect --pending` no portal, decisão do dono do projeto.
+
+- **Nenhum APAC real foi coletado.** O 08700.001008/2019-26, listado antes como APAC, está cadastrado como AC sumário. O perfil `apac` e o gatilho de tipo seguem só com amostra sintética.
+- **A "consulta" coletada é uma consulta interna** ("Institucional: Consulta Interna", pergunta de uma unidade do CADE a outra). Ela não é consulta concorrencial e fica sem classe (perfil desconhecido). O perfil `consulta` segue hipótese.
+- O requerimento de TCC ganhou a classe `TCC`, sem perfil próprio: é lido como tipo desconhecido, sem descartar nada.
+- Medida preventiva e leniência continuam sem caso.
+
+### O que o build fora da amostra mostrou (14/12/2026)
+- O AC sumário novo saiu certo sem regra nova: rito pedido (3 peças), rito adotado, edital e trânsito em julgado.
+- `julgado_pelo_tribunal`, dado pelo título da certidão de julgamento, estava errado em 2 de 3 certidões do PA de cartel, que registram pedido de vista ou adiamento. Agora a regra `resultado.plenario_sem_decisao` invalida o evento do título (`invalidated_by`, usado pela primeira vez).
+- A consulta interna era classificada como consulta concorrencial, e o requerimento de TCC ficava sem classe. Os dois foram corrigidos.
+- Os três processos lidos para escrever as regras de desfecho passaram ao desenvolvimento (`validacao/padroes/divisao.csv`). No teste restam o PP 2021, o PA 2022 e a consulta interna: é preciso coletar mais processos antes da próxima regra.
 
 ## Rito
 - **Nenhum AC sumário que virou ordinário foi coletado.** A regra `rito_conversao.explicita` é hipótese (só amostra sintética). A derivação por dois ritos adotados diferentes tem teste, mas nenhum caso real a exercitou.
-- Há uma coleta por processo: a comparação do tipo cadastral entre coletas ainda não existe (a base não guarda coletas anteriores do tipo).
+- Desde 14/12/2026, cada versão distinta da página do caso fica em `var/cache/sei/cases/<processo>/historico/`, com a data da captura. A comparação do tipo cadastral entre versões ainda não foi escrita, e nada anterior a 09/12/2026 pode ser recuperado: o SEI não registra a troca de tipo nos andamentos. Uma conversão já ocorrida só se prova pelo texto do despacho.
 - O rito adotado vem da ementa e de frases de parecer, despacho, nota técnica e voto; o edital não diz o rito. Outras formas de dizer (ex.: "Procedimento Sumário" só no cabeçalho de anexos) podem escapar.
 - Pedido de rito feito em petição posterior das próprias requerentes (não no formulário) não é lido: petição não distingue a autoria (D-18).
 
 ## Classe e fases
 - A cadeia PP→IA→PA veio de títulos `Despacho SG Instauração ...` em dois casos reais (IA e PA). Outras formas de título (ex.: instauração sem a classe) não são lidas.
-- **Medida preventiva, TCC homologado, leniência, denúncia de cartel e decisão da SG** não têm gatilho: nenhum caso coletado os traz com título próprio. `Despacho Decisório` e `Despacho SG` genéricos só dizem que o ato existe.
-- O resultado do julgamento (aprovado, com restrições, condenação) exige a leitura do dispositivo; só `Encerramento PA - Condenação` traz o resultado no título.
+- **Medida preventiva, leniência e denúncia de cartel** não têm gatilho.
+- **Desfecho (14/12/2026):** lido do dispositivo, nunca do título. As regras `resultado.*` cobrem:
+  - o despacho da SG: "Decido pela aprovação, sem restrições" e "Decido pela impugnação";
+  - o campo "Decisão:" da certidão de julgamento: aprovação com ACC, condenação, TCC homologado e embargos julgados.
+
+  Resultado: 9 decisões em 6 processos. Os limites:
+  - **Aprovação com restrições sem ACC, reprovação, arquivamento de PP e IA e a decisão monocrática do Conselheiro** ainda não têm regra nem amostra.
+  - A condenação é global: quem foi condenado e a multa ficam no trecho.
+  - Numa certidão com vários processos na mesma sessão, o "Decisão:" pode ser de outro processo. Nas 8 certidões da base isso não acontece, e nenhuma conferência automática olha isso.
 
 ## Leitura de texto
-- 23 documentos estão sem texto (formato não suportado, p. ex. zip); 1241 documentos não tiveram o texto lido por não pertencerem aos tipos relevantes ao perfil. PDF digitalizado fica sem OCR.
+- Base de 14/12/2026: 25 documentos sem texto (formato não suportado, p. ex. zip), 2 sem camada de texto e 1.060 não lidos por não pertencerem aos tipos do perfil. PDF digitalizado fica sem OCR. Tamanho medido: 70 de 3.813 páginas lidas têm menos de 50 caracteres, em 15 documentos; 49 delas num único anexo de 2016 do PA de cartel (ver [tarefa_ocr.md](../tarefa_ocr.md)).
 - Padrões vistos em um único caso (observed, mas não regra geral): `Edital`/`Parecer` do AC sumário, `Despacho SG Novas Alegações`, `Encerramento PA`, `Certidão de Ciência de Notificação`.
 
 ## Participações e partes
-- Sem extrator de cartão CNPJ: CNAE sem dono provado fica como candidato.
-- `Parecer` de SG, jurídico (PFE) e econômico ainda caem em `parecer`; a autoria se decide pelo texto.
+- Sem extrator de cartão CNPJ: CNAE sem dono provado fica como candidato. Medido em 14/12/2026: nenhuma peça da base se chama Cartão CNPJ. O CNPJ das partes vem do Formulário de Notificação, das procurações e das petições.
+- `Parecer` de SG, jurídico (PFE) e econômico ainda caem em `parecer`. Desde a versão 15, a unidade que assinou cada peça (andamento "Assinado Documento …") separa os autores: `v_case_timeline_document_authorship` e as colunas `drafting_*` e `approving_*` da ficha. Na base, 101 peças registradas pela DIAP (apoio) foram assinadas pela SG. Peça protocolada pela parte não tem assinatura.
 - Domínio da LCA (`lcaconsultores.com.br`) não confirmado em documento.
 
 ## Papéis dos interessados
