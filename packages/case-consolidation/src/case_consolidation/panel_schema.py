@@ -5,7 +5,7 @@ only has to read them. What no source says is NULL, never 0 or false: the deadli
 (no role says it yet), the summary. A count or a duration is given only where it is known.
 """
 
-from case_consolidation.evidence_vocabulary import DATE_OF_COLLECTION, DEE_UNIT, UNIT_TRANSFER
+from case_consolidation.evidence_vocabulary import DATE_OF_COLLECTION, UNIT_TRANSFER
 
 PANEL_DDL = f"""
 CREATE VIEW painel_caso AS
@@ -14,19 +14,14 @@ SELECT c.id_sei_process_principal AS processo, c.id_case, c.case_class AS classe
        c.situacao, c.situacao_basis,
        CASE c.situacao WHEN 'encerrado' THEN 'Encerrado' WHEN 'em_tramitacao' THEN 'Em tramitação' ELSE 'Sem prova de encerramento' END AS status,
        c.closed_on AS data_encerramento, c.dias_ate_encerramento AS duracao_dias,
-       (SELECT r.document_date FROM caso_resultado r WHERE r.id_case = c.id_case AND r.ordem_desc = 1
-        ORDER BY r.document_date DESC, r.id_sei_document DESC LIMIT 1) AS data_decisao,
-       (SELECT r.resultado FROM caso_resultado r WHERE r.id_case = c.id_case AND r.ordem_desc = 1
-        ORDER BY r.document_date DESC, r.id_sei_document DESC LIMIT 1) AS resultado,
-       CASE WHEN c.complexidade = 'sim' THEN 1 END AS declarado_complexo,
-       CASE WHEN EXISTS (SELECT 1 FROM processo p JOIN processo_andamento a ON a.id_sei_process = p.id_sei_process
-                         WHERE p.id_case = c.id_case AND a.unidade = '{DEE_UNIT}')
-              OR EXISTS (SELECT 1 FROM ficha_documento f WHERE f.id_case = c.id_case AND f.author_role = 'dee') THEN 1 ELSE 0 END AS dee,
+       NULLIF(c.data_decisao, '') AS data_decisao, NULLIF(c.resultado, '') AS resultado,
+       CASE WHEN c.complexidade = 'sim' THEN 1 END AS declarado_complexo, c.dee,
        CAST(NULL AS INTEGER) AS tem_terceiro_interessado,  -- no party role says "terceiro interessado" yet
        CAST(NULL AS TEXT) AS status_prazo,                 -- the legal deadline is not computed (P-24)
        CAST(NULL AS INTEGER) AS no_prazo,
        CAST(NULL AS TEXT) AS resumo,                       -- no summary is written from the documents
-       pr.url AS processo_url, c.document_count AS n_documentos, c.ultimo_andamento_em, c.ultimo_andamento_unidade
+       pr.url AS processo_url, c.document_count AS n_documentos, c.ultimo_andamento_em, c.ultimo_andamento_unidade,
+       pr.pagina_lida_em AS checked_at, pr.documentos_listados, pr.documentos_baixados
 FROM caso c JOIN processo pr ON pr.id_sei_process = c.id_sei_process_principal;
 -- The lists of a case, one name per row: lista is partes, escritorios, consultorias or setores (the sector the edital declares;
 -- the CNAEs of the parties are in processo_cnae, not here).

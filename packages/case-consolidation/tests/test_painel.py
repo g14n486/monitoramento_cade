@@ -6,7 +6,7 @@ closed procedure), plus the movements the portal lists for them.
 
 import unittest
 
-from test_consolidation import OTHER_PROCESS, PROCESS, ConsolidationTestCase
+from test_consolidation import _EVENT, OTHER_PROCESS, PROCESS, ConsolidationTestCase
 
 CASE, OTHER_CASE = "08700000001202601", "08700000002202602"
 _MOVEMENT = ("INSERT INTO case_movements (case_id, movement_order, sei_movement_id, occurred_at, unit, unit_name, description, event_category,"
@@ -115,10 +115,29 @@ class PanelCaseTests(ConsolidationTestCase):
     def test_complexity_and_dee_are_known_or_null(self) -> None:
         self.assertEqual(self.panel("declarado_complexo, dee"), [(1, 0), (None, 0)])
 
+    def test_the_decision_shown_is_the_outcome_in_force_of_the_principal_process(self) -> None:
+        self.rebuild_after((_EVENT, ("decisao_superintendencia_geral", "2026-02-01", "", "", "impugnado_ao_tribunal", "protocol:11", 1, "decido pela impugnação")),
+                           (_EVENT, ("decisao_tribunal", "2026-02-05", "", "", "aprovado_com_acc", "protocol:12", 1, "Decisão: aprovou-a condicionada")))
+        self.assertEqual(self.panel("data_decisao, resultado"), [("2026-02-05", "aprovado_com_acc"), (None, None)])
+
+    def test_a_movement_in_the_dee_marks_the_case(self) -> None:
+        self.rebuild_after((_MOVEMENT, (2, 1, "m9", "2026-03-05T09:00:00", "DEE", "Departamento de Estudos Econômicos", "Processo recebido na unidade", "unit_transfer", "")),)
+        self.assertEqual(self.panel("dee"), [(0,), (1,)])
+
     def test_the_lists_name_parties_firms_consultancies_and_the_declared_sector(self) -> None:
         self.assertEqual(self.rows("SELECT lista, nome FROM painel_caso_lista WHERE processo = ? ORDER BY lista, nome", PROCESS),
                          [("consultorias", "LCA Consultores"), ("consultorias", "Outra Consultoria"), ("escritorios", "Banca Exemplo"),
                           ("partes", "Empresa A"), ("partes", "Empresa B"), ("setores", "9319-1/01")])
+
+
+class CollectionFreshnessTests(ConsolidationTestCase):
+    def test_each_process_says_when_its_page_was_read_and_how_many_documents_were_listed_and_downloaded(self) -> None:
+        self.rebuild_after(("UPDATE cases SET case_page_captured_at = '1796847326.5' WHERE case_id = 1",))
+        self.assertEqual(self.rows("SELECT pagina_lida_em, documentos_listados, documentos_baixados FROM processo WHERE id_sei_process = ?", PROCESS),
+                         [("2026-12-09T20:15:26Z", 3, 2)])
+
+    def test_a_process_whose_page_was_never_read_has_no_date(self) -> None:
+        self.assertEqual(self.rows("SELECT pagina_lida_em FROM processo WHERE id_sei_process = ?", OTHER_PROCESS), [("",)])
 
 
 class PanelDocumentTests(ConsolidationTestCase):

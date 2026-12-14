@@ -14,6 +14,7 @@ Nothing here is a processing table: it is dropped and rebuilt whole by every run
 """
 
 from case_consolidation.audit_schema import AUDIT_DDL, AUDIT_TABLES
+from case_consolidation.case_schema import CASE_DDL
 from case_consolidation.outcome_schema import OUTCOME_DDL
 from case_consolidation.panel_schema import PANEL_DDL
 from case_consolidation.timeline_schema import TIMELINE_DDL, TIMELINE_TABLES
@@ -46,7 +47,10 @@ CREATE TABLE processo (
     opened_on TEXT NOT NULL,
     closed_on TEXT NOT NULL,
     natureza_operacao TEXT NOT NULL,  -- of a merger, as the edital or the notification states it ("aquisição de controle"); empty when not read
-    url TEXT NOT NULL                 -- the process page on the SEI portal, as collected (not checked to still open without the access challenge)
+    url TEXT NOT NULL,                -- the process page on the SEI portal, as collected (not checked to still open without the access challenge)
+    pagina_lida_em TEXT NOT NULL,     -- when the collector last read the process page (UTC); empty when never (the collector stores 0)
+    documentos_listados INTEGER NOT NULL,
+    documentos_baixados INTEGER NOT NULL  -- with the file at hand; the others are invisible to any reading
 );
 
 CREATE TABLE parte (
@@ -71,25 +75,6 @@ CREATE TABLE processo_relacao (
     PRIMARY KEY (id_sei_process, related_process, relation_type, fonte, id_sei_document)
 );
 
-CREATE TABLE caso (
-    id_case TEXT NOT NULL PRIMARY KEY,
-    grouping_rule TEXT NOT NULL,
-    id_sei_process_principal TEXT NOT NULL,
-    case_class TEXT NOT NULL,
-    rito TEXT NOT NULL,
-    complexidade TEXT NOT NULL,
-    phase TEXT NOT NULL,           -- only the stage of an instauração line (PP, IA, PA); empty for a merger, which has none
-    situacao TEXT NOT NULL CHECK (situacao IN ('', 'encerrado', 'em_tramitacao')),  -- empty: nothing proves either (absence of proof is not "open")
-    situacao_basis TEXT NOT NULL,  -- the closing fact; 'fase_aberta'; 'encerramento' (the SG closed its instruction: the case is at the Tribunal); 'sem_prova'
-    opened_on TEXT NOT NULL,
-    closed_on TEXT NOT NULL,
-    closing_basis TEXT NOT NULL,
-    dias_ate_encerramento INTEGER, -- NULL while nothing closes the case
-    natureza_operacao TEXT NOT NULL,
-    document_count INTEGER NOT NULL,
-    ultimo_andamento_em TEXT NOT NULL,      -- the last movement of any of its processes: what an open case without proof of either still shows
-    ultimo_andamento_unidade TEXT NOT NULL
-);
 
 CREATE TABLE ficha_documento (
     id_case TEXT NOT NULL,
@@ -245,7 +230,8 @@ CREATE TABLE proposta_ia (
     PRIMARY KEY (id_sei_process, variavel, source_ref, pack_id, id_execucao)  -- two models answering one pack are two rows, to compare
 );
 
-CREATE INDEX idx_ficha_documento_case ON ficha_documento (id_case);
+CREATE INDEX idx_ficha_documento_case ON ficha_documento (id_case, document_kind);
+CREATE INDEX idx_processo_case ON processo (id_case);
 CREATE INDEX idx_evidencia_item ON evidencia (id_sei_process, item_chave);
 CREATE INDEX idx_evidencia_document ON evidencia (id_sei_process, id_sei_document, campo);
 CREATE INDEX idx_participacao_entity ON participacao (entity_name, relation);
@@ -254,4 +240,4 @@ CREATE INDEX idx_parte_key ON parte (party_key);
 CREATE INDEX idx_processo_cnae_division ON processo_cnae (cnae_divisao);
 """
 
-CONSOLIDATED_DDL = _CORE_DDL + OUTCOME_DDL + AUDIT_DDL + TIMELINE_DDL + PANEL_DDL
+CONSOLIDATED_DDL = _CORE_DDL + CASE_DDL + OUTCOME_DDL + AUDIT_DDL + TIMELINE_DDL + PANEL_DDL
