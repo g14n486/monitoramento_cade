@@ -24,6 +24,8 @@ from case_consolidation.load_fichas import load_fichas
 from case_consolidation.load_participations import load_participations
 from case_consolidation.load_parties import load_parties
 from case_consolidation.load_relations import load_relations
+from case_consolidation.load_timeline import load_events, load_movements
+from case_consolidation.reference_tables import load_reference_tables
 from case_consolidation.load_sector import load_sector
 
 
@@ -82,6 +84,9 @@ def _load(source: sqlite3.Connection, grouping: CaseGrouping) -> ConsolidatedSum
     executions = load_rule_executions(source)
     case_of_process = load_processes(source, grouping)
     fichas = load_fichas(source)
+    load_reference_tables(source)
+    load_movements(source)
+    load_events(source)
     load_participations(source)
     load_parties(source)
     load_sector(source)

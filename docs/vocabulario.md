@@ -88,7 +88,10 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Regra de agrupamento | `anexacao_provisoria`, `um_processo_por_caso_provisorio` | `caso.grouping_rule` |
 | Quem decidiu | `superintendencia_geral`, `tribunal` (os nomes do papel do autor) | `ficha_documento.decisor` |
 | Fundamento do rito na ficha | `pedido`, `adotado`, `convertido` | `ficha_documento.rito_basis` |
-| Situação do caso | `transito_em_julgado`, `encerramento`, `fase_aberta`, `sem_prova` | `caso.situacao_basis` |
+| Situação do caso | `transito_em_julgado`, `arquivamento` (encerrado); `fase_aberta`, `encerramento` (em tramitação: a SG encerrou a instrução e o caso foi ao Tribunal); `sem_prova` | `caso.situacao_basis` |
+| Etapa do caso | etapas por classe em `etapas_por_classe.csv`; base `direto` (um evento prova) ou `indicio` (só uma peça do tipo) | `etapa_modelo`, `etapa_prova`, `caso_etapa.base` |
+| Categoria do documento | `peca_inicial`, `manifestacao_das_partes`, `parecer`, `parecer_economico`, `nota_tecnica`, `decisao`, `acordo`, `despacho`, `diligencia`, `reuniao`, `publicacao`, `certidao`, `representacao_processual`, `expediente`; `nao_classificado` para peça sem tipo | `categoria_por_tipo_de_documento.csv`, `painel_documento.categoria` |
+| Evento próprio da consolidação | `autuacao` (autuação do processo principal, lida do cabeçalho do portal) | `caso_evento.tipo` |
 | Origem da evidência | `mencao_de_citacao`, `passagem_do_tema`, `observacao:<tipo>`, `<tipo de evento>` | `evidencia.origem` |
 | Conferência | estado `nao_conferida`, `sem_alerta`, `com_alerta`, `confirmada`, `contestada`, `incerta`; método `contexto`, `modelo`, `pessoa`; resultado `apoia`, `alerta`, `confirma`, `contesta`, `incerto` | `evidencia.conferencia`, `conferencia` |
 | Alerta | `documento_sem_arquivo`, `texto_nao_extraido`, `regra_hipotese`, `contexto_alerta`, `conferencia_contestada`, `conferencia_incerta`, `modelos_divergem`, `proposta_desatualizada`, `oab_incompleta`, `rito_adotado_diferente_do_pedido` | `alerta_tipo` (`load_audit_flags.py`) |
@@ -111,6 +114,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
   - a lacuna da consultoria chama a autora de `autor_do_parecer`, como as participações.
 - **`resultado` tem lista fechada** (05839bd). A lista `OUTCOMES` fica no builder. O catálogo recusa uma regra de decisão com valor fora dela ou capturado do texto, e `ficha_documento.resultado` tem `CHECK`.
 - **Cópias entre pacotes conferidas.** `tests/test_vocabulary_between_packages.py` compara com o builder os eventos de rito e complexidade, o decisor e os desfechos que a consolidação copia.
+- **Outorgantes sem legenda viraram `a_classificar`**, com a justificativa (`LOGIC_VERSION 7`). Eram 57 partes com papel e base vazios.
 - **`case_reopened` virou `unit_reopened`**, porque "Reabertura do processo na unidade" é a reabertura da tarefa numa unidade (P-09). O estado do processo (`case_status`) não mudou de regra.
 
 ### O que continua
@@ -122,7 +126,6 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 
 ### Valores fora de qualquer vocabulário
 
-- **57 partes outorgantes com papel vazio.** Elas não têm `role` nem `role_basis`. Os interessados do cabeçalho sem papel recebem `a_classificar` e uma justificativa. Proposta: dar às outorgantes o mesmo tratamento.
 - **Colunas de "classificação" que guardam texto livre.**
   - `class_basis` guarda o rótulo literal, com 24 grafias.
   - `role_basis` guarda um prefixo (`hipotese:` ou `documento:`) seguido de prosa.

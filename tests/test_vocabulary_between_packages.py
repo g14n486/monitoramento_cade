@@ -9,7 +9,13 @@ import unittest
 from case_consolidation import evidence_vocabulary as consolidation
 from case_consolidation.consolidated_schema import CONSOLIDATED_DDL
 from case_timeline_builder.domain import event_vocabulary as builder
-from case_timeline_builder.domain.author_roles import SUPERINTENDENCE, TRIBUNAL
+from case_consolidation.reference_tables import read_document_categories, read_stages
+from case_timeline_builder.analysis.case_summary import DEE_UNIT
+from case_timeline_builder.domain.author_roles import AUTHOR_ROLES, SUPERINTENDENCE, TRIBUNAL
+from case_timeline_builder.domain.source_records import SourceKind
+from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
+from case_timeline_builder.triggers import ALL_TRIGGERS
+from sei_collector.portal.movement_analyzer import _CATEGORY_RULES
 
 
 def _allowed_values(column: str) -> tuple[str, ...]:
@@ -29,3 +35,33 @@ class VocabularyBetweenPackagesTests(unittest.TestCase):
 
     def test_the_outcomes_the_consolidated_base_accepts_are_the_builders_closed_list(self) -> None:
         self.assertEqual(_allowed_values("resultado"), ("", *builder.OUTCOMES))
+
+
+class EditedTablesTests(unittest.TestCase):
+    """The stages and the document categories are edited by hand: every name in them must be one the builder writes."""
+
+    def test_every_event_a_stage_waits_for_is_one_the_builder_produces_or_the_registration(self) -> None:
+        produced = ({fill.event_type for trigger in ALL_TRIGGERS for fill in trigger.events} | {rule.event_type for rule in TEXT_EVENT_RULES}
+                    | {builder.CLASS_CHANGED, builder.RITE_CHANGED, consolidation.REGISTRATION})
+        named = {proof.name for stage in read_stages() for proof in stage.proofs if proof.kind == "evento"}
+        self.assertEqual(named - produced, set())
+
+    def test_every_kind_of_document_named_is_one_the_builder_classifies(self) -> None:
+        kinds = {trigger.document_kind for trigger in ALL_TRIGGERS if trigger.document_kind}
+        in_stages = {proof.name for stage in read_stages() for proof in stage.proofs if proof.kind == "documento"}
+        self.assertEqual(in_stages - kinds, set())
+        self.assertEqual(set(read_document_categories()) - kinds, set())
+
+    def test_every_kind_of_document_the_builder_classifies_has_a_category(self) -> None:
+        kinds = {trigger.document_kind for trigger in ALL_TRIGGERS if trigger.document_kind}
+        self.assertEqual(kinds - set(read_document_categories()), set())
+
+    def test_bodies_and_authors_are_author_roles(self) -> None:
+        named = {stage.body for stage in read_stages()} | {proof.author_role for stage in read_stages() for proof in stage.proofs if proof.author_role}
+        self.assertEqual(named - set(AUTHOR_ROLES), set())
+
+    def test_the_other_words_the_consolidation_copies_are_the_builders_and_the_collectors(self) -> None:
+        self.assertEqual(consolidation.SG_INSTRUCTION_CLOSED, builder.PHASE_CLOSED)
+        self.assertEqual(consolidation.DEE_UNIT, DEE_UNIT)
+        self.assertEqual(consolidation.CASE_HEADER, SourceKind.CASE_HEADER.value)
+        self.assertIn(consolidation.UNIT_TRANSFER, {category for category, _ in _CATEGORY_RULES})

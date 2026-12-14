@@ -143,6 +143,8 @@ Estas são decisões do painel, não da base, mas a base não deveria alimentá-
 
 ## 4. Próximos passos propostos
 
+**Estado em 14/12/2026.** Os passos 1 a 3 estão feitos, assim como os itens 5, 7, 8 e 12 da seção 3: situação corrigida (`LOGIC_VERSION 7`), outorgantes `a_classificar`, `processo_andamento`, `caso_evento`, etapas por classe (`caso_etapa`), categoria pelo tipo da peça e as views `painel_*`. Ver [Base de dados para o painel](dashboard_data_model.md). O passo 4 (publicação) continua aberto.
+
 Pela ordem:
 
 1. Corrigir a situação: o fim da fase da SG não encerra o processo, e o AC em curso ganha a data do último andamento. Teste primeiro.

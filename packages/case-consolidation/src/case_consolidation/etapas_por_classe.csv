@@ -1,0 +1,40 @@
+classe;rito;ordem;etapa;orgao;eventos;tipos_de_documento;papel_do_autor;descricao
+AC;;1;Autuação;apoio_administrativo;autuacao;;;Formulário de notificação protocolado e processo autuado no SEI.
+AC;;2;Edital publicado;superintendencia_geral;edital_publicado;edital;;Edital da operação publicado no DOU, abrindo prazo para terceiros.
+AC;ordinario;3;Instrução de mercado;superintendencia_geral;;oficio|questionario;;Ofícios e questionários a concorrentes, clientes e fornecedores.
+AC;ordinario;4;Declaração de complexidade;superintendencia_geral;complexidade_declarada;;;A SG declara a operação complexa e pode pedir prorrogação.
+AC;;5;Parecer da SG;superintendencia_geral;;parecer|nota_tecnica;superintendencia_geral;Parecer ou nota técnica da Superintendência-Geral sobre a operação.
+AC;;6;Decisão da SG;superintendencia_geral;decisao_superintendencia_geral;despacho_decisorio;superintendencia_geral;Despacho que aprova a operação ou a impugna ao Tribunal.
+AC;ordinario;7;Distribuição ao relator;tribunal;distribuido_ao_relator;certidao_distribuicao;;O caso chega ao Tribunal (impugnação, recurso ou avocação).
+AC;ordinario;8;Julgamento no Tribunal;tribunal;decisao_tribunal|julgado_pelo_tribunal;certidao_julgamento;;Decisão do Plenário em sessão.
+AC;;9;Trânsito em julgado;superintendencia_geral;transito_em_julgado;certidao_transito_julgado;;Fim do prazo de recurso e de avocação.
+PP;;1;Autuação;apoio_administrativo;autuacao;;;Representação ou ofício que dá origem ao procedimento.
+PP;;2;Instauração do PP;superintendencia_geral;instauracao=PP;;;Despacho de instauração do procedimento preparatório.
+PP;;3;Instrução;superintendencia_geral;;oficio|questionario;;Ofícios e questionários.
+PP;;4;Arquivamento;superintendencia_geral;arquivamento;despacho_arquivamento;;Despacho que arquiva o procedimento.
+PP;;5;Conversão em inquérito;superintendencia_geral;classe_convertida=IA;;;O procedimento vira inquérito administrativo.
+PP;;6;Trânsito em julgado;superintendencia_geral;transito_em_julgado;certidao_transito_julgado;;Fim do prazo de recurso e de avocação.
+IA;;1;Autuação;apoio_administrativo;autuacao;;;Representação ou ofício que dá origem ao processo.
+IA;;2;Instauração do PP;superintendencia_geral;instauracao=PP;;;Quando o inquérito nasceu de um procedimento preparatório.
+IA;;3;Instauração do IA;superintendencia_geral;instauracao=IA;;;Despacho de instauração do inquérito.
+IA;;4;Instrução;superintendencia_geral;;oficio|questionario|lista_presenca;;Ofícios, questionários e reuniões.
+IA;;5;Nota técnica;superintendencia_geral;;nota_tecnica;superintendencia_geral;Análise da SG sobre os indícios.
+IA;;6;Arquivamento;superintendencia_geral;arquivamento;despacho_arquivamento;;Despacho que arquiva o inquérito.
+IA;;7;Conversão em processo administrativo;superintendencia_geral;classe_convertida=PA;;;O inquérito vira processo administrativo.
+IA;;8;Trânsito em julgado;superintendencia_geral;transito_em_julgado;certidao_transito_julgado;;Fim do prazo de recurso e de avocação.
+PA;;1;Autuação;apoio_administrativo;autuacao;;;Representação ou ofício que dá origem ao processo.
+PA;;2;Instauração do PP;superintendencia_geral;instauracao=PP;;;Quando o caso nasceu de um procedimento preparatório.
+PA;;3;Instauração do IA;superintendencia_geral;instauracao=IA;;;Quando o caso passou por inquérito.
+PA;;4;Instauração do PA;superintendencia_geral;instauracao=PA;;;Despacho de instauração do processo administrativo.
+PA;;5;Novas alegações;superintendencia_geral;novas_alegacoes_abertas;despacho_novas_alegacoes;;Prazo para as últimas alegações das partes.
+PA;;6;Encerramento da instrução na SG;superintendencia_geral;encerramento;despacho_encerramento;;A SG encerra a instrução e envia o caso ao Tribunal.
+PA;;7;Parecer da Procuradoria;procuradoria;;parecer;procuradoria;Manifestação jurídica da Procuradoria Federal Especializada.
+PA;;8;Distribuição ao relator;tribunal;distribuido_ao_relator;certidao_distribuicao;;Sorteio do Conselheiro-Relator.
+PA;;9;Inclusão em pauta;tribunal;incluido_em_pauta;certidao_pauta;;O caso entra na pauta de uma sessão.
+PA;;10;Julgamento no Tribunal;tribunal;decisao_tribunal|julgado_pelo_tribunal;certidao_julgamento;;Decisão do Plenário em sessão.
+PA;;11;Trânsito em julgado;superintendencia_geral;transito_em_julgado;certidao_transito_julgado;;Fim do prazo de recurso.
+TCC;;1;Autuação;apoio_administrativo;autuacao;;;Requerimento de termo de compromisso protocolado.
+TCC;;2;Inclusão em pauta;tribunal;incluido_em_pauta;certidao_pauta;;A proposta de acordo entra na pauta.
+TCC;;3;Acordo firmado;tribunal;acordo_firmado=TCC;termo_compromisso_cessacao;;Termo de compromisso assinado.
+TCC;;4;Homologação pelo Tribunal;tribunal;decisao_tribunal|julgado_pelo_tribunal;certidao_julgamento;;Decisão do Plenário sobre o acordo.
+TCC;;5;Trânsito em julgado;superintendencia_geral;transito_em_julgado;certidao_transito_julgado;;Fim do prazo de recurso.

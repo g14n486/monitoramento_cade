@@ -3,6 +3,7 @@
 import sqlite3
 
 from case_consolidation.case_grouping import CaseGrouping, ProcessLink, principal_processes
+from case_consolidation.evidence_vocabulary import SG_INSTRUCTION_CLOSED
 
 _PROCESSES_SQL = """
 SELECT c.normalized_number, c.formatted_number, COALESCE(s.case_class, '') AS case_class, COALESCE(c.sei_type_label, '') AS registered_type,
@@ -14,14 +15,21 @@ _LINKS_SQL = """
 SELECT c.normalized_number AS host, r.related_normalized_number AS member, r.relation_type AS relation
 FROM related_cases r JOIN cases c USING (case_id)
 """
-_CASES_SQL = """
+# The SG closed its instruction (a PA's "Despacho SG Encerramento"): the phase ended, the case went on to the Tribunal.
+_SG_INSTRUCTION_CLOSED = (f"EXISTS (SELECT 1 FROM consolidado.caso_evento e WHERE e.id_case = pr.id_case AND e.tipo = '{SG_INSTRUCTION_CLOSED}'"
+                          " AND e.invalidado_por = '')")
+_LAST_MOVEMENT = ("FROM consolidado.processo_andamento a JOIN consolidado.processo p ON p.id_sei_process = a.id_sei_process"
+                  " WHERE p.id_case = pr.id_case ORDER BY a.ocorrido_em DESC, a.ordem DESC LIMIT 1")
+_CASES_SQL = f"""
 INSERT INTO consolidado.caso (id_case, grouping_rule, id_sei_process_principal, case_class, rito, complexidade, phase, situacao, situacao_basis, opened_on, closed_on,
-                              closing_basis, natureza_operacao, document_count)
+                              closing_basis, dias_ate_encerramento, natureza_operacao, document_count, ultimo_andamento_em, ultimo_andamento_unidade)
 SELECT pr.id_case, ?, pr.id_sei_process, pr.case_class, COALESCE(s.rite, ''), CASE WHEN s.complexo = 1 THEN 'sim' ELSE '' END, COALESCE(s.phase, ''),
-       CASE WHEN pr.closed_on <> '' THEN 'encerrado' WHEN s.phase = 'aberta' THEN 'em_tramitacao' ELSE '' END,
-       CASE WHEN pr.closed_on <> '' THEN COALESCE(s.closing_basis, '') WHEN s.phase = 'aberta' THEN 'fase_aberta' ELSE 'sem_prova' END,
-       pr.opened_on, pr.closed_on, COALESCE(s.closing_basis, ''), pr.natureza_operacao,
-       (SELECT COUNT(*) FROM consolidado.ficha_documento f WHERE f.id_case = pr.id_case)
+       CASE WHEN pr.closed_on <> '' THEN 'encerrado' WHEN s.phase = 'aberta' OR {_SG_INSTRUCTION_CLOSED} THEN 'em_tramitacao' ELSE '' END,
+       CASE WHEN pr.closed_on <> '' THEN COALESCE(s.closing_basis, '') WHEN s.phase = 'aberta' THEN 'fase_aberta'
+            WHEN {_SG_INSTRUCTION_CLOSED} THEN '{SG_INSTRUCTION_CLOSED}' ELSE 'sem_prova' END,
+       pr.opened_on, pr.closed_on, COALESCE(s.closing_basis, ''), CASE WHEN pr.closed_on <> '' THEN s.days_to_closing END, pr.natureza_operacao,
+       (SELECT COUNT(*) FROM consolidado.ficha_documento f WHERE f.id_case = pr.id_case),
+       COALESCE((SELECT a.ocorrido_em {_LAST_MOVEMENT}), ''), COALESCE((SELECT a.unidade {_LAST_MOVEMENT}), '')
 FROM consolidado.processo pr
 JOIN cases c ON c.formatted_number = pr.id_sei_process
 JOIN case_timeline_case_summary s ON s.case_id = c.case_id

@@ -7,16 +7,19 @@ Three levels, caso -> processo -> documento, and two tables of provenance:
 - ``caso_resultado`` (in ``outcome_schema``): every decision of a case, read from its dispositive part;
 - ``processo_relacao``: links between processes, from the portal and from citations in the text, never interpreted beyond what the source says;
 - ``participacao`` and ``caso_participacao``: who (a law firm, a lawyer, an economic consultancy) acts for whom, or was only mentioned. A firm is a row, never a column;
-- ``evidencia`` (the page and the quote that prove each value) and ``execucao`` (what produced it: rules at a commit, or a model at a version).
+- ``evidencia`` (the page and the quote that prove each value) and ``execucao`` (what produced it: rules at a commit, or a model at a version);
+- the movements, events and stages of each case (in ``timeline_schema``) and the ``painel_*`` views a dashboard reads (in ``panel_schema``).
 
 Nothing here is a processing table: it is dropped and rebuilt whole by every run, so it needs no migrations.
 """
 
 from case_consolidation.audit_schema import AUDIT_DDL, AUDIT_TABLES
 from case_consolidation.outcome_schema import OUTCOME_DDL
+from case_consolidation.panel_schema import PANEL_DDL
+from case_consolidation.timeline_schema import TIMELINE_DDL, TIMELINE_TABLES
 
 CONSOLIDATED_TABLES = ("caso", "caso_participacao", "processo", "processo_cnae", "processo_relacao", "parte", "ficha_documento", "ficha_documento_processo_citado",
-                       "participacao", "evidencia", "execucao", "proposta_ia", *AUDIT_TABLES)
+                       "participacao", "evidencia", "execucao", "proposta_ia", *AUDIT_TABLES, *TIMELINE_TABLES)
 
 _CORE_DDL = """
 CREATE TABLE execucao (
@@ -77,12 +80,15 @@ CREATE TABLE caso (
     complexidade TEXT NOT NULL,
     phase TEXT NOT NULL,           -- only the stage of an instauração line (PP, IA, PA); empty for a merger, which has none
     situacao TEXT NOT NULL CHECK (situacao IN ('', 'encerrado', 'em_tramitacao')),  -- empty: nothing proves either (absence of proof is not "open")
-    situacao_basis TEXT NOT NULL,  -- the closing fact, 'fase_aberta', or 'sem_prova'
+    situacao_basis TEXT NOT NULL,  -- the closing fact; 'fase_aberta'; 'encerramento' (the SG closed its instruction: the case is at the Tribunal); 'sem_prova'
     opened_on TEXT NOT NULL,
     closed_on TEXT NOT NULL,
     closing_basis TEXT NOT NULL,
+    dias_ate_encerramento INTEGER, -- NULL while nothing closes the case
     natureza_operacao TEXT NOT NULL,
-    document_count INTEGER NOT NULL
+    document_count INTEGER NOT NULL,
+    ultimo_andamento_em TEXT NOT NULL,      -- the last movement of any of its processes: what an open case without proof of either still shows
+    ultimo_andamento_unidade TEXT NOT NULL
 );
 
 CREATE TABLE ficha_documento (
@@ -248,4 +254,4 @@ CREATE INDEX idx_parte_key ON parte (party_key);
 CREATE INDEX idx_processo_cnae_division ON processo_cnae (cnae_divisao);
 """
 
-CONSOLIDATED_DDL = _CORE_DDL + OUTCOME_DDL + AUDIT_DDL
+CONSOLIDATED_DDL = _CORE_DDL + OUTCOME_DDL + AUDIT_DDL + TIMELINE_DDL + PANEL_DDL

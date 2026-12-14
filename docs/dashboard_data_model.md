@@ -2,45 +2,47 @@
 
 # Base de dados para o painel
 
-Referência: `fix_missing_closing_parenthesis_syntaxerror.html` (Vue 3 + ECharts). **Os números dele são simulados**: usamos só a lista de dados de que ele precisa, nunca os valores.
+Referência: o painel `~/Projects/monitoramento_cade_dashboard` (Vue 3, sql.js, ECharts), que lê um arquivo SQLite no navegador. Os números das telas atuais dele são em parte simulados: usamos só a lista de dados de que ele precisa, nunca os valores. Levantamento campo a campo: [levantamento_painel_e_base.md](levantamento_painel_e_base.md).
 
-## Como a base é montada por etapa
+## De onde o painel lê (desde 14/12/2026)
 
-| Etapa | Preenche | Para o painel |
+A fonte é a base consolidada (`consolidado.sqlite3`), por views `painel_*`. Todas são chaveadas por `processo`, o número formatado do processo principal do caso. Os campos têm os nomes do registro de caso do painel (`mapCaseRecordToRow`).
+
+| View | Uma linha por | Campos |
 |---|---|---|
-| 1 coleta (`sei-collector`) | `cases`, `case_protocols`, `case_movements`, `case_interested_parties` | contagens, datas, unidades, partes |
-| 2 builder (`case-timeline-builder build`) | `case_timeline_*` e, no fim de cada processo e na mesma transação, `case_timeline_case_summary` | uma linha por processo; views `v_dash_*` |
-| 3 auditoria (`mentions`, `dict/`) | dicionários de escritórios e consultorias | nomes reconhecidos |
-| 4 preenchimento assistido (`case-timeline-ai-filler`) | `case_ai_proposals`, depois `promote` | campos que exigem leitura (sumário de conduta, preocupações) |
+| `painel_caso` | caso | `classe`, `rito`, `data_autuacao`, `ano`, `situacao` e `situacao_basis`, `data_encerramento`, `duracao_dias`, `data_decisao` e `resultado` (o desfecho vigente de `caso_resultado`), `declarado_complexo`, `dee`, `processo_url`, `n_documentos`, `ultimo_andamento_em` e `ultimo_andamento_unidade` |
+| `painel_caso_lista` | nome numa lista do caso | `lista` = `partes`, `escritorios` (representação), `consultorias` (assessoria econômica) ou `setores` (só o setor **declarado no edital**; os CNAEs das partes ficam em `processo_cnae`) |
+| `painel_documento` | peça | `sei`, `titulo`, `tipo`, `categoria` (do tipo da peça, por `categoria_por_tipo_de_documento.csv`; nunca por palavras do título), `data`, `unidade` (aprovadora, senão redatora), `papel_do_autor`, `situacao_do_texto`, `documento_url`, `processo_origem` |
+| `painel_andamento` | andamento real do portal | `data` e hora, `unidade`, `categoria`, `descricao`, peça citada. Sem as remessas entre unidades (ficam em `processo_andamento`) |
+| `painel_evento` | fato datado que vale | tipo, data, atributo e valor, peça, página, trecho, força da prova. Sem os invalidados e sem o tipo cadastral datado no dia da coleta |
+| `painel_etapa` | etapa da classe do caso | `etapa`, `orgao`, `descricao`, `alcancada_em`, `base` (`direto` ou `indicio`), peça e unidade |
 
-A tabela-resumo e as views são derivadas: `build` as refaz, e as views são recriadas a cada execução. Desconhecido é `NULL`, nunca `0` nem `falso` (P-20); `complexo` só vale `1` ou `NULL`.
+Regras:
 
-## Mapa: métrica do painel → fonte → situação
+- **Desconhecido é `NULL`, nunca `0` nem falso** (P-20). `tem_terceiro_interessado` (nenhum papel diz "terceiro interessado" ainda), `status_prazo` e `no_prazo` (prazo legal não calculado) e `resumo` (nenhum resumo é escrito dos documentos) vêm `NULL` em todo caso. `duracao_dias` só existe com encerramento provado; `declarado_complexo` é `1` ou `NULL`.
+- **Sem progresso estimado** (P-24). Etapa sem prova fica sem data; o painel não deve calcular "etapa X de N", percentual nem "faltam Y dias".
+- **Andamentos são os reais.** O painel não precisa fabricá-los a partir das datas das peças.
+- **Agregados só com o N.** Não há universo conhecido (a descoberta por período não rodou), então participação percentual e ranking não têm denominador.
 
-| Bloco / métrica | Fonte | Situação |
+### O que ainda falta para o painel ler direto
+
+- O painel lê hoje o contrato `report` / `cases` / `documents` com JSON. Falta um passo `publish` que monte esse arquivo a partir das views acima, com teste de contrato. A forma dos `report` (séries por mês, matrizes) é decisão desse passo.
+- As descrições dos andamentos trazem logins de usuários do SEI e nomes em linhas de acesso externo. O texto é público no portal; se ele entra no arquivo publicado é escolha do passo de publicação.
+
+### Superado
+
+As views `v_dash_*` do builder e `export_dashboard_data` (`case_timeline_builder.dashboard_export`) foram a primeira tentativa, sobre a base de processamento. Ficam até se decidir removê-las; não recebem campos novos. A tabela abaixo é o mapa delas, mantido para registro.
+
+| Bloco / métrica | Fonte (builder) | Situação |
 |---|---|---|
-| 1 Total de ACs, sumário × ordinário, fluxo por ano | `v_dash_case_flow` (`rite`, `opened_on`) | disponível |
-| 1 Registros por processo | `protocol_count`, `movement_count` | disponível |
-| 1 Decidido × em tramitação | `phase`, `closed_on`, `closing_basis` | disponível (só o que há evidência de encerramento) |
-| 1 Processos com parecer; 6 Reuniões por mês | `meeting_document_count`, `v_dash_meetings_monthly` (listas de presença) | disponível |
-| 2 Participação, atividade e entrada/permanência das consultorias | `v_dash_consultancy_activity`, `v_dash_engagement_by_case`, `v_dash_consultancy_by_year` | disponível |
-| 3 Carteira dos escritórios e matriz escritório × consultoria | `v_dash_firm_portfolio`, `v_dash_partnership` (mesma parte, mesmo processo) | disponível |
-| 4 Requerentes recorrentes × escritórios | `v_dash_requerentes_by_firm` | disponível |
-| 4 Setor (CNAE) | `declared_sector_cnae` (o setor que o **Edital** declara, não o CNAE de todas as empresas do grupo) + `dict/setores_cnae.csv` (21 seções, 87 divisões, do IBGE/Concla) | disponível quando há Edital com a frase "Setor econômico envolvido … (CNAE …)" |
-| 4 Natureza da operação | `operation_nature` (Edital: "Natureza da operação: …") | disponível quando há Edital |
-| 5 Duração mediana por rito | `v_dash_duration_by_rite` | disponível (dias entre autuação e encerramento provado) |
-| 5 Prazo legal | `dict/prazos_legais.csv`: só 240 dias (Lei 12.529/2011, art. 88, § 2º) e 330 (§ 2º + § 9º, II); a base legal é obrigatória. **Os 30 dias do sumário não foram confirmados na regra atual e ficam de fora** | parcial (ordinário) |
-| 5 Tempestividade | exige as suspensões de prazo, não coletadas | lacuna |
-| 5 Fatores de alongamento (emenda, terceiro interessado) | eventos existem em parte; falta consolidar | lacuna parcial |
-| 5 Complexo / DEE | `complexo` (declaração), `dee_involved` (unidade DEE) | disponível |
-| 7 Base processual (linha por processo) | `v_dash_case_header` | disponível, menos `setor`, `prazoLegal`, `tempestividade`, `papel` |
-| Dossiê: andamentos, documentos relevantes | `case_movements`, `case_timeline_documents` | disponível |
-| Dossiê: etapa X de N, `progressPct`, "faltam Y" | contraria P-24 | não calculado: guardamos as etapas alcançadas com data; o painel apresenta |
-| Dossiê: resumo de conduta, preocupações, argumentos iniciais | leitura de documentos | etapa 4 (propostas, não coluna calculada) |
+| Total de ACs, sumário × ordinário, fluxo por ano | `v_dash_case_flow` | substituído por `painel_caso` |
+| Participação das consultorias, carteira dos escritórios | `v_dash_consultancy_activity`, `v_dash_firm_portfolio`, `v_dash_partnership` | `caso_participacao`, `painel_caso_lista` |
+| Requerentes recorrentes × escritórios | `v_dash_requerentes_by_firm` | `parte` e `caso_participacao` |
+| Duração mediana por rito | `v_dash_duration_by_rite` | `painel_caso.duracao_dias` |
+| Prazo legal | `dict/prazos_legais.csv` (240 e 330 dias, com a norma) | não levado ao consolidado |
+| Tempestividade, fatores de alongamento | exigem as suspensões de prazo, não coletadas | lacuna |
 
-`export_dashboard_data` (`case_timeline_builder.dashboard_export`) devolve esses blocos no formato dos arrays do painel. `gaps` é calculado: um bloco é lacuna enquanto a sua fonte está vazia (`setores`, `natureza_da_operacao`, `prazos_legais`), mais o que nenhuma etapa coleta ainda (`tempestividade`, `fatores_de_alongamento`, `resultado_da_decisao`).
-
-## Decisões de modelagem e desempenho
+## Decisões de modelagem e desempenho (camada do builder)
 
 - Uma tabela-resumo por processo evita recalcular, a cada consulta, o que o builder já decidiu; índices em `(rite, opened_on)` e `opened_on`.
 - As agregações ficam em views, sem duplicar dado. Os planos (`EXPLAIN QUERY PLAN`) usam os índices de participações; numa cópia com ~7.400 processos e ~45 mil participações as views rodam em dezenas de milissegundos.
