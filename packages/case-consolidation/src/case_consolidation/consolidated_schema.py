@@ -90,7 +90,12 @@ CREATE TABLE ficha_documento (
     document_type TEXT NOT NULL,   -- the title as the SEI shows it ("Nota Técnica 14")
     document_kind TEXT NOT NULL,   -- the builder's vocabulary ("nota_tecnica")
     document_date TEXT NOT NULL,
-    author_role TEXT NOT NULL,
+    author_role TEXT NOT NULL,     -- from the unit that registered the document in the SEI
+    signatures INTEGER NOT NULL,   -- signatures recorded in the movements; 0 for a filing or an unsigned piece
+    drafting_unit TEXT NOT NULL,   -- unit of the first signature: who wrote it ("CGAA4"); empty without signature
+    drafting_role TEXT NOT NULL,
+    approving_unit TEXT NOT NULL,  -- unit of the last signature: whose position it states ("SG" on a Nota Técnica signed by the Superintendent)
+    approving_role TEXT NOT NULL,
     text_status TEXT NOT NULL,     -- whether the text was read; a document without text is invisible to any search over it
     text_extractor TEXT NOT NULL,  -- the program, version and options that read it: what a search or an embedding of this text must name
     pages INTEGER NOT NULL,

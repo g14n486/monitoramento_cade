@@ -9,9 +9,10 @@ WITH converted AS (SELECT case_id, document_ref, MIN(to_value) AS value, MIN(fro
                    WHERE event_type = 'rito_convertido' AND invalidated_by = '' GROUP BY 1, 2),
      adopted AS (SELECT case_id, document_ref, MIN(to_value) AS value FROM case_timeline_events WHERE event_type = 'rito_adotado' AND invalidated_by = '' GROUP BY 1, 2),
      requested AS (SELECT case_id, document_ref, MIN(to_value) AS value FROM case_timeline_events WHERE event_type = 'rito_pedido' AND invalidated_by = '' GROUP BY 1, 2)
-INSERT INTO consolidado.ficha_documento (id_case, id_sei_process, id_sei_document, document_type, document_kind, document_date, author_role, text_status, text_extractor, pages,
-                                         file_sha256, rito, rito_basis, rito_de, complexidade, mercado_relevante, url)
-SELECT pr.id_case, c.formatted_number, d.sei_document_id, d.title, d.document_kind, d.document_date, d.author_role, d.text_status, d.text_extractor, d.pages,
+INSERT INTO consolidado.ficha_documento (id_case, id_sei_process, id_sei_document, document_type, document_kind, document_date, author_role, signatures, drafting_unit, drafting_role,
+                                         approving_unit, approving_role, text_status, text_extractor, pages, file_sha256, rito, rito_basis, rito_de, complexidade, mercado_relevante, url)
+SELECT pr.id_case, c.formatted_number, d.sei_document_id, d.title, d.document_kind, d.document_date, d.author_role, COALESCE(s.signatures, 0),
+       COALESCE(s.drafting_unit, ''), COALESCE(s.drafting_role, ''), COALESCE(s.approving_unit, ''), COALESCE(s.approving_role, ''), d.text_status, d.text_extractor, d.pages,
        COALESCE(p.current_file_sha256, ''),
        COALESCE(v.value, a.value, r.value, ''),
        CASE WHEN v.value IS NOT NULL THEN 'convertido' WHEN a.value IS NOT NULL THEN 'adotado' WHEN r.value IS NOT NULL THEN 'pedido' ELSE '' END,
@@ -24,6 +25,7 @@ FROM case_timeline_documents d
 JOIN cases c ON c.case_id = d.case_id
 JOIN consolidado.processo pr ON pr.id_sei_process = c.formatted_number
 LEFT JOIN case_protocols p ON p.case_id = d.case_id AND d.source_ref = 'protocol:' || p.protocol_number
+LEFT JOIN v_case_timeline_document_authorship s ON s.case_id = d.case_id AND s.sei_document_id = d.sei_document_id
 LEFT JOIN converted v ON v.case_id = d.case_id AND v.document_ref = d.source_ref
 LEFT JOIN adopted a ON a.case_id = d.case_id AND a.document_ref = d.source_ref
 LEFT JOIN requested r ON r.case_id = d.case_id AND r.document_ref = d.source_ref

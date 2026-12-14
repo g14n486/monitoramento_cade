@@ -71,7 +71,9 @@ def seed_processing_database(connection: sqlite3.Connection) -> None:
         "INSERT INTO case_timeline_citation_mentions (case_id, cited_process, document_ref, page, position, in_footnote, footnote_number, cited_class, class_basis, excerpt, marker_excerpt)"
         " VALUES (1, '08700.009999/2020-09', 'protocol:11', 5, 10, 0, 0, 'AC', 'rotulo', 'como no AC 08700.009999/2020-09', ''),"
         " (1, '08700.009999/2020-09', 'protocol:11', 6, 20, 1, 3, 'AC', 'rotulo', 'nota 3: AC 08700.009999/2020-09', '');"
-        "INSERT INTO case_timeline_case_citations (case_id, cited_process, document_ref, kind, first_page, mentions) VALUES (1, '08700.009999/2020-09', 'protocol:11', 'citado', 5, 2);")
+        "INSERT INTO case_timeline_case_citations (case_id, cited_process, document_ref, kind, first_page, mentions) VALUES (1, '08700.009999/2020-09', 'protocol:11', 'citado', 5, 2);"
+        "INSERT INTO case_timeline_document_signatures (case_id, sei_document_id, position, signed_at, unit, signer, role) VALUES"
+        " (1, '11', 1, '2026-02-01T10:00:00', 'CGAA4', 'servidor.cgaa', 'superintendencia_geral'), (1, '11', 2, '2026-02-02T09:00:00', 'GAB2', 'conselheiro.dois', 'tribunal');")
     for event in (("rito_adotado", "2026-02-01", "rito", "", "ordinario", "protocol:11", 1, "EMENTA: Procedimento Ordinário"),
                   ("complexidade_declarada", "2026-02-01", "complexidade", "", "sim", "protocol:11", 3, "declarar complexo")):
         connection.execute(_EVENT, event)
@@ -148,6 +150,11 @@ class DocumentFichaTests(ConsolidationTestCase):
     def test_the_ficha_carries_process_type_date_and_author(self) -> None:
         self.assertEqual(self.ficha("11", "id_case, id_sei_process, document_type, document_kind, document_date, author_role"),
                          ("08700000001202601", PROCESS, "Parecer 5", "parecer", "2026-02-01", "superintendencia_geral"))
+
+    def test_the_ficha_says_who_drafted_and_who_approved_from_the_signatures(self) -> None:
+        self.assertEqual(self.ficha("11", "signatures, drafting_unit, drafting_role, approving_unit, approving_role"),
+                         (2, "CGAA4", "superintendencia_geral", "GAB2", "tribunal"))
+        self.assertEqual(self.ficha("10", "signatures, drafting_unit, drafting_role, approving_unit, approving_role"), (0, "", "", "", ""))
 
     def test_rito_and_complexidade_are_set_only_on_the_document_that_asserts_them(self) -> None:
         self.assertEqual(self.ficha("11", "rito, rito_basis, complexidade"), ("ordinario", "adotado", "sim"))

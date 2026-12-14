@@ -43,7 +43,9 @@ def replace_case_results(connection: sqlite3.Connection, build_id: str, case_id:
         connection.execute("DELETE FROM case_timeline_participations WHERE case_id = ?", (case_id,))  # also the ones read from movements
         connection.execute("DELETE FROM case_timeline_documents WHERE case_id = ?", (case_id,))
         connection.execute("DELETE FROM case_timeline_parties WHERE case_id = ?", (case_id,))
+        connection.execute("DELETE FROM case_timeline_document_signatures WHERE case_id = ?", (case_id,))
         _insert_documents(connection, case_id, analysis)
+        _insert_signatures(connection, case_id, analysis)
         _insert_parties(connection, case_id, analysis)
         _insert_party_roles(connection, case_id, analysis)
         _insert_party_companies(connection, case_id, analysis)
@@ -80,6 +82,12 @@ def _insert_documents(connection: sqlite3.Connection, case_id: int, analysis: Ca
         " VALUES (?,?,?,?,?,?,?,?,?,?)",
         [(case_id, d.source_ref, d.sei_document_id, d.kind, d.title, d.date, d.text.status if d.text else NOT_READ, len(d.text.pages) if d.text else 0, author_role(d.unit),
           d.text.extractor if d.text else "") for d in analysis.documents])
+
+
+def _insert_signatures(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
+    connection.executemany(
+        "INSERT INTO case_timeline_document_signatures (case_id, sei_document_id, position, signed_at, unit, signer, role) VALUES (?,?,?,?,?,?,?)",
+        [(case_id, s.sei_document_id, s.position, s.signed_at, s.unit, s.signer, s.role) for s in analysis.signatures])
 
 
 def _insert_parties(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:

@@ -6,7 +6,7 @@ from run_toolkit.exceptions import CadeError
 
 from case_consolidation.sources import table_exists
 
-EXPECTED_TIMELINE_SCHEMA = "14"  # case_timeline_meta, owned by the builder
+EXPECTED_TIMELINE_SCHEMA = "15"  # case_timeline_meta, owned by the builder
 EXPECTED_AI_SCHEMA = "5"  # case_ai_meta, owned by the AI filler (optional: the base may have no proposals yet)
 
 

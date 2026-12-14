@@ -5,7 +5,7 @@
 # Gatilhos
 
 96 gatilhos: 73 **observados** (têm amostra real) e 23 **hipóteses** (só vêm da referência; cada linha que geram carrega `trigger_status = hypothesis`).
-Impressão digital da lógica (gatilhos, regras de texto, leitura por perfil e variáveis): `403042f2a16937411f9bddfd270054526663aee29f0d62947d07a7321dfd23b8`.
+Impressão digital da lógica (gatilhos, regras de texto, leitura por perfil e variáveis): `d044164c481bf6cdc1ac99b4f41896028bf7a68274572828d41cb31d8dd18efd`.
 
 O padrão (regex) é escrito para o texto **normalizado** (minúsculas, sem acentos) e a linha guarda o trecho original que casou. Um gatilho de título nomeia o **tipo de documento**; os demais gravam valores direto dos metadados. Quando dois gatilhos casam o mesmo registro e decidem a mesma coisa, vale o que o outro lista em `supersedes`; o teste do registro rejeita sobreposição sem precedência declarada.
 

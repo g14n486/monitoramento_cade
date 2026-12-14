@@ -17,9 +17,10 @@ from case_timeline_builder.storage.citation_schema import CITATION_TABLES_DDL, C
 from case_timeline_builder.storage.check_schema import CHECK_TABLES_DDL, CHECK_VIEWS_DDL
 from case_timeline_builder.storage.dashboard_schema import DASHBOARD_TABLES_DDL, DASHBOARD_VIEWS_DDL
 from case_timeline_builder.storage.foreign_key_indexes import FOREIGN_KEY_INDEXES_DDL
+from case_timeline_builder.storage.signature_schema import SIGNATURE_TABLES_DDL, SIGNATURE_VIEWS_DDL
 from case_timeline_builder.storage.timeline_schema import AUTHOR_ROLES_SQL, TABLES_DDL, VIEWS_DDL
 
-TIMELINE_SCHEMA_VERSION = 14
+TIMELINE_SCHEMA_VERSION = 15
 
 
 def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
@@ -35,10 +36,12 @@ def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
     connection.executescript(CHECK_TABLES_DDL)
     connection.executescript(CASE_INPUTS_DDL)
     connection.executescript(PARTICIPATION_CANDIDATES_DDL)
+    connection.executescript(SIGNATURE_TABLES_DDL)
     connection.executescript(FOREIGN_KEY_INDEXES_DDL)
     connection.executescript(VIEWS_DDL)
     connection.executescript(CHECK_VIEWS_DDL)
     connection.executescript(CITATION_VIEWS_DDL)
+    connection.executescript(SIGNATURE_VIEWS_DDL)
     _recreate_dashboard_views(connection)
     row = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()
     if row is None:
@@ -94,7 +97,7 @@ def _add_version_14_columns(connection: sqlite3.Connection) -> None:
 def _upgrade_older_versions(connection: sqlite3.Connection) -> None:
     """Versions 1 to 4 kept derived tables with another shape: drop and recreate them. Recorded values are untouched."""
     row = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()
-    if row is not None and row[0] in ("10", "11", "12", "13"):  # 11 adds citation mentions; 12 two columns of the builds; 13 two columns (party key, text extractor); 14 item keys and checks
+    if row is not None and row[0] in ("10", "11", "12", "13", "14"):  # 11 adds citation mentions; 12 two columns of the builds; 13 two columns (party key, text extractor); 14 item keys and checks; 15 signatures
         connection.execute("UPDATE case_timeline_meta SET value = ? WHERE key = 'schema_version'", (str(TIMELINE_SCHEMA_VERSION),))
         return
     if row is not None and row[0] == "9":  # 10 only adds a column to the documents

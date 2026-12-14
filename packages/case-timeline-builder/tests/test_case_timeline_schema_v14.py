@@ -76,9 +76,8 @@ class SchemaVersion14Tests(unittest.TestCase):
             observation_columns = {r[1] for r in connection.execute("PRAGMA table_info(case_timeline_observations)")}
             tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
             version = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()[0]
-        self.assertEqual(TIMELINE_SCHEMA_VERSION, 14)
         self.assertEqual(("event_key" in event_columns, "observation_key" in observation_columns, "case_timeline_checks" in tables, version),
-                         (True, True, True, "14"))
+                         (True, True, True, str(TIMELINE_SCHEMA_VERSION)))
 
 
 if __name__ == "__main__":

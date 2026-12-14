@@ -25,6 +25,7 @@ from case_timeline_builder.extraction.search_scope import DECISION_DOCUMENT_KIND
 from case_timeline_builder.extraction.values.citation_mentions import CitationMention, find_citation_mentions
 from case_timeline_builder.domain.source_records import SourceRecord
 from case_timeline_builder.domain.timeline_entry import TimelineEntry
+from case_timeline_builder.domain.signatures import DocumentSignature, document_signatures
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +43,7 @@ class CaseAnalysis:
     topic_passages: tuple[TopicPassage, ...] = ()
     citation_mentions: tuple[CitationMention, ...] = ()
     context_checks: tuple[ContextCheck, ...] = ()
+    signatures: tuple[DocumentSignature, ...] = ()
 
 
 def analyze_case(case: StoredCase, dictionaries: Dictionaries, read_text: TextReader) -> CaseAnalysis:
@@ -65,7 +67,8 @@ def analyze_case(case: StoredCase, dictionaries: Dictionaries, read_text: TextRe
                         case_citations(case.formatted_number, (r.normalized_number for r in case.related_cases), observations),
                         find_topic_passages(documents, dictionaries.analysis_topics),
                         find_citation_mentions(case.formatted_number, _citing_documents(documents, built.profile)),
-                        (*check_context(case.formatted_number, events, observations), *check_formats(observations, dictionaries)))
+                        (*check_context(case.formatted_number, events, observations), *check_formats(observations, dictionaries)),
+                        document_signatures(case.movements))
 
 
 def _citing_documents(documents: tuple[CaseDocument, ...], profile: str) -> tuple[CaseDocument, ...]:
