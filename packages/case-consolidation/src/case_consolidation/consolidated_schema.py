@@ -4,6 +4,7 @@ Three levels, caso -> processo -> documento, and two tables of provenance:
 - ``ficha_documento`` (one row per document, all collected documents) and the processes it cites;
 - ``caso`` and ``processo``: the case ficha is the aggregate of the fichas of its documents; the sector (CNAE) and the parties sit on the process;
 - ``caso_rito_historico`` and ``caso_rito_trajetoria``: the rite each document asserts, in order, and whether the case kept or changed it;
+- ``caso_resultado`` (in ``outcome_schema``): every decision of a case, read from its dispositive part;
 - ``processo_relacao``: links between processes, from the portal and from citations in the text, never interpreted beyond what the source says;
 - ``participacao`` and ``caso_participacao``: who (a law firm, a lawyer, an economic consultancy) acts for whom, or was only mentioned. A firm is a row, never a column;
 - ``evidencia`` (the page and the quote that prove each value) and ``execucao`` (what produced it: rules at a commit, or a model at a version).
@@ -12,6 +13,7 @@ Nothing here is a processing table: it is dropped and rebuilt whole by every run
 """
 
 from case_consolidation.audit_schema import AUDIT_DDL, AUDIT_TABLES
+from case_consolidation.outcome_schema import OUTCOME_DDL
 
 CONSOLIDATED_TABLES = ("caso", "caso_participacao", "processo", "processo_cnae", "processo_relacao", "parte", "ficha_documento", "ficha_documento_processo_citado",
                        "participacao", "evidencia", "execucao", "proposta_ia", *AUDIT_TABLES)
@@ -145,19 +147,6 @@ SELECT id_case, rito_pedido, rito_inicial, rito_atual, conversoes,
             ELSE 'manteve' END AS trajetoria
 FROM resumo;
 
--- Every decision of a case, read from the dispositive part of the SG's despacho or of the Plenary's certidão de julgamento,
--- with merito = 0 for a ruling on motions for clarification (embargos), which does not replace the merits. Among the merits,
--- newest first: ordem_desc = 1 is the outcome as it stands (an SG's impugnação is followed by the Plenary's decision).
--- A title never gives an outcome, and a session with a request to review decides nothing. Per-party outcomes (who was
--- convicted) are in the excerpt, not in a column.
-CREATE VIEW caso_resultado AS
-WITH decisoes AS (SELECT id_case, id_sei_process, id_sei_document, document_type, document_date, decisor, resultado,
-                         CASE WHEN resultado = 'embargos_julgados' THEN 0 ELSE 1 END AS merito
-                  FROM ficha_documento WHERE resultado <> '')
-SELECT id_case, id_sei_process, id_sei_document, document_type, document_date, decisor, resultado, merito,
-       CASE WHEN merito = 1 THEN ROW_NUMBER() OVER (PARTITION BY id_case, merito ORDER BY document_date DESC, id_sei_document DESC) END AS ordem_desc
-FROM decisoes;
-
 CREATE TABLE processo_cnae (
     id_sei_process TEXT NOT NULL,
     cnae TEXT NOT NULL,
@@ -258,4 +247,4 @@ CREATE INDEX idx_parte_key ON parte (party_key);
 CREATE INDEX idx_processo_cnae_division ON processo_cnae (cnae_divisao);
 """
 
-CONSOLIDATED_DDL = _CORE_DDL + AUDIT_DDL
+CONSOLIDATED_DDL = _CORE_DDL + OUTCOME_DDL + AUDIT_DDL
