@@ -1,6 +1,6 @@
-"""Text as the published file needs it: the search column, normalized exactly as the dashboard normalizes a query
+"""Text as the screen tables need it: the search column, normalized exactly as the dashboard normalizes a query
 (``normalizeSearchTerm``: NFD, no combining marks, lowercase, anything but a-z and 0-9 becomes a space), and the movement
-descriptions without the people's logins and e-mails (the consolidated base keeps them whole)."""
+descriptions without the people's logins and e-mails (the consolidation tables keep them whole)."""
 
 import re
 import unicodedata

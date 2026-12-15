@@ -1,13 +1,15 @@
-"""Build ``consolidado.sqlite3`` from the processing base (the builder's and the AI filler's tables), by SQL only.
+"""Build ``consolidado.sqlite3`` from the processing base (the builder's and the AI filler's tables), by SQL only, and then
+the screen tables the dashboard reads from it (``screen``).
 
 The file is written beside the target and then renamed over it, so a dashboard reading it never sees a half-built base, and
-the previous version is replaced whole (no migrations: everything here is derived). Given an archive folder, the previous version
+the previous version is replaced whole (no migrations: everything here is derived). Given a snapshots folder, the previous version
 is first copied there, named by when it was written, so the output of an older method can be compared with the new one.
 """
 
 import os
 import shutil
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,6 +29,7 @@ from case_consolidation.load_relations import load_relations
 from case_consolidation.load_timeline import load_events, load_movements
 from case_consolidation.reference_tables import load_reference_tables
 from case_consolidation.load_sector import load_sector
+from case_consolidation.screen.tables import write_screen_tables
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,9 +42,10 @@ class ConsolidatedSummary:
     proposals: int
     readings: int
     audit_flags: int
+    screen_report_entries: int
 
 
-def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseGrouping = BY_ANNEXATION, archive: Path | None = None) -> ConsolidatedSummary:
+def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseGrouping = BY_ANNEXATION, snapshots: Path | None = None) -> ConsolidatedSummary:
     check_contract(source)
     temporary = target.with_name(target.name + ".tmp")
     temporary.parent.mkdir(parents=True, exist_ok=True)
@@ -50,24 +54,32 @@ def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseG
     source.commit()  # ATTACH cannot run inside a transaction
     source.execute("ATTACH DATABASE ? AS consolidado", (str(temporary),))
     try:
-        summary = _load(source, grouping)
+        counts = _load(source, grouping)
         source.commit()
     except BaseException:
         source.rollback()
         raise
     finally:
         source.execute("DETACH DATABASE consolidado")
-    if archive is not None and target.exists():
-        _keep_previous(target, archive)
+    summary = ConsolidatedSummary(*counts, _write_screen(temporary))
+    if snapshots is not None and target.exists():
+        _keep_previous(target, snapshots)
     os.replace(temporary, target)
     return summary
 
 
-def _keep_previous(target: Path, archive: Path) -> None:
+def _keep_previous(target: Path, snapshots: Path) -> None:
     """Copied, not moved: the dashboard keeps reading the previous base until the new one takes its place."""
     written_at = datetime.fromtimestamp(target.stat().st_mtime, timezone.utc).strftime("%Y%m%dT%H%M%S%f")
-    archive.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(target, archive / f"{target.stem}_{written_at}{target.suffix}")
+    snapshots.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(target, snapshots / f"{target.stem}_{written_at}{target.suffix}")
+
+
+def _write_screen(path: Path) -> int:
+    with closing(sqlite3.connect(path)) as consolidated:
+        entries = write_screen_tables(consolidated).report_entries
+        consolidated.commit()
+    return entries
 
 
 def _create_empty(path: Path) -> None:
@@ -79,7 +91,7 @@ def _create_empty(path: Path) -> None:
         connection.close()
 
 
-def _load(source: sqlite3.Connection, grouping: CaseGrouping) -> ConsolidatedSummary:
+def _load(source: sqlite3.Connection, grouping: CaseGrouping) -> tuple[int, ...]:
     source.row_factory = sqlite3.Row
     executions = load_rule_executions(source)
     case_of_process = load_processes(source, grouping)
@@ -97,8 +109,8 @@ def _load(source: sqlite3.Connection, grouping: CaseGrouping) -> ConsolidatedSum
     mark_checked_evidence(source)
     load_cases(source, grouping.rule)
     flags = load_audit_flags(source)
-    return ConsolidatedSummary(_count(source, "caso"), _count(source, "processo"), fichas, evidence, executions, _count(source, "proposta_ia"),
-                               _count(source, "conferencia"), flags)
+    return (_count(source, "caso"), _count(source, "processo"), fichas, evidence, executions, _count(source, "proposta_ia"),
+            _count(source, "conferencia"), flags)
 
 
 def _count(source: sqlite3.Connection, table: str) -> int:

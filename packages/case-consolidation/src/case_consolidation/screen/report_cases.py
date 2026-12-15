@@ -1,14 +1,14 @@
 """Report sections about the cases themselves: how many, when, of which class, in what situation, how long they took.
 
 Every count is of the collected base, not of all the cases of the CADE (the universe is unknown until the search by period
-runs): ``metodologia_contagem`` says so in the file. A duration exists only for a case whose closing is proven; no deadline
+runs): ``metodologia_contagem`` says so on the screen. A duration exists only for a case whose closing is proven; no deadline
 rate is given (the legal deadline and its suspensions are not computed).
 """
 
 from collections import Counter, defaultdict
 from statistics import mean, median
 
-from case_consolidation.publication.snapshot import PublishedCase
+from case_consolidation.screen.snapshot import ScreenCase
 
 DURATION_SEGMENTS = {
     "todos_todos": lambda c: True,
@@ -34,7 +34,7 @@ METHOD = {
 }
 
 
-def case_sections(cases: list[PublishedCase], extracted_on: str) -> dict[str, dict]:
+def case_sections(cases: list[ScreenCase], extracted_on: str) -> dict[str, dict]:
     return {
         "base": {"processos": len(cases), "linhas": sum(c.row["documentos_listados"] for c in cases), "data_extracao": extracted_on},
         "meses": _by_month(cases),
@@ -49,12 +49,12 @@ def case_sections(cases: list[PublishedCase], extracted_on: str) -> dict[str, di
     }
 
 
-def _by_month(cases: list[PublishedCase]) -> dict:
+def _by_month(cases: list[ScreenCase]) -> dict:
     months = Counter((c.row["data_autuacao"] or "")[:7] for c in cases if c.row["data_autuacao"])
     return {month: {"mes": month, "total": total} for month, total in sorted(months.items())}
 
 
-def _by_year_and_class(cases: list[PublishedCase]) -> dict:
+def _by_year_and_class(cases: list[ScreenCase]) -> dict:
     years: dict[str, Counter] = defaultdict(Counter)
     for case in cases:
         counts = years[case.year]
@@ -65,7 +65,7 @@ def _by_year_and_class(cases: list[PublishedCase]) -> dict:
             for year, c in sorted(years.items())}
 
 
-def _situation_by_class(cases: list[PublishedCase]) -> dict:
+def _situation_by_class(cases: list[ScreenCase]) -> dict:
     years: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
     for case in cases:
         years[case.year][case.class_key][case.row["situacao"] or "sem_prova"] += 1
@@ -73,14 +73,14 @@ def _situation_by_class(cases: list[PublishedCase]) -> dict:
             for year, classes in sorted(years.items())}
 
 
-def _dee(cases: list[PublishedCase]) -> dict:
+def _dee(cases: list[ScreenCase]) -> dict:
     involved = [c for c in cases if c.row["dee"]]
     return {"processos": [c.number for c in involved], "por_ano": dict(sorted(Counter(c.year for c in involved).items())),
             "indicadores": {"processos": len(involved), "processos_peca_substantiva": sum(1 for c in cases if c.dee_documents),
                             "documentos": sum(c.dee_documents for c in cases)}}
 
 
-def _nature_shares(cases: list[PublishedCase]) -> dict:
+def _nature_shares(cases: list[ScreenCase]) -> dict:
     years: dict[str, Counter] = defaultdict(Counter)
     for case in cases:
         if case.row.get("natureza"):
@@ -88,13 +88,13 @@ def _nature_shares(cases: list[PublishedCase]) -> dict:
     return {year: {nature: n / sum(c.values()) for nature, n in c.items()} for year, c in sorted(years.items())}
 
 
-def _durations(cases: list[PublishedCase]) -> dict:
+def _durations(cases: list[ScreenCase]) -> dict:
     indicators = {key: _duration_stats([c for c in cases if belongs(c)]) for key, belongs in DURATION_SEGMENTS.items()}
     ordinary = [c for c in cases if c.class_key == "ac_ordinario"]
     factors = {name: factor for name, factor in (("complexidade", _factor(ordinary, lambda c: c.row["declarado_complexo"] == 1)),
                                                  ("consultoria_economica", _factor(ordinary, lambda c: bool(c.entities("assessoria_economica")))))
                if factor}
-    sectors: dict[str, list[PublishedCase]] = defaultdict(list)
+    sectors: dict[str, list[ScreenCase]] = defaultdict(list)
     for case in ordinary:
         for sector in case.sectors:
             sectors[sector].append(case)
@@ -102,7 +102,7 @@ def _durations(cases: list[PublishedCase]) -> dict:
     return {"indicadores": {k: v for k, v in indicators.items() if v["n_total"]}, "fatores_impacto": factors, "setores_duracao": {"ordinario": by_sector}}
 
 
-def _duration_stats(group: list[PublishedCase]) -> dict:
+def _duration_stats(group: list[ScreenCase]) -> dict:
     days = sorted(c.row["duracao_dias"] for c in group if c.row["duracao_dias"] is not None)
     stats = {"n_total": len(group), "n_com_decisao": len(days), "n_no_prazo": None, "taxa_no_prazo": None}
     if not days:
@@ -111,7 +111,7 @@ def _duration_stats(group: list[PublishedCase]) -> dict:
             "p75_dias": _percentile(days, 0.75), "min_dias": days[0], "max_dias": days[-1]}
 
 
-def _factor(group: list[PublishedCase], has_factor) -> dict | None:
+def _factor(group: list[ScreenCase], has_factor) -> dict | None:
     with_factor = _duration_stats([c for c in group if has_factor(c)])
     without = _duration_stats([c for c in group if not has_factor(c)])
     if min(with_factor["n_com_decisao"], without["n_com_decisao"]) < MIN_GROUP_FOR_FACTOR:

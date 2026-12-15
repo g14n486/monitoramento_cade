@@ -65,10 +65,11 @@ model = "claude-haiku-5-5"
 effort = "medium"
 workers = 3
 
-[dashboard]
-# Onde `case-consolidation publish` grava o arquivo que o painel baixa (e a pasta dossies/ ao lado), relativo a este arquivo.
-# Sem esta seção, vai para <data>/publicado/archive.db.
-archive = "../monitoramento_cade_dashboard/public/data/archive.db"
+[consolidacao]
+# A base consolidada, com as tabelas tela_* que o painel lê ali mesmo (sem cópia), e uma cópia de cada base substituída.
+# Caminhos relativos a este arquivo. Sem esta seção, ambos ficam em <data>.
+base = "../data/consolidado.sqlite3"
+retratos = "../data/retratos"
 
 [logging]
 level = "INFO"

@@ -8,6 +8,7 @@ from cade_case_store.database import initialize_schema, open_database
 from case_consolidation.case_grouping import BY_ANNEXATION, ONE_PROCESS_PER_CASE, CaseGrouping, ProcessLink
 from case_consolidation.consolidated_build import write_consolidated
 from case_consolidation.consolidated_schema import CONSOLIDATED_DDL, CONSOLIDATED_TABLES
+from case_consolidation.screen.schema import SCREEN_INDEXES_DDL, SCREEN_TABLES, SCREEN_TABLES_DDL
 from case_consolidation.contract import EXPECTED_AI_SCHEMA, EXPECTED_TIMELINE_SCHEMA, ContractError
 from case_consolidation.evidence_vocabulary import COMPLEXITY_EVENT_TYPES, RITE_EVENT_TYPES
 from case_timeline_ai_filler.storage.proposal_tables import AI_SCHEMA_VERSION, ensure_ai_tables
@@ -336,14 +337,15 @@ class CaseAndNavigationTests(ConsolidationTestCase):
         with closing(sqlite3.connect(self.target)) as again:
             self.assertEqual(again.execute("SELECT situacao, situacao_basis FROM caso WHERE id_case = '08700000001202601'").fetchall(), [("", "sem_prova")])
 
-    def test_the_consolidated_file_holds_only_the_consolidated_tables(self) -> None:
-        names = {row[0] for row in self.consolidated.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        self.assertEqual(names, set(CONSOLIDATED_TABLES))
+    def test_the_consolidated_file_holds_only_the_consolidated_and_the_screen_tables(self) -> None:
+        names = {row[0] for row in self.consolidated.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")}
+        self.assertEqual(names, {*CONSOLIDATED_TABLES, *SCREEN_TABLES})
         self.assertFalse(any(name.startswith(("case_timeline_", "collection_", "case_protocols")) for name in names))
 
     def test_the_consolidated_ddl_uses_only_plain_sql_so_it_can_move_to_postgres(self) -> None:
         for sqlite_only in ("STRICT", "json_extract", "julianday", "strftime", "group_concat", "INSERT OR", "AUTOINCREMENT", "WITHOUT ROWID"):
             self.assertNotIn(sqlite_only, CONSOLIDATED_DDL)
+            self.assertNotIn(sqlite_only, SCREEN_TABLES_DDL + SCREEN_INDEXES_DDL)
 
     def test_a_new_run_replaces_the_file_whole_and_leaves_no_temporary_file(self) -> None:
         with closing(open_database(self.target.parent / "cade.sqlite3")) as source:
@@ -354,18 +356,18 @@ class CaseAndNavigationTests(ConsolidationTestCase):
             self.assertEqual([r[0] for r in again.execute("SELECT id_sei_document FROM ficha_documento ORDER BY 1")], ["10", "11", "12"])
         self.assertEqual([p.name for p in self.target.parent.glob("consolidado*.tmp")], [])
 
-    def test_the_previous_base_is_kept_in_the_archive_so_two_methods_can_be_compared(self) -> None:
-        archive = self.target.parent / "anteriores"
+    def test_the_previous_base_is_kept_as_a_snapshot_so_two_methods_can_be_compared(self) -> None:
+        snapshots = self.target.parent / "anteriores"
         with closing(open_database(self.target.parent / "cade.sqlite3")) as source:
             source.execute("DELETE FROM case_timeline_documents WHERE sei_document_id = '20'")
             source.commit()
-            write_consolidated(source, self.target, archive=archive)
-        (kept,) = archive.glob("consolidado_*.sqlite3")
+            write_consolidated(source, self.target, snapshots=snapshots)
+        (kept,) = snapshots.glob("consolidado_*.sqlite3")
         with closing(sqlite3.connect(kept)) as previous, closing(sqlite3.connect(self.target)) as current:
             counts = [connection.execute("SELECT COUNT(*) FROM ficha_documento").fetchone()[0] for connection in (previous, current)]
         self.assertEqual(counts, [4, 3])
 
-    def test_without_an_archive_the_previous_base_is_replaced(self) -> None:
+    def test_without_a_snapshots_folder_the_previous_base_is_replaced(self) -> None:
         self.assertEqual(list(self.target.parent.glob("consolidado_*")), [])
 
     def test_the_summary_counts_what_was_written(self) -> None:

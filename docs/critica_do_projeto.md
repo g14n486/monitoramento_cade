@@ -52,7 +52,7 @@ Ver seção 3.
 
 ### Painel
 - O HTML é uma maquete: casos gerados, listas fixas, sem ligação com a base. Tem uma correção de sintaxe feita por fora, não versionada, que não consegui validar (sem `node`).
-- O arquivo do painel sai do consolidado (`case-consolidation publish`); tempestividade continua lacuna (faltam as suspensões de prazo).
+- O painel lê o consolidado pelo seu servidor (tabelas `tela_*`, desde 15/12/2026); tempestividade continua lacuna (faltam as suspensões de prazo).
 
 ### Transversal
 - **Privacidade:** o texto dos documentos já foi enviado à Anthropic nas 313 respostas. Decisão de privacidade e custo registrada só no plano, sem política escrita.

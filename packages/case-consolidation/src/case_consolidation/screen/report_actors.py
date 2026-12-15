@@ -3,13 +3,13 @@ requesters, sectors and meetings. Each count is of cases of the collected base w
 
 from collections import Counter, defaultdict
 
-from case_consolidation.publication.snapshot import ECONOMIC_ADVICE, REPRESENTATION, Meeting, PublishedCase
+from case_consolidation.screen.snapshot import ECONOMIC_ADVICE, REPRESENTATION, Meeting, ScreenCase
 
 ALL = "todos__todos"
 ALL_FIRMS = "todos__todos__todos"
 
 
-def actor_sections(cases: list[PublishedCase], meetings: list[Meeting]) -> dict[str, dict]:
+def actor_sections(cases: list[ScreenCase], meetings: list[Meeting]) -> dict[str, dict]:
     advised = [c for c in cases if c.entities(ECONOMIC_ADVICE)]
     return {
         "atuacao_filtros": {ALL: {"anual": _advice_by_year(cases)}},
@@ -26,8 +26,8 @@ def actor_sections(cases: list[PublishedCase], meetings: list[Meeting]) -> dict[
     }
 
 
-def _advice_by_year(cases: list[PublishedCase]) -> dict:
-    years: dict[str, list[PublishedCase]] = defaultdict(list)
+def _advice_by_year(cases: list[ScreenCase]) -> dict:
+    years: dict[str, list[ScreenCase]] = defaultdict(list)
     for case in cases:
         if case.entities(ECONOMIC_ADVICE):
             years[case.year].append(case)
@@ -35,7 +35,7 @@ def _advice_by_year(cases: list[PublishedCase]) -> dict:
             for year, group in sorted(years.items())}
 
 
-def _consultancy_indicators(cases: list[PublishedCase], meetings: list[Meeting]) -> dict:
+def _consultancy_indicators(cases: list[ScreenCase], meetings: list[Meeting]) -> dict:
     documents = Counter()
     for case in cases:
         for p in case.participations:
@@ -47,7 +47,7 @@ def _consultancy_indicators(cases: list[PublishedCase], meetings: list[Meeting])
     return {str(i): row for i, row in enumerate(rows)}
 
 
-def _advised_case(case: PublishedCase) -> dict:
+def _advised_case(case: ScreenCase) -> dict:
     entities = [{"ator": p.entity, "data_primeiro_registro": p.first_date, "data_ultimo_registro": p.last_date, "regra": p.relation}
                 for p in case.participations if p.relation == ECONOMIC_ADVICE]
     return {"processo": case.number, "data_autuacao": case.row["data_autuacao"], "classe": (case.row["classe"] or "").lower(), "rito": case.row["rito"],
@@ -55,7 +55,7 @@ def _advised_case(case: PublishedCase) -> dict:
             "duracao_dias": case.row["duracao_dias"], "declarado_complexo": case.row["declarado_complexo"]}
 
 
-def _series(cases: list[PublishedCase], names_of, *, counts: bool) -> dict:
+def _series(cases: list[ScreenCase], names_of, *, counts: bool) -> dict:
     """bases: cases per year; series: per name and year, the number of cases ({"n": ...}) or the share of the year's cases."""
     bases = Counter(c.year for c in cases)
     per_name: dict[str, Counter] = defaultdict(Counter)
@@ -69,11 +69,11 @@ def _series(cases: list[PublishedCase], names_of, *, counts: bool) -> dict:
     return {"bases": dict(sorted(bases.items())), "series": series}
 
 
-def _firms_of_party(case: PublishedCase, party: str) -> set[str]:
+def _firms_of_party(case: ScreenCase, party: str) -> set[str]:
     return {p.entity for p in case.participations if p.relation == REPRESENTATION and p.party == party}
 
 
-def _requesters_by_firm(cases: list[PublishedCase]) -> dict:
+def _requesters_by_firm(cases: list[ScreenCase]) -> dict:
     years: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
     acs: dict[str, Counter] = defaultdict(Counter)
     for case in cases:
@@ -91,7 +91,7 @@ def _requesters_by_firm(cases: list[PublishedCase]) -> dict:
     return matrix
 
 
-def _top_requesters(cases: list[PublishedCase]) -> dict:
+def _top_requesters(cases: list[ScreenCase]) -> dict:
     years: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
     for case in cases:
         if case.class_key.startswith("ac"):
@@ -103,7 +103,7 @@ def _top_requesters(cases: list[PublishedCase]) -> dict:
                    for r, c in sorted(found.items(), key=lambda item: (-item[1]["n"], item[0]))] for year, found in sorted(years.items())}
 
 
-def _meetings(meetings: list[Meeting], cases: dict[str, PublishedCase]) -> dict:
+def _meetings(meetings: list[Meeting], cases: dict[str, ScreenCase]) -> dict:
     """The process link is not repeated in each meeting (it was a third of the file): the dashboard takes it from the case."""
     documents = [{"processo": m.number, "data": m.date, "titulo": m.title, "sei": m.sei, "consultorias": list(m.consultancies), "escritorios": list(m.firms),
                   "participantes": [], "parte_interessada": "", "status_leitura": "legivel" if m.text_status == "ok" else "revisao",
@@ -114,7 +114,7 @@ def _meetings(meetings: list[Meeting], cases: dict[str, PublishedCase]) -> dict:
                             "organizacoes_identificadas": len({n for m in meetings for n in (*m.consultancies, *m.firms)})}}
 
 
-def _firms(cases: list[PublishedCase]) -> list[dict]:
+def _firms(cases: list[ScreenCase]) -> list[dict]:
     portfolio, with_advice = Counter(), Counter()
     for case in cases:
         for firm in case.entities(REPRESENTATION):
@@ -123,7 +123,7 @@ def _firms(cases: list[PublishedCase]) -> list[dict]:
     return [{"escritorio": f, "processos": n, "com_parecer": with_advice[f], "taxa_parecer": with_advice[f] / n} for f, n in _by_count(portfolio)]
 
 
-def _firm_consultancy_matrix(cases: list[PublishedCase]) -> dict:
+def _firm_consultancy_matrix(cases: list[ScreenCase]) -> dict:
     consultancies = [name for name, _ in _by_count(Counter(a for c in cases for a in c.entities(ECONOMIC_ADVICE)))]
     together, same_side = defaultdict(Counter), defaultdict(Counter)
     for case in cases:

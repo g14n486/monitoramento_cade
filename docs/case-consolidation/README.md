@@ -5,17 +5,17 @@
 Última etapa do pipeline. Lê a base de processamento (`cade.sqlite3`: tabelas do `case-timeline-builder` e do `case-timeline-ai-filler`) **só por SQL** e escreve `consolidado.sqlite3`: a base que o painel e os modelos consultam. Plano e motivos: [../plano_base_consolidada.md](../plano_base_consolidada.md).
 
 ```bash
-uv run case-consolidation build        # refaz var/data/consolidado.sqlite3 inteiro, de forma atômica
-uv run case-consolidation publish      # grava o arquivo do painel ([dashboard] archive no config.toml) e os dossiês ao lado
-tools/atualizar_painel.sh              # builder, consolidado e publicação em sequência; nunca coleta
+uv run case-consolidation build        # refaz a base consolidada inteira, com as tabelas tela_* do painel, de forma atômica
+tools/atualizar_painel.sh              # builder e consolidado em sequência; nunca coleta
 ```
 
-Antes de substituir o arquivo, a versão anterior é copiada para `var/data/consolidados_anteriores/` (cerca de 1 MB cada), para comparar o resultado de um método antigo com o novo. Os estágios e o que fica velho quando: [../estagios_da_base.md](../estagios_da_base.md).
+A base fica onde `[consolidacao] base` diz (hoje `../data/consolidado.sqlite3`, pasta comum a este projeto e ao painel, que a lê
+ali mesmo). Antes de substituir o arquivo, a versão anterior é copiada para `retratos` (`../data/retratos/`, cerca de 1 MB cada), para comparar o resultado de um método antigo com o novo. Os estágios e o que fica velho quando: [../estagios_da_base.md](../estagios_da_base.md).
 
 
 **Páginas desta etapa**
 
-- [Base de dados para o painel](../dashboard_data_model.md): o que o painel precisa, de onde vem cada dado e o arquivo publicado (contrato 2)
+- [Base de dados para o painel](../dashboard_data_model.md): o que o painel precisa, de onde vem cada dado e as tabelas da tela (contrato 3)
 - [Levantamento: cobertura, linha do tempo e estrutura](../levantamento_painel_e_base.md): o que o painel `monitoramento_cade_dashboard` pede e o que mudar na base (14/12/2026)
 
 ## Três níveis e duas tabelas de origem

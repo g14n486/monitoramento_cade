@@ -1,4 +1,4 @@
-"""Command line: ``build`` writes the consolidated base next to the processing base; ``publish`` writes the dashboard's file from it."""
+"""Command line: ``build`` writes the consolidated base, with the screen tables the dashboard reads, where ``[consolidacao]`` says."""
 
 import argparse
 import json
@@ -11,23 +11,19 @@ from run_toolkit.config import load_config
 from run_toolkit.exceptions import CadeError
 
 from case_consolidation.consolidated_build import write_consolidated
-from case_consolidation.publication.archive import write_archive
-from case_consolidation.publication.settings import archive_path
+from case_consolidation.settings import consolidation_paths
 
 PROCESSING_FILE = "cade.sqlite3"
-CONSOLIDATED_FILE = "consolidado.sqlite3"
-ARCHIVE_FOLDER = "consolidados_anteriores"  # one copy of every replaced base, to compare methods (about 1 MB each)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="case-consolidation", description="Gera o consolidado.sqlite3 (fichas de documento e de caso) a partir da base de processamento"
-                                     " e publica o arquivo do painel")
+    parser = argparse.ArgumentParser(prog="case-consolidation", description="Gera o consolidado.sqlite3 (fichas de documento e de caso e as tabelas tela_* do painel)"
+                                     " a partir da base de processamento")
     parser.add_argument("--config", type=Path, default=Path("config.toml"))
-    parser.add_argument("command", choices=("build", "publish"))
+    parser.add_argument("command", choices=("build",))
     args = parser.parse_args(argv)
     try:
-        config = load_config(args.config)
-        report = _build(config) if args.command == "build" else _publish(args.config, config)
+        report = _build(args.config)
     except (CadeError, OSError, ValueError) as exc:
         print(json.dumps({"erro": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 1
@@ -35,19 +31,15 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _build(config) -> dict:
+def _build(config_file: Path) -> dict:
+    config = load_config(config_file)
+    paths = consolidation_paths(config_file, config)
     with closing(open_database(config.paths.data / PROCESSING_FILE)) as source:
-        summary = write_consolidated(source, config.paths.data / CONSOLIDATED_FILE, archive=config.paths.data / ARCHIVE_FOLDER)
-    return {"arquivo": str(config.paths.data / CONSOLIDATED_FILE), "casos": summary.cases, "processos": summary.processes,
+        summary = write_consolidated(source, paths.base, snapshots=paths.snapshots)
+    return {"arquivo": str(paths.base), "casos": summary.cases, "processos": summary.processes,
             "fichas_de_documento": summary.document_fichas, "evidencias": summary.evidence, "execucoes": summary.executions,
-            "propostas_ia": summary.proposals, "conferencias": summary.readings, "alertas_de_auditoria": summary.audit_flags}
-
-
-def _publish(config_file: Path, config) -> dict:
-    target = archive_path(config_file, config)
-    summary = write_archive(config.paths.data / CONSOLIDATED_FILE, target)
-    return {"arquivo": str(target), "casos": summary.cases, "entradas_do_relatorio": summary.report_entries, "bytes": summary.size_bytes,
-            "dossies_gravados": summary.dossiers_written, "dossies_removidos": summary.dossiers_removed}
+            "propostas_ia": summary.proposals, "conferencias": summary.readings, "alertas_de_auditoria": summary.audit_flags,
+            "entradas_do_relatorio_da_tela": summary.screen_report_entries}
 
 
 if __name__ == "__main__":

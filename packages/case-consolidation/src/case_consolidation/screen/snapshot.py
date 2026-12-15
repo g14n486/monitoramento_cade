@@ -1,5 +1,5 @@
-"""What the publication reads from the consolidated base, once: the cases and what is known of each, keyed by the number of
-the principal process. Documents, movements and stages are not here: they are streamed case by case (``case_records``)."""
+"""What the screen tables are computed from, read from the consolidated base once: the cases and what is known of each, keyed by the number of
+the principal process. Documents, movements and stages are not here: they are copied by SQL (``tables``)."""
 
 import sqlite3
 from collections import defaultdict
@@ -22,7 +22,7 @@ class Participation:
 
 
 @dataclass(slots=True)
-class PublishedCase:
+class ScreenCase:
     row: dict  # a row of painel_caso
     parties: list[str] = field(default_factory=list)
     requesters: list[str] = field(default_factory=list)
@@ -62,9 +62,9 @@ class Meeting:
     firms: tuple[str, ...]
 
 
-def read_cases(consolidated: sqlite3.Connection) -> dict[str, PublishedCase]:
+def read_cases(consolidated: sqlite3.Connection) -> dict[str, ScreenCase]:
     consolidated.row_factory = sqlite3.Row
-    cases = {row["processo"]: PublishedCase(dict(row)) for row in consolidated.execute("SELECT * FROM painel_caso ORDER BY processo")}
+    cases = {row["processo"]: ScreenCase(dict(row)) for row in consolidated.execute("SELECT * FROM painel_caso ORDER BY processo")}
     for number, name, role in consolidated.execute(_PARTIES_SQL):
         cases[number].parties.append(name)
         if role == REQUESTER:

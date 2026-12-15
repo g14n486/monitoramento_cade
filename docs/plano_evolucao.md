@@ -7,7 +7,7 @@ Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resu
 ## 1. Diagnóstico (base real: 6 processos, 6,4 MB, WAL)
 
 - **Desempenho não é o problema hoje.** Com ~7.400 processos sintéticos as views do painel responderam em 6 a 35 ms. O que importa é a **forma do modelo**.
-- **O painel não precisa de uma base separada agora.** O arquivo publicado (`case-consolidation publish`) já é derivado e descartável. Uma segunda base só se justifica com vários usuários simultâneos ou hospedagem externa.
+- **O painel não precisa de uma base separada agora.** Ele lê a base consolidada pelo seu servidor; as tabelas `tela_*` já são derivadas e descartáveis. Uma segunda base só se justifica com vários usuários simultâneos ou hospedagem externa.
 - **Quatro padrões que o SQL responde mal**: estado do caso numa data passada; parcerias que dependem de `party_name`; empresas duplicadas por nome; linhagem entre processos.
 - **A base é de fatos extraíveis por regra.** "Debate do mercado relevante" e jurisprudência são de outra natureza (N posições por processo, autores diferentes, evolução no tempo, fontes externas).
 

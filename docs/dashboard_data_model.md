@@ -2,7 +2,7 @@
 
 # Base de dados para o painel
 
-Referência: o painel `~/Projects/monitoramento_cade_dashboard` (Vue 3, sql.js, ECharts), que lê um arquivo SQLite no navegador. Os números das telas atuais dele são em parte simulados: usamos só a lista de dados de que ele precisa, nunca os valores. Levantamento campo a campo: [levantamento_painel_e_base.md](levantamento_painel_e_base.md).
+Referência: o painel `monitoramento_cade_dashboard` (Vue 3, ECharts), cujo servidor lê a base consolidada. Os números das telas atuais dele são em parte simulados: usamos só a lista de dados de que ele precisa, nunca os valores. Levantamento campo a campo: [levantamento_painel_e_base.md](levantamento_painel_e_base.md).
 
 ## De onde o painel lê (desde 14/12/2026)
 
@@ -24,39 +24,44 @@ Regras:
 - **Andamentos são os reais.** O painel não precisa fabricá-los a partir das datas das peças.
 - **Agregados só com o N.** Não há universo conhecido (a descoberta por período não rodou), então participação percentual e ranking não têm denominador.
 
-## O arquivo publicado (contrato 2)
+## As tabelas da tela (contrato 3, desde 15/12/2026)
 
-`case-consolidation publish` lê as views acima e grava o que o painel baixa. O destino é `[dashboard] archive` no
-`config.toml`, relativo ao próprio arquivo de configuração; sem a seção, vai para `<data>/publicado/archive.db`.
-`tools/atualizar_painel.sh` encadeia três passos e **nunca coleta**:
+O painel lê a **própria base consolidada**, sem cópia. O servidor do painel abre `consolidado.sqlite3` só para leitura e responde
+às consultas da tela em JSON; o navegador recebe só as linhas que mostra. Para isso, `case-consolidation build` grava, no fim e
+no mesmo arquivo, as tabelas `tela_*`: o que a tela mostra, pronto para ler, com índice por caso.
 
-1. `case-timeline-builder build`;
-2. `case-consolidation build`;
-3. `case-consolidation publish`.
+O caminho da base é `[consolidacao] base` no `config.toml`, relativo ao próprio arquivo (hoje `../data/consolidado.sqlite3`,
+pasta comum aos dois projetos); `retratos` guarda uma cópia de cada base substituída. Sem a seção, ambos ficam em `<data>`.
+`tools/atualizar_painel.sh` roda o builder e a consolidação e **nunca coleta**.
 
-| Parte | Conteúdo | Por quê |
+| Tabela | Uma linha por | Por quê |
 |---|---|---|
-| `meta` | `contrato` = 2, `data_extracao` (última página lida pelo coletor), `publicado_em` | o painel mostra de quando é o dado |
-| `report` | seções JSON na forma que o painel já lê (`base`, `universo`, `situacao_classe`, `prazos_analise`, `atuacao_filtros`, `reunioes`...) e `metodologia_contagem` | gráficos sem recálculo no navegador |
-| `cases` | uma linha por caso; classe, rito, situação, status, complexo, parecer, terceiro e DEE **em colunas**; `record` JSON | os filtros não leem JSON; `record` só é lido nas linhas da página mostrada |
-| `case_tags` | (tipo, nome, processo) para setor, escritório e consultoria | filtro por nome é busca exata na chave primária, não `instr` no JSON |
-| `dossies/<id>.bin` | documentos, andamentos, etapas e fatos do caso, JSON em zlib, num arquivo por caso ao lado do banco | baixado só quando o dossiê abre |
+| `tela_meta` | chave | `contrato` = 3, `data_extracao` (última página lida pelo coletor), `gerado_em` |
+| `tela_relatorio` | entrada de uma seção | seções JSON na forma que o painel lê (`base`, `universo`, `situacao_classe`, `prazos_analise`, `atuacao_filtros`, `reunioes`...) e `metodologia_contagem`: os gráficos não recalculam nada |
+| `tela_caso` | caso | classe, rito, situação, status, complexo, parecer, terceiro e DEE **em colunas**; `busca` normalizada; `registro` JSON com o que uma linha da tabela de casos mostra |
+| `tela_caso_nome` | (tipo, nome, processo) | filtro por setor, escritório e consultoria por chave, sem ler JSON |
+| `tela_documento` | peça | com o rótulo da categoria |
+| `tela_andamento` | andamento real | **sem dados pessoais** (abaixo) |
+| `tela_etapa` | etapa da classe | `situacao` = `alcancada` (com data e prova) ou `sem_registro` |
+| `tela_evento` | fato datado | com peça, página, trecho e força da prova |
 
-### Como o arquivo é escrito
+### Como as tabelas são escritas
 
-- Os dossiês são gravados primeiro, e um arquivo com os mesmos bytes não é regravado.
-- O banco é escrito ao lado do destino, sem journal. Índice e `ANALYZE` vêm depois das linhas; em seguida `VACUUM` e modo `DELETE`, porque o sql.js não lê WAL. Por fim uma troca atômica (`os.replace`).
-- Os dossiês de casos que saíram da publicação são removidos depois da troca.
+- Depois das tabelas da consolidação, no arquivo temporário, antes da troca atômica (`os.replace`): quem lê a base nunca vê as tabelas pela metade.
+- Casos e relatório são calculados em Python (`screen/case_rows.py`, `screen/report_cases.py`, `screen/report_actors.py`). As quatro tabelas do dossiê são copiadas das views `painel_*` por `INSERT … SELECT`, com o rótulo da categoria e a redação dos andamentos registrados como funções SQL: nada fica inteiro na memória.
+- Índices depois das linhas, cada tabela lida por caso com um índice que começa por `processo`; em seguida `ANALYZE`.
+- SQL comum, como o resto da base (sem `WITHOUT ROWID`), para poder ir ao Postgres.
 
-### O que muda no texto publicado
+### O que a tela não mostra
 
-O consolidado guarda tudo. No arquivo publicado, os andamentos perdem três coisas:
+As tabelas da consolidação guardam tudo. Em `tela_andamento`, os andamentos perdem três coisas:
 
 - o login de quem assinou ("Assinado Documento N (tipo) por login");
 - o nome e o e-mail de quem recebeu acesso externo;
 - qualquer outro e-mail, trocado por "[e-mail omitido]".
 
-`reunioes.participantes` vai vazio. A escolha é reversível: está em `publication/text.py`.
+`reunioes.participantes` vai vazio. A escolha é reversível: está em `screen/text.py`. Quem copia o arquivo da base leva
+também as tabelas da consolidação, com esses dados.
 
 ### Indicadores
 
@@ -65,28 +70,22 @@ O consolidado guarda tudo. No arquivo publicado, os andamentos perdem três cois
 - `prazos_analise` traz a duração só de casos com encerramento provado. Não há prazo legal nem taxa no prazo.
 - O fator de alongamento só aparece com ao menos 5 casos de cada lado.
 
-### Medições (base ampliada ×300: 3.000 casos, 1,5 milhão de andamentos)
-
-| | Antes | Depois |
-|---|---|---|
-| Arquivo baixado na abertura | 84,5 MB (dossiês dentro do banco) | 17,6 MB; dossiês à parte, 67 MB, um por vez |
-| Publicação | 20,4 s | 16,5 s (zlib nível 6; redação só em andamento com "@"); repetida sem mudança, nenhum dossiê regravado |
-| Carga do painel (sql.js, node) | — | 115 ms; busca de casos 5–6 ms; contagem do recorte 20 ms; dossiê 51 ms |
-| `painel_caso` | 629 ms | 11 ms (caso calculado numa passada, índices `ficha_documento (id_case, document_kind)` e `processo (id_case)`) |
-
 ## Painel
 
-Em `monitoramento_cade_dashboard`, em teste de integração:
+`monitoramento_cade_dashboard` lê a base pelo seu servidor (`server/`):
 
-- os filtros usam as colunas e `case_tags`;
-- os indicadores do recorte são contados (rota `case-totals`); saíram os fatores de escala;
-- as etapas são as publicadas, sem "etapa X de N", percentual nem modelos por palavra-chave;
-- os andamentos são os reais;
-- conduta, mercado e pedidos da peça inicial aparecem como "Não lido";
-- os pontos de atenção são só fatos registrados;
-- duração e complexidade desconhecidas ficam "—".
+- os filtros usam as colunas de `tela_caso` e `tela_caso_nome`;
+- os indicadores do recorte são contados (rota `case-totals`);
+- as etapas, andamentos e fatos são os da base;
+- o que nenhum caso preenche some da tela em vez de aparecer como "—"; o que nenhum leu (conduta, mercado, pedidos) sai do dossiê.
 
-`ARCHIVE_DB=public/data/archive.db npm test` roda todas as rotas sobre o arquivo publicado.
+`CONSOLIDADO=../data/consolidado.sqlite3 npm test` roda todas as rotas sobre a base real.
+
+### O arquivo publicado (contrato 2, superado em 15/12/2026)
+
+`case-consolidation publish` gravava uma cópia redigida (`archive.db`) e um arquivo de dossiê por caso, que o navegador baixava
+e consultava com sql.js. Saiu porque o painel deve ler a base consolidada, e porque baixar a base inteira não escala (4 MB com
+10 casos; perto de 1 GB com alguns milhares).
 
 ### Superado
 
@@ -122,5 +121,5 @@ Correção: as views de requerentes somavam linhas duplicadas pelo join com part
 - **Feito**: as âncoras acima (onde, quando, em que tipo de peça). Já respondem "a discussão se concentra em quais peças e quando".
 - **Não feito, de propósito**: a tese (dimensão de produto e geográfica, quem a defende, mudança de posição). É leitura: o caminho é uma variável nova no `case-timeline-ai-filler` com campos de texto livre (a conferência continuaria exigindo o trecho literal, e nada seria promovido sem pessoa). Os trechos reais são argumentos de autores diferentes (parte, terceiro, SG, voto): não cabem em lista fechada, e isso pede estender a validação de respostas. Falta também saber o autor de cada peça; hoje só há o tipo do documento.
 - **Jurisprudência, por indícios**: `v_case_timeline_precedent_signals` reúne o que uma regra prova sobre cada citação (frequência, nota de rodapé de nota técnica, tipo do documento, classes, relação). O `case-timeline-ai-filler` monta um dossiê por citação e o modelo (via `case-timeline-ai-runner`) classifica a função (precedente de mérito ou procedimental, processo conexo, referência factual), a matéria e o uso; o resultado fica em `v_case_ai_citation_assessments`, como proposta conferida em código. As decisões do Tribunal como acervo próprio (outra coleta, com rede) continuam fora.
-- **Adiados**: `build` incremental por `sha256`/`logic_hash` (só compensa com milhares de processos) e base de leitura separada (o arquivo publicado é o contrato).
+- **Adiados**: `build` incremental por `sha256`/`logic_hash` (só compensa com milhares de processos) e base de leitura separada (as tabelas `tela_*` são o contrato).
 
