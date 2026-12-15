@@ -14,8 +14,8 @@ for tests_dir in tests packages/*/tests; do
   total=$((total + $(echo "$output" | sed -n 's/^Ran \([0-9]*\) tests.*/\1/p')))
 done
 echo "testes no total: $total"
-# The dashboard's tests (node; needs `npm install` once in painel/).
-painel_output=$(cd painel && npm test 2>&1) || status=1
+# The dashboard's tests (node; needs `npm install` once in ../dashboard/).
+painel_output=$(cd ../dashboard && npm test 2>&1) || status=1
 echo "painel: $(echo "$painel_output" | grep -E '^ℹ (tests|pass|fail)' | tr '\n' ' ')"
 uv run case-timeline-builder docs --check
 exit $status

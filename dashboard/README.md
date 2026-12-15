@@ -7,16 +7,16 @@ para leitura e responde às consultas da tela; o navegador recebe só o que most
 ## Onde ficam as coisas
 
 ```
-monitoramento/
+monitoramento/                       raiz do repositório git
 ├── monitoramento_cade/              coleta e consolidação: gera a base
-│   ├── config.toml                  configuração comum: [consolidacao] base e [painel] portas
-│   └── painel/                      este painel: lê a base
-└── data/
+│   └── config.toml                  configuração comum: [consolidacao] base e [painel] portas
+├── dashboard/                       este painel: lê a base
+└── data/                            fora do git
     ├── consolidado.sqlite3          a base consolidada, com as tabelas tela_* que o painel lê
     └── retratos/                    uma cópia de cada base substituída
 ```
 
-O painel lê a configuração do repositório, `../config.toml`, a mesma do coletor:
+O painel lê a configuração do coletor, `../monitoramento_cade/config.toml`, a mesma do coletor:
 
 ```toml
 [consolidacao]

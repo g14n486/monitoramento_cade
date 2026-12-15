@@ -1,4 +1,4 @@
-// The dashboard's settings come from the repository's config.toml, the same file the collector reads:
+// The dashboard's settings come from monitoramento_cade/config.toml, the same file the collector reads:
 //   [consolidacao] base   the consolidated base (relative to the config file), shared with case-consolidation
 //   [painel] porta        the production server's port (server/start.js)
 //   [painel] porta_dev    the dev server's port (npm run dev); a taken port is an error, never a silent switch
@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'smol-toml';
 
-export const REPOSITORY_CONFIG = fileURLToPath(new URL('../../config.toml', import.meta.url));
+export const REPOSITORY_CONFIG = fileURLToPath(new URL('../../monitoramento_cade/config.toml', import.meta.url));
 const DEFAULT_PORT = 4173;
 const DEFAULT_DEV_PORT = 5173;
 

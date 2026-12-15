@@ -1,6 +1,6 @@
 # Dashboard assumptions and limitations
 
-1. The dashboard reads the consolidated base that monitoramento_cade writes, where it is (`[consolidacao] base` of the repository's `config.toml`, or `CONSOLIDADO`), read-only. It never writes to it, has no collector control endpoint and imports no collector source code.
+1. The dashboard reads the consolidated base that monitoramento_cade writes, where it is (`[consolidacao] base` of `monitoramento_cade/config.toml`, or `CONSOLIDADO`), read-only. It never writes to it, has no collector control endpoint and imports no collector source code.
 2. The screen tables (`tela_*`) are written by `case-consolidation build` into that base. A rebuilt base is read on the next request; the open page does not poll, so a reload shows it.
 3. The browser receives only the rows it shows: a page of cases, the report, one dossier. The size of the base (4 MB for the 10 cases collected now, about 1 GB estimated with a few thousand) stays on the server.
 4. Modern browsers support Fetch, ResizeObserver and dialog elements.

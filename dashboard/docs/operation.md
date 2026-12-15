@@ -17,12 +17,12 @@ npm start          # dist/ and the API in one process (server/start.js)
 ```
 
 `src/` contains Vue components, analytics and styles; `src/database.js` asks the server. `server/` contains the API
-(`api.js`), the routes (`queries.js`), the opening of the base (`consolidated-base.js`), the settings read from `../config.toml` (`settings.js`) and the
+(`api.js`), the routes (`queries.js`), the opening of the base (`consolidated-base.js`), the settings read from `../monitoramento_cade/config.toml` (`settings.js`) and the
 production entry (`start.js`, `static-files.js`). `tests/` uses an in-memory base with the screen tables (`base-fixture.js`).
 
 ## The data source
 
-The base is the path `[consolidacao] base` names in the repository's `config.toml` (relative to that file; today
+The base is the path `[consolidacao] base` names in `monitoramento_cade/config.toml` (relative to that file; today
 `../data/consolidado.sqlite3`, outside the repository), the same setting case-consolidation writes to, or the path in
 `CONSOLIDADO`. `[painel] porta` and `porta_dev` set the production and dev ports (`PORT` overrides the first); a taken port
 is an error, never a silent move to the next one. `case-consolidation build` replaces the file whole (a rename); the server reopens the base when the file on

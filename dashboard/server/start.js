@@ -1,5 +1,5 @@
 // Production: the built dashboard (dist/) and its API over the consolidated base, in one process.
-//   npm run build && npm start   base and port from ../config.toml ([consolidacao] base, [painel] porta);
+//   npm run build && npm start   base and port from ../monitoramento_cade/config.toml ([consolidacao] base, [painel] porta);
 //   PORT=8080 CONSOLIDADO=/caminho/consolidado.sqlite3 npm start overrides them.
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';

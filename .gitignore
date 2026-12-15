@@ -1,8 +1,10 @@
-/.venv/
-/var/
-/painel/node_modules/
-/painel/dist/
+/data/
+/dashboard/node_modules/
+/dashboard/dist/
+/monitoramento_cade/.venv/
+/monitoramento_cade/var/
+/monitoramento_cade/.old/
+.ruff_cache/
 __pycache__/
 *.egg-info/
-/.old/
 2026*
