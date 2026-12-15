@@ -1,0 +1,2298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>LCA Consultoria Econômica — Inteligência de Mercado CADE</title>
+  <link rel="icon" href="./logo_lca_simples.png" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="status" role="status">Carregando inteligência de mercado CADE…</div>
+
+  <div id="app" v-cloak class="app-shell">
+    <a href="#conteudo" class="skip-link">Ir para o conteúdo</a>
+
+    <!-- ==================== SIDEBAR RETRÁTIL (EXPANDIDO: ÍCONE + TEXTO | RETRAÍDO: APENAS ÍCONES) ==================== -->
+    <aside :class="['sidebar', { 'is-collapsed': sidebarCollapsed }]" aria-label="Navegação principal">
+      <div class="sidebar-header">
+        <div class="brand-group">
+          <div class="brand-mark" title="LCA Consultoria Econômica">
+            <img src="./logo_lca_simples.png" alt="LCA" />
+          </div>
+          <div v-if="!sidebarCollapsed" class="brand-text">
+            <div class="brand-title">LCA Consultoria</div>
+            <div class="brand-subtitle">Inteligência CADE</div>
+          </div>
+        </div>
+        <button
+          v-if="!sidebarCollapsed"
+          type="button"
+          class="icon-btn"
+          @click="sidebarCollapsed = true"
+          title="Recolher menu"
+          aria-label="Recolher menu lateral"
+        >
+          <ui-icon name="panel-left-close" class="icon-md" ></ui-icon>
+        </button>
+      </div>
+
+      <div v-if="sidebarCollapsed" class="sidebar-expand-row">
+        <button
+          type="button"
+          class="icon-btn"
+          @click="sidebarCollapsed = false"
+          title="Expandir menu"
+          aria-label="Expandir menu lateral"
+        >
+          <ui-icon name="panel-left-open" class="icon-md" ></ui-icon>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Blocos do dashboard">
+        <div v-if="!sidebarCollapsed" class="sidebar-section-label">Análise de Mercado</div>
+
+        <template v-for="(item, index) in navBlocks" :key="item.id">
+          <div v-if="index === 6 && !sidebarCollapsed" class="sidebar-divider"></div>
+          <div v-if="index === 6 && !sidebarCollapsed" class="sidebar-section-label">Dados</div>
+          <div v-else-if="index === 6 && sidebarCollapsed" class="sidebar-divider"></div>
+
+          <button
+            type="button"
+            @click="navigateToBlock(item.id)"
+            :class="['nav-item', { active: activeBlock === item.id }]"
+            :aria-current="activeBlock === item.id ? 'location' : null"
+            :aria-label="item.label"
+          >
+            <ui-icon :name="item.icon" class="icon-nav" ></ui-icon>
+            <span v-if="!sidebarCollapsed" class="nav-label">{{ item.label }}</span>
+
+            <span v-if="sidebarCollapsed" class="nav-tooltip" role="tooltip">
+              <span>{{ item.label }}</span>
+            </span>
+          </button>
+        </template>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div v-if="!sidebarCollapsed" class="sidebar-footer-expanded">
+          <div class="sidebar-meta-row">
+            <span class="sidebar-meta-label">
+              <ui-icon name="calendar" class="icon-sm" ></ui-icon> Base CADE
+            </span>
+            <strong class="tabular-nums">{{ summaryDate }}</strong>
+          </div>
+          <div class="sidebar-meta-row">
+            <span>{{ kpiMetrics.isSelection ? 'Recorte filtrado' : 'Base coletada' }}</span>
+            <strong class="accent-val tabular-nums">{{ formatNum(kpiMetrics.totalCases) }}</strong>
+          </div>
+          <a
+            class="sidebar-meta-row sidebar-download"
+            :href="baseDownloadUrl"
+            download
+            title="Baixa a base consolidada inteira (SQLite), para processar fora do painel. Inclui as tabelas da consolidação, com logins e e-mails que a tela não mostra."
+          >
+            <span class="sidebar-meta-label"><ui-icon name="download" class="icon-sm" ></ui-icon> Baixar base consolidada</span>
+          </a>
+        </div>
+        <div v-else class="sidebar-footer-icon" :aria-label="'Base CADE ' + summaryDate">
+          <ui-icon name="database" class="icon-md" ></ui-icon>
+          <span class="nav-tooltip" role="tooltip">
+            <span>Base CADE {{ summaryDate }} · {{ formatNum(kpiMetrics.totalCases) }} proc.</span>
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== ÁREA PRINCIPAL ==================== -->
+    <div :class="['workspace', { 'sidebar-collapsed': sidebarCollapsed }]">
+
+      <!-- ==================== HEADER FIXO + FILTROS DINÂMICOS POR TAGS ==================== -->
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="topbar-title-group">
+            <button
+              type="button"
+              class="icon-btn bordered mobile-menu-btn"
+              @click="mobileMenuOpen = !mobileMenuOpen"
+              :aria-expanded="mobileMenuOpen"
+              aria-label="Abrir navegação"
+            >
+              <ui-icon name="list" class="icon-md" ></ui-icon>
+            </button>
+            <h1 class="topbar-title">Inteligência de Mercado &amp; Processos CADE</h1>
+            <span class="date-pill tabular-nums hide-sm">Base até {{ summaryDate }}</span>
+          </div>
+
+          <div class="topbar-controls">
+            <div class="segmented" role="group" aria-label="Modo de visualização">
+              <button
+                type="button"
+                @click="viewMode = 'continuous'"
+                :class="['seg-btn', { active: viewMode === 'continuous' }]"
+                title="Exibir todos os blocos em sequência"
+              >
+                <ui-icon name="list" class="icon-sm" ></ui-icon>
+                <span class="hide-sm">Visão Contínua</span>
+              </button>
+              <button
+                type="button"
+                @click="viewMode = 'focus'"
+                :class="['seg-btn', { 'active-brand-soft': viewMode === 'focus' }]"
+                title="Exibir apenas um bloco por vez para reduzir carga visual"
+              >
+                <ui-icon name="focus" class="icon-sm" ></ui-icon>
+                <span class="hide-sm">Modo Foco</span>
+              </button>
+            </div>
+
+            <div class="popover-wrap">
+              <button
+                type="button"
+                class="btn-primary"
+                @click="settingsOpen = false; filterPopoverOpen = !filterPopoverOpen"
+                :aria-expanded="filterPopoverOpen"
+              >
+                <ui-icon name="plus" class="icon-sm" ></ui-icon>
+                <span>Adicionar Filtro</span>
+                <span v-if="activeTags.length" class="btn-badge tabular-nums">{{ activeTags.length }}</span>
+              </button>
+
+              <transition name="fade">
+                <div v-if="filterPopoverOpen" class="filter-popover">
+                  <div class="popover-head">
+                    <div class="popover-head-left">
+                      <ui-icon name="sliders" class="icon-md" ></ui-icon>
+                      <div>
+                        <div class="popover-title">Filtros Dinâmicos &amp; Destaque</div>
+                        <div class="popover-sub">Combine múltiplos critérios simultaneamente</div>
+                      </div>
+                    </div>
+                    <button type="button" class="icon-btn" @click="filterPopoverOpen = false" aria-label="Fechar filtros">
+                      <ui-icon name="x" class="icon-md" ></ui-icon>
+                    </button>
+                  </div>
+
+                  <div class="popover-cats">
+                    <button
+                      v-for="cat in filterCategories"
+                      :key="cat.key"
+                      type="button"
+                      @click="activeFilterCat = cat.key"
+                      :class="['cat-tab', { active: activeFilterCat === cat.key }]"
+                    >
+                      <ui-icon :name="cat.icon" class="icon-sm" ></ui-icon>
+                      <span>{{ cat.label }}</span>
+                    </button>
+                  </div>
+
+                  <div class="popover-options">
+                    <div v-if="activeFilterCat === 'destaque'" class="shortcut-box">
+                      <div class="shortcut-label">Atalhos de Grupo</div>
+                      <div class="shortcut-row">
+                        <button type="button" class="shortcut-pill primary" @click="setHighlightGroup(['LCA'])">Apenas LCA</button>
+                        <button type="button" class="shortcut-pill" @click="setHighlightGroup(['LCA', 'Charles River Associates', 'GO Associados'])">Top 3 (LCA+CRA+GO)</button>
+                        <button type="button" class="shortcut-pill" @click="setHighlightGroup(['LCA', 'Tendências'])">LCA + Tendências</button>
+                        <button type="button" class="shortcut-pill" @click="setHighlightGroup([])">Mercado Total (Neutro)</button>
+                      </div>
+                    </div>
+
+                    <button
+                      v-for="opt in currentCategoryOptions"
+                      :key="opt"
+                      type="button"
+                      @click="toggleTag(activeFilterCat, opt)"
+                      :class="['option-row', { selected: hasTag(activeFilterCat, opt) }]"
+                    >
+                      <span>{{ opt }}</span>
+                      <span class="option-check">
+                        <ui-icon v-if="hasTag(activeFilterCat, opt)" name="check" class="icon-xs" ></ui-icon>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </transition>
+            </div>
+            <div class="popover-wrap" @keydown.esc="settingsOpen = false; $refs.settingsButton.focus()"
+                 @focusout="!$event.currentTarget.contains($event.relatedTarget) && (settingsOpen = false)">
+              <button ref="settingsButton" type="button" class="icon-btn bordered" aria-label="Configurações"
+                      title="Configurações" aria-controls="settings-panel" :aria-expanded="settingsOpen"
+                      @click="filterPopoverOpen = false; settingsOpen = !settingsOpen">
+                <ui-icon name="settings" class="icon-md"></ui-icon>
+              </button>
+              <transition name="fade">
+                <div v-if="settingsOpen" id="settings-panel" class="filter-popover settings-panel">
+                  <label class="settings-theme">Tema
+                    <select v-model="themeFamily" class="btn-subtle theme-select">
+                      <option v-for="preset in themePresets" :key="preset.key" :value="preset.key">{{ preset.label }}</option>
+                    </select>
+                  </label>
+                  <button class="appearance-switch" type="button" role="switch" aria-label="Modo escuro"
+                          :aria-checked="themeMode === 'dark'" @click="themeMode = themeMode === 'dark' ? 'light' : 'dark'">
+                    <ui-icon name="sun" class="icon-sm"></ui-icon>
+                    <ui-icon name="moon" class="icon-sm"></ui-icon>
+                  </button>
+                  <button type="button" class="btn-subtle settings-export" @click="settingsOpen = false; printReport()">
+                    <ui-icon name="download" class="icon-sm"></ui-icon> Exportar PDF
+                  </button>
+                </div>
+              </transition>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faixa de Tags Ativas -->
+        <div class="tag-strip">
+          <span class="tag-strip-label">
+            <ui-icon name="filter" class="icon-xs" ></ui-icon>
+            Filtros ativos:
+          </span>
+
+          <transition-group name="tag" tag="div" class="tag-list">
+            <span v-if="highlightedConsultancies.length === 0" key="neutral-pill" class="tag-pill neutral">
+              <ui-icon name="eye" class="icon-xs" ></ui-icon>
+              <span>Mercado Total (Neutro)</span>
+            </span>
+
+            <span
+              v-for="tag in activeTags"
+              :key="tag.category + ':' + tag.value"
+              :class="['tag-pill', 'cat-' + tag.category]"
+            >
+              <ui-icon :name="categoryIcon(tag.category)" class="icon-xs" ></ui-icon>
+              <span class="tag-cat-prefix">{{ categoryShortLabel(tag.category) }}:</span>
+              <span>{{ tag.value }}</span>
+              <button
+                type="button"
+                class="tag-remove"
+                @click="removeTag(tag.category, tag.value)"
+                title="Remover filtro"
+                :aria-label="'Remover filtro ' + tag.value"
+              >
+                <ui-icon name="x" class="icon-xs" ></ui-icon>
+              </button>
+            </span>
+
+            <span v-if="activeCompanyName" key="company-filter-pill" class="tag-pill cat-empresa">
+              <ui-icon name="briefcase" class="icon-xs" ></ui-icon>
+              <span class="tag-cat-prefix">Empresa:</span>
+              <span>{{ activeCompanyName }}</span>
+              <button
+                type="button"
+                class="tag-remove"
+                @click="clearCompanyFilter"
+                title="Remover filtro de empresa"
+                :aria-label="'Remover filtro da empresa ' + activeCompanyName"
+              >
+                <ui-icon name="x" class="icon-xs" ></ui-icon>
+              </button>
+            </span>
+
+            <span v-if="highlightedConsultancies.length > 1" key="dedup-badge" class="dedup-pill">
+              <ui-icon name="sparkles" class="icon-xs" ></ui-icon>
+              Grupo deduplicado ({{ highlightSummary.cases }} proc. distintos)
+            </span>
+          </transition-group>
+
+          <button v-if="hasNonDefaultTags" type="button" class="reset-link" @click="resetFilters">
+            Restaurar padrão (LCA)
+          </button>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div v-if="mobileMenuOpen" class="mobile-nav-drawer">
+          <button
+            v-for="item in navBlocks"
+            :key="item.id"
+            type="button"
+            @click="navigateToBlock(item.id); mobileMenuOpen = false"
+            :class="['seg-btn', { 'active-brand': activeBlock === item.id }]"
+          >
+            <ui-icon :name="item.icon" class="icon-sm" ></ui-icon>
+            <span>{{ item.label }}</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== CORPO DOS 7 BLOCOS ==================== -->
+      <main id="conteudo" tabindex="-1" class="content-body">
+        <div v-if="loadError" class="status-banner error" role="alert">
+          <span>{{ loadError }}</span>
+          <button type="button" class="btn-subtle" @click="loadDashboard">Tentar novamente</button>
+        </div>
+        <div v-else-if="loading" class="status-banner" role="status">
+          <span>Carregando a base consolidada do CADE…</span>
+        </div>
+
+        <template v-else>
+          <!-- ============================================================ -->
+          <!-- BLOCO 1 — VISÃO GERAL -->
+          <!-- ============================================================ -->
+          <section v-show="isBlockVisible('bloco-1')" id="bloco-1" class="block-section">
+            <div class="block-header">
+              <button type="button" class="block-toggle" @click="toggleSection('bloco-1')" :aria-expanded="!collapsedSections['bloco-1']" aria-controls="bloco-1-content">
+                <span class="block-icon-box"><ui-icon name="layout-dashboard" class="icon-md" ></ui-icon></span>
+                <h2 class="block-title">Visão Geral do Acervo</h2>
+                <ui-icon :name="collapsedSections['bloco-1'] ? 'chevron-right' : 'chevron-down'" class="icon-sm" ></ui-icon>
+              </button>
+              <span class="info-pill hide-sm">
+                <ui-icon name="alert-circle" class="icon-sm" ></ui-icon>
+                Reunião é canal próprio e não entra no denominador do share
+              </span>
+            </div>
+
+            <transition name="reveal"><div id="bloco-1-content" v-show="!collapsedSections['bloco-1']" class="block-content">
+              <p v-if="kpiMetrics.isSelection" class="card-sub">Totais contados nos processos que atendem aos filtros ativos.</p>
+              <div class="kpi-grid-4">
+                <div class="kpi-card">
+                  <div class="kpi-top">
+                    <span>Processos no recorte</span>
+                    <ui-icon name="database" class="icon-md" ></ui-icon>
+                  </div>
+                  <div class="kpi-value-row">
+                    <span class="kpi-value tabular-nums">{{ formatNum(kpiMetrics.totalCases) }}</span>
+                    <span class="kpi-unit">distintos</span>
+                  </div>
+                  <div class="kpi-foot">{{ periods.caseTypes }}</div>
+                </div>
+
+                <div class="kpi-card">
+                  <div class="kpi-top">
+                    <span>Registros da base longa</span>
+                    <ui-icon name="file-text" class="icon-md" ></ui-icon>
+                  </div>
+                  <div class="kpi-value-row">
+                    <span class="kpi-value tabular-nums">{{ formatNum(kpiMetrics.totalRecords) }}</span>
+                    <span class="kpi-unit">registros</span>
+                  </div>
+                  <div class="kpi-foot">Média de {{ kpiMetrics.recordsPerCase }} registros/processo</div>
+                </div>
+
+                <div class="kpi-card">
+                  <div class="kpi-top">
+                    <span>Com parecer econômico</span>
+                    <ui-icon name="trending-up" class="icon-md" ></ui-icon>
+                  </div>
+                  <div class="kpi-value-row">
+                    <span class="kpi-value tabular-nums">{{ formatNum(kpiMetrics.casesWithOpinions) }}</span>
+                    <span class="kpi-unit tabular-nums">({{ ((kpiMetrics.casesWithOpinions / Math.max(1, kpiMetrics.totalCases)) * 100).toFixed(1) }}%)</span>
+                  </div>
+                  <div class="kpi-foot">Base de share · {{ consultanciesData.length }} atores distintos</div>
+                </div>
+
+                <div :class="['kpi-card', { highlighted: highlightedConsultancies.length > 0 }]">
+                  <div class="kpi-top">
+                    <span>{{ highlightedConsultancies.length === 0 ? 'Líder do mercado (LCA)' : 'Presença · ' + highlightLabel }}</span>
+                    <ui-icon name="sparkles" class="icon-md" ></ui-icon>
+                  </div>
+                  <div class="kpi-value-row">
+                    <span class="kpi-value tabular-nums">{{ formatNum(highlightSummary.selectedCases) }}</span>
+                    <span class="kpi-share tabular-nums">{{ highlightSummary.share }}%</span>
+                  </div>
+                  <div class="kpi-foot">dos {{ formatNum(kpiMetrics.casesWithOpinions) }} processos com parecer</div>
+                </div>
+              </div>
+
+              <div class="grid-12">
+                <!-- CaseFlow -->
+                <div class="card col-8">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Fluxo Temporal e Atuação Econômica</h3>
+                      <p class="card-sub">
+                        {{ caseFlowMode === 'mensal'
+                          ? `Série mensal ${periods.monthly} · Média ${monthlySeries.mean} · Mediana ${monthlySeries.median} · Pico ${monthlySeries.peakMonth} (${monthlySeries.peakValue}).`
+                          : 'Autuações anuais por rito com linha de participação do destaque.' }}
+                      </p>
+                    </div>
+                    <div class="card-actions">
+                      <div class="segmented">
+                        <button type="button" @click="caseFlowMode = 'mensal'" :class="['seg-btn', { active: caseFlowMode === 'mensal' }]">Mensal</button>
+                        <button type="button" @click="caseFlowMode = 'anual'" :class="['seg-btn', { active: caseFlowMode === 'anual' }]">Anual</button>
+                      </div>
+                      <button type="button" class="icon-btn bordered" @click="exportChart('caseFlow', 'fluxo-temporal-cade')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                        <ui-icon name="download" class="icon-sm" ></ui-icon>
+                      </button>
+                    </div>
+                  </div>
+                  <e-chart-box
+                    ref="caseFlow"
+                    :option="caseFlowOptions"
+                    height="320px"
+                    :yahoo-finance="true"
+                    :periods="caseFlowMode === 'mensal' ? ['1A', '3A', '5A', '10A', 'Máx'] : ['3A', '5A', '10A', 'Máx']"
+                    :default-period="caseFlowMode === 'mensal' ? '5A' : 'Máx'"
+                    :export-background="activeTheme.surface"
+                    label="Fluxo temporal e atuação econômica no CADE"
+                  ></e-chart-box>
+                </div>
+
+                <!-- CaseStages -->
+                <div class="card col-4">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Composição e Estágio SEI</h3>
+                      <p class="card-sub">Clique em uma barra para filtrar por rito.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('caseStages', 'composicao-sei')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="caseStages"
+                    :option="caseStagesOptions"
+                    height="340px"
+                    :export-background="activeTheme.surface"
+                    label="Composição de processos por estágio SEI"
+                    @chart-click="p => addTagFromChart('tipo', p.name)"
+                  ></e-chart-box>
+                </div>
+              </div>
+            </div></transition>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- BLOCO 2 — CONCORRÊNCIA E CICLO DE ATUAÇÃO -->
+          <!-- ============================================================ -->
+          <section v-show="isBlockVisible('bloco-2')" id="bloco-2" class="block-section">
+            <div class="block-header">
+              <button type="button" class="block-toggle" @click="toggleSection('bloco-2')" :aria-expanded="!collapsedSections['bloco-2']" aria-controls="bloco-2-content">
+                <span class="block-icon-box"><ui-icon name="trending-up" class="icon-md" ></ui-icon></span>
+                <h2 class="block-title">Concorrência e Ciclo de Atuação</h2>
+                <ui-icon :name="collapsedSections['bloco-2'] ? 'chevron-right' : 'chevron-down'" class="icon-sm" ></ui-icon>
+              </button>
+
+              <div v-show="!collapsedSections['bloco-2']" class="segmented on-surface">
+                <button type="button" @click="competitionTab = 'share'" :class="['seg-btn', { 'active-brand': competitionTab === 'share' }]">Participação e Intensidade</button>
+                <button type="button" @click="competitionTab = 'timing'" :class="['seg-btn', { 'active-brand': competitionTab === 'timing' }]">Entrada e Permanência</button>
+              </div>
+            </div>
+
+            <transition name="reveal"><div id="bloco-2-content" v-show="!collapsedSections['bloco-2']" class="block-content">
+              <div v-if="competitionTab === 'share'" class="grid-12">
+                <!-- MarketShare -->
+                <div class="card col-6">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Evolução Anual do Share</h3>
+                      <p class="card-sub">Foco seletivo no destaque e principais concorrentes ({{ periods.share }}).</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('marketShare', 'evolucao-share')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="marketShare"
+                    :option="marketShareOptions"
+                    height="320px"
+                    :yahoo-finance="true"
+                    :periods="['3A', '5A', '10A', 'Máx']"
+                    default-period="Máx"
+                    :export-background="activeTheme.surface"
+                    label="Evolução anual de share das consultorias"
+                  ></e-chart-box>
+                </div>
+
+                <!-- ConsultancyActivity -->
+                <div class="card col-6">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Posição e Intensidade por Canal</h3>
+                      <p class="card-sub">Barra = share oficial (parecer) · Bolhas = documentos e reuniões.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('consultancyActivity', 'posicao-intensidade')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="consultancyActivity"
+                    :option="consultancyActivityOptions"
+                    height="320px"
+                    :export-background="activeTheme.surface"
+                    label="Posição competitiva e intensidade por canal"
+                    @chart-click="p => addTagFromChart('destaque', p.name)"
+                  ></e-chart-box>
+
+                  <div class="accordion">
+                    <button type="button" class="accordion-trigger" @click="accordions.consultancyActivity = !accordions.consultancyActivity">
+                      <span class="accordion-label">
+                        <ui-icon name="table" class="icon-md" ></ui-icon>
+                        Tabela completa das {{ consultanciesData.length }} consultorias
+                      </span>
+                      <ui-icon :name="accordions.consultancyActivity ? 'chevron-down' : 'chevron-right'" class="icon-md" ></ui-icon>
+                    </button>
+                    <transition name="reveal"><div v-if="accordions.consultancyActivity" class="accordion-body">
+                      <div class="table-toolbar">
+                        <span></span>
+                        <button type="button" class="btn-subtle" @click="downloadCSV('consultorias_share.csv', consultanciesData, ['name','cases','share','docs','meetings'])">
+                          <ui-icon name="download" class="icon-xs" ></ui-icon> Exportar CSV
+                        </button>
+                      </div>
+                      <div class="table-box max-h">
+                        <table class="data-table tabular-nums">
+                          <thead>
+                            <tr>
+                              <th>Consultoria / Economista</th>
+                              <th class="text-right">Processos</th>
+                              <th class="text-right">Share</th>
+                              <th class="text-right">Docs</th>
+                              <th class="text-right">Reuniões</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr v-for="c in consultanciesData" :key="c.name" :class="{ 'row-highlighted': isHighlighted(c.name) }">
+                              <td>{{ c.name }}</td>
+                              <td class="text-right">{{ c.cases }}</td>
+                              <td class="text-right">{{ c.share.toFixed(1) }}%</td>
+                              <td class="text-right text-muted">{{ c.docs }}</td>
+                              <td class="text-right text-muted">{{ c.meetings }}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div></transition>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ABA 2: Entrada e Permanência -->
+              <div v-else class="block-content">
+                <div class="kpi-grid-4">
+                  <div class="kpi-card compact">
+                    <div class="kpi-top"><span>Atuações mapeadas</span></div>
+                    <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ formatNum(timing.totalPairs) }}</span></div>
+                    <div class="kpi-foot">pares processo × consultoria</div>
+                  </div>
+                  <div class="kpi-card compact">
+                    <div class="kpi-top"><span>Entrada mediana</span></div>
+                    <div class="kpi-value-row">
+                      <span class="kpi-value tabular-nums">{{ timing.entryMedian }}</span>
+                      <span class="kpi-unit">dias</span>
+                    </div>
+                    <div v-if="highlightedConsultancies.length" class="kpi-foot accent">Destaque: ~{{ highlightTiming.entry }} dias</div>
+                  </div>
+                  <div class="kpi-card compact">
+                    <div class="kpi-top"><span>Permanência mediana</span></div>
+                    <div class="kpi-value-row">
+                      <span class="kpi-value tabular-nums">{{ timing.permanenceMedian }}</span>
+                      <span class="kpi-unit">dias</span>
+                    </div>
+                    <div v-if="highlightedConsultancies.length" class="kpi-foot accent">Destaque: ~{{ highlightTiming.perm }} dias</div>
+                  </div>
+                  <div class="kpi-card compact">
+                    <div class="kpi-top"><span>Acompanhamento (&gt;30d)</span></div>
+                    <div class="kpi-value-row">
+                      <span class="kpi-value tabular-nums">{{ formatNum(timing.longTrackingCount) }}</span>
+                      <span class="kpi-unit tabular-nums">({{ timing.longTrackingShare.toFixed(1) }}%)</span>
+                    </div>
+                    <div class="kpi-foot">não é ato pontual</div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Perfil Temporal de Atuação (Entrada e Permanência)</h3>
+                      <p class="card-sub">Relógio da consultoria: dias após autuação até a entrada e duração até o último ato.</p>
+                    </div>
+                    <div class="card-actions">
+                      <div class="segmented">
+                        <button type="button" @click="engagementTimelineMode = 'range'" :class="['seg-btn', { active: engagementTimelineMode === 'range' }]">Range Plot</button>
+                        <button type="button" @click="engagementTimelineMode = 'gantt'" :class="['seg-btn', { active: engagementTimelineMode === 'gantt' }]">Janelas (Gantt)</button>
+                      </div>
+                      <button type="button" class="link-btn" @click="drillDownToBase('janelas')">Ver {{ formatNum(timing.totalPairs) }} na base →</button>
+                    </div>
+                  </div>
+                  <e-chart-box
+                    ref="engagementTimeline"
+                    :option="engagementTimelineOptions"
+                    height="320px"
+                    :export-background="activeTheme.surface"
+                    label="Perfil temporal de entrada e permanência"
+                  ></e-chart-box>
+
+                  <div class="accordion">
+                    <button type="button" class="accordion-trigger" @click="accordions.engagementTimeline = !accordions.engagementTimeline">
+                      <span class="accordion-label">
+                        <ui-icon name="table" class="icon-md" ></ui-icon>
+                        Resumo estatístico por faixas de entrada e permanência
+                      </span>
+                      <ui-icon :name="accordions.engagementTimeline ? 'chevron-down' : 'chevron-right'" class="icon-md" ></ui-icon>
+                    </button>
+                    <transition name="reveal"><div v-if="accordions.engagementTimeline" class="accordion-body">
+                      <div class="grid-2-equal">
+                        <div class="table-box">
+                          <table class="data-table tabular-nums">
+                            <thead><tr><th>Entrada após autuação</th><th class="text-right">Casos</th><th class="text-right">%</th></tr></thead>
+                            <tbody>
+                              <tr v-for="b in timing.entryBuckets" :key="b.label">
+                                <td>{{ b.label }}</td>
+                                <td class="text-right">{{ formatNum(b.count) }}</td>
+                                <td class="text-right">{{ b.share.toFixed(1) }}%</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <div class="table-box">
+                          <table class="data-table tabular-nums">
+                            <thead><tr><th>Permanência no caso</th><th class="text-right">Casos</th><th class="text-right">%</th></tr></thead>
+                            <tbody>
+                              <tr v-for="b in timing.permanenceBuckets" :key="b.label">
+                                <td>{{ b.label }}</td>
+                                <td class="text-right">{{ formatNum(b.count) }}</td>
+                                <td class="text-right">{{ b.share.toFixed(1) }}%</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div></transition>
+                  </div>
+                </div>
+              </div>
+            </div></transition>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- BLOCO 3 — ESCRITÓRIOS E PARCERIAS -->
+          <!-- ============================================================ -->
+          <section v-show="isBlockVisible('bloco-3')" id="bloco-3" class="block-section">
+            <div class="block-header">
+              <button type="button" class="block-toggle" @click="toggleSection('bloco-3')" :aria-expanded="!collapsedSections['bloco-3']" aria-controls="bloco-3-content">
+                <span class="block-icon-box"><ui-icon name="briefcase" class="icon-md" ></ui-icon></span>
+                <h2 class="block-title">Escritórios e Parcerias</h2>
+                <ui-icon :name="collapsedSections['bloco-3'] ? 'chevron-right' : 'chevron-down'" class="icon-sm" ></ui-icon>
+              </button>
+            </div>
+
+            <transition name="reveal"><div id="bloco-3-content" v-show="!collapsedSections['bloco-3']" class="block-content">
+              <!-- FirmPortfolio -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title">Carteira × Propensão × Presença do Destaque</h3>
+                    <p class="card-sub">Cor primária = alta presença do destaque · Cor de alerta = oportunidade comercial (alta propensão ou volume com baixa presença).</p>
+                  </div>
+                  <div class="card-actions">
+                    <div class="segmented">
+                      <button type="button" @click="firmPortfolioMode = 'quadrant'" :class="['seg-btn', { active: firmPortfolioMode === 'quadrant' }]">Quadrantes</button>
+                      <button type="button" @click="firmPortfolioMode = 'evolution'" :class="['seg-btn', { active: firmPortfolioMode === 'evolution' }]">Evolução Top Bancas</button>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('firmPortfolio', 'carteira-propensao')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                </div>
+                <e-chart-box
+                  ref="firmPortfolio"
+                  :option="firmPortfolioOptions"
+                  height="340px"
+                  :yahoo-finance="firmPortfolioMode === 'evolution'"
+                  :periods="['3A', '5A', '10A', 'Máx']"
+                  :export-background="activeTheme.surface"
+                  label="Carteira versus propensão de parecer econômico por escritório"
+                  @chart-click="p => addTagFromChart('escritorio', p.name)"
+                ></e-chart-box>
+              </div>
+
+              <!-- PartnershipMatrix -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title">Matriz de Parcerias Enriquecida ({{ partnershipMatrix.topRows.length === 1 ? '1 escritório' : `Top ${partnershipMatrix.topRows.length} escritórios` }})</h3>
+                    <p class="card-sub">1ª coluna congelada no destaque · Clique em uma célula para filtrar o dashboard.</p>
+                  </div>
+                  <div class="card-actions">
+                    <div class="segmented">
+                      <button type="button" @click="matrixMode = 'same_side'" :class="['seg-btn', { active: matrixMode === 'same_side' }]">Mesmo lado comprovado ({{ partnershipMatrix.sameSidePct }}%)</button>
+                      <button type="button" @click="matrixMode = 'together'" :class="['seg-btn', { active: matrixMode === 'together' }]">Juntos no processo</button>
+                    </div>
+                    <button type="button" class="btn-primary" @click="modals.fullMatrix = true">
+                      <ui-icon name="maximize-2" class="icon-sm" ></ui-icon>
+                      <span>Matriz completa ({{ partnershipMatrix.allRows.length }} × {{ partnershipMatrix.allActors.length }})</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-box">
+                  <table class="data-table tabular-nums">
+                    <thead>
+                      <tr>
+                        <th class="sticky-col">Escritório</th>
+                        <th>Carteira</th>
+                        <th>Gap (s/ dest.)</th>
+                        <th
+                          v-for="(col, idx) in partnershipMatrix.displayCols"
+                          :key="col"
+                          :class="['text-center', { 'col-primary-head': idx === 0 && highlightedConsultancies.length }]"
+                        >{{ shortConsultancy(col) }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="row in partnershipMatrix.topRows" :key="row.firm">
+                        <td class="sticky-col"><strong>{{ row.firm }}</strong></td>
+                        <td>
+                          <div class="mini-bar-wrap">
+                            <div class="mini-bar-track">
+                              <div class="mini-bar-fill-neutral" :style="{ width: Math.min(100, (row.portfolio / partnershipMatrix.maxPortfolio) * 100) + '%' }"></div>
+                            </div>
+                            <span class="text-muted">{{ row.portfolio }}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="mini-bar-wrap">
+                            <div class="mini-bar-track alert-bg">
+                              <div class="mini-bar-fill-alert" :style="{ width: Math.min(100, (row.gap / partnershipMatrix.maxGap) * 100) + '%' }"></div>
+                            </div>
+                            <span class="text-alert">{{ row.gap }}</span>
+                          </div>
+                        </td>
+                        <td
+                          v-for="(col, idx) in partnershipMatrix.displayCols"
+                          :key="col"
+                          :class="['text-center', { 'col-primary-cell': idx === 0 && highlightedConsultancies.length }]"
+                          @click="row.values[col] ? addTagFromChart('escritorio', row.firm) : null"
+                        >
+                          <div
+                            v-if="row.values[col]"
+                            class="heat-cell"
+                            :style="heatmapCellStyle(row.values[col], idx === 0 && highlightedConsultancies.length > 0)"
+                          >{{ row.values[col] }}</div>
+                          <span v-else class="cell-empty">·</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="accordion">
+                  <button type="button" class="accordion-trigger" @click="accordions.partnershipMatrix = !accordions.partnershipMatrix">
+                    <span class="accordion-label">
+                      <ui-icon name="table" class="icon-md" ></ui-icon>
+                      Indicadores detalhados por escritório (com corte mínimo)
+                    </span>
+                    <ui-icon :name="accordions.partnershipMatrix ? 'chevron-down' : 'chevron-right'" class="icon-md" ></ui-icon>
+                  </button>
+                  <transition name="reveal"><div v-if="accordions.partnershipMatrix" class="accordion-body">
+                    <div class="table-toolbar">
+                      <label class="cutoff-control">
+                        <span>Carteira mínima:</span>
+                        <input type="number" v-model.number="firmMinCutoff" min="1" max="500" class="cutoff-input tabular-nums" />
+                        <span class="text-muted">({{ filteredFirmsTable.length }} escritórios)</span>
+                      </label>
+                      <button type="button" class="btn-subtle" @click="downloadCSV('indicadores_escritorios.csv', filteredFirmsTable, ['firm','portfolio','withEcon','propensity','highlightCases','highlightShare','gap'])">
+                        <ui-icon name="download" class="icon-xs" ></ui-icon> Exportar CSV
+                      </button>
+                    </div>
+                    <div class="table-box max-h">
+                      <table class="data-table tabular-nums">
+                        <thead>
+                          <tr>
+                            <th>Escritório</th>
+                            <th class="text-right">Carteira</th>
+                            <th class="text-right">Com parecer</th>
+                            <th class="text-right">Propensão</th>
+                            <th class="text-right text-brand">Destaque</th>
+                            <th class="text-right text-brand">Presença %</th>
+                            <th class="text-right text-alert">Gap</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr v-for="f in filteredFirmsTable" :key="f.firm">
+                            <td><strong>{{ f.firm }}</strong></td>
+                            <td class="text-right">{{ f.portfolio }}</td>
+                            <td class="text-right">{{ f.withEcon }}</td>
+                            <td class="text-right">{{ f.propensity.toFixed(1) }}%</td>
+                            <td class="text-right text-brand">{{ f.highlightCases }}</td>
+                            <td class="text-right text-brand">{{ f.highlightShare.toFixed(1) }}%</td>
+                            <td class="text-right text-alert">{{ f.gap }}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div></transition>
+                </div>
+              </div>
+            </div></transition>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- BLOCO 4 — SETORES E REQUERENTES -->
+          <!-- ============================================================ -->
+          <section v-show="isBlockVisible('bloco-4')" id="bloco-4" class="block-section">
+            <div class="block-header">
+              <button type="button" class="block-toggle" @click="toggleSection('bloco-4')" :aria-expanded="!collapsedSections['bloco-4']" aria-controls="bloco-4-content">
+                <span class="block-icon-box"><ui-icon name="layers" class="icon-md" ></ui-icon></span>
+                <h2 class="block-title">Setores e Requerentes</h2>
+                <ui-icon :name="collapsedSections['bloco-4'] ? 'chevron-right' : 'chevron-down'" class="icon-sm" ></ui-icon>
+              </button>
+            </div>
+
+            <transition name="reveal"><div id="bloco-4-content" v-show="!collapsedSections['bloco-4']" class="block-content">
+              <div class="grid-12">
+                <!-- SectorActivity -->
+                <div class="card col-7">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Setores Econômicos (CNAE) + Tendência</h3>
+                      <p class="card-sub">Neutro = volume do setor · Destaque = presença ativa · Sparkline = {{ periods.sectorTrend }}.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('sectorActivity', 'setores-cnae')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <div class="sectorActivity-layout">
+                    <e-chart-box
+                      ref="sectorActivity"
+                      :option="sectorActivityOptions"
+                      height="300px"
+                      :export-background="activeTheme.surface"
+                      label="Setores econômicos CNAE e presença do destaque"
+                      @chart-click="p => addTagFromChart('setor', p.name)"
+                    ></e-chart-box>
+                    <div class="sparkline-col">
+                      <div v-for="s in cnaeData" :key="s.name" class="sparkline-row" :title="s.name">
+                        <svg class="sparkline-svg" viewBox="0 0 64 20" aria-hidden="true">
+                          <polyline
+                            fill="none"
+                            :stroke="activeTheme.chartAxis"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            :points="sparklinePoints(s.trend)"
+                          />
+                        </svg>
+                        <span class="sparkline-val tabular-nums">{{ s.trend[s.trend.length - 1] }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TransactionTypes -->
+                <div class="card col-5">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Natureza das Operações (%)</h3>
+                      <p class="card-sub">Composição anual das operações submetidas.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('transactionTypes', 'natureza-operacoes')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="transactionTypes"
+                    :option="transactionTypesOptions"
+                    height="300px"
+                    :export-background="activeTheme.surface"
+                    label="Composição percentual por natureza das operações"
+                  ></e-chart-box>
+                </div>
+              </div>
+
+              <!-- G10 -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title">Requerentes Recorrentes × Escritórios</h3>
+                    <p class="card-sub">Perfil de rito (Sumário vs. Ordinário), selo do destaque e bancas representantes.</p>
+                  </div>
+                  <button type="button" class="btn-dark" @click="modals.fullRequerentes = true">
+                    <ui-icon name="maximize-2" class="icon-sm" ></ui-icon>
+                    <span>Ver grade completa</span>
+                  </button>
+                </div>
+                <div class="table-box">
+                  <table class="data-table tabular-nums">
+                    <thead>
+                      <tr>
+                        <th class="sticky-col">Requerente</th>
+                        <th>ACs (Sum / Ord)</th>
+                        <th v-for="firm in requerentesMatrix.topFirms" :key="firm" class="text-center">{{ firm }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="r in requerentesMatrix.rows.slice(0, 10)" :key="r.name">
+                        <td class="sticky-col">
+                          <div class="table-toolbar">
+                            <button type="button" class="company-link-btn" @click="openCompanyProfile(r.name)" :title="'Abrir ficha de ' + r.name">{{ r.name }}</button>
+                            <span v-if="r.hasHighlight && highlightedConsultancies.length" class="badge brand">{{ shortConsultancy(highlightLabel) }}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="mini-bar-wrap">
+                            <div class="mini-bar-track">
+                              <div class="mini-bar-fill-neutral" :style="{ width: (r.sumario / Math.max(1, r.total)) * 100 + '%' }"></div>
+                              <div class="mini-bar-fill-brand" :style="{ width: (r.ordinario / Math.max(1, r.total)) * 100 + '%' }"></div>
+                            </div>
+                            <span class="text-muted">{{ r.total }}</span>
+                          </div>
+                        </td>
+                        <td v-for="firm in requerentesMatrix.topFirms" :key="firm" class="text-center">
+                          <div
+                            v-if="r.firms[firm]"
+                            class="heat-cell"
+                            :style="heatmapCellStyle(r.firms[firm], false, 20)"
+                            @click="addTagFromChart('escritorio', firm)"
+                          >{{ r.firms[firm] }}</div>
+                          <span v-else class="cell-empty">·</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div></transition>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- BLOCO 5 — PRAZOS, COMPLEXIDADE E DEE -->
+          <!-- ============================================================ -->
+          <section v-show="isBlockVisible('bloco-5')" id="bloco-5" class="block-section">
+            <div class="block-header">
+              <button type="button" class="block-toggle" @click="toggleSection('bloco-5')" :aria-expanded="!collapsedSections['bloco-5']" aria-controls="bloco-5-content">
+                <span class="block-icon-box"><ui-icon name="clock" class="icon-md" ></ui-icon></span>
+                <h2 class="block-title">Prazos, Complexidade e DEE</h2>
+                <ui-icon :name="collapsedSections['bloco-5'] ? 'chevron-right' : 'chevron-down'" class="icon-sm" ></ui-icon>
+              </button>
+
+              <div v-show="!collapsedSections['bloco-5']" class="segmented on-surface">
+                <button type="button" @click="durationTab = 'prazos'" :class="['seg-btn', { 'active-brand': durationTab === 'prazos' }]">Prazos e Fatores</button>
+                <button type="button" @click="durationTab = 'complexidade'" :class="['seg-btn', { 'active-brand': durationTab === 'complexidade' }]">Complexidade e DEE</button>
+              </div>
+            </div>
+
+            <transition name="reveal"><div id="bloco-5-content" v-show="!collapsedSections['bloco-5']" class="block-content">
+              <div class="kpi-grid-5">
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>Duração média</span></div>
+                  <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ durationAnalytics.overall.mediaDias }}</span><span class="kpi-unit">dias</span></div>
+                  <div class="kpi-foot">{{ formatNum(durationAnalytics.overall.decididos) }} decididos</div>
+                </div>
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>Mediana até decisão</span></div>
+                  <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ durationAnalytics.overall.medianaDias }}</span><span class="kpi-unit">dias</span></div>
+                  <div class="kpi-foot">metade dos {{ formatNum(durationAnalytics.overall.decididos) }} decididos levou menos</div>
+                </div>
+                <div v-if="isCovered('no_prazo')" class="kpi-card compact">
+                  <div class="kpi-top"><span>Dentro do prazo legal</span></div>
+                  <div class="kpi-value-row"><span class="kpi-value positive tabular-nums">{{ durationAnalytics.overall.taxaNoPrazo }}</span></div>
+                  <div class="kpi-foot">{{ formatNum(durationAnalytics.overall.noPrazo) }} de {{ formatNum(durationAnalytics.overall.decididos) }}</div>
+                </div>
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>ACs complexos</span></div>
+                  <div class="kpi-value-row">
+                    <span class="kpi-value tabular-nums">{{ formatNum(durationAnalytics.complexTotal) }}</span>
+                    <span class="kpi-unit tabular-nums">({{ durationAnalytics.complexPct }}%)</span>
+                  </div>
+                  <div v-if="highlightedConsultancies.length" class="kpi-foot accent">Destaque em {{ durationAnalytics.highlightComplexShare }}%</div>
+                </div>
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>Atuação do DEE</span></div>
+                  <div class="kpi-value-row">
+                    <span class="kpi-value tabular-nums">{{ formatNum(durationAnalytics.dee.processos) }}</span>
+                    <span class="kpi-unit tabular-nums">({{ formatNum(durationAnalytics.dee.processos_peca_substantiva) }} subst.)</span>
+                  </div>
+                  <div class="kpi-foot">{{ formatNum(durationAnalytics.dee.documentos) }} peças assinadas</div>
+                </div>
+              </div>
+
+              <div v-if="durationTab === 'prazos'" class="grid-12">
+                <!-- ReviewDuration -->
+                <div :class="['card', durationAnalytics.factors.length ? 'col-7' : 'col-12']">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Dispersão e Prazo Legal por Rito</h3>
+                      <p class="card-sub">Intervalo P25–P75, mediana, marca de prazo legal e losango do destaque.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('reviewDuration', 'prazos-rito')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="reviewDuration"
+                    :option="reviewDurationOptions"
+                    height="310px"
+                    :export-background="activeTheme.surface"
+                    label="Dispersão de duração e prazo legal por rito"
+                  ></e-chart-box>
+
+                  <div class="accordion">
+                    <button type="button" class="accordion-trigger" @click="accordions.reviewDuration = !accordions.reviewDuration">
+                      <span class="accordion-label">
+                        <ui-icon name="table" class="icon-md" ></ui-icon>
+                        Painel estatístico completo de prazos e tempestividade
+                      </span>
+                      <ui-icon :name="accordions.reviewDuration ? 'chevron-down' : 'chevron-right'" class="icon-md" ></ui-icon>
+                    </button>
+                    <transition name="reveal"><div v-if="accordions.reviewDuration" class="accordion-body">
+                      <div class="table-box">
+                        <table class="data-table tabular-nums">
+                          <thead>
+                            <tr>
+                              <th>Segmento / Rito</th>
+                              <th class="text-right">Total</th>
+                              <th class="text-right">Média</th>
+                              <th class="text-right">Mediana</th>
+                              <th class="text-right">P25–P75</th>
+                              <th class="text-right">Prazo Legal</th>
+                              <th v-if="isCovered('no_prazo')" class="text-right">% Prazo</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr v-for="s in durationAnalytics.tableRows" :key="s.rito">
+                              <td><strong>{{ s.rito }}</strong></td>
+                              <td class="text-right">{{ formatNum(s.total) }}</td>
+                              <td class="text-right">{{ s.media }}</td>
+                              <td class="text-right"><strong>{{ s.mediana }}</strong></td>
+                              <td class="text-right text-muted">{{ s.iqr }}</td>
+                              <td class="text-right text-alert">{{ s.legal }}</td>
+                              <td v-if="isCovered('no_prazo')" class="text-right"><strong>{{ s.pctPrazo }}</strong></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div></transition>
+                  </div>
+                </div>
+
+                <!-- DurationFactors: drawn only with at least 5 cases on each side -->
+                <div v-if="durationAnalytics.factors.length" class="card col-5">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Fatores de Alongamento (Dumbbell)</h3>
+                      <p class="card-sub">Salto na duração média: sem fator → com fator registrado nos autos.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('durationFactors', 'fatores-alongamento')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="durationFactors"
+                    :option="durationFactorsOptions"
+                    height="310px"
+                    :export-background="activeTheme.surface"
+                    label="Fatores de alongamento da duração processual"
+                  ></e-chart-box>
+                </div>
+              </div>
+
+              <!-- ABA 2: Complexidade e DEE -->
+              <div v-else class="grid-12">
+                <!-- SectorDuration -->
+                <div v-if="durationAnalytics.slowSectors.length" class="card col-6">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Setores Mais Lentos (AC Ordinário)</h3>
+                      <p class="card-sub">Lollipop ponderado: haste = dias médios · tamanho do círculo = volume.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('sectorDuration', 'setores-lentos')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="sectorDuration"
+                    :option="sectorDurationOptions"
+                    height="320px"
+                    :export-background="activeTheme.surface"
+                    label="Setores mais lentos em AC Ordinário"
+                  ></e-chart-box>
+                </div>
+
+                <!-- ComplexCases -->
+                <div :class="['card', durationAnalytics.slowSectors.length ? 'col-6' : 'col-12']">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Complexidade Formal e DEE por Ano</h3>
+                      <p class="card-sub">Declarações de complexidade ({{ formatNum(durationAnalytics.complexTotal) }}) e processos com DEE ({{ formatNum(durationAnalytics.dee.processos) }}).</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('complexCases', 'complexidade-dee')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="complexCases"
+                    :option="complexCasesOptions"
+                    height="320px"
+                    :yahoo-finance="true"
+                    :periods="['3A', '5A', '10A', 'Máx']"
+                    default-period="Máx"
+                    :export-background="activeTheme.surface"
+                    label="Complexidade formal e atuação do DEE por ano"
+                  ></e-chart-box>
+                </div>
+              </div>
+            </div></transition>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- BLOCO 6 — REUNIÕES NO CADE -->
+          <!-- ============================================================ -->
+          <section v-show="isBlockVisible('bloco-6')" id="bloco-6" class="block-section">
+            <div class="block-header">
+              <button type="button" class="block-toggle" @click="toggleSection('bloco-6')" :aria-expanded="!collapsedSections['bloco-6']" aria-controls="bloco-6-content">
+                <span class="block-icon-box"><ui-icon name="users" class="icon-md" ></ui-icon></span>
+                <h2 class="block-title">Reuniões no CADE</h2>
+                <ui-icon :name="collapsedSections['bloco-6'] ? 'chevron-right' : 'chevron-down'" class="icon-sm" ></ui-icon>
+              </button>
+            </div>
+
+            <transition name="reveal"><div id="bloco-6-content" v-show="!collapsedSections['bloco-6']" class="block-content">
+              <div class="kpi-grid-4">
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>Documentos de reunião</span></div>
+                  <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ formatNum(meetingsAnalytics.indicadores.documentos) }}</span></div>
+                  <div class="kpi-foot">listas de presença e despachos</div>
+                </div>
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>Processos com reunião</span></div>
+                  <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ formatNum(meetingsAnalytics.indicadores.processos) }}</span></div>
+                  <div class="kpi-foot">com participação econômica</div>
+                </div>
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>Participantes identificados</span></div>
+                  <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ formatNum(meetingsAnalytics.indicadores.participantes_identificados) }}</span></div>
+                  <div class="kpi-foot">pessoas nas listas SEI</div>
+                </div>
+                <div class="kpi-card compact">
+                  <div class="kpi-top"><span>Organizações identificadas</span></div>
+                  <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ formatNum(meetingsAnalytics.indicadores.organizacoes_identificadas) }}</span></div>
+                  <div class="kpi-foot">consultorias, bancas e partes</div>
+                </div>
+              </div>
+
+              <div class="grid-12">
+                <!-- MonthlyMeetings -->
+                <div class="card col-7">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Ritmo Mensal de Reuniões no CADE</h3>
+                      <p class="card-sub">Reuniões com presença do destaque vs. demais atores.</p>
+                    </div>
+                    <button type="button" class="icon-btn bordered" @click="exportChart('monthlyMeetings', 'ritmo-reunioes')" title="Exportar PNG" aria-label="Exportar gráfico em PNG">
+                      <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    </button>
+                  </div>
+                  <e-chart-box
+                    ref="monthlyMeetings"
+                    :option="monthlyMeetingsOptions"
+                    height="310px"
+                    :yahoo-finance="true"
+                    :periods="['1A', '3A', '5A', 'Máx']"
+                    default-period="3A"
+                    :export-background="activeTheme.surface"
+                    label="Ritmo mensal de reuniões no CADE"
+                  ></e-chart-box>
+                </div>
+
+                <!-- MeetingParticipants -->
+                <div class="card col-5">
+                  <div class="card-head">
+                    <div>
+                      <h3 class="card-title">Atores Mais Presentes em Reuniões</h3>
+                      <p class="card-sub">Volume de listas de presença registradas no SEI.</p>
+                    </div>
+                    <div class="segmented">
+                      <button type="button" @click="meetingParticipantsMode = 'consultorias'" :class="['seg-btn', { active: meetingParticipantsMode === 'consultorias' }]">Consultorias</button>
+                      <button type="button" @click="meetingParticipantsMode = 'escritorios'" :class="['seg-btn', { active: meetingParticipantsMode === 'escritorios' }]">Escritórios</button>
+                    </div>
+                  </div>
+                  <e-chart-box
+                    ref="meetingParticipants"
+                    :option="meetingParticipantsOptions"
+                    height="310px"
+                    :export-background="activeTheme.surface"
+                    label="Atores mais presentes em reuniões no CADE"
+                  ></e-chart-box>
+                </div>
+              </div>
+            </div></transition>
+          </section>
+
+          <!-- ============================================================ -->
+          <!-- BLOCO 7 — BASE PROCESSUAL -->
+          <!-- ============================================================ -->
+          <section v-show="isBlockVisible('bloco-7')" id="bloco-7" class="block-section">
+            <div class="block-header">
+              <button type="button" class="block-toggle" @click="toggleSection('bloco-7')" :aria-expanded="!collapsedSections['bloco-7']" aria-controls="case-archive">
+                <span class="block-icon-box filled"><ui-icon name="database" class="icon-md" ></ui-icon></span>
+                <span>
+                  <span class="block-eyebrow">Dados</span>
+                  <h2 class="block-title">Base Processual</h2>
+                </span>
+                <ui-icon :name="collapsedSections['bloco-7'] ? 'chevron-right' : 'chevron-down'" class="icon-sm"></ui-icon>
+              </button>
+            </div>
+
+            <transition name="reveal"><div id="case-archive" v-show="!collapsedSections['bloco-7']" class="card-flush">
+              <!-- Highlights da Empresa Selecionada -->
+              <div v-if="activeCompanyProfile" class="company-highlights-banner" aria-label="Highlights da empresa">
+                <div class="company-highlights-top">
+                  <div>
+                    <div class="card-actions" style="margin-bottom:4px">
+                      <span class="badge brand-solid">Empresa em Foco</span>
+                      <span v-if="activeCompanyProfile.primarySector" class="badge neutral">{{ activeCompanyProfile.primarySector }}</span>
+                      <span class="badge brand tabular-nums">{{ activeCompanyProfile.totalCases }} {{ activeCompanyProfile.totalCases === 1 ? 'processo' : 'processos' }}</span>
+                      <span v-if="activeCompanyProfile.activeCount > 0" class="badge alert tabular-nums">{{ activeCompanyProfile.activeCount }} em tramitação</span>
+                    </div>
+                    <h3 class="card-title" style="font-size:15px">{{ activeCompanyProfile.name }}</h3>
+                    <p class="card-sub">{{ activeCompanyProfile.overviewText }}</p>
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="btn-primary" @click="openCompanySheet">
+                      <ui-icon name="maximize-2" class="icon-xs"></ui-icon>
+                      <span>Ver Ficha Completa</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-subtle"
+                      @click="downloadCSV('processos_' + activeCompanyProfile.slug + '.csv', activeCompanyProfile.cases, ['processo','tipo','role','autuacao','partes','escritorio','consultoria','status','duracao'])"
+                    >
+                      <ui-icon name="download" class="icon-xs"></ui-icon>
+                      <span>CSV da Empresa</span>
+                    </button>
+                    <button type="button" class="icon-btn bordered" @click="clearCompanyFilter" title="Limpar seleção da empresa" aria-label="Limpar seleção da empresa">
+                      <ui-icon name="x" class="icon-md"></ui-icon>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="company-highlights-grid">
+                  <div v-for="(h, idx) in activeCompanyProfile.highlights" :key="idx" class="company-highlight-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <span :class="['badge', h.level === 'high' ? 'alert' : h.level === 'medium' ? 'brand' : 'positive']">{{ h.badge }}</span>
+                      <span class="card-sub tabular-nums">Destaque {{ idx + 1 }}</span>
+                    </div>
+                    <strong style="font-size:12.5px;color:var(--lca-ink)">{{ h.title }}</strong>
+                    <p class="timeline-desc">{{ h.desc }}</p>
+                  </div>
+                </div>
+
+                <div v-if="activeCompanyProfile.firms.length || activeCompanyProfile.consultancies.length" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span class="card-sub" style="margin:0;font-weight:600">Representação associada:</span>
+                  <button v-for="firm in activeCompanyProfile.firms" :key="'bh-f-' + firm" type="button" class="rep-pill" @click="addTagFromChart('escritorio', firm)">
+                    <ui-icon name="briefcase" class="icon-xs"></ui-icon>
+                    <span>{{ firm }}</span>
+                  </button>
+                  <button
+                    v-for="cons in activeCompanyProfile.consultancies"
+                    :key="'bh-c-' + cons"
+                    type="button"
+                    :class="['rep-pill', 'is-consultancy', { 'is-highlighted': isConsultancyInHighlight(cons) }]"
+                    @click="addTagFromChart('destaque', cons)"
+                  >
+                    <ui-icon name="sparkles" class="icon-xs"></ui-icon>
+                    <span>{{ cons }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div v-else-if="activeCompanyName" class="company-highlights-banner" aria-label="Empresa selecionada">
+                <div class="company-highlights-top">
+                  <div>
+                    <h3 class="card-title" style="font-size:15px">{{ activeCompanyName }}</h3>
+                    <p class="card-sub">{{ companyLoading ? 'Consultando os processos da empresa…' : (companyLoadError || 'Nenhum processo da base cita esta empresa.') }}</p>
+                  </div>
+                  <button type="button" class="icon-btn bordered" @click="clearCompanyFilter" title="Limpar seleção da empresa" aria-label="Limpar seleção da empresa">
+                    <ui-icon name="x" class="icon-md"></ui-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="base-tabs" role="tablist">
+                <button
+                  v-for="tab in baseTabs"
+                  :key="tab.key"
+                  type="button"
+                  role="tab"
+                  :aria-selected="activeBaseTab === tab.key"
+                  @click="activeBaseTab = tab.key"
+                  :class="['base-tab', { active: activeBaseTab === tab.key }]"
+                >
+                  <span>{{ tab.label }}</span>
+                  <span class="tab-count tabular-nums">{{ tab.count }}</span>
+                </button>
+              </div>
+
+              <div class="base-controls">
+                <div class="search-wrap">
+                  <ui-icon name="search" class="icon-md" ></ui-icon>
+                  <input
+                    v-model="baseSearch"
+                    type="search"
+                    class="search-input"
+                    placeholder="Buscar processo, parte, escritório, consultoria ou SEI…"
+                    aria-label="Buscar processos na base"
+                  />
+                </div>
+
+                <div class="card-actions">
+                  <div class="segmented">
+                    <button type="button" @click="baseHighlightFilter = 'all'" :class="['seg-btn', { active: baseHighlightFilter === 'all' }]">Todos</button>
+                    <button type="button" @click="baseHighlightFilter = 'only'" :class="['seg-btn', { 'active-brand-soft': baseHighlightFilter === 'only' }]">Apenas destaque</button>
+                    <button type="button" @click="baseHighlightFilter = 'without'" :class="['seg-btn', { 'active-alert': baseHighlightFilter === 'without' }]">Concorrentes s/ destaque</button>
+                  </div>
+
+                  <div v-if="activeBaseTab === 'economica'" class="segmented">
+                    <button type="button" @click="econViewMode = 'table'" :class="['seg-btn', { active: econViewMode === 'table' }]">Tabela</button>
+                    <button type="button" @click="econViewMode = 'cards'" :class="['seg-btn', { active: econViewMode === 'cards' }]">Cartões</button>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn-subtle"
+                    @click="downloadCSV('base_cade_filtrada.csv', baseResult.rows, ['processo','tipo','autuacao','partes','escritorio','consultoria','status','duracao'])"
+                  >
+                    <ui-icon name="download" class="icon-sm" ></ui-icon>
+                    <span>CSV</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cartões na aba Atuação Econômica -->
+              <div v-if="activeBaseTab === 'economica' && econViewMode === 'cards'" class="cards-grid">
+                <div
+                  v-for="row in baseResult.rows"
+                  :key="row.processo"
+                  class="case-card"
+                  @click="openDossier(row)"
+                >
+                  <div class="case-card-top">
+                    <strong class="text-brand tabular-nums">{{ row.processo }}</strong>
+                    <div class="card-actions">
+                      <span v-if="row.complexo" class="badge alert">Complexo</span>
+                      <span class="badge neutral">{{ row.tipo }}</span>
+                    </div>
+                  </div>
+                  <div class="case-card-parties">{{ row.partes }}</div>
+                  <div class="card-actions">
+                    <span class="badge brand">{{ row.consultoria }}<template v-if="row.papel && row.papel !== '—'"> · {{ row.papel }}</template></span>
+                    <span class="badge positive">{{ row.status }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabela padrão -->
+              <div v-else style="overflow-x:auto">
+                <table class="data-table tabular-nums">
+                  <thead>
+                    <tr>
+                      <th style="width:36px"></th>
+                      <th>Processo</th>
+                      <th>Tipo / Rito</th>
+                      <th>Autuação</th>
+                      <th>Partes / Envolvidos</th>
+                      <th>Escritório</th>
+                      <th>Consultoria</th>
+                      <th class="text-right">{{ isCovered('status_prazo') ? 'Duração / Prazo' : 'Duração' }}</th>
+                      <th class="text-right">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-if="baseLoading">
+                      <td colspan="9" class="text-center text-muted" style="padding:28px">Consultando a base…</td>
+                    </tr>
+                    <tr
+                      v-else
+                      v-for="(row, idx) in baseResult.rows"
+                      :key="row.processo + '-' + idx"
+                      class="clickable"
+                      @click="openDossier(row)"
+                    >
+                      <td @click.stop="toggleFavorite(row.processo)">
+                        <button
+                          type="button"
+                          :class="['star-btn', { active: favorites.includes(row.processo) }]"
+                          aria-label="Favoritar processo"
+                        >
+                          <ui-icon name="star" class="icon-md" ></ui-icon>
+                        </button>
+                      </td>
+                      <td class="text-brand" style="white-space:nowrap">{{ row.processo }}</td>
+                      <td style="white-space:nowrap"><span class="badge neutral">{{ row.tipo }}</span></td>
+                      <td class="text-muted" style="white-space:nowrap">{{ row.autuacao }}</td>
+                      <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" :title="row.partes">{{ row.partes }}</td>
+                      <td class="text-muted" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" :title="row.escritorio">{{ row.escritorio }}</td>
+                      <td style="white-space:nowrap">
+                        <span
+                          v-if="row.consultoria && row.consultoria !== '-'"
+                          :class="['badge', isConsultancyInHighlight(row.consultoria) ? 'brand' : 'neutral']"
+                        >{{ row.consultoria }}</span>
+                        <span v-else class="cell-empty">—</span>
+                      </td>
+                      <td class="text-right" style="white-space:nowrap">
+                        <div><strong>{{ row.duracao }}</strong></div>
+                        <div v-if="row.prazoLegal && row.prazoLegal !== '—'" :class="row.tempestividade === 'Acima do prazo' ? 'text-alert' : 'text-muted'" style="font-size:10px">{{ row.prazoLegal }}</div>
+                      </td>
+                      <td class="text-right" style="white-space:nowrap">
+                        <span :class="['badge', row.status === 'Em tramitação' ? 'brand' : 'positive']">{{ row.status }}</span>
+                      </td>
+                    </tr>
+                    <tr v-if="!baseLoading && baseResult.rows.length === 0">
+                      <td colspan="9" class="text-center text-muted" style="padding:36px">
+                        Nenhum processo encontrado para os filtros aplicados.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="pager-bar tabular-nums">
+                <span>
+                  {{ baseResult.total ? basePage * basePageSize + 1 : 0 }}–{{ Math.min((basePage + 1) * basePageSize, baseResult.total) }}
+                  de {{ formatNum(baseResult.total) }} registros
+                </span>
+                <div class="pager-actions">
+                  <button type="button" class="pager-btn" :disabled="basePage === 0" @click="basePage--" aria-label="Página anterior" title="Página anterior">
+                    <ui-icon name="arrow-left" class="icon-sm"></ui-icon>
+                  </button>
+                  <button type="button" class="pager-btn" :disabled="(basePage + 1) * basePageSize >= baseResult.total" @click="basePage++" aria-label="Próxima página" title="Próxima página">
+                    <ui-icon name="arrow-right" class="icon-sm"></ui-icon>
+                  </button>
+                </div>
+              </div>
+            </div></transition>
+          </section>
+
+          <footer class="page-footer">
+            <span>Fonte: SEI / CADE · LCA Consultoria Econômica · Base extraída em {{ summaryDate }}</span>
+            <span>Tema editável em <strong>resources/themes</strong></span>
+          </footer>
+        </template>
+      </main>
+    </div>
+
+    <!-- ==================== GAVETA LATERAL / PAINEL EXPANSÍVEL DE DOSSIÊ SEI ==================== -->
+    <transition name="drawer">
+      <aside
+        v-if="activeDossier"
+        :class="['dossier-drawer', { 'is-fullscreen': dossierFullscreen }]"
+        aria-label="Dossiê SEI do processo"
+      >
+        <button
+          type="button"
+          class="dossier-expand-tab"
+          @click="toggleDossierFullscreen"
+          :title="dossierFullscreen ? 'Recolher para gaveta lateral' : 'Expandir relatório completo do processo'"
+          :aria-label="dossierFullscreen ? 'Recolher painel' : 'Expandir painel'"
+          :aria-expanded="dossierFullscreen"
+        >
+          <ui-icon name="chevron-left" class="icon-sm"></ui-icon>
+        </button>
+
+        <div class="drawer-head">
+          <div>
+            <button
+              v-if="dossierHistory.length"
+              type="button"
+              class="dossier-back-btn tabular-nums"
+              @click="goBackDossier"
+            >
+              <ui-icon name="arrow-left" class="icon-xs"></ui-icon>
+              <span>Voltar para {{ dossierHistory[dossierHistory.length - 1].processo }}</span>
+            </button>
+            <div class="card-actions">
+              <span class="badge brand-solid">{{ activeDossier.tipo }}</span>
+              <span v-if="activeDossier.complexo" class="badge alert">Complexo</span>
+              <span v-if="activeDossier.dee" class="badge neutral">DEE</span>
+              <span v-if="dossierFullscreen" class="badge positive">{{ activeDossier.status }}</span>
+            </div>
+            <h3 class="block-title tabular-nums" style="margin-top:8px">{{ activeDossier.processo }}</h3>
+            <p class="card-sub">{{ activeDossier.setor }} · Autuado em {{ activeDossier.autuacao }}</p>
+          </div>
+          <div class="card-actions">
+            <button
+              type="button"
+              class="btn-subtle"
+              @click="toggleDossierFullscreen"
+              :title="dossierFullscreen ? 'Recolher para gaveta lateral' : 'Expandir relatório completo'"
+            >
+              <ui-icon :name="dossierFullscreen ? 'chevron-right' : 'maximize-2'" class="icon-xs"></ui-icon>
+              <span class="hide-sm">{{ dossierFullscreen ? 'Modo gaveta' : 'Relatório completo' }}</span>
+            </button>
+            <a
+              v-if="dossierFullscreen && activeDossierUrl"
+              :href="activeDossierUrl"
+              target="_blank"
+              rel="noopener"
+              class="btn-primary"
+            >
+              <span>Abrir no SEI</span>
+              <ui-icon name="external-link" class="icon-sm"></ui-icon>
+            </a>
+            <button
+              type="button"
+              :class="['icon-btn', 'bordered', 'star-btn', { active: favorites.includes(activeDossier.processo) }]"
+              @click="toggleFavorite(activeDossier.processo)"
+              title="Favoritar processo"
+              aria-label="Favoritar processo"
+            >
+              <ui-icon name="star" class="icon-md"></ui-icon>
+            </button>
+            <button type="button" class="icon-btn bordered" @click="closeDossier" aria-label="Fechar dossiê">
+              <ui-icon name="x" class="icon-md"></ui-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="drawer-body" @click="activePartyPopover = null">
+          <div class="dossier-layout">
+            <!-- HERO DE ETAPA ATUAL (modo expandido) -->
+            <section v-if="dossierFullscreen && dossierTracking" class="case-fs-stage-hero dossier-span-full dossier-animate-in" aria-label="Etapa Atual">
+              <div class="case-fs-stage-top">
+                <div>
+                  <div class="drawer-label" style="margin-bottom:2px">Última etapa registrada</div>
+                  <h3 class="card-title" style="font-size:15.5px">{{ dossierTracking.currentStageTitle }}</h3>
+                  <p class="card-sub" style="margin-top:4px;max-width:760px">{{ dossierTracking.currentStageDesc }}</p>
+                </div>
+                <div class="card-actions">
+                  <span class="tracking-now-chip">
+                    <span class="tracking-now-dot"></span>
+                    <span>{{ dossierTracking.currentUnit }}</span>
+                  </span>
+                  <span class="badge neutral tabular-nums">{{ formatNum(dossierTracking.protocolosCount) }} protocolos</span>
+                  <span class="badge neutral tabular-nums">{{ formatNum(dossierTracking.andamentosCount) }} andamentos</span>
+                </div>
+              </div>
+              <div class="tracking-summary-top">
+                <span class="tracking-step-count tabular-nums">{{ dossierTracking.summaryText }}</span>
+                <span class="tracking-pct tabular-nums">{{ dossierTracking.reachedPct }}%</span>
+              </div>
+              <div class="tracking-progress-track" role="progressbar" :aria-valuenow="dossierTracking.reachedPct" aria-valuemin="0" aria-valuemax="100">
+                <div class="tracking-progress-fill" :style="{ width: dossierTracking.reachedPct + '%' }"></div>
+              </div>
+              <div class="tracking-now-row">
+                <span class="text-muted">Última unidade: <strong>{{ dossierTracking.currentLocation }}</strong></span>
+                <span class="text-muted tabular-nums">Última movimentação: <strong>{{ dossierTracking.lastUpdate }}</strong></span>
+              </div>
+            </section>
+
+            <!-- COLUNA PRINCIPAL -->
+            <div class="dossier-col-primary">
+              <div :class="dossierFullscreen ? 'card' : ''">
+                <div class="drawer-label">Partes, Escritórios e Consultorias</div>
+
+                <div v-if="parsedParties.isVersus || parsedParties.isSplit" class="parties-versus-wrap">
+                  <div class="parties-side is-active-side">
+                    <span class="parties-side-label">{{ parsedParties.isVersus ? 'Representante(s)' : 'Requerente / Parte A' }}</span>
+                    <div class="parties-rep-list">
+                      <div v-for="entry in parsedParties.left" :key="entry.name" class="party-rep-item">
+                        <button
+                          type="button"
+                          class="party-rep-name-btn"
+                          :title="'Abrir ficha completa da empresa ' + entry.name"
+                          @click.stop="openCompanyProfile(entry.name)"
+                        >{{ entry.name }}</button>
+                        <span v-if="partyActiveCaseCount(entry.name) > 0" class="party-active-wrap">
+                          <button
+                            type="button"
+                            class="party-active-pill tabular-nums"
+                            :title="partyActiveCaseCount(entry.name) === 1 ? 'Abrir processo ' + getPartyActiveCases(entry.name)[0].processo : 'Ver processos em tramitação de ' + entry.name"
+                            @click.stop="handlePartyActiveClick(entry.name)"
+                          >
+                            <span class="party-active-dot"></span>
+                            <span>+{{ partyActiveCaseCount(entry.name) }} em tramitação</span>
+                            <ui-icon :name="partyActiveCaseCount(entry.name) > 1 ? 'chevron-down' : 'arrow-right'" class="icon-xs"></ui-icon>
+                          </button>
+                          <transition name="fade">
+                            <div v-if="activePartyPopover === entry.name" class="party-active-popover" @click.stop>
+                              <div class="party-active-popover-head">
+                                <span>Em tramitação · {{ entry.name }}</span>
+                                <button type="button" class="icon-btn" @click="activePartyPopover = null" aria-label="Fechar lista">
+                                  <ui-icon name="x" class="icon-xs"></ui-icon>
+                                </button>
+                              </div>
+                              <button
+                                v-for="relCase in getPartyActiveCases(entry.name)"
+                                :key="relCase.processo"
+                                type="button"
+                                class="party-active-popover-item"
+                                @click="openRelatedCase(relCase)"
+                              >
+                                <div class="party-active-popover-top">
+                                  <strong class="text-brand tabular-nums">{{ relCase.processo }}</strong>
+                                  <span class="badge neutral">{{ relCase.tipo }}</span>
+                                </div>
+                                <div class="party-active-popover-sub">{{ relCase.partes }}</div>
+                                <div class="party-active-popover-meta">
+                                  <span>{{ relCase.setor }}</span>
+                                  <span class="text-brand">Abrir tela →</span>
+                                </div>
+                              </button>
+                            </div>
+                          </transition>
+                        </span>
+                        <div v-if="entry.firms.length || entry.consultancies.length" class="rep-pills">
+                          <button v-for="firm in entry.firms" :key="firm" type="button" class="rep-pill" @click="addTagFromChart('escritorio', firm)">
+                            <ui-icon name="briefcase" class="icon-xs"></ui-icon>
+                            <span>{{ firm }}</span>
+                          </button>
+                          <button
+                            v-for="cons in entry.consultancies"
+                            :key="cons"
+                            type="button"
+                            :class="['rep-pill', 'is-consultancy', { 'is-highlighted': isConsultancyInHighlight(cons) }]"
+                            @click="addTagFromChart('destaque', cons)"
+                          >
+                            <ui-icon name="sparkles" class="icon-xs"></ui-icon>
+                            <span>{{ cons }}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="versus-divider" :aria-label="parsedParties.isVersus ? 'versus' : 'operação com'">
+                    <span :class="['versus-badge', { 'is-merger': !parsedParties.isVersus }]">{{ parsedParties.isVersus ? 'VS' : '&amp;' }}</span>
+                  </div>
+
+                  <div :class="['parties-side', { 'is-passive-side': parsedParties.isVersus }]">
+                    <span class="parties-side-label">{{ parsedParties.isVersus ? 'Representada(s)' : 'Requerente / Parte B' }}</span>
+                    <div class="parties-rep-list">
+                      <div v-for="entry in parsedParties.right" :key="entry.name" class="party-rep-item">
+                        <button
+                          type="button"
+                          class="party-rep-name-btn"
+                          :title="'Abrir ficha completa da empresa ' + entry.name"
+                          @click.stop="openCompanyProfile(entry.name)"
+                        >{{ entry.name }}</button>
+                        <span v-if="partyActiveCaseCount(entry.name) > 0" class="party-active-wrap">
+                          <button
+                            type="button"
+                            class="party-active-pill tabular-nums"
+                            :title="partyActiveCaseCount(entry.name) === 1 ? 'Abrir processo ' + getPartyActiveCases(entry.name)[0].processo : 'Ver processos em tramitação de ' + entry.name"
+                            @click.stop="handlePartyActiveClick(entry.name)"
+                          >
+                            <span class="party-active-dot"></span>
+                            <span>+{{ partyActiveCaseCount(entry.name) }} em tramitação</span>
+                            <ui-icon :name="partyActiveCaseCount(entry.name) > 1 ? 'chevron-down' : 'arrow-right'" class="icon-xs"></ui-icon>
+                          </button>
+                          <transition name="fade">
+                            <div v-if="activePartyPopover === entry.name" class="party-active-popover" @click.stop>
+                              <div class="party-active-popover-head">
+                                <span>Em tramitação · {{ entry.name }}</span>
+                                <button type="button" class="icon-btn" @click="activePartyPopover = null" aria-label="Fechar lista">
+                                  <ui-icon name="x" class="icon-xs"></ui-icon>
+                                </button>
+                              </div>
+                              <button
+                                v-for="relCase in getPartyActiveCases(entry.name)"
+                                :key="relCase.processo"
+                                type="button"
+                                class="party-active-popover-item"
+                                @click="openRelatedCase(relCase)"
+                              >
+                                <div class="party-active-popover-top">
+                                  <strong class="text-brand tabular-nums">{{ relCase.processo }}</strong>
+                                  <span class="badge neutral">{{ relCase.tipo }}</span>
+                                </div>
+                                <div class="party-active-popover-sub">{{ relCase.partes }}</div>
+                                <div class="party-active-popover-meta">
+                                  <span>{{ relCase.setor }}</span>
+                                  <span class="text-brand">Abrir tela →</span>
+                                </div>
+                              </button>
+                            </div>
+                          </transition>
+                        </span>
+                        <div v-if="entry.firms.length || entry.consultancies.length" class="rep-pills">
+                          <button v-for="firm in entry.firms" :key="firm" type="button" class="rep-pill" @click="addTagFromChart('escritorio', firm)">
+                            <ui-icon name="briefcase" class="icon-xs"></ui-icon>
+                            <span>{{ firm }}</span>
+                          </button>
+                          <button
+                            v-for="cons in entry.consultancies"
+                            :key="cons"
+                            type="button"
+                            :class="['rep-pill', 'is-consultancy', { 'is-highlighted': isConsultancyInHighlight(cons) }]"
+                            @click="addTagFromChart('destaque', cons)"
+                          >
+                            <ui-icon name="sparkles" class="icon-xs"></ui-icon>
+                            <span>{{ cons }}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-else class="drawer-box">{{ activeDossier.partes }}</div>
+                <div v-if="parsedParties.thirdParties" class="drawer-box" style="margin-top:8px;font-size:11.5px">
+                  <strong>Terceiros / Outros:</strong> {{ parsedParties.thirdParties }}
+                </div>
+              </div>
+
+              <!-- METADADOS -->
+              <div class="drawer-meta-grid" :style="dossierFullscreen ? 'grid-template-columns:repeat(4, minmax(0, 1fr))' : ''">
+                <div class="drawer-meta-card">
+                  <div class="card-sub">Escritório(s)</div>
+                  <div style="margin-top:4px"><strong>{{ activeDossier.escritorio }}</strong></div>
+                </div>
+                <div class="drawer-meta-card">
+                  <div class="card-sub">Consultoria Econômica</div>
+                  <div class="text-brand" style="margin-top:4px">{{ activeDossier.consultoria }}</div>
+                </div>
+                <div class="drawer-meta-card">
+                  <div class="card-sub">Duração até o encerramento</div>
+                  <div class="tabular-nums" style="margin-top:4px"><strong>{{ activeDossier.duracao }}</strong></div>
+                </div>
+                <div class="drawer-meta-card">
+                  <div class="card-sub">Situação SEI</div>
+                  <div style="margin-top:4px;color:var(--lca-positive)"><strong>{{ activeDossier.status }}</strong></div>
+                </div>
+              </div>
+
+              <div v-if="!dossierFullscreen && activeDossierUrl" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <a :href="activeDossierUrl" target="_blank" rel="noopener" class="btn-primary">
+                  <span>Abrir processo completo no SEI</span>
+                  <ui-icon name="external-link" class="icon-sm"></ui-icon>
+                </a>
+                <span v-if="dossierTracking && dossierTracking.protocolosCount" class="card-sub tabular-nums">
+                  {{ formatNum(dossierTracking.protocolosCount) }} protocolos · {{ formatNum(dossierTracking.andamentosCount) }} andamentos
+                </span>
+              </div>
+
+              <!-- CASOS CORRELATOS EM TRAMITAÇÃO -->
+              <section v-if="relatedActiveCases.length" class="related-cases-section dossier-animate-in" aria-label="Outros casos em tramitação com as mesmas partes">
+                <div class="related-cases-head">
+                  <div>
+                    <div class="drawer-label" style="margin-bottom:2px;color:var(--lca-alert-strong)">Partes em Outros Processos Ativos</div>
+                    <h3 class="card-title">Casos com Representantes ou Representadas em Tramitação</h3>
+                    <p class="card-sub">Clique em um processo abaixo para abrir o dossiê correspondente.</p>
+                  </div>
+                  <span class="badge alert tabular-nums">{{ relatedActiveCases.length }} em tramitação</span>
+                </div>
+                <div class="related-cases-grid">
+                  <button
+                    v-for="item in relatedActiveCases"
+                    :key="item.row.processo"
+                    type="button"
+                    class="related-case-card"
+                    @click="openRelatedCase(item.row)"
+                  >
+                    <div class="related-case-top">
+                      <strong class="text-brand tabular-nums">{{ item.row.processo }}</strong>
+                      <div class="card-actions" style="gap:5px">
+                        <span class="badge neutral">{{ item.row.tipo }}</span>
+                        <span class="badge brand">Em tramitação</span>
+                      </div>
+                    </div>
+                    <div class="related-case-matches">
+                      <span
+                        v-for="m in item.matchedParties"
+                        :key="m.name + '-' + m.side"
+                        :class="['related-match-chip', m.isPassiveSide ? 'is-right' : 'is-left']"
+                      >
+                        <span>{{ m.name }}</span>
+                        <span style="opacity:0.75">· {{ m.side }}</span>
+                      </span>
+                    </div>
+                    <div class="related-case-parties">{{ item.row.partes }}</div>
+                    <div class="timeline-meta">
+                      <span class="tabular-nums">Autuado em {{ item.row.autuacao }}</span>
+                      <span>{{ item.row.setor }}</span>
+                      <span v-if="item.row.consultoria && item.row.consultoria !== '-'" class="text-brand">{{ item.row.consultoria }}</span>
+                    </div>
+                  </button>
+                </div>
+              </section>
+
+              <!-- CAIXAS ANALÍTICAS EXTRAS (modo expandido) -->
+              <template v-if="dossierFullscreen && dossierTracking">
+                <section v-if="dossierTracking.conduct.summary || dossierTracking.conduct.relevantMarket" class="card dossier-animate-in" aria-label="Conduta">
+                  <div class="card-head">
+                    <div>
+                      <div class="drawer-label" style="margin-bottom:2px">Conduta / Operação</div>
+                      <h3 class="card-title">{{ dossierTracking.conduct.subtitle }}</h3>
+                    </div>
+                    <span class="badge neutral">{{ activeDossier.setor }}</span>
+                  </div>
+                  <p v-if="dossierTracking.conduct.summary" class="timeline-desc" style="font-size:13px">{{ dossierTracking.conduct.summary }}</p>
+                  <div v-if="dossierTracking.conduct.relevantMarket" class="drawer-box">
+                    <strong>Mercado Relevante:</strong> {{ dossierTracking.conduct.relevantMarket }}
+                  </div>
+                  <div class="case-fs-tags">
+                    <span v-for="tag in dossierTracking.conduct.tags" :key="tag" class="badge brand">{{ tag }}</span>
+                  </div>
+                </section>
+
+                <section v-if="dossierTracking.initialFiling.title" class="card dossier-animate-in" aria-label="Denúncia ou Peça Inicial">
+                  <div class="card-head">
+                    <div>
+                      <div class="drawer-label" style="margin-bottom:2px">Peça Inicial</div>
+                      <h3 class="card-title">{{ dossierTracking.initialFiling.title }}</h3>
+                    </div>
+                    <span class="badge brand-solid tabular-nums">SEI {{ dossierTracking.initialFiling.sei }}</span>
+                  </div>
+                  <div class="drawer-meta-grid">
+                    <div class="drawer-meta-card" style="background:var(--lca-surface-muted)">
+                      <div class="card-sub">Autor(es) / Protocolante</div>
+                      <div style="margin-top:4px"><strong>{{ dossierTracking.initialFiling.authors }}</strong></div>
+                    </div>
+                    <div class="drawer-meta-card" style="background:var(--lca-surface-muted)">
+                      <div class="card-sub">Data de Protocolo</div>
+                      <div class="tabular-nums" style="margin-top:4px"><strong>{{ dossierTracking.initialFiling.date }}</strong></div>
+                    </div>
+                  </div>
+                  <p v-if="dossierTracking.initialFiling.arguments" class="timeline-desc" style="font-size:13px">{{ dossierTracking.initialFiling.arguments }}</p>
+                  <div v-if="dossierTracking.initialFiling.requests" class="drawer-box">
+                    <strong>Pedidos Centrais:</strong> {{ dossierTracking.initialFiling.requests }}
+                  </div>
+                </section>
+
+                <section v-if="dossierTracking.cadeConcerns.length" class="card dossier-animate-in" aria-label="Fatos registrados">
+                  <div class="card-head">
+                    <div>
+                      <div class="drawer-label" style="margin-bottom:2px">Pontos de atenção</div>
+                      <h3 class="card-title">Fatos registrados no processo</h3>
+                    </div>
+                    <span class="badge alert">{{ dossierTracking.cadeConcerns.length }} registro(s)</span>
+                  </div>
+                  <ul class="case-fs-list">
+                    <li v-for="(c, idx) in dossierTracking.cadeConcerns" :key="idx" class="case-fs-concern-item">
+                      <span :class="['case-fs-concern-dot', c.level]"></span>
+                      <div style="flex:1">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+                          <strong style="font-size:12.5px">{{ c.title }}</strong>
+                          <span :class="['badge', c.level === 'high' ? 'alert' : c.level === 'medium' ? 'brand' : 'positive']">{{ c.badge }}</span>
+                        </div>
+                        <p class="timeline-desc">{{ c.desc }}</p>
+                      </div>
+                    </li>
+                  </ul>
+                </section>
+
+                <section class="card dossier-animate-in" aria-label="Documentos Mais Relevantes">
+                  <div class="card-head">
+                    <div>
+                      <div class="drawer-label" style="margin-bottom:2px">Documentos Mais Relevantes</div>
+                      <h3 class="card-title">Peças-Chave do Acervo SEI ({{ filteredRelevantDocs.length }})</h3>
+                    </div>
+                    <div class="case-fs-filter-row">
+                      <select v-model="dossierDocCategoryFilter" class="btn-subtle" aria-label="Filtrar documentos por categoria">
+                        <option value="ALL">Todas as categorias</option>
+                        <option v-for="cat in dossierDocCategories" :key="cat" :value="cat">{{ cat }}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="case-fs-doc-grid">
+                    <div v-for="doc in filteredRelevantDocs" :key="doc.sei + '-' + doc.title" class="case-fs-doc-card">
+                      <div class="case-fs-doc-head">
+                        <span class="badge brand tabular-nums">SEI {{ doc.sei }}</span>
+                        <span :class="['badge', doc.relevance === 'Alta' ? 'alert' : 'neutral']">{{ doc.category }}</span>
+                      </div>
+                      <div style="font-size:12.5px;font-weight:700;color:var(--lca-ink)">{{ doc.title }}</div>
+                      <div class="timeline-meta">
+                        <span class="tabular-nums">{{ doc.date }}</span>
+                        <span class="timeline-unit">{{ doc.unit }}</span>
+                        <a :href="doc.url" target="_blank" rel="noopener" class="link-btn" style="margin-left:auto;display:inline-flex;align-items:center;gap:4px">
+                          <span>Abrir SEI</span>
+                          <ui-icon name="external-link" class="icon-xs"></ui-icon>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </template>
+            </div>
+
+            <!-- COLUNA DA LINHA DO TEMPO -->
+            <div class="dossier-col-timeline">
+              <section v-if="dossierTracking" :class="dossierFullscreen ? 'card' : 'tracking-section'" aria-label="Tramitação Processual SEI">
+                <div class="tracking-header">
+                  <div>
+                    <div class="drawer-label" style="margin-bottom:0">
+                      {{ dossierFullscreen ? 'Linha do Tempo' : 'Tramitação Processual (Linha do Tempo SEI)' }}
+                    </div>
+                    <div class="card-sub">
+                      {{ dossierFullscreen ? 'Andamento processual completo no SEI' : 'Estágios do processo e posição atual no CADE' }}
+                    </div>
+                  </div>
+                  <div class="segmented on-surface" role="tablist" aria-label="Modo de visualização da tramitação">
+                    <button
+                      type="button"
+                      role="tab"
+                      :aria-selected="dossierTrackingTab === 'estagios'"
+                      @click="dossierTrackingTab = 'estagios'"
+                      :class="['seg-btn', { 'active-brand': dossierTrackingTab === 'estagios' }]"
+                    >{{ dossierFullscreen ? 'Estágios do Rito' : 'Estágios do Processo' }}</button>
+                    <button
+                      type="button"
+                      role="tab"
+                      :aria-selected="dossierTrackingTab === 'andamentos'"
+                      @click="dossierTrackingTab = 'andamentos'"
+                      :class="['seg-btn', { 'active-brand': dossierTrackingTab === 'andamentos' }]"
+                    >Andamentos SEI</button>
+                  </div>
+                </div>
+
+                <div v-if="!dossierFullscreen" class="tracking-summary">
+                  <div class="tracking-summary-top">
+                    <span class="tracking-step-count tabular-nums">{{ dossierTracking.summaryText }}</span>
+                    <span class="tracking-pct tabular-nums">{{ dossierTracking.reachedPct }}%</span>
+                  </div>
+                  <div class="tracking-progress-track" role="progressbar" :aria-valuenow="dossierTracking.reachedPct" aria-valuemin="0" aria-valuemax="100">
+                    <div class="tracking-progress-fill" :style="{ width: dossierTracking.reachedPct + '%' }"></div>
+                  </div>
+                  <div class="tracking-now-row">
+                    <span class="tracking-now-chip">
+                      <span class="tracking-now-dot"></span>
+                      <span>Última unidade: {{ dossierTracking.currentLocation }}</span>
+                    </span>
+                    <span class="text-muted tabular-nums">Última mov.: {{ dossierTracking.lastUpdate }}</span>
+                  </div>
+                </div>
+
+                <div v-if="dossierTrackingTab === 'estagios'" class="timeline-list">
+                  <div v-for="(step, idx) in dossierTracking.steps" :key="step.title + '-' + idx" :class="['timeline-step', 'is-' + step.status]">
+                    <div class="timeline-rail">
+                      <div class="timeline-node">
+                        <ui-icon v-if="step.status === 'done'" name="check" class="icon-xs"></ui-icon>
+                                                <span v-else class="tabular-nums">{{ idx + 1 }}</span>
+                      </div>
+                      <div class="timeline-line"></div>
+                    </div>
+                    <div class="timeline-card">
+                      <div class="timeline-card-head">
+                        <span class="timeline-title">{{ step.title }}</span>
+                        <span :class="['badge', step.status === 'done' ? 'positive' : 'neutral']">
+                          {{ step.status === 'done' ? 'Registrada' : 'Sem registro' }}
+                        </span>
+                      </div>
+                      <div class="timeline-meta">
+                        <span class="tabular-nums">{{ step.date }}</span>
+                        <span class="timeline-unit">{{ step.unit }}</span>
+                      </div>
+                      <p class="timeline-desc">{{ step.desc }}</p>
+                      <div v-if="step.docs && step.docs.length" class="timeline-docs">
+                        <span v-for="d in step.docs" :key="d" class="timeline-doc-chip tabular-nums">{{ d }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-else style="display:flex;flex-direction:column;gap:10px">
+                  <div v-if="dossierFullscreen" class="case-fs-filter-row">
+                    <input
+                      v-model="dossierAndamentoSearch"
+                      type="search"
+                      class="search-input"
+                      style="flex:1;min-width:150px;padding-left:10px"
+                      placeholder="Filtrar andamentos…"
+                      aria-label="Filtrar andamentos SEI"
+                    />
+                    <select v-model="dossierUnitFilter" class="btn-subtle" aria-label="Filtrar por unidade SEI">
+                      <option value="ALL">Todas unidades</option>
+                      <option v-for="u in dossierAvailableUnits" :key="u" :value="u">{{ u }}</option>
+                    </select>
+                  </div>
+                  <div class="andamentos-list">
+                    <div v-for="(ev, idx) in displayedAndamentos" :key="ev.date + '-' + idx" class="andamento-item">
+                      <div class="andamento-top">
+                        <strong class="tabular-nums">{{ ev.date }}</strong>
+                        <span class="timeline-unit">{{ ev.unit }}</span>
+                      </div>
+                      <div class="andamento-desc">{{ ev.desc }}</div>
+                    </div>
+                    <div v-if="dossierFullscreen && !displayedAndamentos.length" class="card-sub text-center" style="padding:20px">
+                      Nenhum andamento encontrado para o filtro aplicado.
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div v-if="!dossierFullscreen">
+                <div class="drawer-label">Peças e Evidências no SEI ({{ dossierDocs.length }})</div>
+                <div v-if="dossierLoading" class="card-sub">Carregando o dossiê do processo…</div>
+                <div v-else-if="dossierDocs.length" class="drawer-doc-list">
+                  <div v-for="(doc, i) in dossierDocs" :key="(doc.sei || i) + '-' + i" class="drawer-doc-item">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                      <ui-icon name="file-text" class="icon-md" style="color:var(--lca-brand)"></ui-icon>
+                      <div style="min-width:0">
+                        <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                          {{ doc.titulo || doc.tipo || 'Documento SEI' }} · {{ doc.sei || '—' }}
+                        </div>
+                        <div class="card-sub">{{ doc.data || 'Data não informada' }}</div>
+                      </div>
+                    </div>
+                    <a
+                      v-if="doc.url || doc.documento_url"
+                      :href="doc.url || doc.documento_url"
+                      target="_blank"
+                      rel="noopener"
+                      class="link-btn"
+                      style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap"
+                    >
+                      <span>SEI</span>
+                      <ui-icon name="external-link" class="icon-xs"></ui-icon>
+                    </a>
+                  </div>
+                </div>
+                <div v-else class="card-sub">Nenhuma peça detalhada disponível no acervo local para este número.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </transition>
+
+    <!-- ==================== MODAL: MATRIZ COMPLETA ==================== -->
+    <transition name="fade">
+      <div v-if="modals.fullMatrix" class="modal-backdrop" @click.self="modals.fullMatrix = false">
+        <div class="modal-card" role="dialog" aria-label="Matriz completa de parcerias">
+          <div class="modal-head">
+            <div>
+              <h3 class="card-title">Matriz Completa de Parcerias ({{ partnershipMatrix.allRows.length }} Escritórios × {{ partnershipMatrix.allActors.length }} Consultorias)</h3>
+              <p class="card-sub">Modo ativo: {{ matrixMode === 'same_side' ? `Mesmo lado comprovado (${partnershipMatrix.sameSidePct}%)` : 'Juntos no processo' }}</p>
+            </div>
+            <div class="card-actions">
+              <input v-model="modalMatrixSearch" type="search" class="search-input" style="width:220px;padding-left:12px" placeholder="Filtrar escritório…" />
+              <button type="button" class="icon-btn" @click="modals.fullMatrix = false" aria-label="Fechar matriz">
+                <ui-icon name="x" class="icon-md" ></ui-icon>
+              </button>
+            </div>
+          </div>
+          <div class="modal-body">
+            <table class="data-table tabular-nums">
+              <thead>
+                <tr>
+                  <th class="sticky-col">Escritório</th>
+                  <th v-for="col in partnershipMatrix.displayCols" :key="col" class="text-center">{{ shortConsultancy(col) }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in modalMatrixRows" :key="row.firm">
+                  <td class="sticky-col"><strong>{{ row.firm }}</strong></td>
+                  <td v-for="(col, idx) in partnershipMatrix.displayCols" :key="col" class="text-center">
+                    <div
+                      v-if="row.values[col]"
+                      class="heat-cell"
+                      :style="heatmapCellStyle(row.values[col], idx === 0 && highlightedConsultancies.length > 0)"
+                    >{{ row.values[col] }}</div>
+                    <span v-else class="cell-empty">·</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== MODAL: GRADE COMPLETA DE REQUERENTES ==================== -->
+    <transition name="fade">
+      <div v-if="modals.fullRequerentes" class="modal-backdrop" @click.self="modals.fullRequerentes = false">
+        <div class="modal-card" role="dialog" aria-label="Grade completa de requerentes">
+          <div class="modal-head">
+            <h3 class="card-title">Grade Completa de Requerentes Recorrentes × Escritórios</h3>
+            <button type="button" class="icon-btn" @click="modals.fullRequerentes = false" aria-label="Fechar grade">
+              <ui-icon name="x" class="icon-md" ></ui-icon>
+            </button>
+          </div>
+          <div class="modal-body">
+            <table class="data-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>Requerente</th>
+                  <th class="text-right">Total ACs</th>
+                  <th class="text-right">Sumários</th>
+                  <th class="text-right">Ordinários</th>
+                  <th>Principais Escritórios</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="r in requerentesMatrix.rows.slice(0, 60)" :key="r.name">
+                  <td><button type="button" class="company-link-btn" @click="modals.fullRequerentes = false; openCompanyProfile(r.name)">{{ r.name }}</button></td>
+                  <td class="text-right"><strong>{{ r.total }}</strong></td>
+                  <td class="text-right text-muted">{{ r.sumario }}</td>
+                  <td class="text-right text-brand">{{ r.ordinario }}</td>
+                  <td class="text-muted">{{ Object.keys(r.firms).join(', ') || '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== FICHA COMPLETA DA EMPRESA ==================== -->
+    <transition name="fade">
+      <div v-if="companyModalOpen && activeCompanyProfile" class="company-modal-backdrop" @click.self="closeCompanySheet">
+        <div class="company-sheet" role="dialog" :aria-label="'Ficha da empresa ' + activeCompanyProfile.name">
+          <div class="company-sheet-head">
+            <div>
+              <div class="card-actions" style="margin-bottom:6px">
+                <span class="badge brand-solid">Ficha da Empresa</span>
+                <span v-if="activeCompanyProfile.primarySector" class="badge neutral">{{ activeCompanyProfile.primarySector }}</span>
+                <span v-if="activeCompanyProfile.activeCount > 0" class="badge alert tabular-nums">{{ activeCompanyProfile.activeCount }} em tramitação</span>
+                <span v-else-if="activeCompanyProfile.unprovenCount > 0" class="badge neutral tabular-nums">{{ activeCompanyProfile.unprovenCount }} sem prova de encerramento</span>
+                <span v-else class="badge positive">Sem pendências ativas</span>
+              </div>
+              <h3 class="block-title" style="font-size:18px">{{ activeCompanyProfile.name }}</h3>
+              <p class="card-sub">Histórico consolidado no acervo SEI / CADE · {{ activeCompanyProfile.totalCases }} {{ activeCompanyProfile.totalCases === 1 ? 'processo mapeado' : 'processos mapeados' }}</p>
+            </div>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn-subtle"
+                @click="downloadCSV('ficha_' + activeCompanyProfile.slug + '.csv', activeCompanyProfile.cases, ['processo','tipo','role','autuacao','partes','escritorio','consultoria','status','duracao'])"
+              >
+                <ui-icon name="download" class="icon-xs"></ui-icon>
+                <span>Exportar CSV</span>
+              </button>
+              <button type="button" class="icon-btn bordered" @click="closeCompanySheet" aria-label="Fechar ficha da empresa">
+                <ui-icon name="x" class="icon-md"></ui-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="company-sheet-body">
+            <div class="kpi-grid-4">
+              <div class="kpi-card compact">
+                <div class="kpi-top"><span>Processos no CADE</span><ui-icon name="database" class="icon-sm"></ui-icon></div>
+                <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ formatNum(activeCompanyProfile.totalCases) }}</span><span class="kpi-unit">distintos</span></div>
+                <div class="kpi-foot tabular-nums">{{ activeCompanyProfile.activeCount }} em tramitação · {{ activeCompanyProfile.decidedCount }} encerrados<template v-if="activeCompanyProfile.unprovenCount"> · {{ activeCompanyProfile.unprovenCount }} sem prova</template></div>
+              </div>
+              <div class="kpi-card compact">
+                <div class="kpi-top"><span>Distribuição por Rito</span><ui-icon name="layers" class="icon-sm"></ui-icon></div>
+                <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ activeCompanyProfile.topRito }}</span></div>
+                <div class="kpi-foot">{{ activeCompanyProfile.ritoSummary }}</div>
+              </div>
+              <div class="kpi-card compact">
+                <div class="kpi-top"><span>Tempo Médio nos Autos</span><ui-icon name="clock" class="icon-sm"></ui-icon></div>
+                <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ activeCompanyProfile.avgDuration ?? '—' }}</span><span v-if="activeCompanyProfile.avgDuration !== null" class="kpi-unit">dias</span></div>
+                <div class="kpi-foot tabular-nums">{{ activeCompanyProfile.complexCount }} complexos · {{ activeCompanyProfile.meetingCount }} com reunião</div>
+              </div>
+              <div :class="['kpi-card', 'compact', { highlighted: activeCompanyProfile.highlightCount > 0 }]">
+                <div class="kpi-top"><span>Atuação Econômica</span><ui-icon name="sparkles" class="icon-sm"></ui-icon></div>
+                <div class="kpi-value-row"><span class="kpi-value tabular-nums">{{ activeCompanyProfile.withEconCount }}</span><span class="kpi-share tabular-nums">{{ activeCompanyProfile.econPct }}%</span></div>
+                <div class="kpi-foot">{{ activeCompanyProfile.consultancies.length ? activeCompanyProfile.consultancies.slice(0, 2).join(', ') : 'Sem consultoria registrada' }}</div>
+              </div>
+            </div>
+
+            <div class="company-info-grid">
+              <section class="card" aria-label="Perfil concorrencial e representação">
+                <div class="card-head">
+                  <div>
+                    <div class="drawer-label" style="margin-bottom:2px">Perfil no CADE</div>
+                    <h4 class="card-title">Síntese de Atuação &amp; Representação</h4>
+                  </div>
+                  <span class="badge neutral">{{ activeCompanyProfile.dominantRole }}</span>
+                </div>
+                <p class="timeline-desc" style="font-size:12.5px">{{ activeCompanyProfile.overviewText }}</p>
+                <div>
+                  <div class="drawer-label" style="margin-bottom:5px">Escritórios &amp; Consultorias Associados</div>
+                  <div v-if="activeCompanyProfile.firms.length || activeCompanyProfile.consultancies.length" class="rep-pills" style="gap:6px">
+                    <button v-for="firm in activeCompanyProfile.firms" :key="'cf-' + firm" type="button" class="rep-pill" @click="addTagFromChart('escritorio', firm)">
+                      <ui-icon name="briefcase" class="icon-xs"></ui-icon>
+                      <span>{{ firm }}</span>
+                    </button>
+                    <button
+                      v-for="cons in activeCompanyProfile.consultancies"
+                      :key="'cc-' + cons"
+                      type="button"
+                      :class="['rep-pill', 'is-consultancy', { 'is-highlighted': isConsultancyInHighlight(cons) }]"
+                      @click="addTagFromChart('destaque', cons)"
+                    >
+                      <ui-icon name="sparkles" class="icon-xs"></ui-icon>
+                      <span>{{ cons }}</span>
+                    </button>
+                  </div>
+                  <div v-else class="card-sub">Nenhuma banca ou consultoria vinculada nos registros públicos.</div>
+                </div>
+              </section>
+
+              <section class="card" aria-label="Informações relevantes dos processos">
+                <div class="card-head">
+                  <div>
+                    <div class="drawer-label" style="margin-bottom:2px">Informações Relevantes</div>
+                    <h4 class="card-title">Focos e Sinais Concorrenciais</h4>
+                  </div>
+                  <span class="badge brand">{{ activeCompanyProfile.highlights.length }} pontos</span>
+                </div>
+                <ul class="case-fs-list">
+                  <li v-for="(h, idx) in activeCompanyProfile.highlights" :key="idx" class="case-fs-concern-item">
+                    <span :class="['case-fs-concern-dot', h.level]"></span>
+                    <div style="flex:1">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:2px">
+                        <strong style="font-size:12px">{{ h.title }}</strong>
+                        <span :class="['badge', h.level === 'high' ? 'alert' : h.level === 'medium' ? 'brand' : 'positive']">{{ h.badge }}</span>
+                      </div>
+                      <p class="timeline-desc">{{ h.desc }}</p>
+                    </div>
+                  </li>
+                </ul>
+              </section>
+            </div>
+
+            <section class="card-flush" aria-label="Processos da empresa">
+              <div class="base-controls">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1">
+                  <div>
+                    <div class="drawer-label" style="margin-bottom:0">Acervo da Empresa</div>
+                    <div class="card-title">Todos os Processos em que Participou ({{ filteredCompanyCases.length }})</div>
+                  </div>
+                  <div class="search-wrap" style="max-width:300px;min-width:180px">
+                    <ui-icon name="search" class="icon-sm"></ui-icon>
+                    <input v-model="companyCaseSearch" type="search" class="search-input" placeholder="Filtrar processo, rito ou parte…" aria-label="Filtrar processos da empresa" />
+                  </div>
+                </div>
+                <div class="segmented">
+                  <button type="button" @click="companyCaseFilter = 'all'" :class="['seg-btn', { active: companyCaseFilter === 'all' }]">Todos ({{ activeCompanyProfile.totalCases }})</button>
+                  <button type="button" @click="companyCaseFilter = 'active'" :class="['seg-btn', { 'active-alert': companyCaseFilter === 'active' }]">Em tramitação ({{ activeCompanyProfile.activeCount }})</button>
+                  <button type="button" @click="companyCaseFilter = 'decided'" :class="['seg-btn', { 'active-brand-soft': companyCaseFilter === 'decided' }]">Encerrados ({{ activeCompanyProfile.decidedCount }})</button>
+                </div>
+              </div>
+
+              <div style="overflow-x:auto">
+                <table class="data-table tabular-nums">
+                  <thead>
+                    <tr>
+                      <th>Processo</th>
+                      <th>Tipo / Rito</th>
+                      <th>Papel</th>
+                      <th>Autuação</th>
+                      <th>Partes / Envolvidos</th>
+                      <th>Escritório</th>
+                      <th>Consultoria</th>
+                      <th class="text-right">Duração</th>
+                      <th class="text-right">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="item in filteredCompanyCases" :key="item.processo" class="clickable" @click="openCaseFromCompany(item)">
+                      <td class="text-brand" style="white-space:nowrap"><strong>{{ item.processo }}</strong></td>
+                      <td style="white-space:nowrap"><span class="badge neutral">{{ item.tipo }}</span></td>
+                      <td style="white-space:nowrap"><span :class="['badge', item.role === 'Representada' ? 'alert' : 'brand']">{{ item.role }}</span></td>
+                      <td class="text-muted" style="white-space:nowrap">{{ item.autuacao }}</td>
+                      <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" :title="item.partes">{{ item.partes }}</td>
+                      <td class="text-muted" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" :title="item.escritorio">{{ item.escritorio }}</td>
+                      <td style="white-space:nowrap">
+                        <span v-if="item.consultoria && item.consultoria !== '-'" :class="['badge', isConsultancyInHighlight(item.consultoria) ? 'brand' : 'neutral']">{{ item.consultoria }}</span>
+                        <span v-else class="cell-empty">—</span>
+                      </td>
+                      <td class="text-right" style="white-space:nowrap">
+                        <div><strong>{{ item.duracao }}</strong></div>
+                        <div v-if="item.prazoLegal && item.prazoLegal !== '—'" class="text-muted" style="font-size:10px">{{ item.prazoLegal }}</div>
+                      </td>
+                      <td class="text-right" style="white-space:nowrap">
+                        <span :class="['badge', item.status === 'Em tramitação' ? 'brand' : 'positive']">{{ item.status }}</span>
+                      </td>
+                    </tr>
+                    <tr v-if="!filteredCompanyCases.length">
+                      <td colspan="9" class="text-center text-muted" style="padding:28px">Nenhum processo encontrado para o filtro selecionado.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </transition>
+  </div>
+
+  <script src="./echarts.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

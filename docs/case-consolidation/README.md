@@ -16,7 +16,7 @@ ali mesmo). Antes de substituir o arquivo, a versão anterior é copiada para `r
 **Páginas desta etapa**
 
 - [Base de dados para o painel](../dashboard_data_model.md): o que o painel precisa, de onde vem cada dado e as tabelas da tela (contrato 3)
-- [Levantamento: cobertura, linha do tempo e estrutura](../levantamento_painel_e_base.md): o que o painel `monitoramento_cade_dashboard` pede e o que mudar na base (14/12/2026)
+- [Levantamento: cobertura, linha do tempo e estrutura](../levantamento_painel_e_base.md): o que o painel (então `monitoramento_cade_dashboard`, hoje `painel/`) pede e o que mudar na base (14/12/2026)
 
 ## Três níveis e duas tabelas de origem
 

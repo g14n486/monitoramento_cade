@@ -2,7 +2,7 @@
 
 # Base de dados para o painel
 
-Referência: o painel `monitoramento_cade_dashboard` (Vue 3, ECharts), cujo servidor lê a base consolidada. Os números das telas atuais dele são em parte simulados: usamos só a lista de dados de que ele precisa, nunca os valores. Levantamento campo a campo: [levantamento_painel_e_base.md](levantamento_painel_e_base.md).
+Referência: o painel em `painel/` (Vue 3, ECharts), cujo servidor lê a base consolidada. Os números das telas atuais dele são em parte simulados: usamos só a lista de dados de que ele precisa, nunca os valores. Levantamento campo a campo: [levantamento_painel_e_base.md](levantamento_painel_e_base.md).
 
 ## De onde o painel lê (desde 14/12/2026)
 
@@ -72,14 +72,14 @@ também as tabelas da consolidação, com esses dados.
 
 ## Painel
 
-`monitoramento_cade_dashboard` lê a base pelo seu servidor (`server/`):
+O painel (`painel/`) lê a base pelo seu servidor (`painel/server/`), no caminho `[consolidacao] base` do `config.toml`:
 
 - os filtros usam as colunas de `tela_caso` e `tela_caso_nome`;
 - os indicadores do recorte são contados (rota `case-totals`);
 - as etapas, andamentos e fatos são os da base;
 - o que nenhum caso preenche some da tela em vez de aparecer como "—"; o que nenhum leu (conduta, mercado, pedidos) sai do dossiê.
 
-`CONSOLIDADO=../data/consolidado.sqlite3 npm test` roda todas as rotas sobre a base real.
+Em `painel/`, `CONSOLIDADO=../../data/consolidado.sqlite3 npm test` roda todas as rotas sobre a base real.
 
 ### O arquivo publicado (contrato 2, superado em 15/12/2026)
 

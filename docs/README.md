@@ -45,7 +45,7 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 
 - [case-consolidation](case-consolidation/README.md): `consolidado.sqlite3`, com fichas, evidências e seu estado de conferência, e alertas para auditoria
   - [Base de dados para o painel](dashboard_data_model.md)
-  - [Levantamento: base consolidada, cobertura e a linha do tempo do painel](levantamento_painel_e_base.md): o que o painel `monitoramento_cade_dashboard` pede, o que a base tem e o que mudar na estrutura (14/12/2026): o que o painel precisa, de onde vem cada dado, as views `v_dash_*`
+  - [Levantamento: base consolidada, cobertura e a linha do tempo do painel](levantamento_painel_e_base.md): o que o painel (então `monitoramento_cade_dashboard`, hoje `painel/`) pede, o que a base tem e o que mudar na estrutura (14/12/2026): o que o painel precisa, de onde vem cada dado, as views `v_dash_*`
 
 ## Crítica, planos e tarefas pendentes
 

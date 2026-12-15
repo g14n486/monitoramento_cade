@@ -1,6 +1,6 @@
 """What a dashboard reads, one view per thing it shows, keyed by the number of the case's principal process (``processo``).
 
-The views name their columns as the dashboard of monitoramento_cade_dashboard names the fields of a case record, so a publishing step
+The views name their columns as the dashboard in painel/ names the fields of a case record, so a publishing step
 only has to read them. What no source says is NULL, never 0 or false: the deadline status, whether a third party took part
 (no role says it yet), the summary. A count or a duration is given only where it is known.
 """

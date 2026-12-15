@@ -1,5 +1,7 @@
 /.venv/
 /var/
+/painel/node_modules/
+/painel/dist/
 __pycache__/
 *.egg-info/
 /.old/

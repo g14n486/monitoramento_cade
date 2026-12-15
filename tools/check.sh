@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command to verify the whole workspace: lint, every test directory (each in its own process, so same-named helpers never collide),
+# One command to verify the whole workspace: lint, every test directory, the dashboard's tests (each in its own process, so same-named helpers never collide),
 # and the generated documentation. Usage: tools/check.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -14,5 +14,8 @@ for tests_dir in tests packages/*/tests; do
   total=$((total + $(echo "$output" | sed -n 's/^Ran \([0-9]*\) tests.*/\1/p')))
 done
 echo "testes no total: $total"
+# The dashboard's tests (node; needs `npm install` once in painel/).
+painel_output=$(cd painel && npm test 2>&1) || status=1
+echo "painel: $(echo "$painel_output" | grep -E '^ℹ (tests|pass|fail)' | tr '\n' ' ')"
 uv run case-timeline-builder docs --check
 exit $status

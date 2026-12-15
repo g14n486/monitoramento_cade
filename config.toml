@@ -71,5 +71,10 @@ workers = 3
 base = "../data/consolidado.sqlite3"
 retratos = "../data/retratos"
 
+[painel]
+# O painel (pasta painel/) lê a base de [consolidacao] base. Porta ocupada é erro: o servidor não muda de porta sozinho.
+porta = 4173       # npm start (produção)
+porta_dev = 5173   # npm run dev
+
 [logging]
 level = "INFO"

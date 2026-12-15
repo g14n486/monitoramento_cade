@@ -1,0 +1,23 @@
+{
+  "name": "cade-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "start": "node server/start.js"
+  },
+  "dependencies": {
+    "smol-toml": "^1.9.1",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  },
+  "allowScripts": {
+    "vite@6.4.6": true
+  }
+}
