@@ -1,5 +1,6 @@
 import re
 import unittest
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,8 +42,9 @@ def breadcrumb(page: Path) -> str:
     return next(line for line in page.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("<!--"))
 
 
-def linked_pages(page: Path) -> set[Path]:
-    return {(page.parent / target).resolve() for target in LINK.findall(page.read_text(encoding="utf-8")) if "://" not in target}
+@cache  # an index page is the parent of many; resolving its links is slow on a Windows mount (WSL)
+def linked_pages(page: Path) -> frozenset[Path]:
+    return frozenset((page.parent / target).resolve() for target in LINK.findall(page.read_text(encoding="utf-8")) if "://" not in target)
 
 
 class DocumentationTests(unittest.TestCase):
