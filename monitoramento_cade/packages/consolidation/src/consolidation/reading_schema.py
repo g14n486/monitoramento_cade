@@ -12,6 +12,13 @@ process ficha that SQL makes of them.
 Plain SQL, like the rest of the consolidated base; nothing here is a processing table.
 """
 
+def proved(alias: str, schema: str = "") -> str:
+    """The SQL condition for a reading's item to count: its segment is in the pack and, when the reading was asked for proofs, the proof is in
+    that segment. A person's correction (no reading) and a reading made before proofs were asked count by their segment alone."""
+    return (f"{alias}.verificado = 1 AND ({alias}.prova_conferida = 1 OR NOT EXISTS (SELECT 1 FROM {schema}leitura p"
+            f" WHERE p.id_leitura = {alias}.id_leitura AND p.pede_prova = 1))")
+
+
 READING_TABLES = ("leitura", "afirmacao", "ato", "parte_citada", "representacao", "leitura_processo_citado", "regra_agregacao", "invariante",
                   "ficha_processo", "ficha_lista", "ficha_vinculo", "ficha_observacao")
 
@@ -59,7 +66,8 @@ CREATE TABLE leitura (
     pasta TEXT NOT NULL,            -- the folder with entrada.md, resposta.json, meta.json and cli.json
     vigente INTEGER NOT NULL CHECK (vigente IN (0, 1)),  -- 1: the reading of this document under the method [leitura] chooses
     categoria_prova TEXT NOT NULL,  -- the words of the document that prove its category (descricao is a summary and proves nothing)
-    categoria_prova_conferida INTEGER NOT NULL CHECK (categoria_prova_conferida IN (0, 1))
+    categoria_prova_conferida INTEGER NOT NULL CHECK (categoria_prova_conferida IN (0, 1)),
+    pede_prova INTEGER NOT NULL CHECK (pede_prova IN (0, 1))  -- 1: its schema asked every item for a proof (revision 2 on); 0: read before that
 );
 
 CREATE TABLE afirmacao (

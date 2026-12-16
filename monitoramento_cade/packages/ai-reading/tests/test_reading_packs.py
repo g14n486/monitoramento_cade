@@ -146,6 +146,8 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(proof_holds("sem restrições", "Aprovo sem restrições."))
         self.assertFalse(proof_holds("restrições. Trata-se", "Aprovo sem restrições."))
         self.assertFalse(proof_holds("", "Aprovo sem restrições."))
+        self.assertFalse(proof_holds("ovo sem", "Aprovo sem restrições."))  # whole words only
+        self.assertTrue(proof_holds("Empresa A S.A.", "Requerentes: Empresa A S.A. e Empresa B Ltda."))
 
 
 class StageTests(unittest.TestCase):

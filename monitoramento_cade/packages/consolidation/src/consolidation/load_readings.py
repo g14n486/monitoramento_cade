@@ -25,7 +25,8 @@ SELECT r.id_leitura, pr.id_case, c.formatted_number, r.sei_document_id, COALESCE
        r.pedaco, r.pedacos, r.prompt_version, r.schema_version, r.modelo_pedido, r.modelo_usado, r.esforco, '', r.tokens_entrada, r.tokens_cache_criado_5m,
        r.tokens_cache_criado_1h, r.tokens_cache_lido, r.tokens_saida, r.tokens_raciocinio, r.caracteres_texto_documento, r.custo_usd, r.base_custo, r.duracao_ms,
        r.duracao_api_ms, r.ttft_ms, r.turnos, r.stop_reason, r.categoria, r.descricao, r.motivo, r.esquema_ok, r.trechos_validos, r.trechos_pedidos,
-       r.erros_conferencia, r.executado_em, r.pasta, 0, {category_proof}
+       r.erros_conferencia, r.executado_em, r.pasta, 0, {category_proof},
+       CASE WHEN r.schema_version LIKE '%/1.%' THEN 0 ELSE 1 END  -- revision 1 of the schema asked no proof (schema.py, SCHEMA_REVISION)
 FROM case_ai_readings r
 JOIN cases c ON c.case_id = r.case_id
 JOIN consolidado.processo pr ON pr.id_sei_process = c.formatted_number

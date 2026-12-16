@@ -6,6 +6,7 @@ A reading made before proofs were asked (schema revision 1) has no ``prova``: it
 The legal invariants (5.7.3) are not here: they need the other documents of the case, so they are SQL views of the consolidated base.
 """
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
@@ -25,9 +26,10 @@ class Check:
 
 
 def proof_holds(proof: str, segment_text: str) -> bool:
-    """The proof is in the segment word for word, ignoring accents, case and spacing, and has at least ``MIN_PROOF_WORDS`` words."""
+    """The proof is in the segment word for word (whole words: "ovo sem" is not in "Aprovo sem"), ignoring accents, case and spacing, and has
+    at least ``MIN_PROOF_WORDS`` words."""
     words = _squeeze(proof)
-    return len(words.split()) >= MIN_PROOF_WORDS and words in _squeeze(segment_text)
+    return len(words.split()) >= MIN_PROOF_WORDS and re.search(rf"(?<!\w){re.escape(words)}(?!\w)", _squeeze(segment_text)) is not None
 
 
 def check_reading(pack: dict[str, object], answer: object) -> Check:

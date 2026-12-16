@@ -81,8 +81,10 @@ ANSWERS = {  # by SEI document: what a fake model answers, each item with the se
                           proved(3, "declarada complexa por despacho fundamentado", "a operação foi declarada complexa", campo="declarado_complexo", valor="sim"),
                           proved(99, "rito ordinário", "o rito mudou de sumário para ordinário", campo="rito", valor="ordinario")]},
     "12": {"categoria": "manifestacao_das_partes", "categoria_prova": {"trecho_id": 1, "prova": "Petição de juntada"}, "descricao": "Pedido de juntada.",
-           "representacao": [proved(2, "Banca Exemplo Advogados Associados", "Banca Exemplo representa Empresa A S.A.", parte="Empresa A S.A.",
-                                    escritorio="Banca Exemplo", advogado="Fulano de Tal", oab="SP-123456")]},  # the proof was not copied: the firm's full name is not in the text
+           "partes": [proved(2, "Empresa C S.A., por seus advogados", "Empresa C S.A. é terceira interessada", nome="Empresa C S.A.",
+                             papel="terceiro_interessado")],  # a proof not in the text: Empresa C is named nowhere
+           "representacao": [proved(2, "por seus advogados de Banca Exemplo", "Banca Exemplo representa Empresa A S.A.", parte="Empresa A S.A.",
+                                    escritorio="Banca Exemplo", advogado="Fulano de Tal", oab="SP-123456")]},
 }
 
 
@@ -147,13 +149,20 @@ class ReadingByDocumentTests(unittest.TestCase):
                           ("declarado_complexo", "declarada complexa por despacho fundamentado", "a operação foi declarada complexa", 1),
                           ("rito", "rito ordinário", "o rito mudou de sumário para ordinário", 0)])  # its segment 99 is not in the pack
         self.assertEqual(self.rows("SELECT nome, trecho, prova_conferida FROM parte_citada ORDER BY nome"),
-                         [("Empresa A S.A.", "Empresa A S.A. e Empresa B Ltda.", 1), ("Empresa B Ltda.", "Empresa A S.A. e Empresa B Ltda.", 1)])
-        self.assertEqual(self.rows("SELECT entidade_tipo, prova_conferida FROM representacao"), [("escritorio_de_direito", 0)])
+                         [("Empresa A S.A.", "Empresa A S.A. e Empresa B Ltda.", 1), ("Empresa B Ltda.", "Empresa A S.A. e Empresa B Ltda.", 1),
+                          ("Empresa C S.A.", TEXTS["sha-pe"].split(". ", 1)[1], 0)])
+        self.assertEqual(self.rows("SELECT entidade_tipo, prova_conferida FROM representacao"), [("escritorio_de_direito", 1)])
         self.assertEqual(self.rows("SELECT id_sei_document, categoria, categoria_prova, categoria_prova_conferida FROM leitura ORDER BY id_sei_document"),
                          [("10", "publicacao", "Edital de notificação", 1), ("11", "parecer", "Parecer da Superintendência-Geral", 1),
                           ("12", "manifestacao_das_partes", "Petição de juntada", 1)])
         errors = self.connection.execute("SELECT erros_conferencia FROM case_ai_readings WHERE sei_document_id = '12'").fetchone()[0]
-        self.assertEqual(errors, "representacao[0]: a prova não está, palavra por palavra, no trecho 2")
+        self.assertEqual(errors, "partes[0]: a prova não está, palavra por palavra, no trecho 2")
+
+    def test_only_what_is_proved_makes_the_process_ficha(self) -> None:
+        self.assertNotIn("empresa c", [key for (key,) in self.rows("SELECT nome_key FROM ficha_lista")])  # its proof is not in the text
+        self.assertIn("empresa a", [key for (key,) in self.rows("SELECT nome_key FROM ficha_lista")])
+        self.assertNotIn(("rito",), self.rows("SELECT campo FROM afirmacao_vigente"))  # its segment is not in the pack
+        self.assertEqual(self.rows("SELECT entidade FROM ficha_vinculo"), [("Banca Exemplo Advogados",)])  # proved, so it stays
 
     def test_the_process_ficha_comes_from_the_rules_of_aggregation(self) -> None:
         self.assertEqual(self.rows("SELECT natureza_operacao, decisao_resultado, declarado_complexo, rito FROM ficha_processo"),
@@ -233,7 +242,14 @@ class ReadingByDocumentTests(unittest.TestCase):
         with closing(sqlite3.connect(self.target)) as base:
             self.assertEqual(base.execute("SELECT COUNT(*), SUM(prova = '' AND contexto = '' AND prova_conferida = 0) FROM afirmacao").fetchone(), (4, 4))
             self.assertEqual(base.execute("SELECT COUNT(*), SUM(categoria_prova = '') FROM leitura").fetchone(), (3, 3))
-            self.assertEqual(base.execute("SELECT COUNT(*), SUM(trecho = '') FROM parte_citada").fetchone(), (2, 2))
+            self.assertEqual(base.execute("SELECT COUNT(*), SUM(trecho = '') FROM parte_citada").fetchone(), (3, 3))
+
+    def test_a_reading_made_before_proofs_were_asked_still_counts_by_its_segment(self) -> None:
+        self.connection.execute("UPDATE case_ai_readings SET schema_version = replace(schema_version, '/2.', '/1.')")  # as revision 1 recorded them
+        self.connection.commit()
+        write_consolidated(self.connection, self.target, readings=ReadingInputs(ReadingSettings(), None, None))
+        with closing(sqlite3.connect(self.target)) as base:
+            self.assertIn(("empresa c",), base.execute("SELECT nome_key FROM ficha_lista").fetchall())  # no proof was asked then, so none is required
 
     def test_ficha_md_is_written_from_the_base(self) -> None:
         self.assertEqual(write_fichas(self.consolidated, self.root / "fichas", "2026-12-16T00:00:00Z"), 1)

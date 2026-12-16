@@ -6,6 +6,8 @@ Every process of a case gets the case's values: the case is the unit the documen
 
 import sqlite3
 
+from consolidation.reading_schema import proved
+
 FICHA_FIELDS = ("objeto", "natureza_operacao", "setor", "origem_processo", "rito", "rito_convertido", "declarado_complexo", "fase_atual", "situacao",
                 "decisao_resultado", "recomendacao_sg", "medida_preventiva")
 
@@ -26,30 +28,30 @@ FROM consolidado.processo p
 WHERE EXISTS (SELECT 1 FROM consolidado.leitura l WHERE l.id_case = p.id_case)
    OR EXISTS (SELECT 1 FROM consolidado.afirmacao a WHERE a.id_case = p.id_case)
 """
-_LISTS_SQL = """
+_LISTS_SQL = f"""
 INSERT OR IGNORE INTO consolidado.ficha_lista (id_sei_process, lista, nome, nome_key)
 SELECT f.id_sei_process, x.lista, x.nome, x.nome_key FROM consolidado.ficha_processo f JOIN (
     SELECT t.id_case, t.papel AS lista, MIN(t.nome) AS nome, t.nome_key FROM consolidado.parte_citada t JOIN consolidado.leitura l ON l.id_leitura = t.id_leitura
-    WHERE t.verificado = 1 AND l.vigente = 1 AND t.nome_key <> '' GROUP BY t.id_case, t.papel, t.nome_key
+    WHERE {proved("t", "consolidado.")} AND l.vigente = 1 AND t.nome_key <> '' GROUP BY t.id_case, t.papel, t.nome_key
     UNION ALL
     SELECT r.id_case, r.entidade_tipo, MIN(r.entidade), r.entidade_key FROM consolidado.representacao r JOIN consolidado.leitura l ON l.id_leitura = r.id_leitura
-    WHERE r.verificado = 1 AND l.vigente = 1 AND r.entidade_key <> '' GROUP BY r.id_case, r.entidade_tipo, r.entidade_key
+    WHERE {proved("r", "consolidado.")} AND l.vigente = 1 AND r.entidade_key <> '' GROUP BY r.id_case, r.entidade_tipo, r.entidade_key
     UNION ALL
     SELECT r.id_case, 'pessoa', MIN(r.pessoa), LOWER(r.pessoa) FROM consolidado.representacao r JOIN consolidado.leitura l ON l.id_leitura = r.id_leitura
-    WHERE r.verificado = 1 AND l.vigente = 1 AND r.pessoa <> '' GROUP BY r.id_case, LOWER(r.pessoa)
+    WHERE {proved("r", "consolidado.")} AND l.vigente = 1 AND r.pessoa <> '' GROUP BY r.id_case, LOWER(r.pessoa)
     UNION ALL
     SELECT a.id_case, a.campo, MIN(a.valor), a.valor FROM consolidado.afirmacao_vigente a JOIN consolidado.regra_agregacao g ON g.campo = a.campo
     WHERE g.regra = 'uniao' GROUP BY a.id_case, a.campo, a.valor
 ) x ON x.id_case = f.id_case
 """
-_LINKS_SQL = """
+_LINKS_SQL = f"""
 INSERT INTO consolidado.ficha_vinculo
 SELECT f.id_sei_process, r.parte, COALESCE((SELECT MIN(t.papel) FROM consolidado.parte_citada t WHERE t.id_case = r.id_case AND t.nome_key = r.parte_key), ''),
        COALESCE((SELECT MIN(t.habilitacao) FROM consolidado.parte_citada t WHERE t.id_case = r.id_case AND t.nome_key = r.parte_key), ''),
        r.entidade, r.entidade_tipo, r.pessoa, r.oab, r.id_sei_document, r.origem
 FROM consolidado.representacao r JOIN consolidado.leitura l ON l.id_leitura = r.id_leitura
 JOIN consolidado.ficha_processo f ON f.id_case = r.id_case
-WHERE r.verificado = 1 AND l.vigente = 1
+WHERE {proved("r", "consolidado.")} AND l.vigente = 1
 """
 _OBSERVATIONS_SQL = """
 INSERT INTO consolidado.ficha_observacao

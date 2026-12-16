@@ -7,7 +7,12 @@
   ``regra_agregacao``, same-level disagreements and the dated acts;
 - ``conferencia_regra_leitura``: the builder's rules as a check of the readings (rite, outcome, complexity of the same document);
 - ``uso_por_documento``, ``uso_por_processo``, ``uso_por_familia``, ``uso_por_execucao``, ``rendimento_por_campo``, ``invariante_desempenho``.
+
+What counts is what is proved (``reading_schema.proved``): an item whose proof is not in the segment it cites stays in its table, to be seen,
+and out of every view that makes a value of the case.
 """
+
+from consolidation.reading_schema import proved
 
 INVARIANT_SQL = {
     "sg_decide_o_que_cabe_ao_tribunal": """SELECT a.id_case, a.id_sei_process, a.id_sei_document, a.id_leitura, a.campo, a.valor FROM afirmacao a
@@ -47,14 +52,14 @@ def _invariants_view() -> str:
     return f"CREATE VIEW invariante_violacao ({columns}) AS\n" + "\nUNION ALL\n".join(parts) + ";\n"
 
 
-READING_VIEWS_DDL = """
+READING_VIEWS_DDL = f"""
 CREATE VIEW ato_vigente AS
-SELECT a.* FROM ato a JOIN leitura l ON l.id_leitura = a.id_leitura WHERE a.verificado = 1 AND l.vigente = 1;
+SELECT a.* FROM ato a JOIN leitura l ON l.id_leitura = a.id_leitura WHERE {proved("a")} AND l.vigente = 1;
 """ + _invariants_view() + f"""
 CREATE VIEW afirmacao_vigente AS
 SELECT a.*, CASE a.orgao WHEN 'tribunal' THEN 2 WHEN 'sg' THEN 1 ELSE 0 END AS nivel_orgao
 FROM afirmacao a
-WHERE a.verificado = 1 AND {_VIGENTE_READING}
+WHERE {proved("a")} AND {_VIGENTE_READING}
   AND NOT EXISTS (SELECT 1 FROM invariante_violacao v JOIN invariante i ON i.id_regra = v.id_regra
                   WHERE i.tipo = 'rejeicao' AND v.id_leitura = a.id_leitura AND v.campo = a.campo AND v.valor = a.valor);
 
@@ -126,13 +131,13 @@ CREATE VIEW uso_por_execucao AS
 WITH uso AS (SELECT id_execucao, prompt_version, modelo_usado, esforco, COUNT(DISTINCT schema_version) AS esquemas, {_USE_COLUMNS}
              FROM leitura GROUP BY id_execucao, prompt_version, modelo_usado, esforco),
      validas AS (SELECT x.id_execucao, COUNT(*) AS n FROM afirmacao a JOIN leitura x ON x.id_leitura = a.id_leitura  -- every arm, current or not
-                 WHERE a.verificado = 1 AND NOT EXISTS (SELECT 1 FROM invariante_violacao v JOIN invariante i ON i.id_regra = v.id_regra
+                 WHERE {proved("a")} AND NOT EXISTS (SELECT 1 FROM invariante_violacao v JOIN invariante i ON i.id_regra = v.id_regra
                                                         WHERE i.tipo = 'rejeicao' AND v.id_leitura = a.id_leitura AND v.campo = a.campo AND v.valor = a.valor)
                  GROUP BY x.id_execucao)
 SELECT u.*, COALESCE(v.n, 0) AS afirmacoes_validas, u.custo_usd / NULLIF(v.n, 0) AS custo_por_afirmacao_valida  -- the cheap only pays if it yields (5.8)
 FROM uso u LEFT JOIN validas v ON v.id_execucao = u.id_execucao;
 CREATE VIEW rendimento_por_campo AS
-SELECT a.campo, COUNT(*) AS propostas, SUM(a.verificado) AS com_trecho_valido,
+SELECT a.campo, COUNT(*) AS propostas, SUM(a.verificado) AS com_trecho_valido, SUM(a.prova_conferida) AS com_prova_conferida,
        SUM(CASE WHEN EXISTS (SELECT 1 FROM invariante_violacao v WHERE v.id_leitura = a.id_leitura AND v.campo = a.campo AND v.valor = a.valor) THEN 1 ELSE 0 END)
            AS rejeitadas_por_invariante,
        SUM(CASE WHEN EXISTS (SELECT 1 FROM afirmacao h WHERE h.metodo = 'humano' AND h.id_case = a.id_case AND h.campo = a.campo AND h.valor <> a.valor)

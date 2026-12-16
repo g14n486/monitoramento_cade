@@ -7,6 +7,7 @@ from case_store.case_repository import CaseRepository
 from case_store.database import initialize_schema, open_database
 from dictionaries.loading import Dictionaries, SearchTopic
 from case_store.models import DiscoveredCase
+from ai_reading.answers.evaluation import evaluate_answers
 from ai_reading.answers.validation import NAMES_OUTSIDE_PARTIES, NO_ANSWER, REJECTED, VALID, validate_answer
 from ai_reading.answers.schemas import SCHEMAS_BY_VARIABLE
 from ai_reading.packs.context import PROMPT_VERSION, PackSource, build_pack
@@ -14,6 +15,8 @@ from ai_reading.packs.builder import build_packs
 from ai_reading.storage.pack_files import read_jsonl, write_jsonl
 from ai_reading.packs.page_selection import select_pages
 from ai_reading.reports.plan import summarize_plan
+from ai_reading.runner.model_call import CallResult
+from ai_reading.runner.run import run_packs
 from ai_reading.answers.producer import RUNNER_BEFORE_STAMP, Producer, producer_of
 from ai_reading.storage.proposals import list_proposals, promote, save_verdict
 from ai_reading.storage.proposal_tables import AI_SCHEMA_VERSION, ensure_ai_tables
@@ -329,6 +332,18 @@ class ProposalLifecycleTests(AiFillerDatabaseTestCase):
         self.assertEqual(tuple(self.connection.execute("SELECT quote, contexto FROM case_ai_proposals").fetchone()),
                          ("deve ser analisada sob o rito ordinário", "o ato de concentração é analisado no rito ordinário"))
         self.assertIn('"contexto"', pack["instructions"])
+
+    def test_the_context_the_model_writes_goes_through_the_answers_file_into_the_proposal(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        context = "o ato de concentração é analisado no rito ordinário"
+        with tempfile.TemporaryDirectory() as directory:
+            packs, answers = Path(directory) / "packs.jsonl", Path(directory) / "answers.jsonl"
+            write_jsonl(packs, [pack])
+            run_packs(packs, answers, model="claude-haiku-5-5", workers=1,
+                      caller=lambda p, m, w, e: CallResult({key: value for key, value in answer.items() if key != "pack_id"} | {"contexto": context}))
+            ((_, _, verdict),) = evaluate_answers(read_jsonl(packs), read_jsonl(answers)).answered
+        save_verdict(self.connection, pack, verdict, Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
+        self.assertEqual(self.connection.execute("SELECT status, contexto FROM case_ai_proposals").fetchone()[1], context)
 
     def test_a_version_6_base_gains_the_proof_columns_and_keeps_its_readings_and_answers(self) -> None:
         pack, answer = self.valid_pack_and_answer()
