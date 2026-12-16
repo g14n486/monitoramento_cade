@@ -3,11 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ai_reading.answers.answer_validation import NO_ANSWER, VALID, Verdict
+from ai_reading.answers.validation import NO_ANSWER, VALID, Verdict
 from ai_reading.reports.combined_runs import consolidate_runs
-from ai_reading.packs.pack_builder import PackBatch, Skipped
+from ai_reading.packs.builder import PackBatch, Skipped
 from ai_reading.reports.run_record import RUN_SCHEMA, answer_run_record, export_run_record, read_run_record, write_run_record
-from ai_reading.reports.usage_report import build_export_report
+from ai_reading.reports.usage import build_export_report
 from test_usage_report import make_pack
 
 STARTED = "2026-12-10T10:00:00+00:00"

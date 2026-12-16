@@ -58,8 +58,8 @@ class TestPackageBoundaries(unittest.TestCase):
     def test_the_ai_stage_uses_the_builder_only_through_its_vocabulary_and_its_tables(self) -> None:
         """ai-reading reads the builder's rows and records a value a person confirmed, as the builder's ``record`` does; text and
         dictionaries come from the libraries. Anything else of the builder (rules, extraction, analysis) stays out of ai-reading."""
-        allowed = {"timeline_builder.storage.timeline_tables", "timeline_builder.storage.entry_storage",
-                   "timeline_builder.storage.extraction_storage", "timeline_builder.events.state_as_of",
+        allowed = {"timeline_builder.storage.tables", "timeline_builder.storage.entries",
+                   "timeline_builder.storage.extractions", "timeline_builder.events.state_as_of",
                    "timeline_builder.extraction.third_parties.mention_roles"}
         for py_file in (PACKAGES_ROOT / "ai-reading" / "src").rglob("*.py"):
             for node in ast.walk(ast.parse(py_file.read_text(encoding="utf-8"))):

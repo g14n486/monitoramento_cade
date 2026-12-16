@@ -7,7 +7,7 @@ any are kept as candidates, so a later, better step can choose among them withou
 
 from dataclasses import dataclass
 
-from timeline_builder.extraction.parties.parties import Party, parties_named_in
+from timeline_builder.extraction.parties.case_parties import Party, parties_named_in
 from timeline_builder.extraction.text_blocks import line_around, paragraph_around
 
 SAME_LINE = "mesma_linha"

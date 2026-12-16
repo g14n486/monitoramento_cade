@@ -4,18 +4,18 @@ from dataclasses import dataclass
 
 from timeline_builder.checks.context_checks import ContextCheck, check_context
 from timeline_builder.checks.format_checks import check_formats
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 from case_store.models import StoredCase
 from timeline_builder.extraction.case_documents import CaseDocument, TextReader, read_documents
 from timeline_builder.events.chronology import build_chronology
 from timeline_builder.events.timeline_event import TimelineEvent
-from timeline_builder.entries.entry_builder import build_timeline_entries
+from timeline_builder.entries.builder import build_timeline_entries
 from timeline_builder.entries.entry_invalidation import cancellations_by_document
 from timeline_builder.extraction.parties.interested_parties import build_party_entries
 from timeline_builder.extraction.topic_passages import TopicPassage, topic_passages as find_topic_passages
 from timeline_builder.extraction.values.citations import CaseCitation, case_citations
 from timeline_builder.extraction.values.observations import Observation, extract_observations
-from timeline_builder.extraction.parties.parties import ORIGIN_INTERESTED, Party, build_parties, parties_named_in
+from timeline_builder.extraction.parties.case_parties import ORIGIN_INTERESTED, Party, build_parties, parties_named_in
 from timeline_builder.extraction.parties.party_roles import PartyRole, find_party_roles
 from timeline_builder.extraction.third_parties.participations import Participation, build_finders, find_participations
 from timeline_builder.extraction.third_parties.relation_entries import build_relation_entries

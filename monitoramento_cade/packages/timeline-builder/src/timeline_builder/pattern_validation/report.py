@@ -4,11 +4,11 @@ import sqlite3
 from pathlib import Path
 
 from run_toolkit.code_version import current_code_version
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 from timeline_builder.pattern_validation.corpus import corpus
 from timeline_builder.pattern_validation.hypotheses import (HYPOTHESES, dictionary_terms_in_running_lines, letterheads, mention_multiplication,
                                                                  running_line_coverage, signature_zone)
-from document_text.text_store import TextStore
+from document_text.store import TextStore
 from timeline_builder.pattern_validation.split import SPLITS, CaseSplit
 
 SIGNATURE_KINDS = {"peticao": ("peticao",), "procuracao_e_substabelecimento": ("procuracao", "substabelecimento"),

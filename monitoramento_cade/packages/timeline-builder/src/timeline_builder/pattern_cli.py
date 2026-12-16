@@ -5,11 +5,11 @@ from contextlib import closing
 from pathlib import Path
 
 from run_toolkit.config import AppConfig
-from dictionaries.dictionaries import load_dictionaries
+from dictionaries.loading import load_dictionaries
 from timeline_builder.storage.read_only_base import open_read_only
 from timeline_builder.pattern_validation.report import validation_report
 from timeline_builder.pattern_validation.split import read_split
-from document_text.text_store import text_store_in
+from document_text.store import text_store_in
 
 DEFAULT_SPLIT_FILE = Path("validacao/padroes/divisao.csv")
 _TABLES_READ = ("cases", "case_protocols", "case_timeline_documents", "case_timeline_participations")

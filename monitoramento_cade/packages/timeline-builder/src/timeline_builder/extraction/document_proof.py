@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 
-from document_text.document_text import MIN_CHARS_FOR_TEXT_LAYER, NO_TEXT_LAYER
+from document_text.reader import MIN_CHARS_FOR_TEXT_LAYER, NO_TEXT_LAYER
 from document_text.pdf_geometry import Box, box_from_top, merge_into_lines
 
 FOUND = "encontrado"

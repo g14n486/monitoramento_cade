@@ -7,7 +7,7 @@
 
 ## Casos reais travados
 
-`packages/timeline-builder/tests/test_case_timeline_real_cases.py` confere, contra a base local, a cronologia dos seis processos coletados (PP→IA→PA, PP→IA, rito e complexidade do AC, AC sumário sem conversão, PP arquivado). Ele pula quando a base não existe e só vale depois de um `build` recente. Para travar um caso de forma portátil, exporte-o como fixture (abaixo).
+`packages/timeline-builder/tests/test_real_cases.py` confere, contra a base local, a cronologia dos seis processos coletados (PP→IA→PA, PP→IA, rito e complexidade do AC, AC sumário sem conversão, PP arquivado). Ele pula quando a base não existe e só vale depois de um `build` recente. Para travar um caso de forma portátil, exporte-o como fixture (abaixo).
 
 ## Fixture de outro processo
 

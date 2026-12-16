@@ -2,9 +2,9 @@
 
 from collections.abc import Iterable
 
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 from dictionaries.suggestions.suggestion import NEW_ENTITY, Suggestion
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 
 
 def new_suggestions(candidates: Iterable[Suggestion], already_made: Iterable[Suggestion], dictionaries: Dictionaries,

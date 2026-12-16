@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from case_store.identifiers import normalize_process_number
 from timeline_builder.domain.source_records import SourceKind
 from timeline_builder.events.timeline_event import TimelineEvent
-from timeline_builder.extraction.parties.parties import party_key
+from timeline_builder.extraction.parties.case_parties import party_key
 from timeline_builder.extraction.values.extractors import EXTRACTORS
 from timeline_builder.extraction.values.observations import Observation
 

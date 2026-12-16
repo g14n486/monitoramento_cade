@@ -1,6 +1,6 @@
 """Signatures of each document (version 15): one row per signature, and the drafting and approving unit derived from them."""
 
-from timeline_builder.storage.timeline_schema import AUTHOR_ROLES_SQL
+from timeline_builder.storage.schema import AUTHOR_ROLES_SQL
 
 SIGNATURE_TABLES_DDL = f"""
 CREATE TABLE IF NOT EXISTS case_timeline_document_signatures (

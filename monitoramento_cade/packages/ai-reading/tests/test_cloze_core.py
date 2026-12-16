@@ -1,8 +1,8 @@
 import unittest
 
-from ai_reading.answers.answer_validation import NO_ANSWER, REJECTED, VALID
+from ai_reading.answers.validation import NO_ANSWER, REJECTED, VALID
 from ai_reading.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation, PackTarget
-from ai_reading.cloze.cloze_pack import build_cloze_pack, is_cloze_pack
+from ai_reading.cloze.pack import build_cloze_pack, is_cloze_pack
 from document_text.segments import Segment, segment_pages, segments_around
 from ai_reading.cloze.validation import validate_cloze_answer
 

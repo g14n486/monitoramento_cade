@@ -14,7 +14,7 @@ from run_toolkit.clock import utc_now_iso
 from run_toolkit.exceptions import CadeError
 from run_toolkit.reading_settings import load_reading_settings
 
-from consolidation.consolidated_build import ReadingInputs, write_consolidated
+from consolidation.build import ReadingInputs, write_consolidated
 from consolidation.ficha_markdown import write_fichas
 from consolidation.settings import consolidation_paths
 

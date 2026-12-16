@@ -2,7 +2,7 @@
 
 import re
 
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 
 
 def term_pattern(terms: tuple[str, ...]) -> re.Pattern[str]:

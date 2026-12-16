@@ -12,17 +12,33 @@ import logging
 import time
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from run_toolkit.atomic_files import write_file_atomically
-from run_toolkit.run_logger import TrafficTotals
 from sei_collector.portal.http_models import HttpRequest
 from sei_collector.settings import SessionBudget
 
 LOG = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True, slots=True)
+class TrafficTotals:
+    """What one run sent to a source: requests by kind, bytes received and how many times it rested."""
+
+    requests_by_kind: dict[str, int] = field(default_factory=dict)
+    bytes_received: int = 0
+    rests: int = 0
+
+    def to_dict(self) -> dict[str, object]:
+        return {"requests_by_kind": dict(self.requests_by_kind), "bytes_received": self.bytes_received, "rests": self.rests}
+
+    def report_line(self) -> str:
+        by_kind = ", ".join(f"{kind}={count}" for kind, count in self.requests_by_kind.items()) or "nenhuma"
+        total = sum(self.requests_by_kind.values())
+        return f"  Tráfego          : requisicoes={total} ({by_kind}) | recebidos={self.bytes_received / 1048576:.1f} MiB | descansos={self.rests}"
 _MIB = 1024 * 1024
 
 

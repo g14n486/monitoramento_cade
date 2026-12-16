@@ -2,16 +2,16 @@
 
 import unittest
 
-from test_ai_packs import NUMBER, AiFillerDatabaseTestCase
+from test_packs import NUMBER, AiFillerDatabaseTestCase
 from test_cloze_core import QUESTIONS, SEGMENTS, HorseLegs, answer
 
-from ai_reading.answers.answer_validation import VALID
+from ai_reading.answers.validation import VALID
 from ai_reading.cloze.blanks import NOT_STATED, Blank, ClozeSpec, PackTarget
-from ai_reading.cloze.cloze_pack import build_cloze_pack
+from ai_reading.cloze.pack import build_cloze_pack
 from ai_reading.cloze.protocols import BLIND_EVIDENCE_FIRST, EVIDENCE_FIRST, ORIGINAL
 from ai_reading.cloze.validation import validate_cloze_answer
-from ai_reading.packs.pack_builder import CLOZE_FORMAT_NAME, build_packs
-from dictionaries.dictionaries import Dictionaries, SearchTopic
+from ai_reading.packs.builder import CLOZE_FORMAT_NAME, build_packs
+from dictionaries.loading import Dictionaries, SearchTopic
 
 OPTIONS = tuple(f"opcao_{n}" for n in range(8))
 SPEC = ClozeSpec(statement="O cavalo tem {patas} patas e é um {classe}.", blanks=(Blank("patas", ("2", "4")), Blank("classe", OPTIONS)),

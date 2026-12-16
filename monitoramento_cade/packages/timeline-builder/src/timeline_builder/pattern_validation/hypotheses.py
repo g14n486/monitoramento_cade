@@ -11,7 +11,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 from document_text.running_lines import MIN_PAGES, line_key, running_lines
 from timeline_builder.pattern_validation.corpus import CorpusDocument
 from timeline_builder.pattern_validation.split import SPLITS, CaseSplit

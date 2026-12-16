@@ -8,7 +8,7 @@ Oito pacotes (etapas e metodologia em [methodology.md](methodology.md)): quatro 
 
 | Pacote | Camada | Papel |
 |---|---|---|
-| `run-toolkit` | biblioteca | configuração, `CadeError`/`ConfigurationError`, gravação atômica, log da execução |
+| `run-toolkit` | biblioteca | configuração, `CadeError`/`ConfigurationError`, gravação atômica, relógio, saída JSON, versão do código, `[leitura]`; só o que mais de uma etapa usa (o log da execução ficou na coleta) |
 | `document-text` | biblioteca | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de um PDF ou HTML (`pdftotext`, `pypdfium2`) e o depósito `<data>/textos` que os guarda |
 | `case-store` | biblioteca (depende de `run-toolkit`) | esquema, banco, modelos, repositórios, consultas, identificadores |
 | `dictionaries` | biblioteca (depende das três acima) | as tabelas que pessoas editam (`dict/*.csv`) lidas e conferidas, as versões delas na base e as sugestões que uma pessoa aceita ou rejeita |
@@ -27,7 +27,7 @@ sei-collector
 │   ├─ http_client.py            HTTP educado, pausas, desafios        ├─ search_query.py / search_parser.py / search_windows.py
 │   ├─ traffic.py                tráfego por tipo, sessão e descanso
 │   ├─ http_models.py            requisição/resposta neutras           ├─ case_page_parser.py   autuação, protocolos, andamentos
-│   └─ page_cache.py / sei_dates.py / movement_analyzer.py
+│   └─ page_cache.py / dates.py / movement_analyzer.py
 └─ collection/                   orquestra (importa `portal/`, nunca o contrário)
     ├─ collector.py              uma execução                          ├─ discovery.py        pesquisa paginada + checkpoints
     ├─ case_collection.py        página do caso (cache → rede → base)  ├─ document_collection.py / document_storage.py

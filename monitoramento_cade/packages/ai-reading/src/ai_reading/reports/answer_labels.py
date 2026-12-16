@@ -7,7 +7,7 @@ fields in alphabetical order (``papel=principal|parte=empresa a s.a.``); an answ
 answer the code refused is ``rejeitada``. Variables of the pages format compare every field of the answer.
 """
 
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 from ai_reading.cloze.registry import CLOZE_QUESTIONS
 
 NO_FACT, REJECTED_LABEL = "sem_fato", "rejeitada"

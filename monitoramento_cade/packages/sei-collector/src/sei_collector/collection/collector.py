@@ -8,7 +8,7 @@ from sei_collector.settings import CollectorConfig
 from case_store.models import DiscoveredCase
 from sei_collector.errors import SourcePausedError
 from sei_collector.collection.progress import ProgressReporter, record_run_failure
-from run_toolkit.run_logger import CollectionSummary
+from sei_collector.collection.run_log import CollectionSummary
 from case_store.run_repository import RunRepository
 from sei_collector.collection.case_collection import CasePageCollector
 from sei_collector.collection.discovery import SeiDiscovery

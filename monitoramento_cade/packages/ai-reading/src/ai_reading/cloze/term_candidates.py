@@ -7,8 +7,8 @@ e-mail domain no entity has. Webmail and government domains are never candidates
 import re
 from dataclasses import dataclass
 
-from document_text.text_matching import normalize_for_matching
-from dictionaries.dictionaries import Dictionaries, Entity
+from document_text.matching import normalize_for_matching
+from dictionaries.loading import Dictionaries, Entity
 
 NAME, DOMAIN = "nome", "dominio"
 MAX_EXTRA_WORDS = 4

@@ -2,8 +2,8 @@
 
 import collections
 
-from ai_reading.packs.context_pack import pack_characters
-from ai_reading.packs.pack_builder import PackBatch
+from ai_reading.packs.context import pack_characters
+from ai_reading.packs.builder import PackBatch
 
 CHARS_PER_TOKEN = 4  # rough rule of thumb for Portuguese text; only to size the work, not to bill it
 

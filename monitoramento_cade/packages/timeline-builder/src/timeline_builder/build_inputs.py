@@ -16,7 +16,7 @@ from collections.abc import Iterable, Mapping
 from case_store.models import StoredCase
 from run_toolkit.code_version import CodeVersion
 from timeline_builder.domain.version import LOGIC_VERSION
-from document_text.document_text import HTML_EXTRACTOR, extractor_for
+from document_text.reader import HTML_EXTRACTOR, extractor_for
 
 
 def build_context(logic_hash: str, dictionaries_fingerprint: str, code: CodeVersion) -> str:

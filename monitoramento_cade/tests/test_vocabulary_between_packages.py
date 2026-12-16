@@ -7,7 +7,7 @@ import re
 import unittest
 
 from consolidation import evidence_vocabulary as consolidation
-from consolidation.consolidated_schema import CONSOLIDATED_DDL
+from consolidation.schema import CONSOLIDATED_DDL
 from timeline_builder.domain import event_vocabulary as builder
 from consolidation.reference_tables import read_document_categories, read_stages
 from timeline_builder.analysis.case_summary import DEE_UNIT
@@ -18,7 +18,7 @@ from timeline_builder.triggers import ALL_TRIGGERS
 from sei_collector.portal.movement_analyzer import _CATEGORY_RULES
 from consolidation.name_keys import name_key
 from ai_reading.reading.vocabulary import ALL_DECISIONS, CATEGORIES
-from timeline_builder.extraction.parties.parties import party_key
+from timeline_builder.extraction.parties.case_parties import party_key
 
 
 def _allowed_values(column: str) -> tuple[str, ...]:

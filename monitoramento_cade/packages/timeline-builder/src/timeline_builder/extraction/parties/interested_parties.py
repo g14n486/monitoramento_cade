@@ -7,7 +7,7 @@ party is only one of several candidates are listed apart, never dropped and neve
 
 from case_store.models import StoredCase
 from timeline_builder.extraction.values.observations import Observation
-from timeline_builder.extraction.parties.parties import Party
+from timeline_builder.extraction.parties.case_parties import Party
 from timeline_builder.extraction.parties.party_roles import PartyRole, latest_role_by_party
 from timeline_builder.domain.source_records import SourceKind
 from timeline_builder.domain.timeline_entry import FILLED, TimelineEntry

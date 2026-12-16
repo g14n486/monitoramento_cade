@@ -14,7 +14,7 @@ from ai_reading.reading.anchor_scope import ALL, case_scope, in_stage
 from ai_reading.reading.schema import METADATA, level_of
 from ai_reading.reading.pack import ReadingDocument, ReadingScope, build_reading_packs
 from ai_reading.reading.vocabulary import family_of
-from document_text.document_text import OK, DocumentText
+from document_text.reader import OK, DocumentText
 
 TextOf = Callable[[Path, str, str], DocumentText]  # (file path, format, sha256) -> text, from the store when already read
 

@@ -9,17 +9,17 @@ from uuid import uuid4
 from case_store.case_repository import CaseRepository
 from timeline_builder.analysis.case_analysis import CaseAnalysis, analyze_case
 from timeline_builder.analysis.case_summary import summarize_case
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 from timeline_builder.domain.timeline_entry import FILLED, TO_FILL
-from document_text.document_text import OK
-from document_text.document_text import text_reader
-from document_text.text_store import TextStore
-from timeline_builder.storage.entry_storage import finish_build, start_build
-from timeline_builder.storage.reference_storage import write_reference_tables
-from timeline_builder.storage.extraction_storage import replace_case_results, write_entities
+from document_text.reader import OK
+from document_text.reader import text_reader
+from document_text.store import TextStore
+from timeline_builder.storage.entries import finish_build, start_build
+from timeline_builder.storage.references import write_reference_tables
+from timeline_builder.storage.extractions import replace_case_results, write_entities
 from timeline_builder.logic_fingerprint import logic_fingerprint
 from run_toolkit.code_version import current_code_version
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
+from timeline_builder.storage.tables import ensure_timeline_tables
 from timeline_builder.storage.case_inputs import record_case_input, stored_case_inputs
 from timeline_builder.build_inputs import build_context, case_input_hash, is_unchanged, valid_until
 from timeline_builder.triggers import ALL_TRIGGERS

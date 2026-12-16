@@ -118,7 +118,7 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 
 | Pacote | Papel |
 |---|---|
-| `packages/run-toolkit` | base de toda etapa: configuração (`config.toml`), erros-base, gravação atômica de arquivos, log da execução |
+| `packages/run-toolkit` | base de toda etapa: configuração (`config.toml`), erros-base, gravação atômica de arquivos, relógio, saída JSON, versão do código e a seção `[leitura]` (o log da execução é da coleta e fica em `sei-collector`) |
 | `packages/document-text` | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de cada PDF ou HTML e o depósito `<data>/textos` |
 | `packages/dictionaries` | os dicionários editáveis de `dict/` (escritórios, consultorias, termos) lidos e conferidos, suas versões na base e as sugestões que uma pessoa decide |
 | `packages/case-store` | a base SQLite única: esquema, modelos, repositórios, consultas e identificadores de processo |

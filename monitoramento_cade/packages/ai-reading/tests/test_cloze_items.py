@@ -5,18 +5,18 @@ from pathlib import Path
 from case_store.case_repository import CaseRepository
 from case_store.database import initialize_schema, open_database
 from case_store.models import DiscoveredCase
-from ai_reading.answers.answer_import import evaluate_answers
-from ai_reading.answers.answer_validation import NO_ANSWER, REJECTED, VALID
+from ai_reading.answers.evaluation import evaluate_answers
+from ai_reading.answers.validation import NO_ANSWER, REJECTED, VALID
 from ai_reading.answers.producer import Producer
 from ai_reading.cloze.blanks import NOT_STATED
 from ai_reading.cloze.item_variables import CNAE_OWNER_VARIABLE, CONSULTANCY_ROLE_VARIABLE, ITEM_VARIABLES, LAW_FIRM_SIGNATURE_VARIABLE
-from ai_reading.packs.pack_builder import build_packs
-from ai_reading.storage.proposal_storage import list_proposals, promote, save_verdict
+from ai_reading.packs.builder import build_packs
+from ai_reading.storage.proposals import list_proposals, promote, save_verdict
 from ai_reading.storage.proposal_tables import ensure_ai_tables
-from dictionaries.dictionaries import KIND_LAW_FIRM, Dictionaries, Entity
-from document_text.document_text import OK, DocumentText
-from timeline_builder.storage.entry_storage import start_build
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
+from dictionaries.loading import KIND_LAW_FIRM, Dictionaries, Entity
+from document_text.reader import OK, DocumentText
+from timeline_builder.storage.entries import start_build
+from timeline_builder.storage.tables import ensure_timeline_tables
 
 NUMBER, FORMATTED = "08700000001202600", "08700.000001/2026-00"
 PAGES = ("Formulário de notificação. Requerentes: Empresa A S.A. e Empresa B Ltda.",

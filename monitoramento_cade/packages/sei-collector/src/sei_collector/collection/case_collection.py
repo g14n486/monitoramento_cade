@@ -9,7 +9,7 @@ from sei_collector.settings import CollectorConfig
 from sei_collector.errors import CasePageMismatchError, HtmlParseError, SourcePausedError
 from sei_collector.portal.http_models import HttpRequest
 from case_store.models import DiscoveredCase, ParsedCasePage, StoredCase
-from run_toolkit.run_logger import CollectionSummary
+from sei_collector.collection.run_log import CollectionSummary
 from sei_collector.portal.case_page_parser import parse_case_page
 from sei_collector.collection.discovery import SeiDiscovery
 from sei_collector.portal.http_client import SeiHttpClient

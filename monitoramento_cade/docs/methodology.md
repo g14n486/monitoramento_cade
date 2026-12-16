@@ -51,7 +51,7 @@ Cada regra nasce de poucos casos reais, então a metodologia desconfia dela:
 
 1. **Auditar antes de criar regra**: `timeline-builder mentions <processo> [--topic …] [--uncovered]` mostra cada menção dos dicionários de termos (`dict/termos_*.csv`) com contexto e a regra que a cobre. O que não é coberto é candidato a regra ou ruído (P-33).
 2. **Amostra real e negativos em cada regra**: uma regra só é `observado` com trecho real, e traz exemplos que não deve casar (citações, trechos de outro autor). Testes conferem as duas listas.
-3. **Casos reais travados**: `packages/timeline-builder/tests/test_case_timeline_real_cases.py` fixa a cronologia dos processos coletados. Se um ajuste muda um fato, falha.
+3. **Casos reais travados**: `packages/timeline-builder/tests/test_real_cases.py` fixa a cronologia dos processos coletados. Se um ajuste muda um fato, falha.
 4. **Casos de reserva**: processos ainda não coletados servem de teste cego: congelam-se as regras e mede-se quanto elas acham.
 5. **Cada estado confere seus nomes**: o vocabulário de eventos é único (`domain/event_vocabulary.py`) e um teste confere que cada nome é produzido.
 6. **Pendências à vista**: o que não foi verificado está em [timeline-builder/pending.md](timeline-builder/pending.md).

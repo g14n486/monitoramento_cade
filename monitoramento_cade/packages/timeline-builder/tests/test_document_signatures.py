@@ -4,11 +4,11 @@ from contextlib import closing
 
 from timeline_builder.analysis.case_analysis import analyze_case
 from timeline_builder.domain.author_roles import ATTORNEYS_OFFICE, SUPERINTENDENCE, TRIBUNAL
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 from timeline_builder.domain.signatures import document_signatures
-from timeline_builder.storage.extraction_storage import replace_case_results
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
-from case_timeline_extraction_helpers import AC_ORDINARIO_LABEL, case_with
+from timeline_builder.storage.extractions import replace_case_results
+from timeline_builder.storage.tables import ensure_timeline_tables
+from extraction_helpers import AC_ORDINARIO_LABEL, case_with
 
 # Real shapes of the movement (case 08700.000726/2021-08 and others): the unit of the movement is the unit that signed.
 TECHNICAL_NOTE = (("Nota Técnica 51", "2021-05-03"),)

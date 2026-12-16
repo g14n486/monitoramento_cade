@@ -12,7 +12,7 @@ from sei_collector.portal.http_models import HttpRequest
 from case_store.identifiers import format_process_number, normalize_process_number
 from case_store.models import DiscoveredCase
 from sei_collector.collection.progress import ProgressReporter, record_run_failure
-from run_toolkit.run_logger import CollectionSummary
+from sei_collector.collection.run_log import CollectionSummary
 from case_store.run_repository import RunRepository
 from sei_collector.errors import RECOVERABLE_ERRORS
 from sei_collector.portal.http_client import SeiHttpClient

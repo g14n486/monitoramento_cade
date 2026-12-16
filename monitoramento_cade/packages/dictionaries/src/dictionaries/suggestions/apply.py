@@ -15,7 +15,7 @@ from dictionaries.suggestions.entity_csv import add_entity, add_term
 from dictionaries.suggestions.suggestion import (ACCEPT, ACCEPTED, COLUMN_OF_FIELD, NEW_ENTITY, PENDING, REJECT, REJECTED,
                                                                      Suggestion)
 from dictionaries.suggestions.suggestion_file import SUGGESTIONS_FILE, read_suggestions, write_suggestions
-from dictionaries.dictionaries import KIND_BY_FILE, load_dictionaries
+from dictionaries.loading import KIND_BY_FILE, load_dictionaries
 from dictionaries.editable_tables import EditableTableError
 
 FILE_OF_KIND = {kind: file_name for file_name, kind in KIND_BY_FILE.items()}

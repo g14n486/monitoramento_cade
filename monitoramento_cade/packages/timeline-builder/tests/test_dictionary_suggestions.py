@@ -12,9 +12,9 @@ from timeline_builder.dictionary_suggestions.impact import suggestion_impacts, w
 from dictionaries.suggestions.memory import new_suggestions
 from dictionaries.suggestions.suggestion import Suggestion
 from dictionaries.suggestions.suggestion_file import SUGGESTIONS_FILE, append_suggestions, read_suggestions
-from dictionaries.versions.version_store import changes_of_version, ensure_dictionary_tables
+from dictionaries.versions.store import changes_of_version, ensure_dictionary_tables
 from dictionaries.versions.versioning import version_dictionary
-from dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, load_dictionaries
+from dictionaries.loading import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, load_dictionaries
 
 HEADER = "nome;apelidos;dominios;pessoas"
 CONSULTANCIES = "﻿" + HEADER + "\r\nLCA Consultores;LCA;lcaconsultores.com.br;Bernard Appy\r\n" + '"Tendências";;;"Ana Maria\r\nSilva"\r\n'

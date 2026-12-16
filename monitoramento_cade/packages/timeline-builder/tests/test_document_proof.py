@@ -6,10 +6,10 @@ from pathlib import Path
 from unittest import mock
 
 from synthetic_pdf import LEFT_MARGIN, PAGE_HEIGHT, PAGE_WIDTH, write_pdf
-from document_text import text_positions
+from document_text import positions
 from timeline_builder.extraction.document_proof import FOUND, NOT_FOUND, NOT_A_PDF, PAGE_OUT_OF_RANGE, locate_passage
-from document_text.text_positions import read_text_runs
-from document_text.text_store import TextStore
+from document_text.positions import read_text_runs
+from document_text.store import TextStore
 
 PAGES = [[(100, "Despacho SG"), (700, "Advogado OAB/SP 123.456")], [(100, "Advogado OAB/RJ 9.999")]]
 
@@ -30,7 +30,7 @@ class TextRunTests(unittest.TestCase):
 
     def test_runs_read_once_are_kept_and_not_read_again(self) -> None:
         first = read_text_runs(self.pdf, "pdf", "abc", self.store)
-        with mock.patch.object(text_positions, "_runs_of_pdf", side_effect=AssertionError("lido de novo")):
+        with mock.patch.object(positions, "_runs_of_pdf", side_effect=AssertionError("lido de novo")):
             self.assertEqual(read_text_runs(self.pdf, "pdf", "abc", self.store), first)
 
     def test_a_file_that_is_not_a_pdf_has_no_runs(self) -> None:

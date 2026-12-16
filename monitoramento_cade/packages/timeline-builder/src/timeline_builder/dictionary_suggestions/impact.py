@@ -11,12 +11,12 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 from case_store.models import StoredCase
 from timeline_builder.analysis.case_analysis import analyze_case
 from dictionaries.suggestions.suggestion import NEW_ENTITY, Suggestion
-from dictionaries.dictionaries import Dictionaries, Entity
-from document_text.document_text import TextReader
+from dictionaries.loading import Dictionaries, Entity
+from document_text.reader import TextReader
 
 MAX_EXAMPLES = 3
 _ENTITY_FIELD = {"apelido": "aliases", "dominio": "domains", "pessoa": "people"}

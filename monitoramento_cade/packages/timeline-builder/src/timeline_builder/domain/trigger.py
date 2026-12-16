@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from timeline_builder.domain.source_records import SourceKind
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 
 
 class TriggerStatus(StrEnum):

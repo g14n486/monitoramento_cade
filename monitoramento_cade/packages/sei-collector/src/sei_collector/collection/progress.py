@@ -3,7 +3,7 @@
 import logging
 from typing import TextIO
 
-from run_toolkit.run_logger import CollectionSummary
+from sei_collector.collection.run_log import CollectionSummary
 from case_store.run_repository import RunRepository
 
 

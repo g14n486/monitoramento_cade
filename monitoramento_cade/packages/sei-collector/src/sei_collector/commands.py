@@ -15,7 +15,7 @@ from case_store.database import acquire_database_lock, checkpoint_database, init
 from run_toolkit.exceptions import CadeError
 from case_store.identifiers import normalize_process_number
 from sei_collector.collection.progress import ProgressReporter
-from run_toolkit.run_logger import open_run_log
+from sei_collector.collection.run_log import open_run_log
 from case_store.run_repository import RunRepository
 from sei_collector.collection.case_reparse import reparse_cached_cases
 from sei_collector.cli import CliCommand

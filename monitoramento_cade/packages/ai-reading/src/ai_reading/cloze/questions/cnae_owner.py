@@ -8,9 +8,9 @@ import sqlite3
 
 from ai_reading.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation
 from ai_reading.cloze.case_facts import party_names_by_case
-from ai_reading.cloze.item_packs import ItemToAsk
+from ai_reading.cloze.items import ItemToAsk
 from ai_reading.cloze.item_variables import CNAE_OWNER_VARIABLE
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 
 ANOTHER_COMPANY = "outra_empresa"
 RELEVANT_MARKET = "mercado_relevante"

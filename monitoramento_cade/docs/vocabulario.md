@@ -26,7 +26,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Conjunto | Termos | Onde nasce | Onde fica |
 |---|---|---|---|
 | Tipo de documento (`document_kind`) | 62 tipos. Vêm **só do título**, pelo primeiro gatilho de título que casa: `email`, `certidao`, `oficio`, `despacho_sg`, `nota_tecnica`, `voto`, `certidao_julgamento`… | `triggers/documents.py`; lista em [gatilhos](timeline-builder/triggers.md) | `case_timeline_documents.document_kind`, `case_timeline_entries.document_kind` |
-| Estado do texto | `ok`, `sem_camada_de_texto`, `formato_nao_suportado`, `ilegivel`, `nao_lido` | `extraction/document_text.py`, `storage/extraction_storage.py` | `case_timeline_documents.text_status` |
+| Estado do texto | `ok`, `sem_camada_de_texto`, `formato_nao_suportado`, `ilegivel`, `nao_lido` | `document_text/reader.py`, `storage/extractions.py` | `case_timeline_documents.text_status` |
 | Prova por página | `encontrado`, `nao_encontrado`, `sem_camada_de_texto` (a mesma constante do estado do texto), `pagina_inexistente`, `sem_pagina` | `extraction/document_proof.py` | saída do `proof` |
 | Papel do autor (pela unidade) | `externo`, `superintendencia_geral`, `tribunal`, `dee`, `procuradoria`, `apoio_administrativo`, `outro_orgao`, `desconhecido` | `domain/author_roles.py` (prefixo da unidade) | `case_timeline_documents.author_role`, `case_timeline_document_signatures.role`, view `v_case_timeline_document_authorship` |
 | Por que ler o documento | `identificacao_das_partes`, `consultoria_economica`, `escritorio_de_direito`, mais os conjuntos de peças da parte e de decisão | `extraction/reading_table.py`, `extraction/search_scope.py` (`FILING_DOCUMENT_KINDS`, `DECISION_DOCUMENT_KINDS`) | tabela de leitura por perfil |
@@ -49,7 +49,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | De onde veio o fato (`source_kind`) | `tipo_cadastral`, `titulo_do_documento`, `andamento`, `texto_do_documento`, `cabecalho_do_caso`, `participacao`, `derivado`, iguais na entrada e no evento | `domain/source_records.py` (`SourceKind`) | `case_timeline_events.source_kind`; `case_timeline_entries.source_kind` |
 | Estado da regra | `observado`, `hipotese`, `suspenso` | `domain/trigger.py` (`TriggerStatus`) | `trigger_status`, `extractor_status` |
 | Força da prova | `direto`, `indicio` | `domain/evidence_strength.py` | `evidence_strength` de eventos e participações |
-| Base da data | `documento`, `coleta`, `andamento`, `autuacao` | `entries/entry_builder.py` | `date_basis` |
+| Base da data | `documento`, `coleta`, `andamento`, `autuacao` | `entries/builder.py` | `date_basis` |
 | Estado da entrada | `preenchido`, `a_preencher` | `entries` | `case_timeline_entries.status` |
 
 ### O trecho
@@ -70,14 +70,14 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Relação do terceiro | `representacao`, `assessoria_economica`, `mencao` | `extraction/third_parties/participations.py` | `case_timeline_participations.relation` |
 | Papel do terceiro | `outorgado`, `substabelecido`, `peca_da_parte`, `autor_do_parecer`, `citado`, `mencionado` | `representation.py`, `participations.py`, `mention_roles.py` | `case_timeline_participations.role` |
 | Como a parte foi achada | `outorgante`, `titulo`, `candidatas`, `mesmo_documento`, `mesmo_paragrafo`, `indeterminado`; e `instrumento`, `apelido`, `pessoa`, `nome`, `dominio` | `participations.py` | `party_basis`, `matched_by` |
-| Origem e papel da parte | origem `interessado`, `outorgante`. Papel `requerente`, `denunciante`, `representada`, `denunciante_ou_representada`, `advogado`, `a_classificar` | `extraction/parties/parties.py`, `interested_parties.py` (`ROLE_BY_PROFILE`), `party_roles.py` (legenda do despacho) | `case_timeline_parties.role` e `role_basis`; `case_timeline_party_roles.role` |
-| Tipo de terceiro (dicionário) | `escritorio_de_direito`, `consultoria_economica` | `domain/dictionaries.py` | `dict/*.csv` |
+| Origem e papel da parte | origem `interessado`, `outorgante`. Papel `requerente`, `denunciante`, `representada`, `denunciante_ou_representada`, `advogado`, `a_classificar` | `extraction/parties/case_parties.py`, `interested_parties.py` (`ROLE_BY_PROFILE`), `party_roles.py` (legenda do despacho) | `case_timeline_parties.role` e `role_basis`; `case_timeline_party_roles.role` |
+| Tipo de terceiro (dicionário) | `escritorio_de_direito`, `consultoria_economica` | `dictionaries/loading.py` | `dict/*.csv` |
 
 ## 2 e 3. Preenchimento por IA (`ai-reading`)
 
 | Conjunto | Termos | Onde nasce |
 |---|---|---|
-| Esquemas de resposta | `rito`, `complexidade`, `representadas`, `jurisprudencia` (função `precedente_de_merito`…, assunto, uso `segue`/`distingue`/`apenas_menciona`), `conferencia` | `answers/answer_schemas.py` |
+| Esquemas de resposta | `rito`, `complexidade`, `representadas`, `jurisprudencia` (função `precedente_de_merito`…, assunto, uso `segue`/`distingue`/`apenas_menciona`), `conferencia` | `answers/schemas.py` |
 | Lacunas (cloze) | autor `superintendencia_geral`/`tribunal` (os que decidem)/`parte`/`outro`; papel da consultoria `autor_do_parecer`/`citada_pela_parte`/`citada_pelo_cade`/`outra_mencao`; dono do CNAE `principal`/`secundaria`/`do_grupo_economico`/`mercado_relevante`; quem assina `advogado_de_terceiro`… | `cloze/questions/*.py` |
 | Estado da proposta | `valida`, `nome_fora_das_partes`, `rejeitada`, `sem_resposta`, `promovida` | `storage/proposal_tables.py` |
 | Leitura por documento: família e órgão | família `ac`, `condutas`, `apac_consulta`, `geral` (art. 48); órgão `sg`, `tribunal`, `procade`, `dee`, `parte`, `outro` (do papel do autor) | `reading/vocabulary.py` |

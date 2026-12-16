@@ -15,9 +15,9 @@ from dictionaries.versions.entity_changes import EntityChange, entity_changes
 from dictionaries.versions.origins import with_origins
 from dictionaries.versions.git_history import dictionary_commits, dictionary_git_state, snapshot_at
 from dictionaries.versions.snapshot import EMPTY_SNAPSHOT, DictionarySnapshot, dictionaries_of, take_snapshot, write_snapshot
-from dictionaries.versions.version_store import (NewVersion, latest_version_number, list_versions, save_version,
+from dictionaries.versions.store import (NewVersion, latest_version_number, list_versions, save_version,
                                                                      snapshot_of_version)
-from dictionaries.dictionaries import Dictionaries, load_dictionaries
+from dictionaries.loading import Dictionaries, load_dictionaries
 from run_toolkit.clock import utc_now_iso
 
 FROM_A_COMMAND, FROM_GIT = "comando", "git"

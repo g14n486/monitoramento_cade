@@ -7,7 +7,7 @@
 
 from case_store.identifiers import has_valid_check_digits, process_check_digits
 from timeline_builder.checks.context_checks import ALERT, ITEM_OBSERVATION, ContextCheck
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 from timeline_builder.extraction.values.observations import Observation
 
 CHECK_DIGIT = "formato.digito_verificador"

@@ -12,12 +12,12 @@ from functools import cache
 
 from timeline_builder.domain.source_records import SourceKind
 from timeline_builder.domain.evidence_strength import DIRECT, INDICATION
-from dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
+from dictionaries.loading import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
 from case_store.models import StoredCase
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 from timeline_builder.extraction.case_documents import CaseDocument
 from timeline_builder.extraction.third_parties.mention_roles import AUTHOR, CITED, role_of_mention
-from timeline_builder.extraction.parties.parties import Party, name_pattern, parties_named_in, parties_named_or_grouped_in, parties_named_or_grouped_in_text
+from timeline_builder.extraction.parties.case_parties import Party, name_pattern, parties_named_in, parties_named_or_grouped_in, parties_named_or_grouped_in_text
 from document_text.redaction import redact_email_users
 from timeline_builder.extraction.search_scope import FILING_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
 from timeline_builder.extraction.text_blocks import context_around, paragraph_around

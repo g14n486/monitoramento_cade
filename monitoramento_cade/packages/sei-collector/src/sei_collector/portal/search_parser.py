@@ -9,7 +9,7 @@ from sei_collector.errors import HtmlParseError
 from document_text.html_tree import HtmlTree, element_text, elements_with_class
 from case_store.identifiers import normalize_process_number
 from case_store.models import DiscoveredCase
-from sei_collector.portal.sei_dates import parse_br_date
+from sei_collector.portal.dates import parse_br_date
 
 
 @dataclass(frozen=True, slots=True)

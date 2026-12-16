@@ -9,13 +9,13 @@ import sqlite3
 
 from case_store.case_repository import CaseRepository
 from ai_reading.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation
-from ai_reading.cloze.item_packs import ItemToAsk
+from ai_reading.cloze.items import ItemToAsk
 from ai_reading.cloze.item_variables import DICTIONARY_TERM_VARIABLE
 from ai_reading.cloze.term_candidates import NAME, TermCandidate, term_candidates
 from ai_reading.packs.case_protocols import ProtocolsByCase
-from dictionaries.dictionaries import Dictionaries, Entity
-from document_text.document_text import TextReader
-from document_text.document_text import OK
+from dictionaries.loading import Dictionaries, Entity
+from document_text.reader import TextReader
+from document_text.reader import OK
 
 ANOTHER_NAME, ITS_DOMAIN = "outro_nome_da_entidade", "dominio_da_entidade"
 _RELATIONS = {NAME: (ANOTHER_NAME, "nome_de_outra_organizacao"), "dominio": (ITS_DOMAIN, "dominio_de_outra_organizacao")}

@@ -1,15 +1,15 @@
 import unittest
 
-from test_ai_packs import FORMATTED, NUMBER, AiFillerDatabaseTestCase
+from test_packs import FORMATTED, NUMBER, AiFillerDatabaseTestCase
 
-from ai_reading.answers.answer_import import evaluate_answers
-from ai_reading.answers.answer_validation import NO_ANSWER, REJECTED, VALID
+from ai_reading.answers.evaluation import evaluate_answers
+from ai_reading.answers.validation import NO_ANSWER, REJECTED, VALID
 from ai_reading.answers.producer import Producer
 from ai_reading.cloze.blanks import NOT_STATED
-from ai_reading.packs.pack_builder import CLOZE_FORMAT_NAME, build_packs
-from ai_reading.storage.proposal_storage import promote, save_verdict
-from dictionaries.dictionaries import Dictionaries, SearchTopic
-from timeline_builder.storage.entry_storage import list_rows
+from ai_reading.packs.builder import CLOZE_FORMAT_NAME, build_packs
+from ai_reading.storage.proposals import promote, save_verdict
+from dictionaries.loading import Dictionaries, SearchTopic
+from timeline_builder.storage.entries import list_rows
 
 TOPICS = Dictionaries(topics=(SearchTopic("rito_ordinario", ("rito ordinário",)),))
 

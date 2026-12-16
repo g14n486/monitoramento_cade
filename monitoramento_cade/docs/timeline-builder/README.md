@@ -128,7 +128,7 @@ Um processo com a mesma marca é pulado e conta em `cases_unchanged`. Código co
 
 ## Dicionários editáveis, participações e valores extraídos
 
-Dois CSV em `dict/` (caminho em `config.toml`, `[paths] dict`), preenchíveis em planilha por quem não é técnico: `escritorios_de_direito.csv` e `consultorias_economicas.csv` (nome, apelidos, domínios de e-mail e pessoas conhecidas de cada um). Empresas e CNAEs **não** têm dicionário: as partes vêm da base (interessados do processo) e os CNAEs dos documentos. O carregador está em `dictionaries.dictionaries`, para qualquer etapa usar. Guia para quem preenche: [`dict/README.md`](../../dict/README.md). `timeline-builder dictionaries` confere os arquivos (erro com arquivo e linha) e um erro para o `build`.
+Dois CSV em `dict/` (caminho em `config.toml`, `[paths] dict`), preenchíveis em planilha por quem não é técnico: `escritorios_de_direito.csv` e `consultorias_economicas.csv` (nome, apelidos, domínios de e-mail e pessoas conhecidas de cada um). Empresas e CNAEs **não** têm dicionário: as partes vêm da base (interessados do processo) e os CNAEs dos documentos. O carregador está em `dictionaries.loading`, para qualquer etapa usar. Guia para quem preenche: [`dict/README.md`](../../dict/README.md). `timeline-builder dictionaries` confere os arquivos (erro com arquivo e linha) e um erro para o `build`.
 
 O `build` também **lê o texto** dos documentos baixados (camada de texto do PDF com `pdftotext`, ou HTML; sem OCR e sem IA; textos guardados por hash em `<data>/textos`). Só são lidos os tipos de documento que fazem sentido para o perfil do caso e para o tipo de entidade: [extraction.md](extraction.md). Duas saídas:
 

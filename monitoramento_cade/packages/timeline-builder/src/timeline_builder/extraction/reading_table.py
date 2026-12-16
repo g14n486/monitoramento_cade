@@ -9,7 +9,7 @@ nothing because a row was forgotten.
 from dataclasses import dataclass
 from pathlib import Path
 
-from dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM
+from dictionaries.loading import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM
 from dictionaries.editable_tables import EditableTableError, cell_values, read_rows, require
 
 COLUMNS = ("perfil", "finalidade", "tipos_de_documento")

@@ -10,7 +10,7 @@ import sqlite3
 from timeline_builder.extraction.third_parties.mention_roles import AUTHOR
 from ai_reading.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation
 from ai_reading.cloze.case_facts import party_names_by_case
-from ai_reading.cloze.item_packs import ItemToAsk
+from ai_reading.cloze.items import ItemToAsk
 from ai_reading.cloze.item_variables import CONSULTANCY_ROLE_VARIABLE
 
 ROLES = (AUTHOR, "citada_pela_parte", "citada_pelo_cade", "outra_mencao")

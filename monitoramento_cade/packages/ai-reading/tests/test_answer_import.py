@@ -1,7 +1,7 @@
 import unittest
 
-from ai_reading.answers.answer_import import evaluate_answers
-from ai_reading.answers.answer_validation import NO_ANSWER, VALID
+from ai_reading.answers.evaluation import evaluate_answers
+from ai_reading.answers.validation import NO_ANSWER, VALID
 
 PAGE = "Pelo exposto, esta SG entende que a presente Operação deve ser analisada sob o rito ordinário."
 PACK = {"pack_id": "p1", "variable": "rito", "case": {"parties": []}, "pages": [{"page": 1, "text": PAGE}]}

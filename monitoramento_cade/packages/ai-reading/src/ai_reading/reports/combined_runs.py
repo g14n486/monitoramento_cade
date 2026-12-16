@@ -3,7 +3,7 @@
 import collections
 from collections.abc import Sequence
 
-from ai_reading.reports.usage_report import NOTICE
+from ai_reading.reports.usage import NOTICE
 
 
 def consolidate_runs(records: Sequence[dict[str, object]]) -> dict[str, object]:

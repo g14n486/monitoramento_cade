@@ -7,7 +7,7 @@ Refreshing a case page upserts protocols and movements by their natural keys, so
 import sqlite3
 from collections.abc import Callable
 
-from case_store.case_queries import every_document_type, list_pending_cases, query_stored_cases
+from case_store.queries import every_document_type, list_pending_cases, query_stored_cases
 from case_store.case_details_writer import (
     replace_attributes,
     replace_interested_parties,

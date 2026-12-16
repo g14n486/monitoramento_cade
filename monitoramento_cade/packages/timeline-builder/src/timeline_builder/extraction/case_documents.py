@@ -3,9 +3,9 @@
 from dataclasses import dataclass
 
 from case_store.models import StoredCase
-from document_text.document_text import OK, DocumentText, TextReader
-from document_text.text_matching import normalize_for_matching
-from timeline_builder.entries.entry_builder import firing_triggers
+from document_text.reader import OK, DocumentText, TextReader
+from document_text.matching import normalize_for_matching
+from timeline_builder.entries.builder import firing_triggers
 from timeline_builder.domain.source_records import SourceKind, SourceRecord
 from timeline_builder.triggers import ALL_TRIGGERS
 

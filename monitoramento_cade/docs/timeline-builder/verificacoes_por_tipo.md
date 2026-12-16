@@ -39,7 +39,7 @@ Tipo cadastral, títulos e andamentos, partes, advogados, consultorias, valores 
 
 Variáveis: [`classe_processual`](variables.md#variáveis), [`natureza`](variables.md#variáveis), [`advogados_e_escritorios`](variables.md#variáveis), [`consultorias_economicas`](variables.md#variáveis), [`terceiros_interessados`](variables.md#variáveis), [`diligencias`](variables.md#variáveis), [`reunioes`](variables.md#variáveis), [`resultado`](variables.md#variáveis), [`partes_interessadas`](variables.md#variáveis), [`situacao_de_tramitacao`](variables.md#variáveis), [`processos_vinculados`](variables.md#variáveis), [`acesso_restrito`](variables.md#variáveis), [`conclusao_e_reabertura_na_unidade`](variables.md#variáveis), [`acessos_externos`](variables.md#variáveis), [`protocolantes_externos`](variables.md#variáveis), [`documentos_cancelados`](variables.md#variáveis), [`publicacoes_oficiais`](variables.md#variáveis).
 
-Provado por: [`GeneralTextRuleTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py), [`ChronologyFromTitlesTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py), [`StateAsOfTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py), [`test_case_timeline_trigger_registry`](../../packages/timeline-builder/tests/test_case_timeline_trigger_registry.py), [`test_case_timeline_text_rule_catalog`](../../packages/timeline-builder/tests/test_case_timeline_text_rule_catalog.py), [`test_case_timeline_reading_scope`](../../packages/timeline-builder/tests/test_case_timeline_reading_scope.py), [`test_case_timeline_extraction`](../../packages/timeline-builder/tests/test_case_timeline_extraction.py), [`test_case_timeline_party_roles`](../../packages/timeline-builder/tests/test_case_timeline_party_roles.py), [`test_case_timeline_party_companies`](../../packages/timeline-builder/tests/test_case_timeline_party_companies.py), [`test_case_timeline_author_roles`](../../packages/timeline-builder/tests/test_case_timeline_author_roles.py), [`test_document_signatures`](../../packages/timeline-builder/tests/test_document_signatures.py), [`test_stored_vocabulary`](../../packages/timeline-builder/tests/test_stored_vocabulary.py), [`test_decision_outcomes`](../../packages/timeline-builder/tests/test_decision_outcomes.py), [`test_case_timeline_relations`](../../packages/timeline-builder/tests/test_case_timeline_relations.py), [`test_mention_candidates`](../../packages/timeline-builder/tests/test_mention_candidates.py), [`test_case_timeline_mentions`](../../packages/timeline-builder/tests/test_case_timeline_mentions.py), [`test_case_timeline_citations`](../../packages/timeline-builder/tests/test_case_timeline_citations.py), [`test_case_timeline_citation_mentions`](../../packages/timeline-builder/tests/test_case_timeline_citation_mentions.py), [`test_case_timeline_topic_passages`](../../packages/timeline-builder/tests/test_case_timeline_topic_passages.py), [`test_case_timeline_sectors`](../../packages/timeline-builder/tests/test_case_timeline_sectors.py), [`test_case_timeline_entry_builder`](../../packages/timeline-builder/tests/test_case_timeline_entry_builder.py), [`test_case_timeline_summary`](../../packages/timeline-builder/tests/test_case_timeline_summary.py), [`test_case_timeline_context_checks`](../../packages/timeline-builder/tests/test_case_timeline_context_checks.py), [`test_format_checks`](../../packages/timeline-builder/tests/test_format_checks.py), [`test_case_timeline_real_cases`](../../packages/timeline-builder/tests/test_case_timeline_real_cases.py)
+Provado por: [`GeneralTextRuleTests`](../../packages/timeline-builder/tests/test_events.py), [`ChronologyFromTitlesTests`](../../packages/timeline-builder/tests/test_events.py), [`StateAsOfTests`](../../packages/timeline-builder/tests/test_events.py), [`test_trigger_registry`](../../packages/timeline-builder/tests/test_trigger_registry.py), [`test_text_rule_catalog`](../../packages/timeline-builder/tests/test_text_rule_catalog.py), [`test_reading_scope`](../../packages/timeline-builder/tests/test_reading_scope.py), [`test_extraction`](../../packages/timeline-builder/tests/test_extraction.py), [`test_party_roles`](../../packages/timeline-builder/tests/test_party_roles.py), [`test_party_companies`](../../packages/timeline-builder/tests/test_party_companies.py), [`test_author_roles`](../../packages/timeline-builder/tests/test_author_roles.py), [`test_document_signatures`](../../packages/timeline-builder/tests/test_document_signatures.py), [`test_stored_vocabulary`](../../packages/timeline-builder/tests/test_stored_vocabulary.py), [`test_decision_outcomes`](../../packages/timeline-builder/tests/test_decision_outcomes.py), [`test_relations`](../../packages/timeline-builder/tests/test_relations.py), [`test_mention_candidates`](../../packages/timeline-builder/tests/test_mention_candidates.py), [`test_mentions`](../../packages/timeline-builder/tests/test_mentions.py), [`test_citations`](../../packages/timeline-builder/tests/test_citations.py), [`test_citation_mentions`](../../packages/timeline-builder/tests/test_citation_mentions.py), [`test_topic_passages`](../../packages/timeline-builder/tests/test_topic_passages.py), [`test_sectors`](../../packages/timeline-builder/tests/test_sectors.py), [`test_entry_builder`](../../packages/timeline-builder/tests/test_entry_builder.py), [`test_summary`](../../packages/timeline-builder/tests/test_summary.py), [`test_context_checks`](../../packages/timeline-builder/tests/test_context_checks.py), [`test_format_checks`](../../packages/timeline-builder/tests/test_format_checks.py), [`test_real_cases`](../../packages/timeline-builder/tests/test_real_cases.py)
 
 <a id="ac"></a>
 ## Ato de concentração (AC)
@@ -60,7 +60,7 @@ Herda tudo de [Geral: todo caso](#geral).
 
 Variáveis: [`rito`](variables.md#variáveis), [`complexidade`](variables.md#variáveis).
 
-Provado por: [`RiteRulePrecisionTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py), [`RiteChangeTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py)
+Provado por: [`RiteRulePrecisionTests`](../../packages/timeline-builder/tests/test_events.py), [`RiteChangeTests`](../../packages/timeline-builder/tests/test_events.py)
 
 <a id="ac_sem_rito"></a>
 ## AC sem rito provado
@@ -73,7 +73,7 @@ Herda tudo de [Ato de concentração (AC)](#ac).
 |---|---|---|---|---|
 | [`rito_conversao.explicita`](events.md#eventos-lidos-do-texto-dos-documentos) | `rito_convertido` | `despacho_sg`, `despacho_decisorio`, `despacho_conversao`, `parecer` | hipotese | Conversão declarada de sumário para ordinário (hipótese: nenhum caso coletado a traz ainda). |
 
-Provado por: [`test_case_timeline_rite_stages`](../../packages/timeline-builder/tests/test_case_timeline_rite_stages.py)
+Provado por: [`test_rite_stages`](../../packages/timeline-builder/tests/test_rite_stages.py)
 
 <a id="ac_sumario"></a>
 ## AC sumário
@@ -86,7 +86,7 @@ Herda tudo de [Ato de concentração (AC)](#ac).
 |---|---|---|---|---|
 | [`rito_conversao.explicita`](events.md#eventos-lidos-do-texto-dos-documentos) | `rito_convertido` | `despacho_sg`, `despacho_decisorio`, `despacho_conversao`, `parecer` | hipotese | Conversão declarada de sumário para ordinário (hipótese: nenhum caso coletado a traz ainda). |
 
-Provado por: [`test_case_timeline_rite_stages`](../../packages/timeline-builder/tests/test_case_timeline_rite_stages.py)
+Provado por: [`test_rite_stages`](../../packages/timeline-builder/tests/test_rite_stages.py)
 
 <a id="ac_ordinario"></a>
 ## AC ordinário
@@ -97,7 +97,7 @@ Herda tudo de [Ato de concentração (AC)](#ac).
 
 Não procurado neste estágio: `rito_conversao.explicita`.
 
-Provado por: [`test_case_timeline_rite_stages`](../../packages/timeline-builder/tests/test_case_timeline_rite_stages.py)
+Provado por: [`test_rite_stages`](../../packages/timeline-builder/tests/test_rite_stages.py)
 
 <a id="conduta"></a>
 ## Conduta (PP, IA, PA)
@@ -108,7 +108,7 @@ Herda tudo de [Geral: todo caso](#geral).
 
 Variáveis: [`representadas`](variables.md#variáveis).
 
-Provado por: [`ConductTextRuleTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py), [`ProfileCoverageTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py)
+Provado por: [`ConductTextRuleTests`](../../packages/timeline-builder/tests/test_events.py), [`ProfileCoverageTests`](../../packages/timeline-builder/tests/test_events.py)
 
 <a id="outros"></a>
 ## APAC e consulta
@@ -119,12 +119,12 @@ Herda tudo de [Geral: todo caso](#geral).
 
 Variáveis: [`representadas`](variables.md#variáveis).
 
-Provado por: [`ProfileCoverageTests`](../../packages/timeline-builder/tests/test_case_timeline_events.py)
+Provado por: [`ProfileCoverageTests`](../../packages/timeline-builder/tests/test_events.py)
 
 <a id="infraestrutura"></a>
 ## Infraestrutura (não depende do tipo de caso)
 
 Gravação, migrações de esquema, documentação gerada, exportação e proveniência.
 
-Provado por: [`test_case_timeline_storage`](../../packages/timeline-builder/tests/test_case_timeline_storage.py), [`test_case_timeline_schema_checks`](../../packages/timeline-builder/tests/test_case_timeline_schema_checks.py), [`test_case_timeline_schema_v13`](../../packages/timeline-builder/tests/test_case_timeline_schema_v13.py), [`test_case_timeline_schema_v14`](../../packages/timeline-builder/tests/test_case_timeline_schema_v14.py), [`test_case_timeline_provenance`](../../packages/timeline-builder/tests/test_case_timeline_provenance.py), [`test_case_timeline_docs`](../../packages/timeline-builder/tests/test_case_timeline_docs.py), [`test_case_timeline_check_levels`](../../packages/timeline-builder/tests/test_case_timeline_check_levels.py), [`test_dictionary_versions`](../../packages/timeline-builder/tests/test_dictionary_versions.py), [`test_dictionary_suggestions`](../../packages/timeline-builder/tests/test_dictionary_suggestions.py), [`test_pattern_validation`](../../packages/timeline-builder/tests/test_pattern_validation.py), [`test_document_proof`](../../packages/timeline-builder/tests/test_document_proof.py), [`test_proof_commands`](../../packages/timeline-builder/tests/test_proof_commands.py), [`test_incremental_build`](../../packages/timeline-builder/tests/test_incremental_build.py)
+Provado por: [`test_storage`](../../packages/timeline-builder/tests/test_storage.py), [`test_schema_checks`](../../packages/timeline-builder/tests/test_schema_checks.py), [`test_schema_v13`](../../packages/timeline-builder/tests/test_schema_v13.py), [`test_schema_v14`](../../packages/timeline-builder/tests/test_schema_v14.py), [`test_provenance`](../../packages/timeline-builder/tests/test_provenance.py), [`test_docs`](../../packages/timeline-builder/tests/test_docs.py), [`test_check_levels`](../../packages/timeline-builder/tests/test_check_levels.py), [`test_dictionary_versions`](../../packages/timeline-builder/tests/test_dictionary_versions.py), [`test_dictionary_suggestions`](../../packages/timeline-builder/tests/test_dictionary_suggestions.py), [`test_pattern_validation`](../../packages/timeline-builder/tests/test_pattern_validation.py), [`test_document_proof`](../../packages/timeline-builder/tests/test_document_proof.py), [`test_proof_commands`](../../packages/timeline-builder/tests/test_proof_commands.py), [`test_incremental_build`](../../packages/timeline-builder/tests/test_incremental_build.py)
 

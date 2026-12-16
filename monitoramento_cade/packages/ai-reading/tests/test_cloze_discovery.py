@@ -2,17 +2,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ai_reading.answers.answer_import import evaluate_answers
-from ai_reading.answers.answer_validation import NO_ANSWER, VALID
+from ai_reading.answers.evaluation import evaluate_answers
+from ai_reading.answers.validation import NO_ANSWER, VALID
 from ai_reading.answers.producer import Producer
 from ai_reading.cloze.item_variables import DICTIONARY_TERM_VARIABLE
 from ai_reading.cloze.questions.dictionary_term import term_candidates
 from ai_reading.dictionary_suggestions import suggest_terms
-from ai_reading.packs.pack_builder import build_packs
-from ai_reading.storage.proposal_storage import save_verdict
+from ai_reading.packs.builder import build_packs
+from ai_reading.storage.proposals import save_verdict
 from dictionaries.suggestions.suggestion_file import read_suggestions
-from dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
-from document_text.document_text import OK, DocumentText
+from dictionaries.loading import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
+from document_text.reader import OK, DocumentText
 from test_cloze_items import NUMBER, PAGES, ItemQuestionTestCase
 
 LCA = Entity("LCA Consultores", KIND_ECONOMIC_CONSULTANCY, aliases=("LCA",), domains=("lcaconsultores.com.br",))

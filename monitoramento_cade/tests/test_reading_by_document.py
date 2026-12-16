@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from case_store.database import initialize_schema, open_database
-from consolidation.consolidated_build import ReadingInputs, write_consolidated
+from consolidation.build import ReadingInputs, write_consolidated
 from consolidation.ficha_markdown import write_fichas
 from ai_reading.reading.pack_export import build_reading_batch
 from ai_reading.reading.folder_import import import_readings
@@ -17,8 +17,8 @@ from ai_reading.storage.pack_files import write_jsonl
 from ai_reading.storage.proposal_tables import ensure_ai_tables
 from ai_reading.runner.model_call import CallResult
 from ai_reading.runner.run import run_packs
-from document_text.document_text import OK, DocumentText
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
+from document_text.reader import OK, DocumentText
+from timeline_builder.storage.tables import ensure_timeline_tables
 from run_toolkit.reading_settings import ReadingSettings
 
 PROCESS = "08700.000001/2026-01"

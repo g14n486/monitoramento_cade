@@ -18,19 +18,19 @@ from timeline_builder.domain.current_values import current_values_as_of
 from timeline_builder.dictionary_cli import add_dictionary_commands, run_dictionary_command
 from timeline_builder.pattern_cli import add_pattern_command, run_pattern_command
 from timeline_builder.proof_cli import add_proof_commands, run_proof_command
-from dictionaries.versions.version_store import ensure_dictionary_tables
+from dictionaries.versions.store import ensure_dictionary_tables
 from dictionaries.versions.versioning import load_version_dictionaries
-from dictionaries.dictionaries import load_dictionaries
+from dictionaries.loading import load_dictionaries
 from timeline_builder.docs_generator import DOCS_DIR_DEFAULT, check_docs, write_docs
-from timeline_builder.storage.entry_storage import list_rows, record_value
+from timeline_builder.storage.entries import list_rows, record_value
 from timeline_builder.events.state_as_of import state_as_of
-from document_text.document_text import text_reader
+from document_text.reader import text_reader
 from timeline_builder.audit.mention_report import MentionFilter, mentions_of_case, summarize
-from timeline_builder.storage.extraction_storage import list_events, list_observations, list_participations
+from timeline_builder.storage.extractions import list_events, list_observations, list_participations
 from timeline_builder.pipeline import build_case_timelines
 from timeline_builder.domain.timeline_entry import TO_FILL
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
-from document_text.text_store import text_store_in
+from timeline_builder.storage.tables import ensure_timeline_tables
+from document_text.store import text_store_in
 from run_toolkit.json_output import emit_json
 
 _LISTING_FIELDS = ("case_number", "variable", "document_kind", "source_document_id", "source_title", "effective_date", "date_basis", "public_url", "local_file", "access_status", "trigger_status")

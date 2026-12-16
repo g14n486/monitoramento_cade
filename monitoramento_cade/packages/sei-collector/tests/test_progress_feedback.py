@@ -2,7 +2,7 @@ import io
 import unittest
 
 from sei_collector.collection.progress import ProgressReporter
-from run_toolkit.run_logger import CollectionSummary
+from sei_collector.collection.run_log import CollectionSummary
 
 NUMBER_1 = "08700.001234/2026-12"
 NUMBER_2 = "08700.005678/2026-99"

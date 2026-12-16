@@ -6,8 +6,8 @@ shows both, and the person who renamed knows why.
 
 from dataclasses import dataclass
 
-from document_text.text_matching import normalize_for_matching
-from dictionaries.dictionaries import Entity
+from document_text.matching import normalize_for_matching
+from dictionaries.loading import Entity
 
 ENTITY_ADDED, ENTITY_REMOVED = "entidade_incluida", "entidade_removida"
 TERM_ADDED, TERM_REMOVED = "termo_incluido", "termo_removido"

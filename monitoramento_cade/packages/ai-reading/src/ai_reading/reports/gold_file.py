@@ -15,8 +15,8 @@ from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
 from run_toolkit.exceptions import CadeError
-from ai_reading.cloze.item_packs import NO_SEGMENT_WITH_THE_ITEM
-from ai_reading.packs.pack_builder import NO_SEGMENT_ON_THE_TOPIC
+from ai_reading.cloze.items import NO_SEGMENT_WITH_THE_ITEM
+from ai_reading.packs.builder import NO_SEGMENT_ON_THE_TOPIC
 from ai_reading.reports.answer_labels import ItemKey, fields_to_answer, gold_label
 
 GOLD_COLUMNS = ("processo", "variavel", "fonte", "campos", "resposta", "observacao")

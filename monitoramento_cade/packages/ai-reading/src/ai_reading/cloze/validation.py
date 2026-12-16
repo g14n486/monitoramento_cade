@@ -8,7 +8,7 @@ number, the entity's name). Then the question's own rule decides the row, or say
 import json
 from collections.abc import Mapping
 
-from ai_reading.answers.answer_validation import NO_ANSWER, REJECTED, VALID, Verdict
+from ai_reading.answers.validation import NO_ANSWER, REJECTED, VALID, Verdict
 from ai_reading.cloze.anchors import holds_anchor
 from ai_reading.cloze.blanks import ClozeQuestion
 

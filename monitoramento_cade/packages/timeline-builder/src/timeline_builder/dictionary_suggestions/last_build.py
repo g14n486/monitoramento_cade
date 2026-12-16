@@ -6,10 +6,10 @@ from datetime import date
 
 from case_store.models import StoredCase
 from run_toolkit.code_version import current_code_version
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 from timeline_builder.build_inputs import build_context, case_input_hash, is_unchanged
 from timeline_builder.dictionary_suggestions.impact import Place
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.loading import Dictionaries
 from timeline_builder.logic_fingerprint import logic_fingerprint
 from timeline_builder.storage.case_inputs import stored_case_inputs
 from timeline_builder.triggers import ALL_TRIGGERS

@@ -4,9 +4,9 @@ import unittest
 
 from timeline_builder.domain.timeline_entry import FILLED, TO_FILL
 from timeline_builder.domain.trigger import TriggerStatus
-from timeline_builder.entries.entry_builder import build_timeline_entries
+from timeline_builder.entries.builder import build_timeline_entries
 from timeline_builder.events.title_events import events_from_records
-from case_timeline_fixtures import synthetic_case
+from sample_cases import synthetic_case
 
 
 class StoredWordsTests(unittest.TestCase):

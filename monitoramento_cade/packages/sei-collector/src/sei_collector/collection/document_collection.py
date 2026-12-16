@@ -9,7 +9,7 @@ from sei_collector.errors import SourcePausedError
 from sei_collector.portal.http_models import HttpRequest
 from case_store.models import StoredCase, StoredProtocol
 from sei_collector.collection.progress import ProgressReporter, record_run_failure
-from run_toolkit.run_logger import CollectionSummary
+from sei_collector.collection.run_log import CollectionSummary
 from case_store.run_repository import RunRepository
 from sei_collector.portal.case_page_parser import detect_document_format
 from sei_collector.collection.document_scope import DocumentScope

@@ -10,9 +10,9 @@ from pathlib import Path
 
 from run_toolkit.config import AppConfig
 from timeline_builder.extraction.document_proof import FOUND, NO_TEXT_LAYER, NOT_A_PDF, PAGE_OUT_OF_RANGE, locate_passage
-from document_text.document_text import read_document_text
-from document_text.text_positions import read_text_runs
-from document_text.text_store import text_store_in
+from document_text.reader import read_document_text
+from document_text.positions import read_text_runs
+from document_text.store import text_store_in
 from timeline_builder.storage.read_only_base import open_read_only
 
 _FILES_SQL = """

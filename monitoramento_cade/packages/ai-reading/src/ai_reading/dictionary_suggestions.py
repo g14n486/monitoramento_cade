@@ -7,14 +7,14 @@ person in a versioned change is left out, so running this again adds nothing new
 import sqlite3
 from pathlib import Path
 
-from ai_reading.cloze.item_packs import ITEM_SEPARATOR
+from ai_reading.cloze.items import ITEM_SEPARATOR
 from ai_reading.cloze.item_variables import DICTIONARY_TERM_VARIABLE
-from ai_reading.storage.proposal_storage import list_proposals
+from ai_reading.storage.proposals import list_proposals
 from dictionaries.suggestions.memory import new_suggestions
 from dictionaries.suggestions.suggestion import Suggestion
 from dictionaries.suggestions.suggestion_file import append_suggestions, read_suggestions
-from dictionaries.versions.version_store import removed_terms
-from dictionaries.dictionaries import Dictionaries
+from dictionaries.versions.store import removed_terms
+from dictionaries.loading import Dictionaries
 
 MAX_EXCERPT_CHARS = 300
 _CONFIRMED = ("valida", "promovida")

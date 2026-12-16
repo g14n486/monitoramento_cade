@@ -8,7 +8,7 @@ from timeline_builder.checks.format_checks import CHECK_DIGIT, CNAE_DIVISION, CN
 import tempfile
 from pathlib import Path
 
-from dictionaries.dictionaries import CnaeSection, Dictionaries, DictionaryError, load_dictionaries
+from dictionaries.loading import CnaeSection, Dictionaries, DictionaryError, load_dictionaries
 from timeline_builder.extraction.values.extractors import EXTRACTORS
 from timeline_builder.extraction.values.observations import Observation
 

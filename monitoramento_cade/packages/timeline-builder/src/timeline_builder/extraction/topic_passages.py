@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from document_text.term_pattern import term_pattern
-from dictionaries.dictionaries import SearchTopic
+from dictionaries.loading import SearchTopic
 from timeline_builder.extraction.case_documents import CaseDocument
 
 

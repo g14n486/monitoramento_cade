@@ -12,8 +12,8 @@ from run_toolkit.code_version import CodeVersion
 from timeline_builder import pipeline
 from timeline_builder.build_inputs import valid_until
 from timeline_builder.dictionary_suggestions import last_build
-from dictionaries.dictionaries import Dictionaries
-from document_text.text_store import TextStore
+from dictionaries.loading import Dictionaries
+from document_text.store import TextStore
 from timeline_builder.testing import synthetic_case
 
 CLEAN = CodeVersion("abc123", False)

@@ -8,12 +8,12 @@ from case_store.case_repository import CaseRepository
 from case_store.database import initialize_schema, open_database
 from case_store.models import DiscoveredCase
 
-from case_timeline_extraction_helpers import FFU, SPORTS, analyze
-from dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
+from extraction_helpers import FFU, SPORTS, analyze
+from dictionaries.loading import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
 from timeline_builder.extraction.third_parties.participations import CANDIDATES
-from timeline_builder.storage.entry_storage import start_build
-from timeline_builder.storage.extraction_storage import replace_case_results, write_entities
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
+from timeline_builder.storage.entries import start_build
+from timeline_builder.storage.extractions import replace_case_results, write_entities
+from timeline_builder.storage.tables import ensure_timeline_tables
 
 PONTUAL = Entity("Eduardo Pontual Ribeiro", KIND_ECONOMIC_CONSULTANCY, ("Eduardo Pontual",))
 DICTIONARIES = Dictionaries(entities=(PONTUAL,))

@@ -12,7 +12,7 @@ from sei_collector.portal.http_models import HttpResponse
 from case_store.identifiers import format_process_number, normalize_process_number
 from case_store.models import ParsedCasePage, ParsedMovement, ParsedProtocol, RelatedCaseRef
 from sei_collector.portal.movement_analyzer import analyze_movements
-from sei_collector.portal.sei_dates import parse_br_date, parse_br_datetime
+from sei_collector.portal.dates import parse_br_date, parse_br_datetime
 
 RELATION_LINKED_ROW = "linked"
 _PROCESS_NUMBER = re.compile(r"\d{5}\.\d{6}/\d{4}-\d{2}")

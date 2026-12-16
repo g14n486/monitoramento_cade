@@ -6,11 +6,11 @@ from pathlib import Path
 
 from case_store.database import open_database
 from dictionaries.versions.git_history import DictionaryGitError, snapshot_at
-from dictionaries.versions.version_store import ensure_dictionary_tables, list_versions
+from dictionaries.versions.store import ensure_dictionary_tables, list_versions
 from dictionaries.versions.versioning import (DictionaryVersionError, dictionary_status, load_version_dictionaries,
                                                                  rebuild_history_from_git, restore_dictionary, version_dictionary)
-from dictionaries.dictionaries import DictionaryError, load_dictionaries
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
+from dictionaries.loading import DictionaryError, load_dictionaries
+from timeline_builder.storage.tables import ensure_timeline_tables
 
 CONSULTANCIES = "nome;apelidos;dominios;pessoas\nLCA Consultores;LCA;lcaconsultores.com.br;Bernard Appy\n"
 WITH_A_NEW_PERSON = "nome;apelidos;dominios;pessoas\nLCA Consultores;LCA;lcaconsultores.com.br;Bernard Appy|Fernando Camargo\n"

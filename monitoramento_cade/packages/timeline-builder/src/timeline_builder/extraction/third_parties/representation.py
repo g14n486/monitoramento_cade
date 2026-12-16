@@ -7,10 +7,10 @@ in which case it is evidence about the lawyers' standing there, not necessarily 
 
 import re
 
-from dictionaries.dictionaries import KIND_LAW_FIRM, Dictionaries, Entity
-from document_text.text_matching import normalize_for_matching
+from dictionaries.loading import KIND_LAW_FIRM, Dictionaries, Entity
+from document_text.matching import normalize_for_matching
 from timeline_builder.extraction.case_documents import CaseDocument
-from timeline_builder.extraction.parties.parties import ORIGIN_GRANTOR, Party, parties_named_in
+from timeline_builder.extraction.parties.case_parties import ORIGIN_GRANTOR, Party, parties_named_in
 from timeline_builder.extraction.third_parties.participations import BY_INSTRUMENT, DIRECT, GRANTOR, Participation
 
 INSTRUMENT_KINDS = ("procuracao", "substabelecimento", "renuncia", "revogacao")

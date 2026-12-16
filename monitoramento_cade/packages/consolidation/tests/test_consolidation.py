@@ -6,14 +6,14 @@ from pathlib import Path
 
 from case_store.database import initialize_schema, open_database
 from consolidation.case_grouping import BY_ANNEXATION, ONE_PROCESS_PER_CASE, CaseGrouping, ProcessLink
-from consolidation.consolidated_build import write_consolidated
-from consolidation.consolidated_schema import CONSOLIDATED_DDL, CONSOLIDATED_TABLES
+from consolidation.build import write_consolidated
+from consolidation.schema import CONSOLIDATED_DDL, CONSOLIDATED_TABLES
 from consolidation.screen.schema import SCREEN_INDEXES_DDL, SCREEN_TABLES, SCREEN_TABLES_DDL
 from consolidation.contract import EXPECTED_AI_SCHEMA, EXPECTED_TIMELINE_SCHEMA, ContractError
 from consolidation.evidence_vocabulary import COMPLEXITY_EVENT_TYPES, RITE_EVENT_TYPES
 from ai_reading.storage.proposal_tables import AI_SCHEMA_VERSION, ensure_ai_tables
 from timeline_builder.domain.event_vocabulary import CASE_TYPE_AT_COLLECTION, COMPLEXITY_EVIDENCE, RITE_EVIDENCE
-from timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
+from timeline_builder.storage.tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
 
 PROCESS, OTHER_PROCESS = "08700.000001/2026-01", "08700.000002/2026-02"
 LCA, BANCA = "LCA Consultores", "Banca Exemplo"

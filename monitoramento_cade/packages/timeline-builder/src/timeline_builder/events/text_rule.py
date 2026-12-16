@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 
 from timeline_builder.domain.trigger import TriggerStatus
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 
 
 @dataclass(frozen=True, slots=True)

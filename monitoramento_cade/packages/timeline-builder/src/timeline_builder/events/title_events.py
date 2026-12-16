@@ -3,7 +3,7 @@
 from case_store.models import StoredCase
 from timeline_builder.events.timeline_event import TimelineEvent
 from timeline_builder.domain.evidence_strength import DIRECT, INDICATION
-from timeline_builder.entries.entry_builder import effective_date_of, firing_triggers
+from timeline_builder.entries.builder import effective_date_of, firing_triggers
 from timeline_builder.domain.source_records import SourceKind, collect_source_records
 from timeline_builder.domain.trigger import Trigger
 from timeline_builder.triggers import ALL_TRIGGERS

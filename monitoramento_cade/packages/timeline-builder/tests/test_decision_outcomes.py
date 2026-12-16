@@ -1,7 +1,7 @@
 import unittest
 
 from timeline_builder.testing import AC_ORDINARIO_LABEL, AC_SUMARIO_LABEL
-from case_timeline_extraction_helpers import analyze
+from extraction_helpers import analyze
 
 # Real wording (cases 08700.004455/2016-94, 08700.006166/2023-59, 08700.000726/2021-08, 08700.001008/2019-26).
 ADJOURNED = ("Após o voto do Conselheiro Relator i) pela condenação dos seguintes Representados, o julgamento do processo foi suspenso"

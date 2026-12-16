@@ -12,7 +12,7 @@ from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
 from dictionaries.suggestions.suggestion import DECISIONS, FIELDS, Suggestion
-from dictionaries.dictionaries import KIND_BY_FILE
+from dictionaries.loading import KIND_BY_FILE
 from dictionaries.editable_tables import read_rows, require
 
 SUGGESTIONS_FILE = "sugestoes.csv"

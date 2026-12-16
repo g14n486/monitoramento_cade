@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from timeline_builder.extraction.values.attribution import attribute_value
-from timeline_builder.extraction.parties.parties import Party, parties_named_in
+from timeline_builder.extraction.parties.case_parties import Party, parties_named_in
 from timeline_builder.extraction.case_documents import CaseDocument
 from timeline_builder.extraction.values.extractors import EXTRACTORS, Extractor
 from document_text.redaction import redact_email_users

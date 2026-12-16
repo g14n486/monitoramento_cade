@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
-from dictionaries.dictionaries import Dictionaries, load_dictionaries
+from dictionaries.loading import Dictionaries, load_dictionaries
 
 
 @dataclass(frozen=True, slots=True)

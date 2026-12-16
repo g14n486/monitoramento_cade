@@ -3,7 +3,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from case_store.case_queries import list_pending_cases
+from case_store.queries import list_pending_cases
 from case_store.case_repository import CaseRepository
 from case_store.database import initialize_schema, open_database
 from case_store.models import DiscoveredCase

@@ -11,10 +11,10 @@ from pathlib import Path
 
 from run_toolkit.config import AppConfig, load_config
 from case_store.database import acquire_database_lock, open_database
-from dictionaries.dictionaries import load_dictionaries
+from dictionaries.loading import load_dictionaries
 from run_toolkit.exceptions import CadeError
 from case_store.identifiers import normalize_process_number
-from ai_reading.answers.answer_import import evaluate_answers
+from ai_reading.answers.evaluation import evaluate_answers
 from ai_reading.cloze.protocols import ORIGINAL, PROTOCOLS
 from ai_reading.dictionary_suggestions import suggest_terms
 from ai_reading.reading.commands import READING_COMMANDS, add_reading_commands, run_reading_command
@@ -23,17 +23,17 @@ from ai_reading.reports.agreement import pairwise_agreement
 from ai_reading.reports.combined_runs import consolidate_runs
 from ai_reading.reports.gold_file import eligible_items, read_gold, write_gold_template
 from ai_reading.reports.gold_scores import paired_comparisons, score_against_gold
-from ai_reading.packs.pack_builder import CLOZE_FORMAT_NAME, PAGES_FORMAT_NAME, build_packs
+from ai_reading.packs.builder import CLOZE_FORMAT_NAME, PAGES_FORMAT_NAME, build_packs
 from ai_reading.storage.pack_files import read_jsonl, write_jsonl
 from ai_reading.reports.plan import summarize_plan
 from ai_reading.answers.producer import producer_of
-from ai_reading.storage.proposal_storage import list_proposals, promote, save_verdict
+from ai_reading.storage.proposals import list_proposals, promote, save_verdict
 from ai_reading.storage.proposal_tables import ensure_ai_tables
-from ai_reading.reports.report_files import write_report
+from ai_reading.reports.files import write_report
 from ai_reading.reports.run_record import answer_run_record, export_run_record, read_run_record, write_run_record
-from document_text.document_text import text_reader
-from timeline_builder.storage.timeline_tables import ensure_timeline_tables
-from document_text.text_store import text_store_in
+from document_text.reader import text_reader
+from timeline_builder.storage.tables import ensure_timeline_tables
+from document_text.store import text_store_in
 from run_toolkit.clock import utc_now_iso
 from run_toolkit.json_output import emit_json
 

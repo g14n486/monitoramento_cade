@@ -10,9 +10,9 @@ first words of the body. Only page 1 is read: a label in the body of a later pag
 import re
 from dataclasses import dataclass
 
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 from timeline_builder.extraction.case_documents import CaseDocument
-from timeline_builder.extraction.parties.parties import Party, parties_named_in
+from timeline_builder.extraction.parties.case_parties import Party, parties_named_in
 
 DENUNCIANTE, REPRESENTADA, REQUERENTE, ADVOGADO = "denunciante", "representada", "requerente", "advogado"
 ROLE_CAPTION_KINDS = ("despacho_instauracao", "despacho_sg", "despacho_decisorio", "nota_tecnica", "parecer", "voto", "relatorio")

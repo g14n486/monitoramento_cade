@@ -2,7 +2,7 @@
 
 import sqlite3
 
-from case_store.case_queries import discovered_case_from_row
+from case_store.queries import discovered_case_from_row
 from case_store.database import database_transaction
 from case_store.models import DiscoveredCase, SearchCheckpoint, SourceControl
 from run_toolkit.clock import utc_now_iso

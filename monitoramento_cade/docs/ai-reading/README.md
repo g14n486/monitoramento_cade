@@ -41,7 +41,7 @@ uv run ai-reading promote 08700.003978/2026-95 --pack-id <id> --reviewer revisor
 
 `report --runs <*.run.json…> --output <prefixo>` é outra função (`reports/combined_runs.py`, pura sobre os registros): soma o fluxo inteiro e grava `<prefixo>.report.json` e `.report.md`. Aponta, por exemplo, variáveis que gastaram tokens sem nenhuma resposta válida. **Todo número é estimado** (caracteres ÷ 4); este pacote não fala com modelo e não conhece o uso medido.
 
-## Conferência em código (`answers/answer_validation.py`)
+## Conferência em código (`answers/validation.py`)
 
 Uma resposta só é `valida` se: os campos são exatamente os do esquema; cada valor está na lista fechada (rito: sumario/ordinario; complexo: sim/nao) ou, em `representadas`, é nome de parte que o caso já tem; o trecho tem ao menos 20 caracteres e aparece **literalmente** (sem diferenciar caixa, acento e quebras de linha) na página indicada do pacote. Em `representadas`, um nome que o caso ainda não tem (ex.: empresa incluída em instauração posterior) não é rejeitado: fica `nome_fora_das_partes`, com resposta e trecho, para conferência humana (só vira valor com `--reviewer`, e nunca aparece como já conferido). Outras: `rejeitada` (com o motivo) e `sem_resposta` (o documento não afirma, ou só cita). O estado do caso mostrado no pacote deixa de fora os fatos que o próprio documento perguntado estabeleceu.
 
@@ -49,7 +49,7 @@ Uma resposta só é `valida` se: os campos são exatamente os do esquema; cada v
 
 `case_ai_meta` (versão 6, independente da versão do builder; a 5 passa à 6 sozinha, ganhando as tabelas da leitura por documento, e uma base mais antiga é recusada antes de qualquer tabela ser criada: as migrações de 1 a 4 saíram do código em 16/12/2026 e ficam no commit 653ba80) e `case_ai_proposals`, chaveada por processo, variável, documento e pacote, **sem** chave para as linhas do builder (elas são reescritas a cada `build`). Guarda o sha256 do documento e o `logic_hash` do builder da época: `proposals` marca `stale` quando o arquivo mudou, e uma proposta desatualizada não é promovida. O `pack_id` muda com o documento, a pergunta, a versão do prompt e a lógica do builder. A regra de "desatualizada" mora numa só view, `v_case_ai_proposals` (coluna `stale`), lida por `proposals` e pelo consolidado.
 
-## Conferência pelo contexto (`conferencia`, `packs/check_packs.py`)
+## Conferência pelo contexto (`conferencia`, `packs/checkable_items.py`)
 
 A etapa seguinte às regras: um pacote por item de `v_case_timeline_checkable_items` (evento lido do texto ou CNAE com dono), com a página que a regra leu e as vizinhas, o que a regra concluiu e o trecho. A resposta é `veredito` (`confirma`, `contesta`, `incerto`) com trecho literal, conferido como qualquer resposta. O pacote **não** leva a conferência automática, para que a leitura seja independente dela.
 
@@ -105,9 +105,9 @@ No gabarito, a pessoa responde só os campos que a pergunta decide, listados na 
 
 ## Esquemas
 
-`answers/answer_schemas.py` (rito, complexidade, representadas, jurisprudencia, conferencia); as perguntas por lacunas têm o esquema no próprio pacote. Para somar uma variável: um `AnswerSchema` com campos, lista fechada, assuntos de termos e eventos que a dispensam.
+`answers/schemas.py` (rito, complexidade, representadas, jurisprudencia, conferencia); as perguntas por lacunas têm o esquema no próprio pacote. Para somar uma variável: um `AnswerSchema` com campos, lista fechada, assuntos de termos e eventos que a dispensam.
 
-## Dossiês de citação (`jurisprudencia`, `packs/citation_packs.py`)
+## Dossiês de citação (`jurisprudencia`, `packs/citation_dossiers.py`)
 
 Não vêm de uma linha a preencher: um dossiê por par (processo citante, processo citado), lido da view `v_case_timeline_precedent_signals` e da tabela `case_timeline_citation_mentions` do builder. O programa faz o trabalho pesado e o modelo só lê e classifica:
 

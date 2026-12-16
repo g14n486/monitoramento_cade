@@ -9,9 +9,9 @@ import sqlite3
 
 from ai_reading.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation
 from ai_reading.cloze.case_facts import party_names_by_case
-from ai_reading.cloze.item_packs import ItemToAsk
+from ai_reading.cloze.items import ItemToAsk
 from ai_reading.cloze.item_variables import LAW_FIRM_SIGNATURE_VARIABLE
-from dictionaries.dictionaries import KIND_LAW_FIRM, Dictionaries
+from dictionaries.loading import KIND_LAW_FIRM, Dictionaries
 
 FOR_THE_PARTY = "advogado_da_parte"
 CAPACITIES = (FOR_THE_PARTY, "advogado_de_terceiro", "outro")

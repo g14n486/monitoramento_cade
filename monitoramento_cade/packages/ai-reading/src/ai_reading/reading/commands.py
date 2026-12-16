@@ -14,8 +14,8 @@ from ai_reading.reading.anchor_scope import ALL, STAGES
 from ai_reading.reading.pack_export import build_reading_batch
 from ai_reading.reading.folder_import import import_readings
 from ai_reading.storage.pack_files import write_jsonl
-from document_text.document_text import read_document_text
-from document_text.text_store import text_store_in
+from document_text.reader import read_document_text
+from document_text.store import text_store_in
 from run_toolkit.clock import utc_now_iso
 from run_toolkit.config import AppConfig
 from run_toolkit.json_output import emit_json

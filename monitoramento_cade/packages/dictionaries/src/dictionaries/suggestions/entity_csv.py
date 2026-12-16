@@ -7,7 +7,7 @@ row that gains a term is written again, and a new entity is a new row at the end
 import csv
 import io
 
-from document_text.text_matching import normalize_for_matching
+from document_text.matching import normalize_for_matching
 
 HEADER = ("nome", "apelidos", "dominios", "pessoas")
 _BOM = "﻿"
