@@ -223,7 +223,7 @@ cases ─┬─ case_timeline_documents ────────┐ (todo docume
 | `case_timeline_checks` | a conferência automática do contexto: item (`evento` ou `observacao`) e sua chave, documento, página, verificação, `apoia` ou `alerta`, detalhe |
 | `case_timeline_meta` | versão do esquema (14; o `user_version` do núcleo não muda) |
 
-Perguntas prontas (views): `v_case_timeline_representation` (quem advogou para quem, com o documento), `v_case_timeline_economic_advice` (qual consultoria assessorou quem), `v_case_timeline_rite_signals` (tipo cadastral e sinais de rito/conversão/complexidade nos textos) e `v_case_timeline_participants` (todas as partes e participantes do processo). Exemplo:
+Perguntas prontas (views): `v_case_timeline_representation` (quem advogou para quem, com o documento), `v_case_timeline_chronology` (fatos datados do processo), `v_case_timeline_rite_history` e `v_case_timeline_class_history` (o rito e a classe ao longo do tempo) e `v_case_timeline_party_roles` (o papel de cada interessado). Exemplo:
 
 ```sql
 SELECT party_name, entity_name, person_name, person_oab, sei_document_id, document_title

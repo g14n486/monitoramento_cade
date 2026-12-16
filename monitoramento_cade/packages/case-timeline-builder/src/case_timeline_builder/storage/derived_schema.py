@@ -1,10 +1,9 @@
-"""The derived analytical tables: the per-case summary, state intervals, party companies, citations, topic passages and the reference tables (CNAE sections, legal deadlines)."""
+"""The derived analytical tables: the per-case summary, party companies, citations, topic passages and the reference tables (CNAE sections, legal deadlines)."""
 
 from collections.abc import Iterable
 
 from case_timeline_builder.domain.case_profiles import CLASS_TO_PROFILE
 from case_timeline_builder.domain.event_vocabulary import CLOSING_BASES, RITES
-from case_timeline_builder.events.state_intervals import STATE_ATTRIBUTES
 from case_timeline_builder.extraction.values.citations import CITATION_KINDS
 
 
@@ -12,7 +11,7 @@ def _in_list(values: Iterable[str]) -> str:
     return ", ".join(f"'{value}'" for value in values)
 
 
-DASHBOARD_TABLES_DDL = f"""
+DERIVED_TABLES_DDL = f"""
 -- Reference snapshots of dict/setores_cnae.csv and dict/prazos_legais.csv, rewritten on every build.
 CREATE TABLE IF NOT EXISTS case_timeline_cnae_sections (
     section TEXT PRIMARY KEY,
@@ -27,20 +26,7 @@ CREATE TABLE IF NOT EXISTS case_timeline_legal_deadlines (
     legal_basis TEXT NOT NULL CHECK (legal_basis <> '')
 ) STRICT;
 
--- One row per case for dashboards: counted facts and the state on the build date, each with the evidence it rests on; unknown stays NULL.
--- The state of a case over time (class, rite, complexity, phase) as half-open intervals [valid_from, valid_to); written from state_as_of on every build.
-CREATE TABLE IF NOT EXISTS case_timeline_state_intervals (
-    case_id INTEGER NOT NULL REFERENCES cases(case_id) ON DELETE CASCADE,
-    attribute TEXT NOT NULL CHECK (attribute IN ({_in_list(STATE_ATTRIBUTES)})),
-    value TEXT NOT NULL,
-    valid_from TEXT NOT NULL,
-    valid_to TEXT CHECK (valid_to IS NULL OR valid_to > valid_from),
-    basis_event TEXT NOT NULL,
-    sei_document_id TEXT NOT NULL,
-    PRIMARY KEY (case_id, attribute, valid_from)
-) STRICT;
-CREATE INDEX IF NOT EXISTS idx_case_timeline_state_intervals_lookup ON case_timeline_state_intervals(attribute, value, valid_from, valid_to);
-
+-- One row per case: counted facts and the state on the build date, each with the evidence it rests on; unknown stays NULL.
 -- The company a party is, by the root of its CNPJ; absent when no CNPJ was attributed to the party or the attributed ones disagree.
 CREATE TABLE IF NOT EXISTS case_timeline_party_companies (
     case_id INTEGER NOT NULL,
@@ -107,4 +93,12 @@ CREATE TABLE IF NOT EXISTS case_timeline_case_summary (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS idx_case_timeline_case_summary_rite ON case_timeline_case_summary(rite, opened_on);
 CREATE INDEX IF NOT EXISTS idx_case_timeline_case_summary_opened ON case_timeline_case_summary(opened_on);
+"""
+
+# Objects of earlier versions that nothing reads: dropped from a base that still has them (no change of version: they hold nothing
+# another stage needs). The state intervals and two views were written for a dashboard over this base; the dashboard reads the consolidated one.
+UNREAD_OBJECTS_DDL = """
+DROP TABLE IF EXISTS case_timeline_state_intervals;
+DROP VIEW IF EXISTS v_case_timeline_economic_advice;
+DROP VIEW IF EXISTS v_case_timeline_participants;
 """

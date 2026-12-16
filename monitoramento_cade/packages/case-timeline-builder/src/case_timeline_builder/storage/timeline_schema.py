@@ -218,13 +218,6 @@ JOIN cases c USING (case_id)
 LEFT JOIN case_timeline_documents d ON d.case_id = p.case_id AND d.source_ref = p.document_ref
 WHERE p.relation = 'representacao';
 
-CREATE VIEW IF NOT EXISTS v_case_timeline_economic_advice AS
-SELECT {_PARTICIPATION_COLUMNS}
-FROM case_timeline_participations p
-JOIN cases c USING (case_id)
-LEFT JOIN case_timeline_documents d ON d.case_id = p.case_id AND d.source_ref = p.document_ref
-WHERE p.relation = 'assessoria_economica';
-
 CREATE VIEW IF NOT EXISTS v_case_timeline_chronology AS
 SELECT c.formatted_number AS case_number, e.occurred_on, e.date_basis, e.event_type, e.attribute, e.from_value, e.to_value, e.source_kind,
        COALESCE(d.sei_document_id, '') AS sei_document_id, COALESCE(d.title, e.movement_ref, '') AS document_title, e.page, e.evidence_strength,
@@ -249,11 +242,4 @@ JOIN cases c USING (case_id)
 JOIN case_timeline_documents d ON d.case_id = r.case_id AND d.source_ref = r.document_ref
 ORDER BY c.formatted_number, r.party_name, r.effective_date;
 
-CREATE VIEW IF NOT EXISTS v_case_timeline_participants AS
-SELECT c.formatted_number AS case_number, 'parte' AS participant_type, pa.name AS name, pa.role AS detail, pa.origin AS evidence
-FROM case_timeline_parties pa JOIN cases c USING (case_id)
-UNION
-SELECT c.formatted_number, CASE p.relation WHEN 'representacao' THEN 'representante' WHEN 'assessoria_economica' THEN 'consultoria' ELSE 'mencionado' END,
-       COALESCE(p.entity_name, p.person_name), p.role, p.evidence_strength
-FROM case_timeline_participations p JOIN cases c USING (case_id) WHERE p.applies_to_case = 1 AND p.relation <> 'mencao';
 """

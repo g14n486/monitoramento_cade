@@ -40,17 +40,24 @@ class ClosedValueChecksTests(unittest.TestCase):
         insert_summary(a_database(), 1)
 
 
-class StateIntervalQueryTests(unittest.TestCase):
-    def test_cases_in_a_rite_on_a_day_use_the_interval_index_and_not_a_table_scan(self) -> None:
-        plan = " ".join(row[3] for row in a_database().execute(
-            "EXPLAIN QUERY PLAN SELECT COUNT(DISTINCT case_id) FROM case_timeline_state_intervals"
-            " WHERE attribute = 'rito' AND value = 'sumario' AND valid_from <= '2024-01-01' AND (valid_to IS NULL OR '2024-01-01' < valid_to)"))
-        self.assertIn("idx_case_timeline_state_intervals_lookup", plan)
+class UnreadObjectsTests(unittest.TestCase):
+    """What no stage, page or command read is not built: the state intervals and two views written for a dashboard over this base."""
 
-    def test_an_interval_that_ends_before_it_starts_is_refused(self) -> None:
+    UNREAD = ("case_timeline_state_intervals", "v_case_timeline_economic_advice", "v_case_timeline_participants")
+
+    def names(self, connection: sqlite3.Connection) -> set[str]:
+        return {name for (name,) in connection.execute("SELECT name FROM sqlite_master")}
+
+    def test_a_new_base_does_not_have_them(self) -> None:
+        self.assertEqual(self.names(a_database()) & set(self.UNREAD), set())
+
+    def test_a_base_that_still_has_them_loses_them_and_keeps_its_version(self) -> None:
         connection = a_database()
-        with self.assertRaises(sqlite3.IntegrityError):
-            connection.execute("INSERT INTO case_timeline_state_intervals VALUES (1, 'rito', 'sumario', '2024-02-01', '2024-01-01', 'rito_adotado', '1')")
+        connection.executescript("CREATE TABLE case_timeline_state_intervals (case_id INTEGER);"
+                                 "CREATE VIEW v_case_timeline_economic_advice AS SELECT 1; CREATE VIEW v_case_timeline_participants AS SELECT 1;")
+        ensure_timeline_tables(connection)
+        self.assertEqual(self.names(connection) & set(self.UNREAD), set())
+        self.assertEqual(connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()[0], "16")
 
 
 class OlderBaseTests(unittest.TestCase):

@@ -16,7 +16,6 @@ Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resu
 | Prioridade | Entrega | Limite |
 |---|---|---|
 | Valores fechados | `CHECK` em `rite`, `case_class` e `closing_basis`, com listas vindas do vocabulário de eventos (teste impede divergência) | — |
-| Estado no tempo | `case_timeline_state_intervals` (classe, rito, complexidade, fase como `[valid_from, valid_to)`), gerada de `state_as_of`; consulta "casos no rito X em D" com índice | testada contra `state_as_of` em cada data de evento, inclusive na base real |
 | Empresa canônica | `case_timeline_party_companies` pela raiz do CNPJ | 28 de 153 partes (18%) têm raiz, depois de os instrumentos passarem a ser lidos antes dos CNPJs (eram 5, 3%); grupo econômico não é inferível por regra |
 | Citações entre processos | `case_timeline_case_citations` (`relacionado`/`citado`, sem autocitação) | um número citado **não** é precedente |
 | Mercado relevante (âncoras) | `dict/termos_de_analise.csv`, `case_timeline_topic_passages` | localiza onde e quando se discute; não lê autor nem posição |

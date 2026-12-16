@@ -30,7 +30,7 @@ export function shortConsultancyName(name) {
   return SHORT_NAME_MAP.get(normalize(name)) || displayConsultancyName(name);
 }
 
-// The published names are the collected ones ("LCA Consultores"); the dashboard highlights by short name ("LCA"). A name
+// The names in the base are the collected ones ("LCA Consultores"); the dashboard highlights by short name ("LCA"). A name
 // matches when, accents and case aside, it equals the other or begins it as whole words.
 export function namesMatch(a, b) {
   const [x, y] = [normalize(a).trim(), normalize(b).trim()];

@@ -18,7 +18,7 @@ from case_timeline_builder.storage.case_inputs import CASE_INPUTS_DDL
 from case_timeline_builder.storage.participation_candidates import PARTICIPATION_CANDIDATES_DDL
 from case_timeline_builder.storage.citation_schema import CITATION_TABLES_DDL, CITATION_VIEWS_DDL
 from case_timeline_builder.storage.check_schema import CHECK_TABLES_DDL, CHECK_VIEWS_DDL
-from case_timeline_builder.storage.dashboard_schema import DASHBOARD_TABLES_DDL
+from case_timeline_builder.storage.derived_schema import DERIVED_TABLES_DDL, UNREAD_OBJECTS_DDL
 from case_timeline_builder.storage.foreign_key_indexes import FOREIGN_KEY_INDEXES_DDL
 from case_timeline_builder.storage.signature_schema import SIGNATURE_TABLES_DDL, SIGNATURE_VIEWS_DDL
 from case_timeline_builder.storage.timeline_schema import TABLES_DDL, VIEWS_DDL
@@ -36,7 +36,7 @@ def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
             " migre a base com o commit 653ba80 (case-timeline-builder build) ou apague as tabelas derivadas e refaça o build. Os valores registrados"
             " (case_timeline_recorded_values) não são derivados: copie-os antes."
         )
-    for ddl in (TABLES_DDL, DASHBOARD_TABLES_DDL, CITATION_TABLES_DDL, CHECK_TABLES_DDL, CASE_INPUTS_DDL, PARTICIPATION_CANDIDATES_DDL, SIGNATURE_TABLES_DDL,
+    for ddl in (UNREAD_OBJECTS_DDL, TABLES_DDL, DERIVED_TABLES_DDL, CITATION_TABLES_DDL, CHECK_TABLES_DDL, CASE_INPUTS_DDL, PARTICIPATION_CANDIDATES_DDL, SIGNATURE_TABLES_DDL,
                 FOREIGN_KEY_INDEXES_DDL, VIEWS_DDL, CHECK_VIEWS_DDL, CITATION_VIEWS_DDL, SIGNATURE_VIEWS_DDL):
         connection.executescript(ddl)
     if row is None:

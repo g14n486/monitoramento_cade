@@ -9,7 +9,6 @@ from case_timeline_builder.domain.author_roles import author_role
 from cade_case_store.database import database_transaction
 from case_timeline_builder.analysis.case_analysis import CaseAnalysis
 from case_timeline_builder.analysis.case_summary import CaseSummary
-from case_timeline_builder.events.state_intervals import state_intervals
 from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.storage.entry_storage import write_case_entries
 from case_timeline_builder.storage.participation_candidates import insert_candidates
@@ -57,14 +56,6 @@ def replace_case_results(connection: sqlite3.Connection, build_id: str, case_id:
         _insert_events(connection, case_id, analysis)
         _insert_context_checks(connection, case_id, analysis)
         _replace_summary(connection, case_id, summary)
-        _replace_state_intervals(connection, case_id, analysis)
-
-
-def _replace_state_intervals(connection: sqlite3.Connection, case_id: int, analysis: CaseAnalysis) -> None:
-    connection.execute("DELETE FROM case_timeline_state_intervals WHERE case_id = ?", (case_id,))
-    connection.executemany(
-        "INSERT INTO case_timeline_state_intervals (case_id, attribute, value, valid_from, valid_to, basis_event, sei_document_id) VALUES (?,?,?,?,?,?,?)",
-        [(case_id, i.attribute, i.value, i.valid_from, i.valid_to, i.basis_event, i.sei_document_id) for i in state_intervals([e.as_row() for e in analysis.events])])
 
 
 def _replace_summary(connection: sqlite3.Connection, case_id: int, summary: CaseSummary | None) -> None:

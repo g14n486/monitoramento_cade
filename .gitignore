@@ -3,7 +3,6 @@
 /dashboard/dist/
 /monitoramento_cade/.venv/
 /monitoramento_cade/var/
-/monitoramento_cade/.old/
 .ruff_cache/
 __pycache__/
 *.egg-info/

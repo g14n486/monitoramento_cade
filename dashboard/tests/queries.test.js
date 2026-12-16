@@ -154,7 +154,7 @@ test('the totals of a filtered selection are counted, not estimated', async () =
   } finally { db.close(); }
 });
 
-test('a highlight by short name finds the consultancy published by its full name', async () => {
+test('a highlight by short name finds the consultancy the base names in full', async () => {
   const db = baseWith([
     { processo: 'A', classe: 'ac', rito: 'sumario', com_parecer_economico: 1, consultorias: ['LCA Consultores'] },
     { processo: 'B', classe: 'ac', rito: 'sumario', com_parecer_economico: 1, consultorias: ['Eduardo Pontual Ribeiro'] },

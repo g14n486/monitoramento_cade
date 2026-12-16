@@ -285,7 +285,7 @@ export function useDashboard() {
     buildMeetingsAnalytics(bundle.value?.reunioes, filterState.highlightedConsultancies.value)
   );
 
-  // How many published cases fill each field (bundle.cobertura). Without it (an older file) everything is shown.
+  // How many cases of the base fill each field (bundle.cobertura); null until the bundle loads.
   const coverage = computed(() => bundle.value?.cobertura || null);
   const casesOfOtherClasses = computed(() =>
     Object.values(bundle.value?.universo || {}).reduce((sum, year) => sum + (year.outros || 0), 0)

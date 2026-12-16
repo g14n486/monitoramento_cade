@@ -226,7 +226,7 @@ function mergeNormalizedDocuments(documents, meetingDocuments, processNumber, fa
   return merged;
 }
 
-function publishedSteps(rawCase) {
+function dossierStages(rawCase) {
   return (rawCase?.etapas || []).map(stage => ({
     title: stage.title,
     unit: stage.unit || stage.orgao || '—',
@@ -245,7 +245,7 @@ function latestReachedStep(rawCase, steps) {
   return reached[0]?.step || null;
 }
 
-function publishedMovements(rawCase) {
+function dossierMovements(rawCase) {
   return (rawCase?.andamentos || []).map(ev => ({ date: ev.data || '—', unit: ev.unidade || '—', desc: ev.descricao || '' }));
 }
 
@@ -277,10 +277,10 @@ export function buildCaseTimeline({ caseRow, rawCase = null, documents = [], mee
   const docs = mergeNormalizedDocuments(documents, meetingDocuments, caseRow.processo, fallbackUrl);
   const isAC = String(caseRow.tipo || '').startsWith('AC');
   const hasDee = Boolean(caseRow.dee || deeSet.has(caseRow.processo));
-  const steps = publishedSteps(rawCase);
+  const steps = dossierStages(rawCase);
   const reachedCount = steps.filter(s => s.status === 'done').length;
   const latest = latestReachedStep(rawCase, steps);
-  const andamentos = publishedMovements(rawCase);
+  const andamentos = dossierMovements(rawCase);
   const firstDocument = [...docs].filter(d => d.date).sort((a, b) => a.date.localeCompare(b.date))[0];
   const initialDoc = docs.find(d => d.category === 'Peça inicial') || firstDocument;
   const relevantDocs = [...docs].sort((a, b) => (a.relevance === b.relevance ? 0 : a.relevance === 'Alta' ? -1 : 1));

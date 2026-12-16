@@ -94,7 +94,7 @@ test('findRelatedActiveCases returns only active cases distinct from current cas
   assert.equal(related[0].matchedParties[0].name, 'Alelo');
 });
 
-const PUBLISHED_CASE = {
+const CASE_ROW = {
   processo: '08700.000726/2021-08',
   tipo: 'AC Ordinário',
   autuacao: '2021-02-08',
@@ -106,8 +106,8 @@ const PUBLISHED_CASE = {
   consultoria: 'LCA Consultores'
 };
 
-const PUBLISHED_DOSSIER = {
-  processo: PUBLISHED_CASE.processo,
+const DOSSIER = {
+  processo: CASE_ROW.processo,
   indexed_documents: 523,
   ultimo_andamento_em: '2026-10-27T10:54:00',
   ultimo_andamento_unidade: 'CGAA4',
@@ -122,24 +122,24 @@ const PUBLISHED_DOSSIER = {
   ]
 };
 
-const PUBLISHED_DOCUMENTS = [
+const DOSSIER_DOCUMENTS = [
   { sei: '0900', titulo: 'Formulário de notificação', category: 'Peça inicial', data: '2021-02-08', unidade: 'PROTOCOLO', url: 'https://sei.example/0900' },
   { sei: '0950', titulo: 'Parecer econômico', category: 'Parecer econômico', data: '2021-04-28', unidade: 'PROTOCOLO', url: 'https://sei.example/0950' },
   { sei: '0960', titulo: 'Despacho de encaminhamento', category: 'Despacho', data: '2021-05-02', unidade: 'CGAA4', url: 'https://sei.example/0960' }
 ];
 
-function publishedTracking(overrides = {}) {
+function trackingOf(overrides = {}) {
   return buildCaseTimeline({
-    caseRow: PUBLISHED_CASE,
-    rawCase: PUBLISHED_DOSSIER,
-    documents: PUBLISHED_DOCUMENTS,
+    caseRow: CASE_ROW,
+    rawCase: DOSSIER,
+    documents: DOSSIER_DOCUMENTS,
     deeSet: new Set(),
     ...overrides
   });
 }
 
-test('the stages shown are the published ones: reached with their date, or without record, never estimated', () => {
-  const tracking = publishedTracking();
+test('the stages shown are the ones of the base: reached with their date, or without record, never estimated', () => {
+  const tracking = trackingOf();
   assert.deepEqual(tracking.steps.map(s => [s.title, s.status, s.date]), [
     ['Autuação', 'done', '2021-02-08'],
     ['Edital publicado', 'done', '2021-03-30'],
@@ -150,38 +150,38 @@ test('the stages shown are the published ones: reached with their date, or witho
   assert.equal(tracking.currentStageTitle, 'Edital publicado');
 });
 
-test('a case without published stages shows none instead of a template', () => {
-  const tracking = publishedTracking({ rawCase: { ...PUBLISHED_DOSSIER, etapas: [] } });
+test('a case without recorded stages shows none instead of a template', () => {
+  const tracking = trackingOf({ rawCase: { ...DOSSIER, etapas: [] } });
   assert.deepEqual(tracking.steps, []);
   assert.equal(tracking.summaryText, 'Sem etapas registradas');
   assert.equal(tracking.currentStageTitle, '—');
 });
 
 test('the movements are the SEI ones; none are made up from document dates', () => {
-  const tracking = publishedTracking();
+  const tracking = trackingOf();
   assert.deepEqual(tracking.andamentos[0], { date: '2026-10-27T10:54:00', unit: 'CGAA4', desc: 'Processo recebido na unidade' });
   assert.equal(tracking.lastUpdate, '2026-10-27T10:54:00');
   assert.equal(tracking.currentLocation, 'CGAA4');
-  const without = publishedTracking({ rawCase: { ...PUBLISHED_DOSSIER, andamentos: [], ultimo_andamento_em: null, ultimo_andamento_unidade: null } });
+  const without = trackingOf({ rawCase: { ...DOSSIER, andamentos: [], ultimo_andamento_em: null, ultimo_andamento_unidade: null } });
   assert.deepEqual(without.andamentos, []);
   assert.equal(without.currentLocation, '—');
 });
 
 test('what was not read comes empty, and the attention points are only facts of the record', () => {
-  const tracking = publishedTracking();
+  const tracking = trackingOf();
   assert.equal(tracking.conduct.summary, '');
   assert.equal(tracking.conduct.relevantMarket, '');
   assert.equal(tracking.initialFiling.arguments, '');
   assert.equal(tracking.initialFiling.requests, '');
-  assert.equal(publishedTracking({ caseRow: { ...PUBLISHED_CASE, resumo: 'Compra de ativos' } }).conduct.summary, 'Compra de ativos');
+  assert.equal(trackingOf({ caseRow: { ...CASE_ROW, resumo: 'Compra de ativos' } }).conduct.summary, 'Compra de ativos');
   assert.equal(tracking.initialFiling.sei, '0900');
   assert.deepEqual(tracking.cadeConcerns.map(c => c.badge), ['Complexidade', 'Atuação DEE', 'Parecer Econômico']);
-  const plain = publishedTracking({ caseRow: { ...PUBLISHED_CASE, complexo: null, dee: false, consultoria: '-' } });
+  const plain = trackingOf({ caseRow: { ...CASE_ROW, complexo: null, dee: false, consultoria: '-' } });
   assert.deepEqual(plain.cadeConcerns, []);
 });
 
-test('documents keep the published category and the substantive ones come first', () => {
-  const tracking = publishedTracking();
+test('documents keep the category of the consolidation and the substantive ones come first', () => {
+  const tracking = trackingOf();
   assert.deepEqual(tracking.relevantDocs.map(d => [d.sei, d.category, d.relevance]), [
     ['0900', 'Peça inicial', 'Alta'],
     ['0950', 'Parecer econômico', 'Alta'],

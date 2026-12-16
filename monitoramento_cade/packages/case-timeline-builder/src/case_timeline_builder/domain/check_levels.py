@@ -39,7 +39,7 @@ CHECK_LEVELS: tuple[CheckLevel, ...] = (
                 "test_case_timeline_party_companies", "test_case_timeline_author_roles", "test_document_signatures", "test_stored_vocabulary", "test_decision_outcomes", "test_case_timeline_relations", "test_mention_candidates",
                 "test_case_timeline_mentions", "test_case_timeline_citations",
                 "test_case_timeline_citation_mentions", "test_case_timeline_topic_passages", "test_case_timeline_sectors",
-                "test_case_timeline_entry_builder", "test_case_timeline_state_intervals", "test_case_timeline_summary",
+                "test_case_timeline_entry_builder", "test_case_timeline_summary",
                 "test_case_timeline_context_checks", "test_format_checks", "test_case_timeline_real_cases")),
     CheckLevel(AC_PROFILE, "Ato de concentração (AC)", "Rito pedido pelas requerentes e adotado pela SG ou pelo Tribunal, complexidade. "
                "Um caso de tipo desconhecido também passa por estas verificações: nada é descartado.",

@@ -36,7 +36,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Conjunto | Termos | Onde nasce | Onde fica |
 |---|---|---|---|
 | Classe e perfil | `AC`, `PP`, `IA`, `PA`, `APAC`, `CONSULTA`, `TCC` → perfis `ac`, `pp`, `ia`, `pa`, `apac`, `consulta`, `desconhecido` | `triggers/case_type.py` (tipo cadastral), `domain/case_profiles.py` | `case_timeline_case_summary.case_class` |
-| Rito, complexidade, fase | `sumario`, `ordinario`, `sem_prova` (rito não provado); `classe`, `rito`, `complexidade`, `fase` como atributos | `domain/event_vocabulary.py`, `events/state_intervals.py` | eventos e intervalos |
+| Rito, complexidade, fase | `sumario`, `ordinario`, `sem_prova` (rito não provado); `classe`, `rito`, `complexidade`, `fase` como atributos | `domain/event_vocabulary.py` | eventos |
 | Fundamento do encerramento | `arquivamento`, `encerramento`, `transito_em_julgado` | `domain/event_vocabulary.py` (`CLOSING_BASES`) | `case_timeline_case_summary.closing_basis` |
 | Variável | 20 variáveis (`classe_processual`, `rito`, `resultado`, `processos_vinculados`…) | `domain/variables.py`; ver [variáveis](case-timeline-builder/variables.md) | `case_timeline_entries.variable` |
 
