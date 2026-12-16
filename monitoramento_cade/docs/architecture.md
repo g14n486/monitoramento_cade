@@ -8,13 +8,13 @@ Oito pacotes (etapas e metodologia em [methodology.md](methodology.md)): quatro 
 
 | Pacote | Camada | Papel |
 |---|---|---|
-| `run-toolkit` | biblioteca | configuração, `CadeError`/`ConfigurationError`, gravação atômica, relógio, saída JSON, versão do código, `[leitura]`; só o que mais de uma etapa usa (o log da execução ficou na coleta) |
+| `run-toolkit` | biblioteca | configuração, `ExpectedError`/`ConfigurationError`, gravação atômica, relógio, saída JSON, versão do código, `[leitura]`; só o que mais de uma etapa usa (o log da execução ficou na coleta) |
 | `document-text` | biblioteca | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de um PDF ou HTML (`pdftotext`, `pypdfium2`) e o depósito `<data>/textos` que os guarda |
 | `case-store` | biblioteca (depende de `run-toolkit`) | esquema, banco, modelos, repositórios, consultas, identificadores |
 | `dictionaries` | biblioteca (depende das três acima) | as tabelas que pessoas editam (`dict/*.csv`) lidas e conferidas, as versões delas na base e as sugestões que uma pessoa aceita ou rejeita |
 | `sei-collector` | etapa 0: coleta | `portal/` fala com o SEI; `collection/` orquestra execuções |
 | `timeline-builder` | etapas 1 e 2: construção por regra e auditoria | gatilhos, eventos, participações, partes e o resumo de cada caso, cada fato com o documento que o prova; `mentions` audita o que as regras leem |
-| `ai-reading` | etapas 3 e 4: preenchimento assistido e execução do modelo | pacotes de contexto (por documento e dossiês de citação), pacotes de **leitura por documento** (`reading/`), conferência das respostas e promoção confirmada por pessoa; `runner/` (comandos `pending` e `run`) chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas, com tudo o que o CLI mede, cada leitura por documento numa pasta própria (`<data>/leituras/`): só arquivos, sem base |
+| `ai-reading` | etapas 3 e 4: preenchimento assistido e execução do modelo | pacotes de contexto (por documento e dossiês de citação), pacotes de **leitura por documento** (`by_document/`), conferência das respostas e promoção confirmada por pessoa; `runner/` (comandos `pending` e `run`) chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas, com tudo o que o CLI mede, cada leitura por documento numa pasta própria (`<data>/leituras/`): só arquivos, sem base |
 | `consolidation` | etapa 5: consolidação | lê as tabelas do builder e do `ai-reading` por SQL e escreve `consolidado.sqlite3` (fichas, evidência, execução, leituras por documento, a ficha do processo que o SQL faz delas e as tabelas `tela_*` do painel); sem importar o código deles |
 
 A seção `[leitura]` do `config.toml` é lida pela etapa de IA (pacotes e `runner/`) e pela consolidação, por isso o carregador fica no `run-toolkit` (`reading_settings.py`). Fluxo e tabelas da leitura por documento: [leitura_por_documento.md](leitura_por_documento.md).
@@ -69,7 +69,7 @@ toda requisição ─► descanso se a sessão gastou o orçamento (traffic_sess
 
 1. Criar `packages/dou-collector` dependendo das bibliotecas (acrescentar o nome em `forbidden_by_package` e em `test_no_legacy...` no teste de fronteiras).
 2. Seção própria em `config.toml` (`[sources.dou]`) e dataclass em `settings.py` do pacote novo (como `sei_collector/settings.py`).
-3. Reaproveitar `RunRepository` (execuções, pausas por fonte), `open_run_log`, `ProgressReporter`, `HtmlTree`, `write_file_atomically`.
+3. Reaproveitar das bibliotecas `RunRepository` (execuções, pausas por fonte), `HtmlTree` e `write_file_atomically`. O log da execução (`collection/run_log.py`) e o progresso (`collection/progress.py`) são hoje só da coleta do SEI e moram em `sei-collector`: a segunda fonte é que os leva para o `run-toolkit`, no mesmo commit que passa a usá-los (uma etapa não importa outra).
 4. Tabelas novas no `schema.py` (incrementando `SCHEMA_VERSION`) ligadas a `cases.case_id` quando houver processo.
 
 ## Fora do escopo

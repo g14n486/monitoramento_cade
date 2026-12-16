@@ -13,10 +13,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from document_text.segments import Segment
-from ai_reading.reading.schema import reading_schema, schema_version, sendable_schema
-from ai_reading.reading.text_cleaning import reading_segments
-from ai_reading.reading.prompt import INSTRUCTIONS, INTRODUCTION, PROMPT_VERSION
-from ai_reading.reading.vocabulary import body_of, family_of
+from ai_reading.by_document.schema import reading_schema, schema_version, sendable_schema
+from ai_reading.by_document.text_cleaning import reading_segments
+from ai_reading.by_document.prompt import INSTRUCTIONS, INTRODUCTION, PROMPT_VERSION
+from ai_reading.by_document.vocabulary import body_of, family_of
 from document_text.redaction import redact_email_users
 
 READING_VARIABLE = "leitura_documento"

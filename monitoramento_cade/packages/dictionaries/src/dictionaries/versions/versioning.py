@@ -10,7 +10,7 @@ import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from dictionaries.versions.entity_changes import EntityChange, entity_changes
 from dictionaries.versions.origins import with_origins
 from dictionaries.versions.git_history import dictionary_commits, dictionary_git_state, snapshot_at
@@ -23,7 +23,7 @@ from run_toolkit.clock import utc_now_iso
 FROM_A_COMMAND, FROM_GIT = "comando", "git"
 
 
-class DictionaryVersionError(CadeError):
+class DictionaryVersionError(ExpectedError):
     """A versioning command cannot do what was asked; the message says why and what to do."""
 
 
@@ -97,7 +97,7 @@ def rebuild_history_from_git(connection: sqlite3.Connection, dict_dir: Path) -> 
         try:
             dictionaries = dictionaries_of(snapshot)
             changes = with_origins(entity_changes(dictionaries_of(previous).entities, dictionaries.entities), previous, snapshot)
-        except CadeError:  # an old commit with a mistake in a CSV is kept as a version, without its changes
+        except ExpectedError:  # an old commit with a mistake in a CSV is kept as a version, without its changes
             dictionaries, changes = Dictionaries(), []
             unreadable.append(commit.commit)
         save_version(connection, NewVersion(commit.date, commit.author, commit.message, dictionaries.fingerprint, commit.commit, False, FROM_GIT),

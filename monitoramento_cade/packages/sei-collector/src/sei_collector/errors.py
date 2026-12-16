@@ -3,12 +3,12 @@
 import sqlite3
 from http.client import HTTPException
 
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 
-RECOVERABLE_ERRORS = (CadeError, OSError, ValueError, HTTPException, sqlite3.Error)
+RECOVERABLE_ERRORS = (ExpectedError, OSError, ValueError, HTTPException, sqlite3.Error)
 
 
-class SourcePausedError(CadeError):
+class SourcePausedError(ExpectedError):
     """A source must pause before another HTTP request may contact it."""
 
 
@@ -20,11 +20,11 @@ class SourceCooldownError(SourcePausedError):
     """A source is in rate-limit cooldown until a future timestamp."""
 
 
-class TransportError(CadeError, OSError):
+class TransportError(ExpectedError, OSError):
     """HTTP transport failed after exhausting retries or budget."""
 
 
-class HtmlParseError(CadeError, ValueError):
+class HtmlParseError(ExpectedError, ValueError):
     """Expected HTML structure was missing or inconsistent."""
 
 
@@ -32,5 +32,5 @@ class CasePageMismatchError(HtmlParseError):
     """The fetched case page does not match the requested process."""
 
 
-class InvalidDocumentError(CadeError, ValueError):
+class InvalidDocumentError(ExpectedError, ValueError):
     """Downloaded document bytes are empty or incompatible with expected formats."""

@@ -2,7 +2,7 @@
 
 import sqlite3
 
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 
 from consolidation.sources import table_exists
 
@@ -13,7 +13,7 @@ EXPECTED_AI_SCHEMA = "6"  # case_ai_meta, owned by ai-reading (optional: the bas
 ACCEPTED_AI_SCHEMAS = ("5", "6")
 
 
-class ContractError(CadeError, ValueError):
+class ContractError(ExpectedError, ValueError):
     """The processing base is not in the shape the consolidation reads."""
 
 
@@ -32,4 +32,4 @@ def _check_version(source: sqlite3.Connection, table: str, expected: str | tuple
     accepted = (expected,) if isinstance(expected, str) else expected
     if found not in accepted:
         raise ContractError(f"{table} está na versão {found}, esperado {' ou '.join(accepted)}: rode '{fix}' para migrar a base"
-                            " (uma versão mais antiga que 16 no builder ou 5 no ai-reading só migra com o commit 653ba80).")
+                            " (uma versão mais antiga que 16 no builder ou 5 na etapa de IA só migra com o commit 653ba80, cujos comandos eram case-timeline-builder build e case-timeline-ai-filler).")

@@ -12,7 +12,7 @@ from urllib.parse import urlencode, urljoin
 from case_store.case_repository import CaseRepository
 from sei_collector.settings import CollectorConfig, load_collector_config
 from case_store.database import acquire_database_lock, checkpoint_database, initialize_schema, open_database
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from case_store.identifiers import normalize_process_number
 from sei_collector.collection.progress import ProgressReporter
 from sei_collector.collection.run_log import open_run_log
@@ -50,7 +50,7 @@ def execute_cli_command(command: CliCommand) -> int:
                     emit_json({"fonte": SOURCE_NAME, "suspensa": False})
                     return 0
                 return _execute_collection_run(connection, config, command, db_path)
-    except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
+    except (ExpectedError, OSError, ValueError, sqlite3.Error) as exc:
         emit_json({"erro": str(exc)}, sys.stderr)
         return 1
 

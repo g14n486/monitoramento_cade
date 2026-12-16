@@ -10,9 +10,9 @@ import time
 from pathlib import Path
 
 from case_store.database import acquire_database_lock
-from ai_reading.reading.anchor_scope import ALL, STAGES
-from ai_reading.reading.pack_export import build_reading_batch
-from ai_reading.reading.folder_import import import_readings
+from ai_reading.by_document.anchor_scope import ALL, STAGES
+from ai_reading.by_document.pack_export import build_reading_batch
+from ai_reading.by_document.folder_import import import_readings
 from ai_reading.storage.pack_files import write_jsonl
 from document_text.reader import read_document_text
 from document_text.store import text_store_in

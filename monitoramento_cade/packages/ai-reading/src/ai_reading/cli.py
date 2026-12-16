@@ -12,12 +12,12 @@ from pathlib import Path
 from run_toolkit.config import AppConfig, load_config
 from case_store.database import acquire_database_lock, open_database
 from dictionaries.loading import load_dictionaries
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from case_store.identifiers import normalize_process_number
 from ai_reading.answers.evaluation import evaluate_answers
 from ai_reading.cloze.protocols import ORIGINAL, PROTOCOLS
 from ai_reading.dictionary_suggestions import suggest_terms
-from ai_reading.reading.commands import READING_COMMANDS, add_reading_commands, run_reading_command
+from ai_reading.by_document.commands import READING_COMMANDS, add_reading_commands, run_reading_command
 from ai_reading.runner.cli import RUNNER_COMMANDS, add_runner_commands, run_runner_command
 from ai_reading.reports.agreement import pairwise_agreement
 from ai_reading.reports.combined_runs import consolidate_runs
@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.command in READING_COMMANDS:
                 return run_reading_command(connection, args, number, config)
             return _COMMANDS[args.command](connection, args, number, config)
-    except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
+    except (ExpectedError, OSError, ValueError, sqlite3.Error) as exc:
         emit_json({"erro": str(exc)}, sys.stderr)
         return 1
 

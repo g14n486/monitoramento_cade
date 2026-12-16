@@ -35,14 +35,14 @@ A pasta da leitura é o único registro dela. O runner não escreve uma leitura 
 
 | Etapa | Pacote e módulo | O que faz |
 |---|---|---|
-| Triagem | `ai-reading`, `reading/schema.py` e `reading/nivel_por_tipo.csv` | o tipo do documento dá o nível: `completo`, `partes`, `atos`, `curto` ou `metadados`. Metadados (e-mails, recibos, certidões simples) não vão ao modelo |
-| Esquema | `reading/vocabulary.py` e `reading/schema.py` | um esquema JSON por família do art. 48 × órgão emissor × nível, com a poda por competência legal (plano, 5.7.1) |
-| Texto | `reading/text_cleaning.py` | tira o carimbo de assinatura, os códigos verificadores, as URLs e as linhas repetidas em toda página. Na página do DOU, fica só o bloco do processo |
-| Pacote | `reading/pack.py` | trechos numerados; um documento longo vira pedaços, cortados entre trechos; a chave da leitura |
-| Duas etapas | `reading/anchor_scope.py` | âncoras legais primeiro; depois, a via rápida do AC aprovado sem restrições e a dispensa do PP do art. 66, § 6º |
+| Triagem | `ai-reading`, `by_document/schema.py` e `by_document/nivel_por_tipo.csv` | o tipo do documento dá o nível: `completo`, `partes`, `atos`, `curto` ou `metadados`. Metadados (e-mails, recibos, certidões simples) não vão ao modelo |
+| Esquema | `by_document/vocabulary.py` e `by_document/schema.py` | um esquema JSON por família do art. 48 × órgão emissor × nível, com a poda por competência legal (plano, 5.7.1) |
+| Texto | `by_document/text_cleaning.py` | tira o carimbo de assinatura, os códigos verificadores, as URLs e as linhas repetidas em toda página. Na página do DOU, fica só o bloco do processo |
+| Pacote | `by_document/pack.py` | trechos numerados; um documento longo vira pedaços, cortados entre trechos; a chave da leitura |
+| Duas etapas | `by_document/anchor_scope.py` | âncoras legais primeiro; depois, a via rápida do AC aprovado sem restrições e a dispensa do PP do art. 66, § 6º |
 | Chamada | `ai-reading`, `reading_files.py` e `cli_metrics.py` | uma pasta por leitura, com tudo o que o CLI mediu; uma leitura já feita não volta ao modelo |
-| Conferência | `reading/answer_check.py` | a resposta tem a forma do esquema, e cada `trecho_id` existe no pacote |
-| Importação | `reading/folder_import.py` e `storage/reading_tables.py` | tabelas duráveis `case_ai_readings` e listas, refeitas a partir das pastas quando preciso |
+| Conferência | `by_document/answer_check.py` | a resposta tem a forma do esquema, e cada `trecho_id` existe no pacote |
+| Importação | `by_document/folder_import.py` e `storage/reading_tables.py` | tabelas duráveis `case_ai_readings` e listas, refeitas a partir das pastas quando preciso |
 | Consolidação | `consolidation`: `load_readings.py`, `reading_schema.py`, `reading_views.py` e `load_ficha_processo.py` | as tabelas longas, as regras de agregação, os invariantes legais, as views de uso e a ficha do processo |
 | Leitura humana | `ficha_markdown.py` | `ficha.md` no layout das fichas da pesquisa_cade, nunca editado à mão |
 
@@ -163,6 +163,6 @@ Todos usam dados sintéticos e um CLI falso, sem rede e sem documento real:
 - `tests/test_reading_by_document.py`: de ponta a ponta, do export à importação, à consolidação e ao `ficha.md`; também dois modelos lado a lado em `uso_por_execucao`, a correção humana num campo `qualquer_ato`, a nova tentativa depois de uma resposta nula e uma base na versão 5;
 - `tests/test_reading_script.py`: `tools/ler_documentos.sh` com um `uv` falso: sem `--executar` nada vai ao modelo, e o restante só é exportado depois da importação das âncoras;
 - `packages/ai-reading/tests/test_reading_packs.py`: triagem, poda, limpeza, pedaços, conferência e escopo;
-- `packages/ai-reading/tests/test_reading_files.py`: métricas do CLI e pastas;
+- `packages/ai-reading/tests/test_runner_reading_files.py`: métricas do CLI e pastas;
 - `packages/run-toolkit/tests/test_reading_settings.py`: a seção `[leitura]`;
 - `tests/test_vocabulary_between_packages.py`: as categorias, os desfechos e a chave de nome iguais entre os pacotes.

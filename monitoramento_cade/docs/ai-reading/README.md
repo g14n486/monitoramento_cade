@@ -121,7 +121,7 @@ Molde da resposta (listas fechadas): `funcao` ∈ precedente_de_merito, preceden
 
 Onde fica o resultado: `case_ai_proposals` (variável `jurisprudencia`, fonte `citation:<processo citado>`) e a view `v_case_ai_citation_assessments`, que põe a leitura do modelo ao lado dos sinais. Quando mais de um modelo lê o mesmo dossiê, a view tem uma linha por modelo (colunas `model` e `model_id`): para contar citações, filtre um modelo ou só as `promovida`. Um dossiê fica `stale` quando a lógica do builder muda depois dele (não há um arquivo único para conferir). `promote` de um dossiê só marca a proposta como `promovida` (confirmada por pessoa); não há variável da linha do tempo a gravar.
 
-## Leitura por documento (`plan-readings`, `export-readings`, `import-readings`, `reading/`)
+## Leitura por documento (`plan-readings`, `export-readings`, `import-readings`, `by_document/`)
 
 Outra forma de pergunta: em vez de uma variável por pacote, **um documento por pacote**, no esquema das fichas (atos, afirmações, partes, representação e processos citados), com trechos numerados e o esquema podado pela família do art. 48 e pelo órgão que emitiu o documento. `plan-readings` é sem custo; `export-readings --etapa ancoras|restante|todas --output <arquivo>` grava os pacotes; o runner os responde e grava uma pasta por leitura em `<data>/leituras/`; `tools/ler_documentos.sh` faz tudo na ordem certa; `import-readings` confere cada pasta e guarda em `case_ai_readings` e nas listas (esquema 6 deste pacote). Nada disso é promovido a valor da linha do tempo: a ficha do processo sai do SQL da consolidação. Detalhes: [leitura_por_documento.md](../leitura_por_documento.md).
 

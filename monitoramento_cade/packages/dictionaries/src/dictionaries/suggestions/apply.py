@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from dictionaries.suggestions.entity_csv import add_entity, add_term
 from dictionaries.suggestions.suggestion import (ACCEPT, ACCEPTED, COLUMN_OF_FIELD, NEW_ENTITY, PENDING, REJECT, REJECTED,
                                                                      Suggestion)
@@ -21,7 +21,7 @@ from dictionaries.editable_tables import EditableTableError
 FILE_OF_KIND = {kind: file_name for file_name, kind in KIND_BY_FILE.items()}
 
 
-class SuggestionError(CadeError):
+class SuggestionError(ExpectedError):
     """The decisions cannot be applied as written; the message says which and why."""
 
 

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from case_store.identifiers import normalize_process_number
-from ai_reading.reading.answer_check import check_reading
+from ai_reading.by_document.answer_check import check_reading
 from ai_reading.storage.reading_tables import READING_TABLES
 from run_toolkit.clock import utc_now_iso
 

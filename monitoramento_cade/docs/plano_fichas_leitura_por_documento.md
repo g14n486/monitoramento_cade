@@ -457,7 +457,7 @@ O detalhe de uso está em [leitura por documento](leitura_por_documento.md). Nen
 
 | Seção do plano | Situação | Onde |
 |---|---|---|
-| 3.1 Leitura por documento (esquema, trechos numerados, pedaços, `motivo`, contexto mínimo) | feito | `ai_reading/reading/` (`schema.py`, `pack.py`, `prompt.py`) |
+| 3.1 Leitura por documento (esquema, trechos numerados, pedaços, `motivo`, contexto mínimo) | feito | `ai_reading/by_document/` (`schema.py`, `pack.py`, `prompt.py`) |
 | 3.2 Versionamento (pasta por leitura, chave, `[leitura]`, só o novo é chamado) | feito, com `pacote.json` a mais e o `pack_id` no nome da pasta | `ai_reading.runner/reading_files.py`, `run_toolkit/reading_settings.py` |
 | 3.3 Consolidação em SQL (tabelas longas, `regra_agregacao.csv`, views) | feito | `consolidation/reading_schema.py`, `reading_views.py`, `load_readings.py` |
 | 3.4 Tabelas da ficha do processo | feito; `representacao` e `ficha_vinculo` com uma linha por entidade (escritório é linha, nunca coluna) | `load_ficha_processo.py` |
@@ -465,14 +465,14 @@ O detalhe de uso está em [leitura por documento](leitura_por_documento.md). Nen
 | 3.6 `ficha.md` | feito | `consolidation fichas` |
 | 3.7 Importar o acervo da pesquisa_cade | pendente (`metodo = 'importado'` já aceito) | |
 | 3.8 Ordem: passos 1 e 3 | feitos; passo 2 (rodar) e passo 4 (`painel_*` nas views novas) esperam o piloto; passo 5 pendente | |
-| 5.1 Triagem por tipo, esquema por nível, ler cada arquivo uma vez, só o novo | feito | `reading/nivel_por_tipo.csv`, `reading_files.already_read` |
-| 5.2 Prompt enxuto com prefixo estável, listas no `--json-schema`, dicionários fora do prompt, cache de 1 h medido à parte | feito; o ganho só se mede no piloto | `reading/prompt.py`, `cli_metrics.py` |
-| 5.3 Limpeza do texto e recorte do DOU | feito; vários documentos curtos por chamada, pendente | `reading/text_cleaning.py` |
+| 5.1 Triagem por tipo, esquema por nível, ler cada arquivo uma vez, só o novo | feito | `by_document/nivel_por_tipo.csv`, `reading_files.already_read` |
+| 5.2 Prompt enxuto com prefixo estável, listas no `--json-schema`, dicionários fora do prompt, cache de 1 h medido à parte | feito; o ganho só se mede no piloto | `by_document/prompt.py`, `cli_metrics.py` |
+| 5.3 Limpeza do texto e recorte do DOU | feito; vários documentos curtos por chamada, pendente | `by_document/text_cleaning.py` |
 | 5.4 Trechos numerados, `motivo` opcional, listas vazias omitidas | feito; os três braços esperam o piloto | `[leitura] justificativa` |
 | 5.5 Cascata de modelos, teste-reteste e Batch API | pendente (depende do piloto) | |
-| 5.6 Chave sem o que não muda o resultado | feito | `reading/pack.py` |
-| 5.7.1 Poda por família do art. 48 e por órgão | feito | `reading/vocabulary.py` |
-| 5.7.2 Leitura em duas etapas (âncoras, via rápida do AC, art. 66, § 6º, DOU) | feito | `reading/anchor_scope.py`, `--etapa` |
+| 5.6 Chave sem o que não muda o resultado | feito | `by_document/pack.py` |
+| 5.7.1 Poda por família do art. 48 e por órgão | feito | `by_document/vocabulary.py` |
+| 5.7.2 Leitura em duas etapas (âncoras, via rápida do AC, art. 66, § 6º, DOU) | feito | `by_document/anchor_scope.py`, `--etapa` |
 | 5.7.3 Invariantes legais em SQL e `invariante_desempenho` | feito; sem gabarito, os erros confirmados ficam nulos | `invariantes.csv`, `reading_views.py` |
 | 5.7.4 Coleta priorizada pelos prazos legais | pendente | |
 | 5.8 Métricas por leitura até o SQL e a tela | feito (`case_ai_readings`, `leitura`, `uso_por_*`, `rendimento_por_campo`, `tela_custo_ia`) | |

@@ -11,7 +11,7 @@ from pathlib import Path
 from case_store.database import open_database
 from run_toolkit.config import load_config
 from run_toolkit.clock import utc_now_iso
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from run_toolkit.reading_settings import load_reading_settings
 
 from consolidation.build import ReadingInputs, write_consolidated
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         report = _build(args.config) if args.command == "build" else _fichas(args.config)
-    except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
+    except (ExpectedError, OSError, ValueError, sqlite3.Error) as exc:
         print(json.dumps({"erro": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 1
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -53,7 +53,7 @@ def _fichas(config_file: Path) -> dict:
     config = load_config(config_file)
     paths = consolidation_paths(config_file, config)
     if not paths.base.is_file():
-        raise CadeError(f"Base consolidada ausente em {paths.base}: rode 'consolidation build' antes.")
+        raise ExpectedError(f"Base consolidada ausente em {paths.base}: rode 'consolidation build' antes.")
     with closing(sqlite3.connect(f"file:{paths.base}?mode=ro", uri=True)) as consolidated:
         written = write_fichas(consolidated, paths.fichas, utc_now_iso())
     return {"pasta": str(paths.fichas), "fichas": written}

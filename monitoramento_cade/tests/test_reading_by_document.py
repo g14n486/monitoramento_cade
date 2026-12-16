@@ -11,8 +11,8 @@ from pathlib import Path
 from case_store.database import initialize_schema, open_database
 from consolidation.build import ReadingInputs, write_consolidated
 from consolidation.ficha_markdown import write_fichas
-from ai_reading.reading.pack_export import build_reading_batch
-from ai_reading.reading.folder_import import import_readings
+from ai_reading.by_document.pack_export import build_reading_batch
+from ai_reading.by_document.folder_import import import_readings
 from ai_reading.storage.pack_files import write_jsonl
 from ai_reading.storage.proposal_tables import ensure_ai_tables
 from ai_reading.runner.model_call import CallResult

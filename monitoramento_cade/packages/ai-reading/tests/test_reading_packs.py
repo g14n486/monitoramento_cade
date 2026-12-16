@@ -3,12 +3,12 @@ import sqlite3
 import unittest
 
 from document_text.segments import Segment
-from ai_reading.reading.answer_check import check_reading
-from ai_reading.reading.anchor_scope import ANCHORS, REST, case_scope, in_stage
-from ai_reading.reading.schema import COMPLETE, METADATA, PARTIES, levels_by_kind, reading_schema, schema_version
-from ai_reading.reading.text_cleaning import clean_pages, reading_segments
-from ai_reading.reading.pack import ReadingDocument, ReadingScope, build_reading_packs, split_in_pieces
-from ai_reading.reading.vocabulary import AC, CONDUTAS, GERAL, PARTE, SG, TRIBUNAL_ORGAO, fields_for
+from ai_reading.by_document.answer_check import check_reading
+from ai_reading.by_document.anchor_scope import ANCHORS, REST, case_scope, in_stage
+from ai_reading.by_document.schema import COMPLETE, METADATA, PARTIES, levels_by_kind, reading_schema, schema_version
+from ai_reading.by_document.text_cleaning import clean_pages, reading_segments
+from ai_reading.by_document.pack import ReadingDocument, ReadingScope, build_reading_packs, split_in_pieces
+from ai_reading.by_document.vocabulary import AC, CONDUTAS, GERAL, PARTE, SG, TRIBUNAL_ORGAO, fields_for
 from ai_reading.storage.reading_tables import READING_DDL
 from timeline_builder.triggers import ALL_TRIGGERS
 

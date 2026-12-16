@@ -18,7 +18,7 @@ import json
 from functools import cache
 from pathlib import Path
 
-from ai_reading.reading.vocabulary import (CATEGORIES, CITATION_RELATIONS, PARTY_ROLES, QUALIFICATIONS, acts_for, fields_for)
+from ai_reading.by_document.vocabulary import (CATEGORIES, CITATION_RELATIONS, PARTY_ROLES, QUALIFICATIONS, acts_for, fields_for)
 
 SCHEMA_REVISION = "1"
 COMPLETE, PARTIES, ACTS_ONLY, SHORT, METADATA = "completo", "partes", "atos", "curto", "metadados"

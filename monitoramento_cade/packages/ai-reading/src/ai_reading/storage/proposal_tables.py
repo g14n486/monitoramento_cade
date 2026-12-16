@@ -85,7 +85,7 @@ def ensure_ai_tables(connection: sqlite3.Connection) -> None:
     row = connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()
     if row is not None and row[0] not in ("5", str(AI_SCHEMA_VERSION)):
         raise ValueError(f"Tabelas de propostas na versão {row[0]}; esperado 5 ou {AI_SCHEMA_VERSION}. As migrações de versões anteriores saíram do código:"
-                         " migre a base com o commit 653ba80 (qualquer comando do ai-reading). As respostas não se refazem de graça: copie a base antes.")
+                         " migre a base com o commit 653ba80 (qualquer comando do case-timeline-ai-filler, nome da época). As respostas não se refazem de graça: copie a base antes.")
     connection.executescript(AI_DDL)
     connection.executescript(AI_VIEWS_DDL)
     ensure_reading_tables(connection)

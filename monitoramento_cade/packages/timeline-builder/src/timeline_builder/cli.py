@@ -12,7 +12,7 @@ from pathlib import Path
 from case_store.case_repository import CaseRepository
 from run_toolkit.config import AppConfig, load_config
 from case_store.database import acquire_database_lock, checkpoint_database, open_database, optimize_database
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from case_store.identifiers import normalize_process_number
 from timeline_builder.domain.current_values import current_values_as_of
 from timeline_builder.dictionary_cli import add_dictionary_commands, run_dictionary_command
@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "dictionaries":
                 return _dictionaries(config)
             return _READERS[args.command](connection, args, number, config)
-    except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
+    except (ExpectedError, OSError, ValueError, sqlite3.Error) as exc:
         emit_json({"erro": str(exc)}, sys.stderr)
         return 1
 

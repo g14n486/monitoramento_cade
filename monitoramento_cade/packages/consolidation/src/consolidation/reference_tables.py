@@ -10,14 +10,14 @@ import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 
 STAGES_CSV = Path(__file__).with_name("etapas_por_classe.csv")
 CATEGORIES_CSV = Path(__file__).with_name("categoria_por_tipo_de_documento.csv")
 _RITES = ("", "sumario", "ordinario")
 
 
-class ReferenceTableError(CadeError, ValueError):
+class ReferenceTableError(ExpectedError, ValueError):
     """A line of an edited table is not usable."""
 
 

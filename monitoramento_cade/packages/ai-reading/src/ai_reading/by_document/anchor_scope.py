@@ -12,7 +12,7 @@ Nothing here presumes an outcome from a deadline (5.7.5): the scope only narrows
 
 import sqlite3
 
-from ai_reading.reading.vocabulary import AC, CONDUTAS
+from ai_reading.by_document.vocabulary import AC, CONDUTAS
 
 ANCHORS, REST, ALL = "ancoras", "restante", "todas"
 STAGES = (ANCHORS, REST, ALL)

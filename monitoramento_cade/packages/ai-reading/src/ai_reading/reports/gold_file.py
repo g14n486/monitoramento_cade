@@ -14,7 +14,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from ai_reading.cloze.items import NO_SEGMENT_WITH_THE_ITEM
 from ai_reading.packs.builder import NO_SEGMENT_ON_THE_TOPIC
 from ai_reading.reports.answer_labels import ItemKey, fields_to_answer, gold_label
@@ -22,7 +22,7 @@ from ai_reading.reports.answer_labels import ItemKey, fields_to_answer, gold_lab
 GOLD_COLUMNS = ("processo", "variavel", "fonte", "campos", "resposta", "observacao")
 
 
-class GoldFileError(CadeError):
+class GoldFileError(ExpectedError):
     """The gold standard file has a line that cannot be read; the message names it."""
 
 

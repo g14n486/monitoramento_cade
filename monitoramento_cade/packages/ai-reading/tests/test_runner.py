@@ -1,9 +1,12 @@
+import contextlib
+import io
 import json
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
+from ai_reading.cli import main
 from ai_reading.runner.model_call import CallResult, answer_json_schema, call_model, command_for, parse_cli_output, prompt_for
 from ai_reading.runner.run import read_jsonl, run_packs
 from ai_reading.runner.settings import DEFAULT_RUNNER_SETTINGS, load_runner_settings
@@ -125,3 +128,20 @@ class ModelCallTests(unittest.TestCase):
         def raising(*args, **kwargs):
             raise subprocess.TimeoutExpired("claude", 1)
         self.assertIn("TimeoutExpired", call_model(pack("a"), "m", ".", run=raising).error)
+
+
+class RunnerCommandLineTests(unittest.TestCase):
+    def test_pending_answers_from_the_files_without_opening_or_creating_the_base(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config.toml"
+            config.write_text('[paths]\ndata = "data"\ncache = "cache"\nlogs = "logs"\ndict = "dict"\n', encoding="utf-8")
+            packs, answers = root / "packs.jsonl", root / "answers.jsonl"
+            packs.write_text(json.dumps({"pack_id": "p1", "variable": "rito"}) + "\n", encoding="utf-8")
+            answers.write_text("", encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                status = main(["pending", "--config", str(config), "--packs", str(packs), "--answers", str(answers)])
+            self.assertEqual(status, 0)
+            self.assertEqual(json.loads(output.getvalue()), {"pendentes": 1, "por_variavel": {"rito": 1}})
+            self.assertFalse((root / "data" / "cade.sqlite3").exists())

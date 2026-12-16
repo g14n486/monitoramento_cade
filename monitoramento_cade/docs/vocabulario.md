@@ -80,9 +80,9 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Esquemas de resposta | `rito`, `complexidade`, `representadas`, `jurisprudencia` (função `precedente_de_merito`…, assunto, uso `segue`/`distingue`/`apenas_menciona`), `conferencia` | `answers/schemas.py` |
 | Lacunas (cloze) | autor `superintendencia_geral`/`tribunal` (os que decidem)/`parte`/`outro`; papel da consultoria `autor_do_parecer`/`citada_pela_parte`/`citada_pelo_cade`/`outra_mencao`; dono do CNAE `principal`/`secundaria`/`do_grupo_economico`/`mercado_relevante`; quem assina `advogado_de_terceiro`… | `cloze/questions/*.py` |
 | Estado da proposta | `valida`, `nome_fora_das_partes`, `rejeitada`, `sem_resposta`, `promovida` | `storage/proposal_tables.py` |
-| Leitura por documento: família e órgão | família `ac`, `condutas`, `apac_consulta`, `geral` (art. 48); órgão `sg`, `tribunal`, `procade`, `dee`, `parte`, `outro` (do papel do autor) | `reading/vocabulary.py` |
-| Leitura por documento: nível | `completo`, `partes`, `atos`, `curto`, `metadados` (este não vai ao modelo) | `reading/nivel_por_tipo.csv` |
-| Leitura por documento: campos e atos | campos `objeto`, `rito`, `rito_convertido`, `declarado_complexo`, `decisao_resultado`, `recomendacao_sg`, `medida_preventiva`, `prorrogacao_prazo_ac`, `conduta`…; desfechos = os do builder mais `aprovado_com_restricoes`, `reprovado`, `arquivado`, `instaurado_ia`, `instaurado_pa`, `consulta_respondida`…; atos `edital_publicado`, `aprovacao_sem_restricoes_sg`, `impugnacao_sg`, `avocacao`, `julgamento_tribunal`, `transito_em_julgado`… | `reading/vocabulary.py` |
+| Leitura por documento: família e órgão | família `ac`, `condutas`, `apac_consulta`, `geral` (art. 48); órgão `sg`, `tribunal`, `procade`, `dee`, `parte`, `outro` (do papel do autor) | `by_document/vocabulary.py` |
+| Leitura por documento: nível | `completo`, `partes`, `atos`, `curto`, `metadados` (este não vai ao modelo) | `by_document/nivel_por_tipo.csv` |
+| Leitura por documento: campos e atos | campos `objeto`, `rito`, `rito_convertido`, `declarado_complexo`, `decisao_resultado`, `recomendacao_sg`, `medida_preventiva`, `prorrogacao_prazo_ac`, `conduta`…; desfechos = os do builder mais `aprovado_com_restricoes`, `reprovado`, `arquivado`, `instaurado_ia`, `instaurado_pa`, `consulta_respondida`…; atos `edital_publicado`, `aprovacao_sem_restricoes_sg`, `impugnacao_sg`, `avocacao`, `julgamento_tribunal`, `transito_em_julgado`… | `by_document/vocabulary.py` |
 
 ## 4. Base consolidada (`consolidation`)
 

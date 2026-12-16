@@ -10,10 +10,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ai_reading.reading.anchor_scope import ALL, case_scope, in_stage
-from ai_reading.reading.schema import METADATA, level_of
-from ai_reading.reading.pack import ReadingDocument, ReadingScope, build_reading_packs
-from ai_reading.reading.vocabulary import family_of
+from ai_reading.by_document.anchor_scope import ALL, case_scope, in_stage
+from ai_reading.by_document.schema import METADATA, level_of
+from ai_reading.by_document.pack import ReadingDocument, ReadingScope, build_reading_packs
+from ai_reading.by_document.vocabulary import family_of
 from document_text.reader import OK, DocumentText
 
 TextOf = Callable[[Path, str, str], DocumentText]  # (file path, format, sha256) -> text, from the store when already read

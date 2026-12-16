@@ -8,14 +8,14 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 from dictionaries.versions.snapshot import DictionarySnapshot
 
 _GIT_TIMEOUT_SECONDS = 30
 _FIELD, _RECORD = "\x1f", "\x1e"
 
 
-class DictionaryGitError(CadeError):
+class DictionaryGitError(ExpectedError):
     """Git failed on a commit it said exists."""
 
 

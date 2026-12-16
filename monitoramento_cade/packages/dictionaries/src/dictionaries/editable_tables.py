@@ -10,10 +10,10 @@ import io
 from collections.abc import Iterator
 from pathlib import Path
 
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 
 
-class EditableTableError(CadeError):
+class EditableTableError(ExpectedError):
     """A hand-edited table has a mistake the person editing it can fix."""
 
 

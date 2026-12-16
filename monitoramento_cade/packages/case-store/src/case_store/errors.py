@@ -1,11 +1,11 @@
 """Errors raised by the case store."""
 
-from run_toolkit.exceptions import CadeError
+from run_toolkit.exceptions import ExpectedError
 
 
-class DatabaseSchemaError(CadeError):
+class DatabaseSchemaError(ExpectedError):
     """The database file was created by an incompatible schema version."""
 
 
-class DatabaseLockError(CadeError):
+class DatabaseLockError(ExpectedError):
     """Another process holds the exclusive writer lock on the database."""

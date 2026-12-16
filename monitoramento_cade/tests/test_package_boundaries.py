@@ -95,7 +95,7 @@ class TestPackageBoundaries(unittest.TestCase):
         """A folder renamed or added falls out of the tier lists above and would stop being checked without notice."""
         layout = {"timeline-builder": ({"domain", "triggers", "entries", "extraction", "events", "analysis", "storage", "audit"},
                                        {"checks", "dictionary_suggestions", "pattern_validation"}),
-                  "ai-reading": ({"answers", "packs", "storage", "reports"}, {"cloze", "reading", "runner"})}
+                  "ai-reading": ({"answers", "packs", "storage", "reports"}, {"by_document", "cloze", "runner"})}
         for package, (tiered, above) in layout.items():
             root = PACKAGES_ROOT / package / "src" / package.replace("-", "_")
             folders = {p.name for p in root.iterdir() if p.is_dir() and p.name != "__pycache__"}

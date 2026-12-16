@@ -33,7 +33,7 @@ def ensure_timeline_tables(connection: sqlite3.Connection) -> None:
     if row is not None and row[0] != str(TIMELINE_SCHEMA_VERSION):
         raise DatabaseSchemaError(
             f"Tabelas da linha do tempo na versão {row[0]}; esperado {TIMELINE_SCHEMA_VERSION}. As migrações de versões anteriores saíram do código:"
-            " migre a base com o commit 653ba80 (timeline-builder build) ou apague as tabelas derivadas e refaça o build. Os valores registrados"
+            " migre a base com o commit 653ba80 (case-timeline-builder build, nome da época) ou apague as tabelas derivadas e refaça o build. Os valores registrados"
             " (case_timeline_recorded_values) não são derivados: copie-os antes."
         )
     for ddl in (UNREAD_OBJECTS_DDL, TABLES_DDL, DERIVED_TABLES_DDL, CITATION_TABLES_DDL, CHECK_TABLES_DDL, CASE_INPUTS_DDL, PARTICIPATION_CANDIDATES_DDL, SIGNATURE_TABLES_DDL,
