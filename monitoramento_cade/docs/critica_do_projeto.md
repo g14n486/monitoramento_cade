@@ -2,6 +2,8 @@
 
 # Crítica do projeto, por camada
 
+> **Registro de 10/12/2026, superado em parte.** O painel deixou de ser uma maquete: lê a base consolidada pelas tabelas `tela_*` (15/12/2026). O build é incremental, e o texto das peças e os dicionários viraram as bibliotecas `cade-text` e `cade-dictionaries` (16/12/2026). O estado atual está na [arquitetura](architecture.md) e nos [estágios da base](estagios_da_base.md).
+
 Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração, um PP, um IA, um PA; 1.571 documentos). Cada número abaixo foi consultado na base ou no código, não estimado. O que não pude verificar está dito como tal.
 
 ## 1. As perguntas feitas

@@ -2,7 +2,7 @@
 
 # Plano: base incremental e relações entre documentos
 
-Escrito em 10/12/2026. **Nada daqui está implementado.** Os tempos e custos que justificam a ordem estão em [custos_e_tempos.md](custos_e_tempos.md). Cada passo começa por um teste que falha. Termina com `tools/check.sh` verde e com o dump das tabelas derivadas igual antes e depois, quando o passo não deve mudar resultado. Nenhum passo precisa da rede nem de modelo.
+Escrito em 10/12/2026. O andamento de cada fase está no [plano de implementação](#plano-de-implementação-revisado-depois-da-validação-de-padrões), ao fim (fases 0 a 3 feitas, entre elas o build incremental). Os tempos e custos que justificam a ordem estão em [custos_e_tempos.md](custos_e_tempos.md). Cada passo começa por um teste que falha. Termina com `tools/check.sh` verde e com o dump das tabelas derivadas igual antes e depois, quando o passo não deve mudar resultado. Nenhum passo precisa da rede nem de modelo.
 
 ## Princípio: coletar tudo, amostrar na leitura
 

@@ -2,6 +2,8 @@
 
 # Plano: base consolidada por fichas
 
+> **Registro de 10/12/2026, superado em parte.** O painel lê a base consolidada pelas tabelas `tela_*`, na própria base, sem passo de publicação (15/12/2026). O estado atual está na [arquitetura](architecture.md) e em [case-consolidation](case-consolidation/README.md).
+
 Estado em 10/12/2026, **passos 1, 2, 4 (parcial) e 6 executados** (veja a seção 7). Responde às críticas: a base não se navega, a coleta suja a visão, as colunas internas (`attribute`, `to_value`) não dizem nada a quem lê, falta registrar como cada valor foi obtido (código, modelo) e o produto deve ser uma **ficha do caso consolidada pelas fichas dos documentos**, não uma linha do tempo. Nada foi mudado ainda.
 
 ## 1. Diagnóstico medido (base real: 6 processos, 6,4 MB)

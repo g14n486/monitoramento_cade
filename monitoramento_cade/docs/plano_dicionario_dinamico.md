@@ -2,6 +2,8 @@
 
 # Dicionário dinâmico: CSV como fonte, versões na base, sugestões da IA com decisão humana
 
+> **Implementado em 10/12/2026.** O código saiu do `case-timeline-builder` para a biblioteca `cade-dictionaries` em 16/12/2026; os comandos (`case-timeline-builder dict`, `case-ai-packs suggest-terms`) continuam os mesmos.
+
 Estado em 10/12/2026: **implementado** (comandos `dict` do `case-timeline-builder` e `suggest-terms` do `case-ai-packs`). Nada disso foi aplicado à base real nem rodado com modelo; a seção 6 diz o que isso exige.
 
 ## 1. O que se quer

@@ -119,10 +119,11 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 | Pacote | Papel |
 |---|---|
 | `packages/run-toolkit` | base de toda etapa: configuração (`config.toml`), erros-base, gravação atômica de arquivos, log da execução |
-| `packages/cade-text` | texto e HTML: decodificação dos bytes do portal, comparação sem acento, árvore HTML tolerante |
+| `packages/cade-text` | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de cada PDF ou HTML e o depósito `<data>/textos` |
+| `packages/cade-dictionaries` | os dicionários editáveis de `dict/` (escritórios, consultorias, termos) lidos e conferidos, suas versões na base e as sugestões que uma pessoa decide |
 | `packages/cade-case-store` | a base SQLite única: esquema, modelos, repositórios, consultas e identificadores de processo |
 | `packages/sei-collector` | tudo que é específico do SEI: `portal/` (cliente HTTP, consulta, parsers, análise de andamentos, cache) e `collection/` (descoberta, coleta, progresso), CLI `sei-collector` |
-| `packages/case-ai-packs` | segunda etapa, separada: pacotes de contexto por documento (JSONL) para as linhas que as regras não preencheram, conferência das respostas e promoção confirmada por pessoa; CLI `case-ai-packs`; veja [`docs/case-ai-packs/README.md`](docs/case-ai-packs/README.md) |
+| `packages/case-ai-packs` | preenchimento assistido: pacotes de contexto por documento (JSONL) para as linhas que as regras não preencheram, conferência das respostas e promoção confirmada por pessoa; CLI `case-ai-packs`; veja [`docs/case-ai-packs/README.md`](docs/case-ai-packs/README.md) |
 | `packages/case-consolidation` | consolidação: lê as tabelas do builder e do case-ai-packs por SQL e escreve `../data/consolidado.sqlite3`, pasta comum com o painel, que a lê ali mesmo (fichas de documento e de caso, evidência, execução, leituras por documento e a ficha do processo); CLI `case-consolidation build` e `fichas` ([docs](docs/case-consolidation/README.md)) |
 | `packages/case-ai-runner` | execução do modelo: lê os pacotes JSONL, chama `claude -p` (Haiku, sem ferramentas) e grava as respostas e o uso medido; retomável; CLI `case-ai-runner` |
 | `../dashboard` | o painel web (Vue, ECharts e um servidor node): lê a base consolidada onde `[consolidacao] base` diz e responde à tela; portas em `[painel]`; `npm run dev` dentro de `../dashboard/` ([README](../dashboard/README.md)) |
@@ -130,7 +131,7 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 
 Linha do tempo (`case-timeline-builder`): [`docs/case-timeline-builder/README.md`](docs/case-timeline-builder/README.md). Resumo: `uv run case-timeline-builder build` · `to-fill --variable <v> --document-kind <tipo>` · `record …` · `show <processo> --as-of <data>` · `participations --entity "LCA Consultores"` · `observations --unattributed` · `dictionaries` · `docs --check`. Dicionários editáveis: [`dict/README.md`](dict/README.md) (usados por qualquer etapa).
 
-Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem das três bibliotecas (`run-toolkit`, `cade-text`, `cade-case-store`) e escrevem na mesma base.
+Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem das bibliotecas (`run-toolkit`, `cade-text`, `cade-case-store` e, se lerem dicionários, `cade-dictionaries`) e escrevem na mesma base.
 Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/architecture.md). Metodologia, premissas e etapas: [`docs/methodology.md`](docs/methodology.md). Próximas etapas (triagem, extração com LLM): proposta de arquitetura, seções 4 e 5.
 
 ## Scripts em `tools/`

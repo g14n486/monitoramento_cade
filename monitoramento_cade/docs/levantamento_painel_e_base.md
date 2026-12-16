@@ -2,6 +2,8 @@
 
 # Levantamento: estrutura da base consolidada, cobertura e a linha do tempo do painel
 
+> **Registro de 14/12/2026, superado em parte.** O passo `publish` proposto aqui foi feito e substituído em 15/12/2026 pelas tabelas `tela_*` na própria base consolidada. O estado atual está na [base de dados para o painel](dashboard_data_model.md).
+
 Levantamento de 14/12/2026, medido na base viva (`var/data/cade.sqlite3` e `var/data/consolidado.sqlite3`, esquema 16) e no código do painel (`~/Projects/monitoramento_cade_dashboard`). Ele responde a três perguntas:
 
 1. Como está a cobertura?

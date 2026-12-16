@@ -4,7 +4,7 @@
 
 ## Pacotes (workspace `uv`)
 
-Oito pacotes (etapas e metodologia em [methodology.md](methodology.md)): quatro **bibliotecas** abaixo de toda etapa e cinco **etapas**, numeradas na ordem em que rodam.
+Nove pacotes (etapas e metodologia em [methodology.md](methodology.md)): quatro **bibliotecas** abaixo de toda etapa e cinco pacotes de **etapa**, numerados como as etapas da [metodologia](methodology.md) (a auditoria, etapa 2, é um comando do builder).
 
 | Pacote | Camada | Papel |
 |---|---|---|
@@ -12,11 +12,11 @@ Oito pacotes (etapas e metodologia em [methodology.md](methodology.md)): quatro 
 | `cade-text` | biblioteca | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de um PDF ou HTML (`pdftotext`, `pypdfium2`) e o depósito `<data>/textos` que os guarda |
 | `cade-case-store` | biblioteca (depende de `run-toolkit`) | esquema, banco, modelos, repositórios, consultas, identificadores |
 | `cade-dictionaries` | biblioteca (depende das três acima) | as tabelas que pessoas editam (`dict/*.csv`) lidas e conferidas, as versões delas na base e as sugestões que uma pessoa aceita ou rejeita |
-| `sei-collector` | etapa 1: coleta | `portal/` fala com o SEI; `collection/` orquestra execuções |
-| `case-timeline-builder` | etapa 2: linha do tempo | regras, eventos, participações, resumo para o painel |
-| `case-ai-packs` | etapa 4: preenchimento assistido | pacotes de contexto (por documento e dossiês de citação), pacotes de **leitura por documento** (`reading/`) e respostas por arquivo; sem rede nem modelo |
-| `case-consolidation` | etapa 6: consolidação | lê as tabelas do builder e do case-ai-packs por SQL e escreve `consolidado.sqlite3` (fichas, evidência, execução, leituras por documento e a ficha do processo que o SQL faz delas); sem importar o código deles |
-| `case-ai-runner` | etapa 5: execução do modelo | lê os pacotes, chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas, com tudo o que o CLI mede; cada leitura por documento numa pasta própria (`<data>/leituras/`); só arquivos, sem base |
+| `sei-collector` | etapa 0: coleta | `portal/` fala com o SEI; `collection/` orquestra execuções |
+| `case-timeline-builder` | etapas 1 e 2: construção por regra e auditoria | gatilhos, eventos, participações, partes e o resumo de cada caso, cada fato com o documento que o prova; `mentions` audita o que as regras leem |
+| `case-ai-packs` | etapa 3: preenchimento assistido | pacotes de contexto (por documento e dossiês de citação), pacotes de **leitura por documento** (`reading/`), conferência das respostas e promoção confirmada por pessoa; sem rede nem modelo |
+| `case-ai-runner` | etapa 4: execução do modelo | lê os pacotes, chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas, com tudo o que o CLI mede; cada leitura por documento numa pasta própria (`<data>/leituras/`); só arquivos, sem base |
+| `case-consolidation` | etapa 5: consolidação | lê as tabelas do builder e do `case-ai-packs` por SQL e escreve `consolidado.sqlite3` (fichas, evidência, execução, leituras por documento, a ficha do processo que o SQL faz delas e as tabelas `tela_*` do painel); sem importar o código deles |
 
 A seção `[leitura]` do `config.toml` é lida por três etapas (case-ai-packs, runner e consolidação), por isso o carregador fica no `run-toolkit` (`reading_settings.py`). Fluxo e tabelas da leitura por documento: [leitura_por_documento.md](leitura_por_documento.md).
 
@@ -36,7 +36,7 @@ sei-collector
     └─ case_reparse.py / progress.py
 ```
 
-Regras (verificadas por `tests/test_package_boundaries.py`): `run-toolkit` e `cade-text` não importam nenhum outro pacote do projeto; `cade-case-store` importa só `run-toolkit`; uma etapa não importa outra (o `case-ai-packs` usa o `case-timeline-builder` como biblioteca de leitura); `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); `case-ai-packs` não importa coletor, rede nem cliente de modelo; `case-ai-runner` não importa nenhum pacote do projeto além de `run-toolkit` (lê `[ai_runner]` do `config.toml`), nem `sqlite3` nem rede (fala com o modelo só pelo processo `claude`); `case-consolidation` não importa nenhuma outra etapa nem rede (as tabelas são o contrato); em `sei-collector`, `portal/` não importa `collection/`. A lista exata de pacotes também é testada.
+Regras (verificadas por `tests/test_package_boundaries.py`): `run-toolkit` e `cade-text` não importam nenhum outro pacote do projeto; `cade-case-store` importa só `run-toolkit`; `cade-dictionaries` importa só as bibliotecas e nenhuma rede; uma etapa não importa outra, com uma exceção listada no teste: o `case-ai-packs` usa do `case-timeline-builder` só o vocabulário (`domain.*`), as tabelas (`timeline_tables`, `entry_storage`, `extraction_storage`) e `state_as_of`, que é o caminho do `record` quando uma pessoa confirma um valor; `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); `case-ai-packs` não importa coletor, rede nem cliente de modelo; `case-ai-runner` não importa nenhum pacote do projeto além de `run-toolkit` (lê `[ai_runner]` do `config.toml`), nem `sqlite3` nem rede (fala com o modelo só pelo processo `claude`); `case-consolidation` não importa nenhuma outra etapa nem rede (as tabelas são o contrato); em `sei-collector`, `portal/` não importa `collection/`. A lista exata de pacotes também é testada.
 
 ## Fluxo de uma execução
 

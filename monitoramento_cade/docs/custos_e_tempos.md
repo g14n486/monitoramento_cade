@@ -26,7 +26,7 @@ Medido em 10/12/2026 na base real: 10 processos, 1.810 peças listadas e 1.443 b
 
 - **A coleta domina tudo.** Não por processamento: pelo limite do portal. Com peças de 1,7 MB, 100 MiB dão ~59 peças por sessão (~3 min de coleta), seguidas de 90 min parados. São **~38 peças por hora, ~900 por dia**. É uma estimativa feita a partir do orçamento; o limite real do portal não é conhecido.
 - **O texto custa pouco e só uma vez**, se for guardado. Ver o plano em [plano_incremental_e_relacoes.md](plano_incremental_e_relacoes.md).
-- **O build é barato por processo**, mas hoje refaz todos sempre.
+- **O build é barato por processo** e refaz só o processo cujas entradas mudaram; uma regra, o dicionário ou o código novos refazem todos.
 - **Na IA, a saída é a maior parte do custo.** A justificativa livre gera ~920 tokens por resposta. As perguntas de lacuna (opções fechadas, JSON curto) devem custar bem menos, mas isso ainda não foi medido.
 
 ## Estimativas

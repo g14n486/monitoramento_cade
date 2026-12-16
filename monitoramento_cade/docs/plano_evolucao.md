@@ -2,6 +2,8 @@
 
 # Plano de evolução da base e do pipeline
 
+> **Registro de 10/12/2026, superado em parte.** `case_timeline_state_intervals` saiu em 16/12/2026 (nenhuma etapa a lia), e o painel lê a base consolidada. O estado atual está na [arquitetura](architecture.md) e nos [estágios da base](estagios_da_base.md).
+
 Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resume a crítica ao modelo de dados, o que já foi implementado, o que foi adiado de propósito e a ordem sugerida do que vem a seguir. Detalhes técnicos: [dashboard_data_model.md](dashboard_data_model.md), [architecture.md](architecture.md), [methodology.md](methodology.md).
 
 ## 1. Diagnóstico (base real: 6 processos, 6,4 MB, WAL)
