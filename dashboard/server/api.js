@@ -1,15 +1,11 @@
 // The dashboard's API over the consolidated base, mounted by Vite (dev and preview) and by server/start.js (production):
-//   POST /api/<route>  JSON parameters in, JSON answer out (routes in queries.js);
-//   GET  /api/base     the consolidated base itself, whole, to be processed elsewhere.
-// Anything else goes on to the next handler.
-import { open } from 'node:fs/promises';
-import { basename } from 'node:path';
-import { pipeline } from 'node:stream/promises';
+//   POST /api/<route>  JSON parameters in, JSON answer out (routes in queries.js).
+// Only the screen tables leave the server: the base file itself, whose consolidation tables keep logins and e-mails, is
+// never served. Anything outside /api/ goes on to the next handler.
 import { BaseUnavailableError, openConsolidatedBase } from './consolidated-base.js';
 import { CaseNotFoundError, UnknownRouteError, queryBase } from './queries.js';
 
 const API_PREFIX = '/api/';
-const DOWNLOAD_ROUTE = 'base';
 const MAX_BODY_BYTES = 64 * 1024;
 
 class BadRequestError extends Error {}
@@ -30,8 +26,7 @@ export function serveApi(basePath) {
     const route = apiRoute(request.url);
     if (route === null) return next();
     try {
-      if (route === DOWNLOAD_ROUTE) await sendBase(request, response, basePath);
-      else await answerRoute(request, response, base, route);
+      await answerRoute(request, response, base, route);
     } catch (error) {
       sendError(response, error);
     }
@@ -64,31 +59,6 @@ async function readJson(request) {
     return text ? JSON.parse(text) : {};
   } catch {
     throw new BadRequestError('Parâmetros não são JSON.');
-  }
-}
-
-// Opened once, so the length and the body are of the same file even if the base is replaced meanwhile.
-async function sendBase(request, response, basePath) {
-  if (!['GET', 'HEAD'].includes(request.method)) throw new MethodNotAllowedError('GET, HEAD');
-  let file;
-  try {
-    file = await open(basePath, 'r');
-  } catch (error) {
-    if (error.code === 'ENOENT') throw new BaseUnavailableError(`Base consolidada indisponível: ${basePath} não existe.`);
-    throw error;
-  }
-  try {
-    const { size } = await file.stat();
-    response.writeHead(200, {
-      'Content-Type': 'application/vnd.sqlite3',
-      'Content-Length': size,
-      'Content-Disposition': `attachment; filename="${basename(basePath)}"`,
-      'Cache-Control': 'no-store'
-    });
-    if (request.method === 'HEAD') response.end();
-    else await pipeline(file.createReadStream({ autoClose: false }), response);
-  } finally {
-    await file.close();
   }
 }
 

@@ -48,11 +48,11 @@ abrir em outra porta: encerre o servidor esquecido (`fg` e Ctrl+C) ou mude `port
 Na raiz do repositório, rode `tools/atualizar_painel.sh`: refaz o builder e a base consolidada (nunca coleta). A base é
 trocada de uma vez; o painel percebe a troca e passa a ler a nova na consulta seguinte. Recarregue a página.
 
-## Baixar a base para processar depois
+## Processar a base fora do painel
 
-O link **Baixar base consolidada**, no rodapé do menu lateral, entrega o `consolidado.sqlite3` inteiro (também em
-`/api/base`). Na máquina onde a base está, basta abrir o arquivo de `[consolidacao] base` com Python, R, DBeaver, sqlite3 ou DuckDB.
-O arquivo inteiro inclui as tabelas da consolidação, com logins e e-mails que a tela não mostra.
+O painel não entrega o arquivo da base: só as linhas das tabelas `tela_*` que a tela mostra saem do servidor. As tabelas da
+consolidação guardam logins e e-mails que a tela omite. Para processar a base, abra o arquivo de `[consolidacao] base` na
+máquina onde ele está (Python, R, DBeaver, sqlite3 ou DuckDB).
 
 ## Publicar
 

@@ -1,5 +1,4 @@
 // The dashboard asks its server (server/api.js), which reads the consolidated base: the browser receives only what it shows.
-export const BASE_DOWNLOAD_URL = 'api/base';
 
 export async function request(route, parameters = {}) {
   const response = await fetch(`api/${route}`, {

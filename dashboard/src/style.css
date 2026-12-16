@@ -410,14 +410,6 @@ a {
   align-items: center;
   gap: 5px;
 }
-.sidebar-download {
-  color: var(--lca-brand);
-  text-decoration: none;
-}
-.sidebar-download:hover,
-.sidebar-download:focus-visible {
-  text-decoration: underline;
-}
 
 .sidebar-footer-icon {
   position: relative;

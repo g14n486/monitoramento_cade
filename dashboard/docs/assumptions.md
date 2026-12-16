@@ -6,7 +6,7 @@
 4. Modern browsers support Fetch, ResizeObserver and dialog elements.
 5. The dashboard needs its server (`npm run dev`, `npm run preview` or `npm start`): the screen asks `/api/*`. Opening the HTML directly from disk is unsupported.
 6. Authentication and hosting access control are deployment responsibilities: the API has none.
-7. Anyone who reaches the server can download the whole base at `/api/base`, including the consolidation tables with the logins and e-mails the screen omits. Source links open the official SEI at the user's request.
+7. Only rows of the screen tables leave the server; the base file, whose consolidation tables keep the logins and e-mails the screen omits, is never served. A base under another screen contract (`tela_meta`) is refused with 503. Source links open the official SEI at the user's request.
 8. The schema and JSON fields match the documented read contract. Historical Portuguese field names and organization names remain intact.
 9. Each request runs read-only SQL with bound parameters on the server. Application state in the browser is discarded when the page reloads.
 10. Counts and rankings inherit the supplied report methodology. Missing data and incomplete coverage must not be treated as evidence of absence.

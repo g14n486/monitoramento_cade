@@ -87,14 +87,6 @@
             <span>{{ kpiMetrics.isSelection ? 'Recorte filtrado' : 'Base coletada' }}</span>
             <strong class="accent-val tabular-nums">{{ formatNum(kpiMetrics.totalCases) }}</strong>
           </div>
-          <a
-            class="sidebar-meta-row sidebar-download"
-            :href="baseDownloadUrl"
-            download
-            title="Baixa a base consolidada inteira (SQLite), para processar fora do painel. Inclui as tabelas da consolidação, com logins e e-mails que a tela não mostra."
-          >
-            <span class="sidebar-meta-label"><ui-icon name="download" class="icon-sm" ></ui-icon> Baixar base consolidada</span>
-          </a>
         </div>
         <div v-else class="sidebar-footer-icon" :aria-label="'Base CADE ' + summaryDate">
           <ui-icon name="database" class="icon-md" ></ui-icon>

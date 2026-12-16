@@ -1,5 +1,5 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
-import { BASE_DOWNLOAD_URL, request } from '../database.js';
+import { request } from '../database.js';
 import { useThemeScheme } from './useThemeScheme.js';
 import { useFilterTags } from './useFilterTags.js';
 import { useCaseArchive } from './useCaseArchive.js';
@@ -464,7 +464,7 @@ export function useDashboard() {
 
   return {
     themeMode, themePresets, activeTheme, themeFamily, printReport: () => window.print(),
-    loading, loadError, loadDashboard, summaryDate, baseDownloadUrl: BASE_DOWNLOAD_URL,
+    loading, loadError, loadDashboard, summaryDate,
     settingsOpen: ref(false), sidebarCollapsed, mobileMenuOpen, viewMode, activeBlock, collapsedSections,
     navBlocks: NAV_BLOCKS,
     ...filterState,

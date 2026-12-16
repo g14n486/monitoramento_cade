@@ -31,9 +31,9 @@ disk is no longer the one it opened, so the next request reads the new base. The
 | Request | Answer |
 | --- | --- |
 | `POST /api/<route>` with JSON parameters | JSON; routes `dashboard`, `cases`, `case-totals`, `related-cases`, `company-cases`, `dossier` |
-| `GET /api/base` | the consolidated base, whole, as a download |
 
-Errors are JSON `{ "erro": … }`: 400 (parameters not JSON), 404 (unknown route or case), 405 (wrong method), 503 (no base).
+Errors are JSON `{ "erro": … }`: 400 (parameters not JSON), 404 (unknown route or case), 405 (wrong method), 503 (no base, or a base
+whose `tela_meta` contract is not the one `server/consolidated-base.js` reads). The base file itself is never served.
 
 ## User views
 
@@ -69,7 +69,7 @@ Meaning of the values:
 - Names are the collected ones ("LCA Consultores"). A highlight by short name ("LCA") matches a name that it begins as
   whole words (`namesMatch`); the query turns it into the exact `case_tags` values before filtering.
 - `andamentos` are the SEI movements. `tela_andamento` omits the signer's login, the name and e-mail of whoever got
-  external access, and any other e-mail; the consolidation tables keep them (and go with a download of the whole base).
+  external access, and any other e-mail; the consolidation tables keep them, and never leave the server.
 
 The server opens the base read-only and sets `PRAGMA query_only=ON`. Queries use bound parameters.
 `CONSOLIDADO=../../data/consolidado.sqlite3 npm test` runs every route against the real base and prints its times.

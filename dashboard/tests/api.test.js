@@ -6,11 +6,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serveApi } from '../server/api.js';
+import { SCREEN_CONTRACT } from '../server/consolidated-base.js';
 import { SCREEN_SCHEMA } from './base-fixture.js';
 
-function writeBase(path, cases) {
+function writeBase(path, cases, { contract = SCREEN_CONTRACT } = {}) {
   const database = new DatabaseSync(path);
   database.exec(SCREEN_SCHEMA);
+  database.prepare("INSERT INTO tela_meta VALUES ('contrato', ?)").run(contract);
   const insert = database.prepare("INSERT INTO tela_caso VALUES (?, 2026, ?, 'ac', '', '', '', NULL, NULL, NULL, 0, ?)");
   for (const number of cases) insert.run(number, number.toLowerCase(), JSON.stringify({ processo: number }));
   database.close();
@@ -65,16 +67,23 @@ test('without the base the API says it is unavailable, and an unknown route or a
   assert.equal((await fetch(`${origin}/api/cases`, { method: 'POST', body: '{' })).status, 400);
 });
 
-test('the base itself is downloaded whole, to be processed elsewhere', async t => {
+test('the base file itself is never served: the screen tables are what leaves the server', async t => {
   const dir = await folder(t);
   const path = join(dir, 'consolidado.sqlite3');
   writeBase(path, ['A']);
-  const { origin } = await startServer(t, path);
-  const response = await fetch(`${origin}/api/base`);
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get('content-disposition'), /attachment; filename="consolidado\.sqlite3"/);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  assert.equal(bytes.subarray(0, 15).toString(), 'SQLite format 3');
+  const { origin, ask } = await startServer(t, path);
+  assert.equal((await fetch(`${origin}/api/base`)).status, 405);
+  assert.equal((await ask('base', {})).status, 404);
+});
+
+test('a base written under another screen contract is refused, saying which one the dashboard reads', async t => {
+  const dir = await folder(t);
+  const path = join(dir, 'consolidado.sqlite3');
+  writeBase(path, ['A'], { contract: '2' });
+  const { ask } = await startServer(t, path);
+  const refused = await ask('cases', {});
+  assert.equal(refused.status, 503);
+  assert.match((await refused.json()).erro, /contrato 2.*contrato 3/);
 });
 
 test('a request outside the API goes on to the next handler', async t => {

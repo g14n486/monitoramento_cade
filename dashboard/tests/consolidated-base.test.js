@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { openConsolidatedBase } from '../server/consolidated-base.js';
+import { SCREEN_CONTRACT, openConsolidatedBase } from '../server/consolidated-base.js';
 import { queryBase } from '../server/queries.js';
 import { isNameInList } from '../src/analytics/formatters.js';
 import * as market from '../src/analytics/market-analytics.js';
@@ -36,7 +36,7 @@ test('the screen tables of the base are the ones the test fixture copies', { ski
   copy.exec(SCREEN_SCHEMA);
   try {
     assert.deepEqual(columnsOf(real), columnsOf(copy));
-    assert.equal(real.prepare("SELECT valor FROM tela_meta WHERE chave = 'contrato'").get().valor, '3');
+    assert.equal(real.prepare("SELECT valor FROM tela_meta WHERE chave = 'contrato'").get().valor, SCREEN_CONTRACT);
   } finally { real.close(); copy.close(); }
 });
 
