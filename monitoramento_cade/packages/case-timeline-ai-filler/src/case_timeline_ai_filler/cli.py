@@ -10,7 +10,7 @@ from pathlib import Path
 
 from run_toolkit.config import AppConfig, load_config
 from cade_case_store.database import acquire_database_lock, open_database
-from case_timeline_builder.domain.dictionaries import load_dictionaries
+from cade_dictionaries.dictionaries import load_dictionaries
 from run_toolkit.exceptions import CadeError
 from cade_case_store.identifiers import normalize_process_number
 from case_timeline_ai_filler.answers.answer_import import evaluate_answers

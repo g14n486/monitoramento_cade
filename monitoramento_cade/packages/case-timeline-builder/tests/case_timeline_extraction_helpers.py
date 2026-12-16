@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from cade_case_store.models import StoredProtocol
 from case_timeline_builder.analysis.case_analysis import analyze_case
 from cade_text.document_text import NO_TEXT_LAYER, OK, DocumentText

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from case_timeline_builder.checks.context_checks import ContextCheck, check_context
 from case_timeline_builder.checks.format_checks import check_formats
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from cade_case_store.models import StoredCase
 from case_timeline_builder.extraction.case_documents import CaseDocument, TextReader, read_documents
 from case_timeline_builder.events.chronology import build_chronology

@@ -8,7 +8,7 @@ from case_timeline_ai_filler.answers.producer import Producer
 from case_timeline_ai_filler.cloze.blanks import NOT_STATED
 from case_timeline_ai_filler.packs.pack_builder import CLOZE_FORMAT_NAME, build_packs
 from case_timeline_ai_filler.storage.proposal_storage import promote, save_verdict
-from case_timeline_builder.domain.dictionaries import Dictionaries, SearchTopic
+from cade_dictionaries.dictionaries import Dictionaries, SearchTopic
 from case_timeline_builder.storage.entry_storage import list_rows
 
 TOPICS = Dictionaries(topics=(SearchTopic("rito_ordinario", ("rito ordinário",)),))

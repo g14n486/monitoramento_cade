@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, DictionaryError, load_dictionaries
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, DictionaryError, load_dictionaries
 
 LAW_FIRMS = "nome;apelidos;dominios;pessoas\nXavier Advogados;Xavier|XAV;xavier.adv.br|xyz.adv.br;Ana Paula Xavier|José Xavier Filho\n"
 CONSULTANCIES = "nome;apelidos;dominios;pessoas\nLCA Consultores;LCA Consultoria|LCA;lca.com.br;Maria da Silva Souza\n"

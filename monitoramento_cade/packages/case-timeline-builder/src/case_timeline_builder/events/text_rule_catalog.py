@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from case_timeline_builder.domain.case_profiles import PROFILES
-from case_timeline_builder.domain.editable_tables import EditableTableError, cell_values, read_rows, require
+from cade_dictionaries.editable_tables import EditableTableError, cell_values, read_rows, require
 from case_timeline_builder.domain.event_vocabulary import OUTCOMES_OF_EVENT, RITE_STAGES, TEXT_RULE_ATTRIBUTES, TEXT_RULE_EVENT_TYPES
 from case_timeline_builder.events.text_rule import TextEventRule
 from cade_text.text_matching import normalize_for_matching

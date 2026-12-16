@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
-from case_timeline_builder.domain.dictionaries import Dictionaries, load_dictionaries
+from cade_dictionaries.dictionaries import Dictionaries, load_dictionaries
 
 
 @dataclass(frozen=True, slots=True)

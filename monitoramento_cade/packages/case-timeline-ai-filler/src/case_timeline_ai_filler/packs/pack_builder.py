@@ -8,7 +8,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from cade_case_store.case_repository import CaseRepository
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from cade_case_store.identifiers import normalize_process_number
 from cade_case_store.models import StoredCase, StoredProtocol
 from cade_text.text_matching import normalize_for_matching

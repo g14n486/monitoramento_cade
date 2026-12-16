@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from case_timeline_builder.analysis.case_analysis import analyze_case
-from case_timeline_builder.domain.dictionaries import Dictionaries, SearchTopic, load_dictionaries
+from cade_dictionaries.dictionaries import Dictionaries, SearchTopic, load_dictionaries
 from case_timeline_extraction_helpers import case_with
 
 REAL_DICT = Path(__file__).resolve().parents[3] / "dict"

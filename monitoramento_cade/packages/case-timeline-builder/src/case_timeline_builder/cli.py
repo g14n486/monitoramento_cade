@@ -18,9 +18,9 @@ from case_timeline_builder.domain.current_values import current_values_as_of
 from case_timeline_builder.dictionary_cli import add_dictionary_commands, run_dictionary_command
 from case_timeline_builder.pattern_cli import add_pattern_command, run_pattern_command
 from case_timeline_builder.proof_cli import add_proof_commands, run_proof_command
-from case_timeline_builder.dictionary_versions.version_store import ensure_dictionary_tables
-from case_timeline_builder.dictionary_versions.versioning import load_version_dictionaries
-from case_timeline_builder.domain.dictionaries import load_dictionaries
+from cade_dictionaries.versions.version_store import ensure_dictionary_tables
+from cade_dictionaries.versions.versioning import load_version_dictionaries
+from cade_dictionaries.dictionaries import load_dictionaries
 from case_timeline_builder.docs_generator import DOCS_DIR_DEFAULT, check_docs, write_docs
 from case_timeline_builder.storage.entry_storage import list_rows, record_value
 from case_timeline_builder.events.state_as_of import state_as_of

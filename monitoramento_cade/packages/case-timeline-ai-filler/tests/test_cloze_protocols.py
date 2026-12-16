@@ -11,7 +11,7 @@ from case_timeline_ai_filler.cloze.cloze_pack import build_cloze_pack
 from case_timeline_ai_filler.cloze.protocols import BLIND_EVIDENCE_FIRST, EVIDENCE_FIRST, ORIGINAL
 from case_timeline_ai_filler.cloze.validation import validate_cloze_answer
 from case_timeline_ai_filler.packs.pack_builder import CLOZE_FORMAT_NAME, build_packs
-from case_timeline_builder.domain.dictionaries import Dictionaries, SearchTopic
+from cade_dictionaries.dictionaries import Dictionaries, SearchTopic
 
 OPTIONS = tuple(f"opcao_{n}" for n in range(8))
 SPEC = ClozeSpec(statement="O cavalo tem {patas} patas e é um {classe}.", blanks=(Blank("patas", ("2", "4")), Blank("classe", OPTIONS)),

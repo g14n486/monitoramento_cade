@@ -3,7 +3,7 @@ import unittest
 from contextlib import closing
 
 from case_timeline_builder.analysis.case_analysis import analyze_case
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.storage.extraction_storage import replace_case_results
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from case_timeline_extraction_helpers import AC_ORDINARIO_LABEL, case_with

@@ -9,7 +9,7 @@ from uuid import uuid4
 from cade_case_store.case_repository import CaseRepository
 from case_timeline_builder.analysis.case_analysis import CaseAnalysis, analyze_case
 from case_timeline_builder.analysis.case_summary import summarize_case
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.domain.timeline_entry import FILLED, TO_FILL
 from cade_text.document_text import OK
 from cade_text.document_text import text_reader

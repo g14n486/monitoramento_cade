@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from run_toolkit.exceptions import CadeError
-from case_timeline_builder.dictionary_versions.snapshot import DictionarySnapshot
+from cade_dictionaries.versions.snapshot import DictionarySnapshot
 
 _GIT_TIMEOUT_SECONDS = 30
 _FIELD, _RECORD = "\x1f", "\x1e"

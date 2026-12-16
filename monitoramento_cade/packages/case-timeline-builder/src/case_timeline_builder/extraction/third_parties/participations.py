@@ -12,7 +12,7 @@ from functools import cache
 
 from case_timeline_builder.domain.source_records import SourceKind
 from case_timeline_builder.domain.evidence_strength import DIRECT, INDICATION
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
 from cade_case_store.models import StoredCase
 from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.extraction.case_documents import CaseDocument

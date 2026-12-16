@@ -11,7 +11,7 @@ from case_timeline_ai_filler.cloze.questions.cnae_owner import CnaeOwnerQuestion
 from case_timeline_ai_filler.cloze.questions.dictionary_term import DictionaryTermQuestion, dictionary_term_items
 from case_timeline_ai_filler.cloze.questions.consultancy_role import ConsultancyRoleQuestion, weak_consultancy_mentions
 from case_timeline_ai_filler.cloze.questions.law_firm_signature import LawFirmSignatureQuestion, unowned_oabs
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from cade_text.document_text import TextReader
 
 # (connection, dictionaries, case number or "" for all, text reader): most finders read only the database.

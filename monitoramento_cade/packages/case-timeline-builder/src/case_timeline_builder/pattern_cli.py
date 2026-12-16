@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 
 from run_toolkit.config import AppConfig
-from case_timeline_builder.domain.dictionaries import load_dictionaries
+from cade_dictionaries.dictionaries import load_dictionaries
 from case_timeline_builder.storage.read_only_base import open_read_only
 from case_timeline_builder.pattern_validation.report import validation_report
 from case_timeline_builder.pattern_validation.split import read_split

@@ -11,12 +11,12 @@ from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
 from run_toolkit.exceptions import CadeError
-from case_timeline_builder.dictionary_suggestions.entity_csv import add_entity, add_term
-from case_timeline_builder.dictionary_suggestions.suggestion import (ACCEPT, ACCEPTED, COLUMN_OF_FIELD, NEW_ENTITY, PENDING, REJECT, REJECTED,
+from cade_dictionaries.suggestions.entity_csv import add_entity, add_term
+from cade_dictionaries.suggestions.suggestion import (ACCEPT, ACCEPTED, COLUMN_OF_FIELD, NEW_ENTITY, PENDING, REJECT, REJECTED,
                                                                      Suggestion)
-from case_timeline_builder.dictionary_suggestions.suggestion_file import SUGGESTIONS_FILE, read_suggestions, write_suggestions
-from case_timeline_builder.domain.dictionaries import KIND_BY_FILE, load_dictionaries
-from case_timeline_builder.domain.editable_tables import EditableTableError
+from cade_dictionaries.suggestions.suggestion_file import SUGGESTIONS_FILE, read_suggestions, write_suggestions
+from cade_dictionaries.dictionaries import KIND_BY_FILE, load_dictionaries
+from cade_dictionaries.editable_tables import EditableTableError
 
 FILE_OF_KIND = {kind: file_name for file_name, kind in KIND_BY_FILE.items()}
 

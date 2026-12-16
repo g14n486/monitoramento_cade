@@ -11,9 +11,9 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from run_toolkit.atomic_files import write_file_atomically
-from case_timeline_builder.dictionary_suggestions.suggestion import DECISIONS, FIELDS, Suggestion
-from case_timeline_builder.domain.dictionaries import KIND_BY_FILE
-from case_timeline_builder.domain.editable_tables import read_rows, require
+from cade_dictionaries.suggestions.suggestion import DECISIONS, FIELDS, Suggestion
+from cade_dictionaries.dictionaries import KIND_BY_FILE
+from cade_dictionaries.editable_tables import read_rows, require
 
 SUGGESTIONS_FILE = "sugestoes.csv"
 COLUMNS = ("id", "entidade", "tipo_entidade", "campo", "valor", "processo", "documento", "pagina", "trecho", "impacto_participacoes", "impacto_processos",

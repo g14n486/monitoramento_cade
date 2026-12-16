@@ -4,13 +4,14 @@
 
 ## Pacotes (workspace `uv`)
 
-Sete pacotes (etapas e metodologia em [methodology.md](methodology.md)): três **bibliotecas** abaixo de toda etapa e quatro **etapas**.
+Oito pacotes (etapas e metodologia em [methodology.md](methodology.md)): quatro **bibliotecas** abaixo de toda etapa e cinco **etapas**, numeradas na ordem em que rodam.
 
 | Pacote | Camada | Papel |
 |---|---|---|
 | `run-toolkit` | biblioteca | configuração, `CadeError`/`ConfigurationError`, gravação atômica, log da execução |
-| `cade-text` | biblioteca | decodificação dos bytes do portal, comparação sem acento, árvore HTML tolerante |
+| `cade-text` | biblioteca | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de um PDF ou HTML (`pdftotext`, `pypdfium2`) e o depósito `<data>/textos` que os guarda |
 | `cade-case-store` | biblioteca (depende de `run-toolkit`) | esquema, banco, modelos, repositórios, consultas, identificadores |
+| `cade-dictionaries` | biblioteca (depende das três acima) | as tabelas que pessoas editam (`dict/*.csv`) lidas e conferidas, as versões delas na base e as sugestões que uma pessoa aceita ou rejeita |
 | `sei-collector` | etapa 1: coleta | `portal/` fala com o SEI; `collection/` orquestra execuções |
 | `case-timeline-builder` | etapa 2: linha do tempo | regras, eventos, participações, resumo para o painel |
 | `case-timeline-ai-filler` | etapa 4: preenchimento assistido | pacotes de contexto (por documento e dossiês de citação), pacotes de **leitura por documento** (`leitura/`) e respostas por arquivo; sem rede nem modelo |

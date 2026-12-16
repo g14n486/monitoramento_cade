@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from case_timeline_builder.domain.editable_tables import EditableTableError, cell_values, read_rows, require
+from cade_dictionaries.editable_tables import EditableTableError, cell_values, read_rows, require
 from cade_text.text_matching import normalize_for_matching
 
 LAW_FIRMS_FILE = "escritorios_de_direito.csv"

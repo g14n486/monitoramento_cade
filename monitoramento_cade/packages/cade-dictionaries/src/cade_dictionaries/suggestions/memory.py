@@ -3,8 +3,8 @@
 from collections.abc import Iterable
 
 from cade_text.text_matching import normalize_for_matching
-from case_timeline_builder.dictionary_suggestions.suggestion import NEW_ENTITY, Suggestion
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.suggestions.suggestion import NEW_ENTITY, Suggestion
+from cade_dictionaries.dictionaries import Dictionaries
 
 
 def new_suggestions(candidates: Iterable[Suggestion], already_made: Iterable[Suggestion], dictionaries: Dictionaries,

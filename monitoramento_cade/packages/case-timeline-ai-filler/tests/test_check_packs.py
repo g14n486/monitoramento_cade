@@ -10,7 +10,7 @@ from case_timeline_ai_filler.answers.producer import Producer
 from case_timeline_ai_filler.packs.pack_builder import build_packs
 from case_timeline_ai_filler.storage.proposal_storage import list_proposals, promote, save_verdict
 from case_timeline_ai_filler.storage.proposal_tables import ensure_ai_tables
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from cade_text.document_text import OK, DocumentText
 from case_timeline_builder.storage.entry_storage import start_build
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables

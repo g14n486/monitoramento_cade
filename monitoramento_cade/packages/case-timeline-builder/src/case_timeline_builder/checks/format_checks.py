@@ -7,7 +7,7 @@
 
 from cade_case_store.identifiers import has_valid_check_digits, process_check_digits
 from case_timeline_builder.checks.context_checks import ALERT, ITEM_OBSERVATION, ContextCheck
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.extraction.values.observations import Observation
 
 CHECK_DIGIT = "formato.digito_verificador"

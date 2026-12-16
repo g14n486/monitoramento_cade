@@ -10,7 +10,7 @@ from case_timeline_ai_filler.cloze.blanks import NOT_STATED, Blank, ClozeSpec, D
 from case_timeline_ai_filler.cloze.case_facts import party_names_by_case
 from case_timeline_ai_filler.cloze.item_packs import ItemToAsk
 from case_timeline_ai_filler.cloze.item_variables import CNAE_OWNER_VARIABLE
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 
 ANOTHER_COMPANY = "outra_empresa"
 RELEVANT_MARKET = "mercado_relevante"

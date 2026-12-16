@@ -4,17 +4,17 @@ from contextlib import closing
 from pathlib import Path
 
 from cade_case_store.database import open_database
-from case_timeline_builder.dictionary_suggestions.apply import SuggestionError, apply_decisions
-from case_timeline_builder.dictionary_suggestions.entity_csv import add_entity, add_term
+from cade_dictionaries.suggestions.apply import SuggestionError, apply_decisions
+from cade_dictionaries.suggestions.entity_csv import add_entity, add_term
 from types import SimpleNamespace
 
 from case_timeline_builder.dictionary_suggestions.impact import suggestion_impacts, with_suggestions
-from case_timeline_builder.dictionary_suggestions.memory import new_suggestions
-from case_timeline_builder.dictionary_suggestions.suggestion import Suggestion
-from case_timeline_builder.dictionary_suggestions.suggestion_file import SUGGESTIONS_FILE, append_suggestions, read_suggestions
-from case_timeline_builder.dictionary_versions.version_store import changes_of_version, ensure_dictionary_tables
-from case_timeline_builder.dictionary_versions.versioning import version_dictionary
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, load_dictionaries
+from cade_dictionaries.suggestions.memory import new_suggestions
+from cade_dictionaries.suggestions.suggestion import Suggestion
+from cade_dictionaries.suggestions.suggestion_file import SUGGESTIONS_FILE, append_suggestions, read_suggestions
+from cade_dictionaries.versions.version_store import changes_of_version, ensure_dictionary_tables
+from cade_dictionaries.versions.versioning import version_dictionary
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, load_dictionaries
 
 HEADER = "nome;apelidos;dominios;pessoas"
 CONSULTANCIES = "﻿" + HEADER + "\r\nLCA Consultores;LCA;lcaconsultores.com.br;Bernard Appy\r\n" + '"Tendências";;;"Ana Maria\r\nSilva"\r\n'

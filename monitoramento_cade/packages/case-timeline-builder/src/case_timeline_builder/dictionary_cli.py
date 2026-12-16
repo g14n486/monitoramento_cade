@@ -12,14 +12,14 @@ import sys
 from cade_case_store.case_repository import CaseRepository
 from cade_case_store.database import acquire_database_lock
 from run_toolkit.config import AppConfig
-from case_timeline_builder.dictionary_suggestions.apply import apply_decisions
+from cade_dictionaries.suggestions.apply import apply_decisions
 from case_timeline_builder.dictionary_suggestions.impact import found_by_analysis, suggestion_impacts, with_impact
-from case_timeline_builder.dictionary_suggestions.suggestion import PENDING
-from case_timeline_builder.dictionary_suggestions.suggestion_file import read_suggestions, write_suggestions
-from case_timeline_builder.dictionary_versions.version_store import changes_of_version, ensure_dictionary_tables, has_dictionary_tables, list_versions
-from case_timeline_builder.dictionary_versions.versioning import (DictionaryVersionError, dictionary_status, rebuild_history_from_git, restore_dictionary,
+from cade_dictionaries.suggestions.suggestion import PENDING
+from cade_dictionaries.suggestions.suggestion_file import read_suggestions, write_suggestions
+from cade_dictionaries.versions.version_store import changes_of_version, ensure_dictionary_tables, has_dictionary_tables, list_versions
+from cade_dictionaries.versions.versioning import (DictionaryVersionError, dictionary_status, rebuild_history_from_git, restore_dictionary,
                                                                  version_dictionary)
-from case_timeline_builder.domain.dictionaries import load_dictionaries
+from cade_dictionaries.dictionaries import load_dictionaries
 from cade_text.document_text import text_reader
 from cade_text.text_store import text_store_in
 from case_timeline_builder.dictionary_suggestions.last_build import found_by_last_build

@@ -13,7 +13,7 @@ from case_timeline_ai_filler.cloze.item_packs import ItemToAsk
 from case_timeline_ai_filler.cloze.item_variables import DICTIONARY_TERM_VARIABLE
 from case_timeline_ai_filler.cloze.term_candidates import NAME, TermCandidate, term_candidates
 from case_timeline_ai_filler.packs.case_protocols import ProtocolsByCase
-from case_timeline_builder.domain.dictionaries import Dictionaries, Entity
+from cade_dictionaries.dictionaries import Dictionaries, Entity
 from cade_text.document_text import TextReader
 from cade_text.document_text import OK
 

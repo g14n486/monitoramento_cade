@@ -10,6 +10,7 @@ requires = ["uv_build>=0.13.11,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
+cade-dictionaries = { workspace = true }
 cade-case-store = { workspace = true }
 run-toolkit = { workspace = true }
 cade-text = { workspace = true }

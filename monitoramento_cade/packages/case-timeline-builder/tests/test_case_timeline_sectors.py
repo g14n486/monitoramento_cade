@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from case_timeline_builder.domain.dictionaries import DictionaryError, load_dictionaries
+from cade_dictionaries.dictionaries import DictionaryError, load_dictionaries
 
 REAL_DICT = Path(__file__).resolve().parents[3] / "dict"
 HEADER = "secao;nome;divisao_de;divisao_ate\n"

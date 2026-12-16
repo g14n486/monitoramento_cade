@@ -9,8 +9,8 @@ nothing because a row was forgotten.
 from dataclasses import dataclass
 from pathlib import Path
 
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM
-from case_timeline_builder.domain.editable_tables import EditableTableError, cell_values, read_rows, require
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM
+from cade_dictionaries.editable_tables import EditableTableError, cell_values, read_rows, require
 
 COLUMNS = ("perfil", "finalidade", "tipos_de_documento")
 PARTY_IDENTIFICATION = "identificacao_das_partes"

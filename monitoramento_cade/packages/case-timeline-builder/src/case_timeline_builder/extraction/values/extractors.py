@@ -9,7 +9,7 @@ from case_timeline_builder.domain.trigger import TriggerStatus
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from case_timeline_builder.domain.dictionaries import normalize_cnae
+from cade_dictionaries.dictionaries import normalize_cnae
 
 _CNPJ_WEIGHTS = ((5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2), (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2))
 

@@ -3,7 +3,7 @@ from dataclasses import replace
 import unittest
 from pathlib import Path
 
-from case_timeline_builder.domain.editable_tables import EditableTableError
+from cade_dictionaries.editable_tables import EditableTableError
 from case_timeline_builder.extraction.reading_table import load_reading_table
 from case_timeline_builder.logic_fingerprint import logic_fingerprint
 from case_timeline_builder.triggers import ALL_TRIGGERS

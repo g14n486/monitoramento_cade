@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from cade_text.term_pattern import term_pattern
-from case_timeline_builder.domain.dictionaries import SearchTopic
+from cade_dictionaries.dictionaries import SearchTopic
 from case_timeline_builder.extraction.case_documents import CaseDocument
 
 

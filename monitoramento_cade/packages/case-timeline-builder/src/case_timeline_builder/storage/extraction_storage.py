@@ -10,7 +10,7 @@ from cade_case_store.database import database_transaction
 from case_timeline_builder.analysis.case_analysis import CaseAnalysis
 from case_timeline_builder.analysis.case_summary import CaseSummary
 from case_timeline_builder.events.state_intervals import state_intervals
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.storage.entry_storage import write_case_entries
 from case_timeline_builder.storage.participation_candidates import insert_candidates
 from case_timeline_builder.extraction.parties.interested_parties import grantor_role_and_basis, party_role_and_basis

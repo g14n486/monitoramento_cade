@@ -1,7 +1,7 @@
 import sqlite3
 import unittest
 
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
 from case_timeline_builder.storage.extraction_storage import list_participations, replace_case_results, write_entities
 from case_timeline_builder.extraction.third_parties.mention_roles import AUTHOR, CITED, MENTIONED, role_of_mention
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables

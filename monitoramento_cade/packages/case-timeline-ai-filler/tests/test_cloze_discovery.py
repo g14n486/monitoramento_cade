@@ -10,8 +10,8 @@ from case_timeline_ai_filler.cloze.questions.dictionary_term import term_candida
 from case_timeline_ai_filler.dictionary_suggestions import suggest_terms
 from case_timeline_ai_filler.packs.pack_builder import build_packs
 from case_timeline_ai_filler.storage.proposal_storage import save_verdict
-from case_timeline_builder.dictionary_suggestions.suggestion_file import read_suggestions
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
+from cade_dictionaries.suggestions.suggestion_file import read_suggestions
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
 from cade_text.document_text import OK, DocumentText
 from test_cloze_items import NUMBER, PAGES, ItemQuestionTestCase
 

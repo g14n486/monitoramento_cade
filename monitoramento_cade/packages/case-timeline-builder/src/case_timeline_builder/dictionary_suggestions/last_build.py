@@ -9,7 +9,7 @@ from run_toolkit.code_version import current_code_version
 from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.build_inputs import build_context, case_input_hash, is_unchanged
 from case_timeline_builder.dictionary_suggestions.impact import Place
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.logic_fingerprint import logic_fingerprint
 from case_timeline_builder.storage.case_inputs import stored_case_inputs
 from case_timeline_builder.triggers import ALL_TRIGGERS

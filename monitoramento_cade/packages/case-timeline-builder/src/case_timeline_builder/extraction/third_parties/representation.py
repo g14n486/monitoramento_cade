@@ -7,7 +7,7 @@ in which case it is evidence about the lawyers' standing there, not necessarily 
 
 import re
 
-from case_timeline_builder.domain.dictionaries import KIND_LAW_FIRM, Dictionaries, Entity
+from cade_dictionaries.dictionaries import KIND_LAW_FIRM, Dictionaries, Entity
 from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.extraction.case_documents import CaseDocument
 from case_timeline_builder.extraction.parties.parties import ORIGIN_GRANTOR, Party, parties_named_in

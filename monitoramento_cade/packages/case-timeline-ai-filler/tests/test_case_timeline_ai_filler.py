@@ -5,7 +5,7 @@ from pathlib import Path
 
 from cade_case_store.case_repository import CaseRepository
 from cade_case_store.database import initialize_schema, open_database
-from case_timeline_builder.domain.dictionaries import Dictionaries, SearchTopic
+from cade_dictionaries.dictionaries import Dictionaries, SearchTopic
 from cade_case_store.models import DiscoveredCase
 from case_timeline_ai_filler.answers.answer_validation import NAMES_OUTSIDE_PARTIES, NO_ANSWER, REJECTED, VALID, validate_answer
 from case_timeline_ai_filler.answers.answer_schemas import SCHEMAS_BY_VARIABLE

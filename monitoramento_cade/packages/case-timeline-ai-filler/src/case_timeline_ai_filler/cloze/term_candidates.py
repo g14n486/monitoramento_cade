@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 
 from cade_text.text_matching import normalize_for_matching
-from case_timeline_builder.domain.dictionaries import Dictionaries, Entity
+from cade_dictionaries.dictionaries import Dictionaries, Entity
 
 NAME, DOMAIN = "nome", "dominio"
 MAX_EXTRA_WORDS = 4

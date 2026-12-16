@@ -10,10 +10,11 @@ class TestPackageBoundaries(unittest.TestCase):
         stages = {"sei_collector", "case_timeline_builder", "case_timeline_ai_filler", "case_timeline_ai_runner", "case_consolidation"}
         network = {"requests", "httpx", "urllib", "http", "socket"}
         forbidden_by_package = {
-            # The three libraries sit below every stage; run-toolkit and cade-text depend on no other project package.
-            "run-toolkit": stages | {"cade_case_store", "cade_text"},
-            "cade-text": stages | {"cade_case_store", "run_toolkit"},
-            "cade-case-store": stages | {"cade_text"},
+            # The four libraries sit below every stage; run-toolkit and cade-text depend on no other project package.
+            "run-toolkit": stages | {"cade_case_store", "cade_text", "cade_dictionaries"},
+            "cade-text": stages | {"cade_case_store", "run_toolkit", "cade_dictionaries"},
+            "cade-case-store": stages | {"cade_text", "cade_dictionaries"},
+            "cade-dictionaries": stages | network,
             "sei-collector": stages - {"sei_collector"},
             # The timeline builder only reads the database: no collector, no network.
             "case-timeline-builder": {"sei_collector", "case_timeline_ai_filler"} | network,
@@ -38,6 +39,18 @@ class TestPackageBoundaries(unittest.TestCase):
                         for alias in node.names:
                             top = alias.name.split(".")[0]
                             self.assertNotIn(top, forbidden_tops, f"{py_file} must not import {alias.name}")
+
+    def test_the_filler_uses_the_builder_only_through_its_vocabulary_and_its_tables(self) -> None:
+        """The filler reads the builder's rows and records a value a person confirmed, as the builder's ``record`` does; text and
+        dictionaries come from the libraries. Anything else of the builder (rules, extraction, analysis) stays out of the filler."""
+        allowed = {"case_timeline_builder.storage.timeline_tables", "case_timeline_builder.storage.entry_storage",
+                   "case_timeline_builder.storage.extraction_storage", "case_timeline_builder.events.state_as_of",
+                   "case_timeline_builder.extraction.third_parties.mention_roles"}
+        for py_file in (PACKAGES_ROOT / "case-timeline-ai-filler" / "src").rglob("*.py"):
+            for node in ast.walk(ast.parse(py_file.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("case_timeline_builder"):
+                    used = node.module
+                    self.assertTrue(used.startswith("case_timeline_builder.domain.") or used in allowed, f"{py_file.name} imports {used}")
 
     def test_timeline_builder_folders_only_import_the_ones_below_them(self) -> None:
         tiers = ["domain", "triggers", "entries", "extraction", "events", "analysis", "storage", "audit"]
@@ -72,7 +85,7 @@ class TestPackageBoundaries(unittest.TestCase):
 
     def test_no_legacy_generic_or_old_packages_exist(self) -> None:
         existing = {p.name for p in PACKAGES_ROOT.iterdir() if p.is_dir()}
-        self.assertEqual(existing, {"run-toolkit", "cade-text", "cade-case-store", "sei-collector", "case-timeline-builder", "case-timeline-ai-filler",
+        self.assertEqual(existing, {"run-toolkit", "cade-text", "cade-case-store", "cade-dictionaries", "sei-collector", "case-timeline-builder", "case-timeline-ai-filler",
                                     "case-timeline-ai-runner", "case-consolidation"})
 
     def test_modules_stay_concise_and_modular(self) -> None:

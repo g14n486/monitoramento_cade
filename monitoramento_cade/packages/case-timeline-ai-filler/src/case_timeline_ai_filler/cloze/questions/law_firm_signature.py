@@ -11,7 +11,7 @@ from case_timeline_ai_filler.cloze.blanks import NOT_STATED, Blank, ClozeSpec, D
 from case_timeline_ai_filler.cloze.case_facts import party_names_by_case
 from case_timeline_ai_filler.cloze.item_packs import ItemToAsk
 from case_timeline_ai_filler.cloze.item_variables import LAW_FIRM_SIGNATURE_VARIABLE
-from case_timeline_builder.domain.dictionaries import KIND_LAW_FIRM, Dictionaries
+from cade_dictionaries.dictionaries import KIND_LAW_FIRM, Dictionaries
 
 FOR_THE_PARTY = "advogado_da_parte"
 CAPACITIES = (FOR_THE_PARTY, "advogado_de_terceiro", "outro")

@@ -3,7 +3,7 @@
 import sqlite3
 
 from cade_case_store.database import database_transaction
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 
 
 def write_reference_tables(connection: sqlite3.Connection, dictionaries: Dictionaries) -> None:

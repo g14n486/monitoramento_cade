@@ -4,7 +4,7 @@ import sqlite3
 from pathlib import Path
 
 from run_toolkit.code_version import current_code_version
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.pattern_validation.corpus import corpus
 from case_timeline_builder.pattern_validation.hypotheses import (HYPOTHESES, dictionary_terms_in_running_lines, letterheads, mention_multiplication,
                                                                  running_line_coverage, signature_zone)

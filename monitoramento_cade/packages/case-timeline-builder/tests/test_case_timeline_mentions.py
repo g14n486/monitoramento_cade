@@ -1,6 +1,6 @@
 import unittest
 
-from case_timeline_builder.domain.dictionaries import Dictionaries, SearchTopic
+from cade_dictionaries.dictionaries import Dictionaries, SearchTopic
 from case_timeline_builder.audit.mentions import find_mentions
 from case_timeline_builder.audit.mention_report import MentionFilter, mentions_of_case, summarize
 from case_timeline_extraction_helpers import case_with

@@ -3,7 +3,7 @@
 import collections
 from dataclasses import dataclass
 
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from cade_case_store.models import StoredCase
 from case_timeline_builder.extraction.case_documents import CaseDocument, TextReader, classify_documents, read_documents
 from case_timeline_builder.audit.mentions import Mention, find_mentions

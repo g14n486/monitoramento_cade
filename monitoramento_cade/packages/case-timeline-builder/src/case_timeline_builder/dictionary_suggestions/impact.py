@@ -14,8 +14,8 @@ from dataclasses import dataclass, replace
 from cade_text.text_matching import normalize_for_matching
 from cade_case_store.models import StoredCase
 from case_timeline_builder.analysis.case_analysis import analyze_case
-from case_timeline_builder.dictionary_suggestions.suggestion import NEW_ENTITY, Suggestion
-from case_timeline_builder.domain.dictionaries import Dictionaries, Entity
+from cade_dictionaries.suggestions.suggestion import NEW_ENTITY, Suggestion
+from cade_dictionaries.dictionaries import Dictionaries, Entity
 from cade_text.document_text import TextReader
 
 MAX_EXAMPLES = 3

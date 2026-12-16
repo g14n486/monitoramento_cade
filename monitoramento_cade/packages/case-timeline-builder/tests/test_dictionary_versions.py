@@ -5,11 +5,11 @@ from contextlib import closing
 from pathlib import Path
 
 from cade_case_store.database import open_database
-from case_timeline_builder.dictionary_versions.git_history import DictionaryGitError, snapshot_at
-from case_timeline_builder.dictionary_versions.version_store import ensure_dictionary_tables, list_versions
-from case_timeline_builder.dictionary_versions.versioning import (DictionaryVersionError, dictionary_status, load_version_dictionaries,
+from cade_dictionaries.versions.git_history import DictionaryGitError, snapshot_at
+from cade_dictionaries.versions.version_store import ensure_dictionary_tables, list_versions
+from cade_dictionaries.versions.versioning import (DictionaryVersionError, dictionary_status, load_version_dictionaries,
                                                                  rebuild_history_from_git, restore_dictionary, version_dictionary)
-from case_timeline_builder.domain.dictionaries import DictionaryError, load_dictionaries
+from cade_dictionaries.dictionaries import DictionaryError, load_dictionaries
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 
 CONSULTANCIES = "nome;apelidos;dominios;pessoas\nLCA Consultores;LCA;lcaconsultores.com.br;Bernard Appy\n"

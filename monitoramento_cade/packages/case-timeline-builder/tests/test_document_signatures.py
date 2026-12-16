@@ -4,7 +4,7 @@ from contextlib import closing
 
 from case_timeline_builder.analysis.case_analysis import analyze_case
 from case_timeline_builder.domain.author_roles import ATTORNEYS_OFFICE, SUPERINTENDENCE, TRIBUNAL
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.domain.signatures import document_signatures
 from case_timeline_builder.storage.extraction_storage import replace_case_results
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables

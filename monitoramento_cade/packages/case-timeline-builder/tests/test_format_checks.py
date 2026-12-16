@@ -8,7 +8,7 @@ from case_timeline_builder.checks.format_checks import CHECK_DIGIT, CNAE_DIVISIO
 import tempfile
 from pathlib import Path
 
-from case_timeline_builder.domain.dictionaries import CnaeSection, Dictionaries, DictionaryError, load_dictionaries
+from cade_dictionaries.dictionaries import CnaeSection, Dictionaries, DictionaryError, load_dictionaries
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
 from case_timeline_builder.extraction.values.observations import Observation
 

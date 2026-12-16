@@ -1,6 +1,6 @@
 import unittest
 
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.analysis.case_analysis import analyze_case
 from case_timeline_builder.analysis.case_summary import summarize_case
 from case_timeline_extraction_helpers import case_with

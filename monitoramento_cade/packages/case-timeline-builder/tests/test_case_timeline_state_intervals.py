@@ -4,7 +4,7 @@ from pathlib import Path
 
 from cade_case_store.database import open_database
 from case_timeline_builder.analysis.case_analysis import analyze_case
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from case_timeline_builder.events.state_as_of import state_as_of
 from case_timeline_builder.events.state_intervals import STATE_ATTRIBUTES, state_intervals
 from case_timeline_extraction_helpers import case_with

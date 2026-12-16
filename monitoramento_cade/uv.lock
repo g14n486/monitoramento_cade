@@ -5,6 +5,7 @@ requires-python = ">=3.12, <3.15"
 [manifest]
 members = [
     "cade-case-store",
+    "cade-dictionaries",
     "cade-text",
     "case-consolidation",
     "case-timeline-ai-filler",
@@ -24,6 +25,23 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "run-toolkit", editable = "packages/run-toolkit" }]
+
+[[package]]
+name = "cade-dictionaries"
+version = "0.1.0"
+source = { editable = "packages/cade-dictionaries" }
+dependencies = [
+    { name = "cade-case-store" },
+    { name = "cade-text" },
+    { name = "run-toolkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "cade-text", editable = "packages/cade-text" },
+    { name = "run-toolkit", editable = "packages/run-toolkit" },
+]
 
 [[package]]
 name = "cade-text"
@@ -87,6 +105,7 @@ version = "0.1.0"
 source = { editable = "packages/case-timeline-builder" }
 dependencies = [
     { name = "cade-case-store" },
+    { name = "cade-dictionaries" },
     { name = "cade-text" },
     { name = "pypdfium2" },
     { name = "run-toolkit" },
@@ -101,6 +120,7 @@ ocr = [
 [package.metadata]
 requires-dist = [
     { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "cade-dictionaries", editable = "packages/cade-dictionaries" },
     { name = "cade-text", editable = "packages/cade-text" },
     { name = "onnxruntime", marker = "extra == 'ocr'", specifier = ">=1.32.0" },
     { name = "pypdfium2", specifier = ">=5.15.2" },

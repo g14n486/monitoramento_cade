@@ -10,11 +10,11 @@ from pathlib import Path
 from case_timeline_ai_filler.cloze.item_packs import ITEM_SEPARATOR
 from case_timeline_ai_filler.cloze.item_variables import DICTIONARY_TERM_VARIABLE
 from case_timeline_ai_filler.storage.proposal_storage import list_proposals
-from case_timeline_builder.dictionary_suggestions.memory import new_suggestions
-from case_timeline_builder.dictionary_suggestions.suggestion import Suggestion
-from case_timeline_builder.dictionary_suggestions.suggestion_file import append_suggestions, read_suggestions
-from case_timeline_builder.dictionary_versions.version_store import removed_terms
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.suggestions.memory import new_suggestions
+from cade_dictionaries.suggestions.suggestion import Suggestion
+from cade_dictionaries.suggestions.suggestion_file import append_suggestions, read_suggestions
+from cade_dictionaries.versions.version_store import removed_terms
+from cade_dictionaries.dictionaries import Dictionaries
 
 MAX_EXCERPT_CHARS = 300
 _CONFIRMED = ("valida", "promovida")

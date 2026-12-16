@@ -9,8 +9,8 @@ import sqlite3
 from dataclasses import dataclass
 
 from cade_case_store.database import database_transaction
-from case_timeline_builder.dictionary_versions.entity_changes import EntityChange
-from case_timeline_builder.dictionary_versions.snapshot import DictionarySnapshot
+from cade_dictionaries.versions.entity_changes import EntityChange
+from cade_dictionaries.versions.snapshot import DictionarySnapshot
 
 DICTIONARY_SCHEMA_VERSION = 1
 

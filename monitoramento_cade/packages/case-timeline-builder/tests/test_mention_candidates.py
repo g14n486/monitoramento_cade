@@ -9,7 +9,7 @@ from cade_case_store.database import initialize_schema, open_database
 from cade_case_store.models import DiscoveredCase
 
 from case_timeline_extraction_helpers import FFU, SPORTS, analyze
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
 from case_timeline_builder.extraction.third_parties.participations import CANDIDATES
 from case_timeline_builder.storage.entry_storage import start_build
 from case_timeline_builder.storage.extraction_storage import replace_case_results, write_entities

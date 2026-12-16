@@ -11,13 +11,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from run_toolkit.exceptions import CadeError
-from case_timeline_builder.dictionary_versions.entity_changes import EntityChange, entity_changes
-from case_timeline_builder.dictionary_versions.origins import with_origins
-from case_timeline_builder.dictionary_versions.git_history import dictionary_commits, dictionary_git_state, snapshot_at
-from case_timeline_builder.dictionary_versions.snapshot import EMPTY_SNAPSHOT, DictionarySnapshot, dictionaries_of, take_snapshot, write_snapshot
-from case_timeline_builder.dictionary_versions.version_store import (NewVersion, latest_version_number, list_versions, save_version,
+from cade_dictionaries.versions.entity_changes import EntityChange, entity_changes
+from cade_dictionaries.versions.origins import with_origins
+from cade_dictionaries.versions.git_history import dictionary_commits, dictionary_git_state, snapshot_at
+from cade_dictionaries.versions.snapshot import EMPTY_SNAPSHOT, DictionarySnapshot, dictionaries_of, take_snapshot, write_snapshot
+from cade_dictionaries.versions.version_store import (NewVersion, latest_version_number, list_versions, save_version,
                                                                      snapshot_of_version)
-from case_timeline_builder.domain.dictionaries import Dictionaries, load_dictionaries
+from cade_dictionaries.dictionaries import Dictionaries, load_dictionaries
 from run_toolkit.clock import utc_now_iso
 
 FROM_A_COMMAND, FROM_GIT = "comando", "git"

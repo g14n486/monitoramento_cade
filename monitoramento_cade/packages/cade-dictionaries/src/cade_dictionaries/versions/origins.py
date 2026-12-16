@@ -6,10 +6,10 @@ everything else is a person's edit.
 
 from dataclasses import replace
 
-from case_timeline_builder.dictionary_suggestions.suggestion import ACCEPTED, NEW_ENTITY, Suggestion
-from case_timeline_builder.dictionary_suggestions.suggestion_file import read_suggestions
-from case_timeline_builder.dictionary_versions.entity_changes import ENTITY_ADDED, TERM_ADDED, EntityChange
-from case_timeline_builder.dictionary_versions.snapshot import DictionarySnapshot, materialized
+from cade_dictionaries.suggestions.suggestion import ACCEPTED, NEW_ENTITY, Suggestion
+from cade_dictionaries.suggestions.suggestion_file import read_suggestions
+from cade_dictionaries.versions.entity_changes import ENTITY_ADDED, TERM_ADDED, EntityChange
+from cade_dictionaries.versions.snapshot import DictionarySnapshot, materialized
 
 FROM_THE_AI = "ia"
 

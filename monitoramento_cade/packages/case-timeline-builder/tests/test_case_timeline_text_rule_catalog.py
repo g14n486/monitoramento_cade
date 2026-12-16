@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from case_timeline_builder.domain.editable_tables import EditableTableError
+from cade_dictionaries.editable_tables import EditableTableError
 from case_timeline_builder.events.text_rule_catalog import load_text_rules
 
 RULE_HEADER = "regra;evento;atributo;perfis;rito_vigente;tipos_de_documento;padrao;grupo_do_valor;valor;valor_anterior;premissas;justificativa\n"

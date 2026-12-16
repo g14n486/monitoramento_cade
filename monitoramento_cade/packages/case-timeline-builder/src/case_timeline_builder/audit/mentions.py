@@ -9,7 +9,7 @@ a new rule, or for the conclusion that the phrase is noise.
 import re
 from dataclasses import dataclass
 
-from case_timeline_builder.domain.dictionaries import SearchTopic
+from cade_dictionaries.dictionaries import SearchTopic
 from case_timeline_builder.events.text_rule import TextEventRule
 from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.extraction.case_documents import CaseDocument

@@ -12,7 +12,7 @@ from run_toolkit.code_version import CodeVersion
 from case_timeline_builder import pipeline
 from case_timeline_builder.build_inputs import valid_until
 from case_timeline_builder.dictionary_suggestions import last_build
-from case_timeline_builder.domain.dictionaries import Dictionaries
+from cade_dictionaries.dictionaries import Dictionaries
 from cade_text.text_store import TextStore
 from case_timeline_builder.testing import synthetic_case
 

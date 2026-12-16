@@ -7,7 +7,7 @@ shows both, and the person who renamed knows why.
 from dataclasses import dataclass
 
 from cade_text.text_matching import normalize_for_matching
-from case_timeline_builder.domain.dictionaries import Entity
+from cade_dictionaries.dictionaries import Entity
 
 ENTITY_ADDED, ENTITY_REMOVED = "entidade_incluida", "entidade_removida"
 TERM_ADDED, TERM_REMOVED = "termo_incluido", "termo_removido"

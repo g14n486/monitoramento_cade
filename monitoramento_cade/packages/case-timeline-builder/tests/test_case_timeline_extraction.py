@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from case_timeline_builder.analysis.case_analysis import analyze_case
-from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
+from cade_dictionaries.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
 from cade_text.text_store import TextStore
 from cade_text.document_text import HTML_EXTRACTOR, NO_TEXT_LAYER, OK, UNREADABLE, extractor_for, pages_of, read_document_text
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS
