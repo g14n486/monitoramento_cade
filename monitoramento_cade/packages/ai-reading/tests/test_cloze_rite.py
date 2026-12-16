@@ -34,7 +34,7 @@ class RiteClozeTests(AiFillerDatabaseTestCase):
 
     def test_the_pages_format_stays_the_default_so_both_versions_can_be_compared(self) -> None:
         (pack,) = self.packs().packs
-        self.assertEqual((pack["prompt_version"], "format" in pack), ("2", False))
+        self.assertEqual((pack["prompt_version"], "format" in pack), ("3", False))
 
     def test_an_adoption_by_the_sg_becomes_the_rite_value_that_promote_records(self) -> None:
         pack, verdict = self.judge()

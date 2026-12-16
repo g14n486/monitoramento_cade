@@ -41,7 +41,7 @@ A pasta da leitura é o único registro dela. O runner não escreve uma leitura 
 | Pacote | `by_document/pack.py` | trechos numerados; um documento longo vira pedaços, cortados entre trechos; a chave da leitura |
 | Duas etapas | `by_document/anchor_scope.py` | âncoras legais primeiro; depois, a via rápida do AC aprovado sem restrições e a dispensa do PP do art. 66, § 6º |
 | Chamada | `ai-reading`, `reading_files.py` e `cli_metrics.py` | uma pasta por leitura, com tudo o que o CLI mediu; uma leitura já feita não volta ao modelo |
-| Conferência | `by_document/answer_check.py` | a resposta tem a forma do esquema, e cada `trecho_id` existe no pacote |
+| Conferência | `by_document/answer_check.py` | a resposta tem a forma do esquema, cada `trecho_id` existe no pacote e cada `prova` está, palavra por palavra, no trecho que cita |
 | Importação | `by_document/folder_import.py` e `storage/reading_tables.py` | tabelas duráveis `case_ai_readings` e listas, refeitas a partir das pastas quando preciso |
 | Consolidação | `consolidation`: `load_readings.py`, `reading_schema.py`, `reading_views.py` e `load_ficha_processo.py` | as tabelas longas, as regras de agregação, os invariantes legais, as views de uso e a ficha do processo |
 | Leitura humana | `ficha_markdown.py` | `ficha.md` no layout das fichas da pesquisa_cade, nunca editado à mão |
@@ -97,7 +97,19 @@ O esquema depende só de (família, órgão, nível, justificativa, escopo). As 
 
 O pacote leva o esquema duas vezes. `response_schema` vai ao modelo e não tem `minimum`, `maximum`, `minLength` nem `maxLength`, que a saída estruturada recusa (erro 400). O limite passa para a `description` do campo, como fazem os SDKs. `esquema_conferencia` é o esquema inteiro, com esses limites, e é contra ele que `answer_check.py` confere a resposta. O `anyOf` das afirmações fica sozinho dentro de `items`, e o `pattern` da data é simples. A retirada é **precaução**: a referência é a documentação de structured outputs da API (16/12/2026), e o runner chama o CLI (`claude -p --json-schema`), cujo comportamento não foi verificado sem uma chamada real. A primeira chamada do piloto confirma. Um esquema recusado não custa nada: o runner para no primeiro erro. Contados sem chamada, os esquemas enviados ficam dentro dos limites da API: no máximo 16 propriedades opcionais (limite 24) e 1 união (limite 16).
 
-## Tabelas na base de processamento (ai-reading, esquema 6)
+## Prova de tudo o que se extrai
+
+Cada item da resposta (ato, afirmação, parte, representação, processo citado, diligência) leva três coisas além dos valores:
+
+| Campo | O que é | Quem garante |
+|---|---|---|
+| `trecho_id` | o número do trecho que prova | o código: o trecho existe no pacote (`verificado`) |
+| `prova` | as palavras que provam, copiadas do trecho, ao menos duas | o código: estão no trecho, sem diferenciar acento, caixa e espaços (`prova_conferida`) |
+| `contexto` | uma frase que diz o que a prova mostra; numa mudança, de quê para quê: "o rito mudou de sumário para ordinário" | ninguém: é a leitura do modelo, guardada como ele a escreveu, para quem confere |
+
+A categoria do documento também tem prova (`categoria_prova`, em geral o título ou a abertura). A `descricao` é um resumo do documento inteiro e não prova nada. Uma prova que não está no trecho é erro de conferência (`erros_conferencia`) e fica com `prova_conferida = 0`; o item continua guardado, para ser visto. As leituras feitas antes da prova (prompt `ficha-doc-1`, esquema revisão 1) não têm `prova` nem `contexto`: ficam com `prova_conferida = 0` e só voltam a ter prova se o documento for lido de novo.
+
+## Tabelas na base de processamento (ai-reading, esquema 7)
 
 `case_ai_readings` guarda uma linha por chamada ou pedaço. Ela traz a chave, o modelo pedido e o **usado**, os tokens separados (entrada, cache de 5 min e de 1 h, cache lido, saída e raciocínio), o custo equivalente e a base do preço, as durações (total, da API e até o primeiro token), os turnos, o `stop_reason`, a conferência e o commit. As listas ficam em `case_ai_reading_assertions`, `_acts`, `_parties`, `_representation` e `_citations`. Cada item leva `trecho_id`, página, trecho e `verificado`, que diz se o trecho existe no pacote. O `ensure_ai_tables` (qualquer comando do ai-reading) passa a base da versão 5 para a 6 sem tocar nas propostas. A consolidação aceita a 5 e a 6 (`contract.py`): na 5 não há leituras e as tabelas delas ficam vazias. Assim, `tools/atualizar_painel.sh`, que não passa pelo ai-reading, continua funcionando numa base antiga.
 
@@ -108,11 +120,11 @@ Tabelas (em `reading_schema.py`):
 | Tabela | O que guarda |
 |---|---|
 | `leitura` | toda leitura, com `vigente = 1` num **conjunto** por documento: a leitura mais recente entre as que `[leitura]` admite escolhe o método (prompt, modelo, esforço e número de pedaços), e cada pedaço desse método entra pela sua leitura mais recente. Pedaços de outro corte (outro `pedaco_caracteres`) nunca se misturam. Comparar modelos é um `JOIN` |
-| `afirmacao` | os campos que cada documento afirma; `metodo = 'humano'` vem de `dict/correcoes.csv` e vence qualquer leitura |
-| `ato` | os atos datados de cada documento |
-| `parte_citada` | as partes, com `nome_key` e raiz de CNPJ |
+| `afirmacao` | os campos que cada documento afirma, com `trecho`, `prova`, `contexto` e `prova_conferida`; `metodo = 'humano'` vem de `dict/correcoes.csv` e vence qualquer leitura (a pessoa é a prova: o motivo vai em `contexto`) |
+| `ato` | os atos datados de cada documento, com a prova como em `afirmacao` |
+| `parte_citada` | as partes, com `nome_key`, raiz de CNPJ, o trecho e a prova |
 | `representacao` | uma linha por entidade (escritório ou consultoria): um item com os dois vira duas linhas, porque escritório é linha, nunca coluna; o nome do dicionário quando a chave casa (`origem = 'dicionario'`) |
-| `leitura_processo_citado` | os processos citados |
+| `leitura_processo_citado` | os processos citados, com página, trecho e prova |
 | `regra_agregacao` e `invariante` | cópias de `regra_agregacao.csv` e `invariantes.csv`, versionados no git |
 | `ficha_processo`, `ficha_lista`, `ficha_vinculo` e `ficha_observacao` | a ficha de cada processo (3.4) |
 

@@ -23,11 +23,11 @@ from run_toolkit.reading_settings import ReadingSettings
 
 PROCESS = "08700.000001/2026-01"
 TEXTS = {
-    "sha-ed": ("Edital. Ato de Concentração nº 08700.000001/2026-01. Requerentes: Empresa A S.A. e Empresa B Ltda.\n\n"
+    "sha-ed": ("Edital de notificação publicado. Ato de Concentração nº 08700.000001/2026-01. Requerentes: Empresa A S.A. e Empresa B Ltda.\n\n"
                "Natureza da operação: aquisição de controle de B por A."),
     "sha-pa": ("Parecer da Superintendência-Geral. Trata-se de ato de concentração entre Empresa A S.A. e Empresa B Ltda.\n\n"
                "A operação foi declarada complexa por despacho fundamentado.\n\nAprovo sem restrições a operação."),
-    "sha-pe": "Petição. Empresa A S.A., por seus advogados de Banca Exemplo (OAB/SP 123.456, Fulano de Tal), requer juntada.",
+    "sha-pe": "Petição de juntada. Empresa A S.A., por seus advogados de Banca Exemplo (OAB/SP 123.456, Fulano de Tal), requer juntada.",
     "sha-em": "E-mail de encaminhamento.",
 }
 _DOCUMENTS = (("10", "edital", "Edital 1", "2026-01-05", "superintendencia_geral", "sha-ed"), ("11", "parecer", "Parecer 5", "2026-02-01", "superintendencia_geral", "sha-pa"),
@@ -62,16 +62,27 @@ def text_of(path: Path, file_format: str, sha256: str) -> DocumentText:
     return DocumentText(OK, (TEXTS[sha256],), "html v1")
 
 
-ANSWERS = {  # by SEI document: what a fake model answers, pointing at segment numbers of its pack
-    "10": {"categoria": "publicacao", "descricao": "Edital da notificação.", "atos": [{"ato": "edital_publicado", "data": "2026-01-05", "trecho_id": 1}],
-           "afirmacoes": [{"campo": "natureza_operacao", "valor": "aquisicao_de_controle", "trecho_id": 3}],
-           "partes": [{"nome": "Empresa A S.A.", "papel": "requerente", "trecho_id": 2}, {"nome": "Empresa B Ltda.", "papel": "requerente", "trecho_id": 2}]},
-    "11": {"categoria": "parecer", "descricao": "Parecer que aprova sem restrições.", "motivo": "Dispositivo no trecho 4.",
-           "atos": [{"ato": "aprovacao_sem_restricoes_sg", "data": "2026-02-01", "orgao": "SG", "trecho_id": 4}],
-           "afirmacoes": [{"campo": "decisao_resultado", "valor": "aprovado_sem_restricoes", "trecho_id": 4},
-                          {"campo": "declarado_complexo", "valor": "sim", "trecho_id": 3}, {"campo": "rito", "valor": "ordinario", "trecho_id": 99}]},
-    "12": {"categoria": "manifestacao_das_partes", "descricao": "Pedido de juntada.",
-           "representacao": [{"parte": "Empresa A S.A.", "escritorio": "Banca Exemplo", "advogado": "Fulano de Tal", "oab": "SP-123456", "trecho_id": 1}]},
+def proved(segment: int, proof: str, context: str, **values: object) -> dict[str, object]:
+    return {**values, "trecho_id": segment, "prova": proof, "contexto": context}
+
+
+ANSWERS = {  # by SEI document: what a fake model answers, each item with the segment, the words copied from it and what they show
+    "10": {"categoria": "publicacao", "categoria_prova": {"trecho_id": 1, "prova": "Edital de notificação"}, "descricao": "Edital da notificação.",
+           "atos": [proved(1, "Edital de notificação publicado", "o edital da notificação foi publicado", ato="edital_publicado", data="2026-01-05")],
+           "afirmacoes": [proved(5, "aquisição de controle de B por A", "a operação é a aquisição do controle de B por A", campo="natureza_operacao",
+                                 valor="aquisicao_de_controle")],
+           "partes": [proved(4, "Empresa A S.A.", "Empresa A S.A. é requerente", nome="Empresa A S.A.", papel="requerente"),
+                      proved(4, "Empresa B Ltda.", "Empresa B Ltda. é requerente", nome="Empresa B Ltda.", papel="requerente")]},
+    "11": {"categoria": "parecer", "categoria_prova": {"trecho_id": 1, "prova": "Parecer da Superintendência-Geral"}, "descricao": "Parecer que aprova sem restrições.",
+           "motivo": "Dispositivo no trecho 4.",
+           "atos": [proved(4, "Aprovo sem restrições", "a SG aprovou a operação sem restrições", ato="aprovacao_sem_restricoes_sg", data="2026-02-01", orgao="SG")],
+           "afirmacoes": [proved(4, "Aprovo sem restrições a operação", "a SG aprovou a operação sem restrições", campo="decisao_resultado",
+                                 valor="aprovado_sem_restricoes"),
+                          proved(3, "declarada complexa por despacho fundamentado", "a operação foi declarada complexa", campo="declarado_complexo", valor="sim"),
+                          proved(99, "rito ordinário", "o rito mudou de sumário para ordinário", campo="rito", valor="ordinario")]},
+    "12": {"categoria": "manifestacao_das_partes", "categoria_prova": {"trecho_id": 1, "prova": "Petição de juntada"}, "descricao": "Pedido de juntada.",
+           "representacao": [proved(2, "Banca Exemplo Advogados Associados", "Banca Exemplo representa Empresa A S.A.", parte="Empresa A S.A.",
+                                    escritorio="Banca Exemplo", advogado="Fulano de Tal", oab="SP-123456")]},  # the proof was not copied: the firm's full name is not in the text
 }
 
 
@@ -126,9 +137,23 @@ class ReadingByDocumentTests(unittest.TestCase):
         self.assertFalse((self.root / "respostas.jsonl").exists() and (self.root / "respostas.jsonl").read_text(encoding="utf-8").strip())  # the folder is the record
 
     def test_import_keeps_the_measured_use_and_marks_a_segment_outside_the_pack(self) -> None:
-        self.assertEqual((self.imported.imported, self.imported.with_errors), (3, 1))
+        self.assertEqual((self.imported.imported, self.imported.with_errors), (3, 2))
         self.assertEqual(self.rows("SELECT SUM(tokens_cache_lido), COUNT(*) FROM leitura"), [(9000, 3)])
         self.assertEqual(self.rows("SELECT campo, verificado FROM afirmacao WHERE campo = 'rito'"), [("rito", 0)])
+
+    def test_every_value_reaches_the_base_with_its_proof_its_context_and_whether_the_proof_is_in_the_text(self) -> None:
+        self.assertEqual(self.rows("SELECT campo, prova, contexto, prova_conferida FROM afirmacao WHERE id_sei_document = '11' ORDER BY campo"),
+                         [("decisao_resultado", "Aprovo sem restrições a operação", "a SG aprovou a operação sem restrições", 1),
+                          ("declarado_complexo", "declarada complexa por despacho fundamentado", "a operação foi declarada complexa", 1),
+                          ("rito", "rito ordinário", "o rito mudou de sumário para ordinário", 0)])  # its segment 99 is not in the pack
+        self.assertEqual(self.rows("SELECT nome, trecho, prova_conferida FROM parte_citada ORDER BY nome"),
+                         [("Empresa A S.A.", "Empresa A S.A. e Empresa B Ltda.", 1), ("Empresa B Ltda.", "Empresa A S.A. e Empresa B Ltda.", 1)])
+        self.assertEqual(self.rows("SELECT entidade_tipo, prova_conferida FROM representacao"), [("escritorio_de_direito", 0)])
+        self.assertEqual(self.rows("SELECT id_sei_document, categoria, categoria_prova, categoria_prova_conferida FROM leitura ORDER BY id_sei_document"),
+                         [("10", "publicacao", "Edital de notificação", 1), ("11", "parecer", "Parecer da Superintendência-Geral", 1),
+                          ("12", "manifestacao_das_partes", "Petição de juntada", 1)])
+        errors = self.connection.execute("SELECT erros_conferencia FROM case_ai_readings WHERE sei_document_id = '12'").fetchone()[0]
+        self.assertEqual(errors, "representacao[0]: a prova não está, palavra por palavra, no trecho 2")
 
     def test_the_process_ficha_comes_from_the_rules_of_aggregation(self) -> None:
         self.assertEqual(self.rows("SELECT natureza_operacao, decisao_resultado, declarado_complexo, rito FROM ficha_processo"),
@@ -196,6 +221,19 @@ class ReadingByDocumentTests(unittest.TestCase):
         write_consolidated(self.connection, self.target, readings=ReadingInputs(ReadingSettings(), None, None))
         with closing(sqlite3.connect(self.target)) as base:
             self.assertEqual(base.execute("SELECT (SELECT COUNT(*) FROM leitura), (SELECT COUNT(*) FROM ficha_processo)").fetchone(), (0, 0))
+
+    def test_a_base_still_at_ai_schema_6_consolidates_its_readings_with_empty_proofs(self) -> None:
+        from ai_reading.storage.reading_tables import COLUMNS_ADDED_IN_7
+        for table, columns in COLUMNS_ADDED_IN_7.items():
+            for column in columns:
+                self.connection.execute(f"ALTER TABLE {table} DROP COLUMN {column.split()[0]}")
+        self.connection.execute("UPDATE case_ai_meta SET value = '6' WHERE key = 'schema_version'")
+        self.connection.commit()
+        write_consolidated(self.connection, self.target, readings=ReadingInputs(ReadingSettings(), None, None))
+        with closing(sqlite3.connect(self.target)) as base:
+            self.assertEqual(base.execute("SELECT COUNT(*), SUM(prova = '' AND contexto = '' AND prova_conferida = 0) FROM afirmacao").fetchone(), (4, 4))
+            self.assertEqual(base.execute("SELECT COUNT(*), SUM(categoria_prova = '') FROM leitura").fetchone(), (3, 3))
+            self.assertEqual(base.execute("SELECT COUNT(*), SUM(trecho = '') FROM parte_citada").fetchone(), (2, 2))
 
     def test_ficha_md_is_written_from_the_base(self) -> None:
         self.assertEqual(write_fichas(self.consolidated, self.root / "fichas", "2026-12-16T00:00:00Z"), 1)

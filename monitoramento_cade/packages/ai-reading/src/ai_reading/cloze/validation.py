@@ -28,7 +28,15 @@ def validate_cloze_answer(pack: dict[str, object], response: dict[str, object], 
         return Verdict(REJECTED, "um fato precisa de prova: cite ao menos um trecho")
     if not _holds_an_anchor(pack, cited):
         return Verdict(REJECTED, "a prova não contém o item perguntado")
-    return Verdict(VALID, "", derivation.row, " ".join(str(s["texto"]) for s in cited), int(cited[0]["pagina"]))
+    return Verdict(VALID, "", derivation.row, " ".join(str(s["texto"]) for s in cited), int(cited[0]["pagina"]), _filled_statement(pack, values))
+
+
+def _filled_statement(pack: dict[str, object], values: dict[str, object]) -> str:
+    """The context of a blanks answer: the statement with each blank replaced by the option picked ("O cavalo tem 4 patas")."""
+    statement = str(pack["enunciado"])
+    for name, value in values.items():
+        statement = statement.replace(f"[{name}]", str(value))
+    return statement
 
 
 def _blank_problem(pack: dict[str, object], values: dict[str, object]) -> str:

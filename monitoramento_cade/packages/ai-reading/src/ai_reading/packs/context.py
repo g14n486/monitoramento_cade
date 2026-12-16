@@ -13,11 +13,14 @@ from ai_reading.answers.schemas import AnswerSchema
 from ai_reading.packs.page_selection import DEFAULT_BUDGET_CHARS, select_pages
 from document_text.redaction import redact_email_users
 
-PROMPT_VERSION = "2"  # 2: the party list travels only for questions whose answer names parties
+PROMPT_VERSION = "3"  # 2: the party list travels only for questions whose answer names parties; 3: contexto beside the quote
 INSTRUCTIONS = (
     "Responda somente com o que as páginas abaixo dizem, sem usar conhecimento externo. "
-    "Devolva um JSON {\"answer\": {...}, \"quote\": \"trecho literal\", \"page\": N}. O trecho tem de estar copiado, sem alteração, da página N, "
-    "e o valor de cada campo tem de ser um dos permitidos em answer_schema. "
+    "Devolva um JSON {\"answer\": {...}, \"quote\": \"trecho literal\", \"page\": N, \"contexto\": \"o que o trecho mostra\"}. "
+    "O trecho é a prova: tem de estar copiado, sem alteração, da página N. "
+    "O contexto é uma frase curta que diz o que o trecho mostra, nos termos do documento; numa mudança, de quê para quê "
+    "(\"o rito mudou de sumário para ordinário\"). "
+    "O valor de cada campo tem de ser um dos permitidos em answer_schema. "
     "Se o documento apenas cita um ato anterior, ou não afirma o que se pergunta, devolva {\"answer\": null, \"reason\": \"motivo curto\"}. "
     "Não responda datas, números de documento SEI nem páginas como valores."
 )

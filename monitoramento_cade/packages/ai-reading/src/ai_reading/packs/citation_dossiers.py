@@ -12,7 +12,7 @@ import sqlite3
 
 from ai_reading.answers.schemas import CITATION_SCHEMA, CITATION_VARIABLE
 
-CITATION_PROMPT_VERSION = "c1"
+CITATION_PROMPT_VERSION = "c2"  # c2: contexto beside the quote
 CITATION_SOURCE_PREFIX = "citation:"
 MAX_EXCERPTS = 8
 MAX_EXCERPT_CHARS = 5000
@@ -20,8 +20,10 @@ CITATION_INSTRUCTIONS = (
     "Você recebe um dossiê sobre um processo citado por outro processo do CADE. O bloco 'citacao.sinais' traz fatos já contados pelo "
     "programa (quantas vezes, em que documentos, se em nota de rodapé, a classe de cada processo, se o portal os lista como relacionados); "
     "use-os como contexto, mas responda pelo que os trechos dizem. Trechos de 'pages' são literais. "
-    "Devolva um JSON {\"answer\": {\"funcao\": ..., \"materia\": ..., \"uso\": ...}, \"quote\": \"trecho literal\", \"page\": N}: cada valor tem "
-    "de ser um dos permitidos em answer_schema, e o trecho tem de estar copiado sem alteração da página N e mostrar o uso da citação. "
+    "Devolva um JSON {\"answer\": {\"funcao\": ..., \"materia\": ..., \"uso\": ...}, \"quote\": \"trecho literal\", \"page\": N, "
+    "\"contexto\": \"o que o trecho mostra\"}: cada valor tem de ser um dos permitidos em answer_schema; o trecho é a prova, copiado sem alteração "
+    "da página N, e mostra o uso da citação; o contexto diz numa frase curta para que o documento cita o processo (\"segue o precedente sobre "
+    "mercado relevante\"). "
     "Precedente é uma decisão anterior usada como fundamento ou parâmetro; um processo das mesmas partes, um apartado ou o próprio caso em "
     "outra fase é processo_conexo; um número citado só para situar um fato é referencia_factual. Se os trechos não permitem dizer, devolva "
     "{\"answer\": null, \"reason\": \"motivo curto\"}."

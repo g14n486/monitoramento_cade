@@ -2,7 +2,9 @@
 process ficha that SQL makes of them.
 
 - ``leitura``: one row per call (or piece), with the measured use and whether it is the current method (``vigente``, from ``[leitura]``);
-- ``afirmacao``, ``ato``, ``parte_citada``, ``representacao``, ``leitura_processo_citado``: what each document said, with the page and the segment;
+- ``afirmacao``, ``ato``, ``parte_citada``, ``representacao``, ``leitura_processo_citado``: what each document said, with the page and the segment,
+  and its proof: ``prova`` (the words copied from the segment), ``contexto`` (what they show, in one sentence) and ``prova_conferida`` (1 when
+  the words are in the segment, checked in code; 0 for a reading made before proofs were asked, which has no ``prova``);
   a person's correction (``dict/correcoes.csv``) is an ``afirmacao`` with ``metodo = 'humano'``, which wins over any reading;
 - ``regra_agregacao`` and ``invariante``: data versioned in git (the CSV files beside this module);
 - ``ficha_processo``, ``ficha_lista``, ``ficha_vinculo``, ``ficha_observacao``: the ficha of each process, filled from the views of reading_views.
@@ -55,7 +57,9 @@ CREATE TABLE leitura (
     erros_conferencia TEXT NOT NULL,
     executado_em TEXT NOT NULL,
     pasta TEXT NOT NULL,            -- the folder with entrada.md, resposta.json, meta.json and cli.json
-    vigente INTEGER NOT NULL CHECK (vigente IN (0, 1))  -- 1: the reading of this document under the method [leitura] chooses
+    vigente INTEGER NOT NULL CHECK (vigente IN (0, 1)),  -- 1: the reading of this document under the method [leitura] chooses
+    categoria_prova TEXT NOT NULL,  -- the words of the document that prove its category (descricao is a summary and proves nothing)
+    categoria_prova_conferida INTEGER NOT NULL CHECK (categoria_prova_conferida IN (0, 1))
 );
 
 CREATE TABLE afirmacao (
@@ -71,7 +75,10 @@ CREATE TABLE afirmacao (
     trecho TEXT NOT NULL,
     verificado INTEGER NOT NULL CHECK (verificado IN (0, 1)),  -- the segment the answer points at exists in the pack
     metodo TEXT NOT NULL CHECK (metodo IN ('llm', 'humano', 'importado')),
-    id_leitura TEXT NOT NULL        -- empty for a person's correction (its author is in trecho)
+    id_leitura TEXT NOT NULL,       -- empty for a person's correction (its author is in trecho)
+    prova TEXT NOT NULL,
+    contexto TEXT NOT NULL,
+    prova_conferida INTEGER NOT NULL CHECK (prova_conferida IN (0, 1))
 );
 
 CREATE TABLE ato (
@@ -85,7 +92,10 @@ CREATE TABLE ato (
     pagina INTEGER NOT NULL,
     trecho TEXT NOT NULL,
     verificado INTEGER NOT NULL CHECK (verificado IN (0, 1)),
-    id_leitura TEXT NOT NULL
+    id_leitura TEXT NOT NULL,
+    prova TEXT NOT NULL,
+    contexto TEXT NOT NULL,
+    prova_conferida INTEGER NOT NULL CHECK (prova_conferida IN (0, 1))
 );
 
 CREATE TABLE parte_citada (
@@ -99,7 +109,11 @@ CREATE TABLE parte_citada (
     habilitacao TEXT NOT NULL,
     pagina INTEGER NOT NULL,
     verificado INTEGER NOT NULL CHECK (verificado IN (0, 1)),
-    id_leitura TEXT NOT NULL
+    id_leitura TEXT NOT NULL,
+    trecho TEXT NOT NULL,
+    prova TEXT NOT NULL,
+    contexto TEXT NOT NULL,
+    prova_conferida INTEGER NOT NULL CHECK (prova_conferida IN (0, 1))
 );
 
 CREATE TABLE representacao (       -- one row per entity: a reading item naming a firm and a consultancy is two rows (a firm is a row, never a column)
@@ -116,7 +130,11 @@ CREATE TABLE representacao (       -- one row per entity: a reading item naming 
     origem TEXT NOT NULL CHECK (origem IN ('documento', 'dicionario')),
     pagina INTEGER NOT NULL,
     verificado INTEGER NOT NULL CHECK (verificado IN (0, 1)),
-    id_leitura TEXT NOT NULL
+    id_leitura TEXT NOT NULL,
+    trecho TEXT NOT NULL,
+    prova TEXT NOT NULL,
+    contexto TEXT NOT NULL,
+    prova_conferida INTEGER NOT NULL CHECK (prova_conferida IN (0, 1))
 );
 
 CREATE TABLE leitura_processo_citado (
@@ -125,7 +143,12 @@ CREATE TABLE leitura_processo_citado (
     numero TEXT NOT NULL,
     relacao TEXT NOT NULL,
     verificado INTEGER NOT NULL CHECK (verificado IN (0, 1)),
-    id_leitura TEXT NOT NULL
+    id_leitura TEXT NOT NULL,
+    pagina INTEGER NOT NULL,
+    trecho TEXT NOT NULL,
+    prova TEXT NOT NULL,
+    contexto TEXT NOT NULL,
+    prova_conferida INTEGER NOT NULL CHECK (prova_conferida IN (0, 1))
 );
 
 CREATE TABLE regra_agregacao (

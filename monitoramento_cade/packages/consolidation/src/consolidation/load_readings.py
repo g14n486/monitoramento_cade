@@ -25,7 +25,7 @@ SELECT r.id_leitura, pr.id_case, c.formatted_number, r.sei_document_id, COALESCE
        r.pedaco, r.pedacos, r.prompt_version, r.schema_version, r.modelo_pedido, r.modelo_usado, r.esforco, '', r.tokens_entrada, r.tokens_cache_criado_5m,
        r.tokens_cache_criado_1h, r.tokens_cache_lido, r.tokens_saida, r.tokens_raciocinio, r.caracteres_texto_documento, r.custo_usd, r.base_custo, r.duracao_ms,
        r.duracao_api_ms, r.ttft_ms, r.turnos, r.stop_reason, r.categoria, r.descricao, r.motivo, r.esquema_ok, r.trechos_validos, r.trechos_pedidos,
-       r.erros_conferencia, r.executado_em, r.pasta, 0
+       r.erros_conferencia, r.executado_em, r.pasta, 0, {category_proof}
 FROM case_ai_readings r
 JOIN cases c ON c.case_id = r.case_id
 JOIN consolidado.processo pr ON pr.id_sei_process = c.formatted_number
@@ -45,23 +45,29 @@ UPDATE consolidado.leitura SET vigente = 1 WHERE id_leitura IN (SELECT id_leitur
 """
 _LISTS = {
     "afirmacao": ("SELECT l.id_case, l.id_sei_process, l.id_sei_document, l.document_date, l.familia, l.orgao, s.campo, s.valor, s.pagina, s.trecho, s.verificado,"
-                  " 'llm', l.id_leitura FROM case_ai_reading_assertions s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura"),
-    "ato": ("SELECT l.id_case, l.id_sei_process, l.id_sei_document, s.data, s.ato, s.orgao, l.orgao, s.pagina, s.trecho, s.verificado, l.id_leitura"
+                  " 'llm', l.id_leitura, {proof} FROM case_ai_reading_assertions s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura"),
+    "ato": ("SELECT l.id_case, l.id_sei_process, l.id_sei_document, s.data, s.ato, s.orgao, l.orgao, s.pagina, s.trecho, s.verificado, l.id_leitura, {proof}"
             " FROM case_ai_reading_acts s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura"),
-    "leitura_processo_citado": ("SELECT l.id_sei_process, l.id_sei_document, s.numero, s.relacao, s.verificado, l.id_leitura"
+    "leitura_processo_citado": ("SELECT l.id_sei_process, l.id_sei_document, s.numero, s.relacao, s.verificado, l.id_leitura, {page_and_segment}, {proof}"
                                 " FROM case_ai_reading_citations s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura"),
 }
+_TABLE_OF = {"afirmacao": "case_ai_reading_assertions", "ato": "case_ai_reading_acts", "leitura_processo_citado": "case_ai_reading_citations"}
+# The proof columns came with version 7 of the AI tables; a base still at 6 (refreshed without passing through ai-reading) reads them as empty.
+_PROOF = (("prova", "''"), ("contexto", "''"), ("prova_conferida", "0"))
 
 
 def load_readings(source: sqlite3.Connection, settings: ReadingSettings = DEFAULT_READING_SETTINGS, corrections: Path | None = None) -> int:
     _load_reference(source)
     if table_exists(source, "case_ai_readings"):
-        source.execute(_READINGS_SQL)
+        source.execute(_READINGS_SQL.format(category_proof=_columns_or_empty(source, "case_ai_readings", "r",
+                                                                              (("categoria_prova", "''"), ("categoria_prova_conferida", "0")))))
         source.execute(_CURRENT_SQL, (settings.prompt_version, settings.prompt_version, settings.model, settings.model, settings.model, settings.effort,
                                       settings.effort))
         _mark_executions(source)
         for table, select in _LISTS.items():
-            source.execute(f"INSERT INTO consolidado.{table} {select}")
+            proof = _columns_or_empty(source, _TABLE_OF[table], "s", _PROOF)
+            page_and_segment = _columns_or_empty(source, _TABLE_OF[table], "s", (("pagina", "0"), ("trecho", "''")))
+            source.execute(f"INSERT INTO consolidado.{table} {select.format(proof=proof, page_and_segment=page_and_segment)}")
         _load_parties(source)
         _load_representation(source)
     if corrections is not None and corrections.is_file():
@@ -84,27 +90,34 @@ def _mark_executions(source: sqlite3.Connection) -> None:
                        " AND modelo_usado = ? AND esforco = ? AND git_commit = ? AND code_modified = ?)", (execution, prompt, model, effort, commit, modified))
 
 
+def _columns_or_empty(source: sqlite3.Connection, table: str, alias: str, columns: tuple[tuple[str, str], ...]) -> str:
+    present = {row[1] for row in source.execute(f"PRAGMA table_info({table})")}
+    return ", ".join(f"{alias}.{name}" if name in present else empty for name, empty in columns)
+
+
 def _load_parties(source: sqlite3.Connection) -> None:
-    rows = source.execute("SELECT l.id_case, l.id_sei_process, l.id_sei_document, s.nome, s.papel, s.cnpj, s.habilitacao, s.pagina, s.verificado, l.id_leitura"
-                          " FROM case_ai_reading_parties s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura").fetchall()
-    source.executemany("INSERT INTO consolidado.parte_citada VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                       [(r[0], r[1], r[2], r[3], name_key(r[3]), r[4], cnpj_root(r[5]), r[6], r[7], r[8], r[9]) for r in rows])
+    extra = _columns_or_empty(source, "case_ai_reading_parties", "s", (("trecho", "''"), *_PROOF))
+    rows = source.execute("SELECT l.id_case, l.id_sei_process, l.id_sei_document, s.nome, s.papel, s.cnpj, s.habilitacao, s.pagina, s.verificado, l.id_leitura,"
+                          f" {extra} FROM case_ai_reading_parties s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura").fetchall()
+    source.executemany("INSERT INTO consolidado.parte_citada VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       [(r[0], r[1], r[2], r[3], name_key(r[3]), r[4], cnpj_root(r[5]), r[6], r[7], r[8], r[9], *r[10:]) for r in rows])
 
 
 def _load_representation(source: sqlite3.Connection) -> None:
     """Firms and consultancies are matched to the dictionary by key here, never in the prompt: a growing dictionary asks for no reread (5.2)."""
     dictionary = _dictionary_by_key(source)
+    extra = _columns_or_empty(source, "case_ai_reading_representation", "s", (("trecho", "''"), *_PROOF))
     rows = source.execute("SELECT l.id_case, l.id_sei_process, l.id_sei_document, s.parte, s.escritorio, s.advogado, s.oab, s.consultoria, s.consultor, s.pagina,"
-                          " s.verificado, l.id_leitura FROM case_ai_reading_representation s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura").fetchall()
+                          f" s.verificado, l.id_leitura, {extra} FROM case_ai_reading_representation s JOIN consolidado.leitura l ON l.id_leitura = s.id_leitura").fetchall()
     out = []
-    for case, process, document, party, firm, lawyer, oab, consultancy, consultant, page, checked, reading in rows:
+    for case, process, document, party, firm, lawyer, oab, consultancy, consultant, page, checked, reading, *proof in rows:
         for entity, kind, person, person_oab in ((firm, "escritorio_de_direito", lawyer, oab), (consultancy, "consultoria_economica", consultant, "")):
             if not (entity or person):
                 continue
             known = dictionary.get(name_key(entity), "")
             out.append((case, process, document, party, name_key(party), known or entity, name_key(entity), kind, person, person_oab,
-                        "dicionario" if known else "documento", page, checked, reading))
-    source.executemany("INSERT INTO consolidado.representacao VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", out)
+                        "dicionario" if known else "documento", page, checked, reading, *proof))
+    source.executemany("INSERT INTO consolidado.representacao VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", out)
 
 
 def _dictionary_by_key(source: sqlite3.Connection) -> dict[str, str]:
@@ -125,9 +138,10 @@ def _load_corrections(source: sqlite3.Connection, path: Path) -> None:
             raise ValueError(f"{path.name}: colunas esperadas {';'.join(CORRECTIONS_COLUMNS)}")
         rows = [row for row in reader if row["processo"].strip()]
     for row in rows:
-        source.execute("INSERT INTO consolidado.afirmacao SELECT id_case, id_sei_process, '', ?, '', 'pessoa', ?, ?, 0, ?, 1, 'humano', ''"
+        # A person is the proof: who and why go in trecho and contexto; prova stays empty, since nothing was copied from a document.
+        source.execute("INSERT INTO consolidado.afirmacao SELECT id_case, id_sei_process, '', ?, '', 'pessoa', ?, ?, 0, ?, 1, 'humano', '', '', ?, 0"
                        " FROM consolidado.processo WHERE id_sei_process = ?",
-                       (row["data"], row["campo"], row["valor"], f"{row['autor']}: {row['motivo']}", row["processo"].strip()))
+                       (row["data"], row["campo"], row["valor"], f"{row['autor']}: {row['motivo']}", row["motivo"], row["processo"].strip()))
 
 
 def _load_reference(source: sqlite3.Connection) -> None:

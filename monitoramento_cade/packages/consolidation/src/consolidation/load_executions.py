@@ -37,10 +37,10 @@ def load_model_answers(source: sqlite3.Connection, case_of_process: dict[str, st
         executions.setdefault(execution_id, execution)
         answers.append((case_of_process.get(row["process"], ""), row["process"], row["document"], row["variable"], row["source_ref"], row["pack_id"], row["status"],
                         row["answer_json"] or "", row["quote"], row["quote_page"], row["reason"], execution_id, row["promoted_by"], row["promoted_at"],
-                        int(row["stale"])))
+                        int(row["stale"]), row["contexto"] if "contexto" in row.keys() else ""))  # a base at AI schema 6 has no contexto yet
     source.executemany("INSERT INTO consolidado.execucao (id_execucao, metodo, git_commit, code_modified, logic_hash, dictionaries_hash, model_id, model_label, effort,"
                        " runner_version, prompt_version, executed_at) VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)", [(i, *e) for i, e in executions.items()])
-    source.executemany("INSERT INTO consolidado.proposta_ia VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", answers)
+    source.executemany("INSERT INTO consolidado.proposta_ia VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", answers)
     return len(executions)
 
 

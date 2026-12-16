@@ -95,6 +95,7 @@ class ModelCallTests(unittest.TestCase):
         self.assertEqual(answer["properties"]["funcao"]["enum"], ["precedente_de_merito", "indeterminado"])
         self.assertEqual(answer["properties"]["representadas"]["type"], "array")
         self.assertEqual(schema["properties"]["answer"]["anyOf"][1], {"type": "null"})
+        self.assertEqual(schema["required"], ["answer", "quote", "page", "contexto", "reason"])  # the proof and what it shows
 
     def test_a_fill_in_the_blanks_pack_is_asked_with_its_own_schema_and_shows_only_the_statement_blanks_data_and_segments(self) -> None:
         schema = {"type": "object", "properties": {"answer": {"type": "object"}, "provas": {"type": "array"}}}

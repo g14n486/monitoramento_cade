@@ -320,6 +320,32 @@ class ProposalLifecycleTests(AiFillerDatabaseTestCase):
         tables = {r[0] for r in self.connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertEqual((version, "case_ai_reading_citations" in tables, len(list_proposals(self.connection))), (str(AI_SCHEMA_VERSION), True, 1))
 
+    def test_a_valid_answer_keeps_its_proof_and_the_sentence_that_says_what_it_shows(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        verdict = validate_answer(pack, {**answer, "contexto": "o ato de concentração é analisado no rito ordinário"})
+        self.assertEqual((verdict.status, verdict.quote, verdict.context), (VALID, "deve ser analisada sob o rito ordinário",
+                                                                           "o ato de concentração é analisado no rito ordinário"))
+        save_verdict(self.connection, pack, verdict, Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
+        self.assertEqual(tuple(self.connection.execute("SELECT quote, contexto FROM case_ai_proposals").fetchone()),
+                         ("deve ser analisada sob o rito ordinário", "o ato de concentração é analisado no rito ordinário"))
+        self.assertIn('"contexto"', pack["instructions"])
+
+    def test_a_version_6_base_gains_the_proof_columns_and_keeps_its_readings_and_answers(self) -> None:
+        pack, answer = self.valid_pack_and_answer()
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
+        self.connection.execute("ALTER TABLE case_ai_proposals DROP COLUMN contexto")
+        self.connection.execute("DROP TABLE case_ai_reading_acts")  # as version 6 made it: no proof columns
+        self.connection.execute("CREATE TABLE case_ai_reading_acts (id_leitura TEXT NOT NULL, ordem INTEGER NOT NULL, ato TEXT NOT NULL, data TEXT NOT NULL,"
+                                " orgao TEXT NOT NULL, trecho_id INTEGER NOT NULL, pagina INTEGER NOT NULL, trecho TEXT NOT NULL, verificado INTEGER NOT NULL,"
+                                " PRIMARY KEY (id_leitura, ordem)) STRICT")
+        self.connection.execute("INSERT INTO case_ai_reading_acts VALUES ('r1', 1, 'protocolo', '', '', 2, 1, 'Protocolo da petição.', 1)")
+        self.connection.execute("UPDATE case_ai_meta SET value = '6' WHERE key = 'schema_version'")
+        ensure_ai_tables(self.connection)
+        act = self.connection.execute("SELECT ato, trecho, verificado, prova, contexto, prova_conferida FROM case_ai_reading_acts").fetchone()
+        self.assertEqual(tuple(act), ("protocolo", "Protocolo da petição.", 1, "", "", 0))  # kept as it was read; no proof was asked then
+        self.assertEqual(self.connection.execute("SELECT contexto FROM case_ai_proposals").fetchone()[0], "")
+        self.assertEqual(self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0], str(AI_SCHEMA_VERSION))
+
     def test_a_base_older_than_version_5_is_refused_before_any_table_is_created(self) -> None:
         connection = sqlite3.connect(":memory:")
         connection.execute("CREATE TABLE case_ai_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT")

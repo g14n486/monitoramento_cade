@@ -16,8 +16,9 @@ class Verdict:
     status: str
     reason: str = ""
     answer: dict[str, object] | None = None
-    quote: str = ""
+    quote: str = ""  # the proof: copied word for word from the page (or, for blanks, the cited segments)
     page: int = 0
+    context: str = ""  # what the proof shows, in one sentence: the model's for a question pack, the filled statement for blanks
 
 
 def validate_answer(pack: dict[str, object], response: dict[str, object]) -> Verdict:
@@ -38,7 +39,7 @@ def validate_answer(pack: dict[str, object], response: dict[str, object]) -> Ver
             unknown_names.append(problem)
     verdict = _checked_quote(pack, response, answer)
     if unknown_names and verdict.status == VALID:
-        return Verdict(NAMES_OUTSIDE_PARTIES, "; ".join(unknown_names), answer, verdict.quote, verdict.page)
+        return Verdict(NAMES_OUTSIDE_PARTIES, "; ".join(unknown_names), answer, verdict.quote, verdict.page, verdict.context)
     return verdict
 
 
@@ -62,7 +63,7 @@ def _checked_quote(pack: dict[str, object], response: dict[str, object], answer:
         return Verdict(REJECTED, f"página {page!r} não está no pacote (páginas: {sorted(pages)})")
     if _squeeze(quote) not in _squeeze(pages[page]):
         return Verdict(REJECTED, "o trecho não aparece literalmente na página indicada")
-    return Verdict(VALID, "", answer, quote, page)
+    return Verdict(VALID, "", answer, quote, page, str(response.get("contexto", "")).strip())
 
 
 def _squeeze(text: str) -> str:

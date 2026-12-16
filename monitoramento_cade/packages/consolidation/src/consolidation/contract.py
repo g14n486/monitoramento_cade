@@ -7,10 +7,10 @@ from run_toolkit.exceptions import ExpectedError
 from consolidation.sources import table_exists
 
 EXPECTED_TIMELINE_SCHEMA = "16"  # case_timeline_meta, owned by the builder
-EXPECTED_AI_SCHEMA = "6"  # case_ai_meta, owned by ai-reading (optional: the base may have no proposals yet)
-# 5 is read too: the difference is only the reading tables, which the build loads when they exist. A base refreshed by tools/atualizar_painel.sh
-# never passes through ai-reading, so refusing 5 would stop the dashboard refresh for nothing.
-ACCEPTED_AI_SCHEMAS = ("5", "6")
+EXPECTED_AI_SCHEMA = "7"  # case_ai_meta, owned by ai-reading (optional: the base may have no proposals yet)
+# 5 and 6 are read too: 5 lacks the reading tables and 6 their proof columns, and the build reads what exists (empty proofs at 6). A base
+# refreshed by tools/atualizar_painel.sh never passes through ai-reading, so refusing them would stop the dashboard refresh for nothing.
+ACCEPTED_AI_SCHEMAS = ("5", "6", "7")
 
 
 class ContractError(ExpectedError, ValueError):

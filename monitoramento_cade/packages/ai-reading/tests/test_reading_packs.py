@@ -3,7 +3,7 @@ import sqlite3
 import unittest
 
 from document_text.segments import Segment
-from ai_reading.by_document.answer_check import check_reading
+from ai_reading.by_document.answer_check import check_reading, proof_holds
 from ai_reading.by_document.anchor_scope import ANCHORS, REST, case_scope, in_stage
 from ai_reading.by_document.schema import COMPLETE, METADATA, PARTIES, levels_by_kind, reading_schema, schema_version
 from ai_reading.by_document.text_cleaning import clean_pages, reading_segments
@@ -16,6 +16,15 @@ from timeline_builder.triggers import ALL_TRIGGERS
 def document(pages: tuple[str, ...], kind: str = "parecer", case_class: str = "AC") -> ReadingDocument:
     return ReadingDocument("08700.000001/2026-01", case_class, ("Empresa A",), "protocol:1", "1", "Parecer 1", kind, "2026-01-01", "CGAA2",
                            "superintendencia_geral", "sha", "html v1", pages)
+
+
+def answer(**lists: object) -> dict[str, object]:
+    """A reading of the pack of CheckTests (segment 1: 'Trata-se de ato de concentração.', 2: 'Aprovo sem restrições.')."""
+    return {"categoria": "parecer", "categoria_prova": {"trecho_id": 1, "prova": "ato de concentração"}, "descricao": "x", **lists}
+
+
+def act(proof: str) -> dict[str, object]:
+    return {"ato": "aprovacao_sem_restricoes_sg", "trecho_id": 2, "prova": proof, "contexto": "a SG aprovou a operação sem restrições"}
 
 
 class TriageTests(unittest.TestCase):
@@ -98,21 +107,45 @@ class CheckTests(unittest.TestCase):
         (self.pack,) = build_reading_packs(document(("Trata-se de ato de concentração. Aprovo sem restrições.",)), ReadingScope(COMPLETE))
 
     def test_a_value_outside_the_closed_list_and_a_segment_outside_the_pack_are_errors(self) -> None:
-        check = check_reading(self.pack, {"categoria": "parecer", "descricao": "x", "afirmacoes": [{"campo": "decisao_resultado", "valor": "reprovado", "trecho_id": 9}]})
+        check = check_reading(self.pack, answer(afirmacoes=[{"campo": "decisao_resultado", "valor": "reprovado", "trecho_id": 9, "prova": "Aprovo sem restrições",
+                                                             "contexto": "o parecer reprova"}]))
         self.assertFalse(check.schema_ok)
-        self.assertEqual((check.segments_valid, check.segments_asked), (0, 1))
+        self.assertEqual((check.segments_valid, check.segments_asked), (1, 2))  # the category's segment exists, the assertion's does not
 
     def test_the_schema_sent_has_no_limit_structured_outputs_refuses_but_the_check_keeps_them(self) -> None:
         sent = json.dumps(self.pack["response_schema"])
         for keyword in ('"maxLength"', '"minLength"', '"minimum"', '"maximum"'):
             self.assertNotIn(keyword, sent)
         self.assertIn('"minimum"', json.dumps(self.pack["esquema_conferencia"]))
-        check = check_reading(self.pack, {"categoria": "parecer", "descricao": "x", "atos": [{"ato": "aprovacao_sem_restricoes_sg", "trecho_id": 0}]})
+        check = check_reading(self.pack, answer(atos=[{**act("Aprovo sem restrições"), "trecho_id": 0}]))
         self.assertFalse(check.schema_ok)
 
     def test_a_good_answer_passes(self) -> None:
-        check = check_reading(self.pack, {"categoria": "parecer", "descricao": "x", "atos": [{"ato": "aprovacao_sem_restricoes_sg", "trecho_id": 2}]})
-        self.assertEqual((check.schema_ok, check.errors), (True, []))
+        check = check_reading(self.pack, answer(atos=[act("Aprovo sem restrições")]))
+        self.assertEqual((check.schema_ok, check.errors, check.proofs_found), (True, [], 2))
+
+    def test_every_item_and_the_category_need_a_proof_and_a_context(self) -> None:
+        for missing in ("prova", "contexto"):
+            item = {key: value for key, value in act("Aprovo sem restrições").items() if key != missing}
+            self.assertIn(f"$.atos[0].{missing}: obrigatório", check_reading(self.pack, answer(atos=[item])).errors)
+        without_category_proof = {key: value for key, value in answer().items() if key != "categoria_prova"}
+        self.assertIn("$.categoria_prova: obrigatório", check_reading(self.pack, without_category_proof).errors)
+
+    def test_a_proof_that_is_not_word_for_word_in_the_segment_it_cites_is_an_error(self) -> None:
+        check = check_reading(self.pack, answer(atos=[act("Aprovo com restrições")]))
+        self.assertTrue(check.schema_ok)
+        self.assertEqual(check.errors, ["atos[0]: a prova não está, palavra por palavra, no trecho 2"])
+        self.assertEqual(check.proofs_found, 1)  # the category's
+
+    def test_accents_case_and_spacing_do_not_matter_but_one_word_is_not_a_proof(self) -> None:
+        self.assertEqual(check_reading(self.pack, answer(atos=[act("aprovo  SEM restricoes")])).errors, [])
+        self.assertEqual(check_reading(self.pack, answer(atos=[act("Aprovo")])).errors,
+                         ["atos[0]: a prova precisa de ao menos 2 palavras copiadas do trecho 2"])
+
+    def test_proof_holds_only_inside_the_segment(self) -> None:
+        self.assertTrue(proof_holds("sem restrições", "Aprovo sem restrições."))
+        self.assertFalse(proof_holds("restrições. Trata-se", "Aprovo sem restrições."))
+        self.assertFalse(proof_holds("", "Aprovo sem restrições."))
 
 
 class StageTests(unittest.TestCase):
@@ -126,13 +159,15 @@ class StageTests(unittest.TestCase):
         connection = sqlite3.connect(":memory:")
         connection.executescript("CREATE TABLE cases (case_id INTEGER PRIMARY KEY);" + READING_DDL.replace(" STRICT", ""))
         connection.execute("INSERT INTO cases VALUES (1)")
-        columns = [r[1] for r in connection.execute("PRAGMA table_info(case_ai_readings)")]
-        connection.execute(f"INSERT INTO case_ai_readings ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})",
-                           ["l1", 1] + [""] * 10 + [1, 1] + [""] * 4 + [0] * 7 + [0.0, "", 0, 0, 0, 0] + [""] * 5 + [1, 0, 0, "", "", 0, "", "", ""])
+        empty = {"TEXT": "", "INTEGER": 0, "REAL": 0.0}
+        row = {name: empty[kind] for _, name, kind, *_ in connection.execute("PRAGMA table_info(case_ai_readings)")}
+        row.update(id_leitura="l1", case_id=1, pedaco=1, pedacos=1, esquema_ok=1)
+        connection.execute(f"INSERT INTO case_ai_readings ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", list(row.values()))
         for order, act in enumerate(("aprovacao_sem_restricoes_sg", "transito_em_julgado"), start=1):
-            connection.execute("INSERT INTO case_ai_reading_acts VALUES ('l1', ?, ?, '', '', 1, 1, '', 1)", (order, act))
+            connection.execute("INSERT INTO case_ai_reading_acts (id_leitura, ordem, ato, data, orgao, trecho_id, pagina, trecho, verificado)"
+                               " VALUES ('l1', ?, ?, '', '', 1, 1, '', 1)", (order, act))
         self.assertEqual(case_scope(connection, 1, AC), (True, False))
-        connection.execute("INSERT INTO case_ai_reading_acts VALUES ('l1', 3, 'avocacao', '', '', 1, 1, '', 1)")
+        connection.execute("INSERT INTO case_ai_reading_acts (id_leitura, ordem, ato, data, orgao, trecho_id, pagina, trecho, verificado) VALUES ('l1', 3, 'avocacao', '', '', 1, 1, '', 1)")
         self.assertEqual(case_scope(connection, 1, AC), (False, False))
 
 

@@ -24,7 +24,7 @@ _CLOZE_OPENING = "Pacote de lacunas (JSON). Complete o 'enunciado' com as opçõ
 
 @dataclass(frozen=True, slots=True)
 class CallResult:
-    response: dict[str, object] | None  # {"answer", "quote", "page", "reason"} when the call worked
+    response: dict[str, object] | None  # {"answer", "quote", "page", "contexto", "reason"} when the call worked
     usage: dict[str, object] = field(default_factory=dict)
     cost_usd: float = 0.0
     error: str = ""  # non-empty: the call failed (a usage limit or any other error stops the whole run)
@@ -37,8 +37,8 @@ def answer_json_schema(answer_schema: dict[str, object]) -> dict[str, object]:
                   for name, allowed in answer_schema.items()}
     answer = {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
     return {"type": "object", "properties": {"answer": {"anyOf": [answer, {"type": "null"}]}, "quote": {"type": "string"}, "page": {"type": "integer"},
-                                             "reason": {"type": "string"}},
-            "required": ["answer", "quote", "page", "reason"], "additionalProperties": False}
+                                             "contexto": {"type": "string"}, "reason": {"type": "string"}},
+            "required": ["answer", "quote", "page", "contexto", "reason"], "additionalProperties": False}
 
 
 def prompt_for(pack: dict[str, object]) -> str:

@@ -18,11 +18,12 @@ from document_text.reader import TextReader
 from document_text.reader import OK
 from document_text.redaction import redact_email_users
 
-CHECK_PROMPT_VERSION = "k1"
+CHECK_PROMPT_VERSION = "k2"  # k2: contexto beside the quote
 CHECK_INSTRUCTIONS = (
     "Responda somente com o que as páginas abaixo dizem, sem usar conhecimento externo. Devolva um JSON "
-    "{\"answer\": {\"veredito\": ...}, \"quote\": \"trecho literal\", \"page\": N}: o veredito é um dos permitidos em answer_schema e o trecho, "
-    "copiado sem alteração da página N, é o que mostra por que o documento confirma ou contesta. Se as páginas não bastam, use incerto, com o trecho "
+    "{\"answer\": {\"veredito\": ...}, \"quote\": \"trecho literal\", \"page\": N, \"contexto\": \"o que o trecho mostra\"}: o veredito é um dos "
+    "permitidos em answer_schema; o trecho, copiado sem alteração da página N, é a prova do porquê de o documento confirmar ou contestar; o contexto "
+    "diz isso numa frase curta. Se as páginas não bastam, use incerto, com o trecho "
     "mais próximo. Não responda datas, números de documento SEI nem páginas como valores."
 )
 NEIGHBOUR_PAGES = 1

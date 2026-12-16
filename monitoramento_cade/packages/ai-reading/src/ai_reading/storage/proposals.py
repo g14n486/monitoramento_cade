@@ -14,7 +14,7 @@ from run_toolkit.clock import utc_now_iso
 PROMOTED = "promovida"
 
 _LIST_SQL = """
-SELECT c.formatted_number AS case_number, a.variable, a.source_ref, a.pack_id, a.status, a.answer_json, a.quote, a.quote_page, a.reason,
+SELECT c.formatted_number AS case_number, a.variable, a.source_ref, a.pack_id, a.status, a.answer_json, a.quote, a.quote_page, a.contexto, a.reason,
        a.model, a.model_id, a.effort, a.runner_version, a.git_commit, a.code_modified, a.prompt_version, a.imported_at, a.promoted_by, a.promoted_at, a.stale
 FROM v_case_ai_proposals a
 JOIN cases c USING (case_id)
@@ -27,14 +27,14 @@ def save_verdict(connection: sqlite3.Connection, pack: dict[str, object], verdic
     document = pack["document"]
     with database_transaction(connection):
         connection.execute(
-            "INSERT INTO case_ai_proposals (case_id, variable, source_ref, pack_id, status, answer_json, quote, quote_page, reason, model, model_id, effort,"
-            " runner_version, git_commit, code_modified, prompt_version, document_sha256, builder_logic_hash, imported_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            "INSERT INTO case_ai_proposals (case_id, variable, source_ref, pack_id, status, answer_json, quote, quote_page, contexto, reason, model, model_id, effort,"
+            " runner_version, git_commit, code_modified, prompt_version, document_sha256, builder_logic_hash, imported_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
             f" ON CONFLICT (case_id, variable, source_ref, pack_id, {', '.join(PRODUCER_KEY_COLUMNS)}) DO UPDATE SET status = excluded.status,"
-            " answer_json = excluded.answer_json, quote = excluded.quote, quote_page = excluded.quote_page, reason = excluded.reason,"
+            " answer_json = excluded.answer_json, quote = excluded.quote, quote_page = excluded.quote_page, contexto = excluded.contexto, reason = excluded.reason,"
             " model_id = excluded.model_id, imported_at = excluded.imported_at"
             " WHERE case_ai_proposals.status <> 'promovida'",
             (case_id, pack["variable"], document["source_ref"], pack["pack_id"], verdict.status,  # type: ignore[index]
-             json.dumps(verdict.answer, ensure_ascii=False, sort_keys=True) if verdict.answer else None, verdict.quote, verdict.page, verdict.reason,
+             json.dumps(verdict.answer, ensure_ascii=False, sort_keys=True) if verdict.answer else None, verdict.quote, verdict.page, verdict.context, verdict.reason,
              producer.label, producer.model_id, producer.effort, producer.runner_version, producer.git_commit, int(producer.code_modified), pack["prompt_version"], document["sha256"], pack["builder_logic_hash"], utc_now_iso()))  # type: ignore[index]
 
 

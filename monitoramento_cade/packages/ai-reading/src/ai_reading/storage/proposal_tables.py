@@ -2,9 +2,10 @@
 
 import sqlite3
 
-from ai_reading.storage.reading_tables import ensure_reading_tables
+from ai_reading.storage.reading_tables import add_missing_columns, ensure_reading_tables
 
-AI_SCHEMA_VERSION = 6  # 6: the readings by document (reading_tables)
+AI_SCHEMA_VERSION = 7  # 6: the readings by document (reading_tables); 7: the proof of every item (prova, contexto, prova_conferida)
+ACCEPTED_TO_MIGRATE = ("5", "6")  # 5 adds the reading tables, 6 their proof columns; older ones need commit 653ba80
 
 # One answer of one producer to one pack. Keyed by case, variable, document and pack (not by the builder's rows, which are rewritten on every
 # build) and by who produced it (model or person, effort, runner, code), so the answers of two models to the same pack sit side by side.
@@ -16,8 +17,9 @@ CREATE TABLE {table} (
     pack_id TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('valida', 'nome_fora_das_partes', 'rejeitada', 'sem_resposta', 'promovida')),
     answer_json TEXT,
-    quote TEXT NOT NULL DEFAULT '',
+    quote TEXT NOT NULL DEFAULT '',  -- the proof: copied word for word from quote_page, checked on import
     quote_page INTEGER NOT NULL DEFAULT 0,
+    contexto TEXT NOT NULL DEFAULT '',  -- what the quote shows, in one sentence (empty for an answer made before it was asked)
     reason TEXT NOT NULL DEFAULT '',
     model TEXT NOT NULL,  -- the label shown to people; for a model answer it equals model_id, for the 5 rows before the producer columns it is free text
     model_id TEXT NOT NULL DEFAULT '',  -- exact model id, empty when a person answered or the row predates the producer columns
@@ -78,15 +80,17 @@ WHERE a.variable = 'jurisprudencia' AND a.status IN ('valida', 'promovida');
 def ensure_ai_tables(connection: sqlite3.Connection) -> None:
     """Needs the builder's tables first (the assessments view reads its precedent signals).
 
-    Version 5 moves to 6 by adding the reading tables; every older version is refused before any table is touched (the real base reached 5 on
-    14/12/2026, and the migrations from 1 to 4 left the code; commit 653ba80 still has them).
+    Version 5 or 6 moves to 7 by adding the reading tables and the proof columns (ALTER TABLE: nothing stored is rewritten); every older version
+    is refused before any table is touched (the real base reached 5 on 14/12/2026, and the migrations from 1 to 4 left the code; commit 653ba80
+    still has them).
     """
     connection.execute("CREATE TABLE IF NOT EXISTS case_ai_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT")
     row = connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()
-    if row is not None and row[0] not in ("5", str(AI_SCHEMA_VERSION)):
-        raise ValueError(f"Tabelas de propostas na versão {row[0]}; esperado 5 ou {AI_SCHEMA_VERSION}. As migrações de versões anteriores saíram do código:"
+    if row is not None and row[0] not in (*ACCEPTED_TO_MIGRATE, str(AI_SCHEMA_VERSION)):
+        raise ValueError(f"Tabelas de propostas na versão {row[0]}; esperado {', '.join(ACCEPTED_TO_MIGRATE)} ou {AI_SCHEMA_VERSION}. As migrações de versões anteriores saíram do código:"
                          " migre a base com o commit 653ba80 (qualquer comando do case-timeline-ai-filler, nome da época). As respostas não se refazem de graça: copie a base antes.")
     connection.executescript(AI_DDL)
+    add_missing_columns(connection, "case_ai_proposals", ("contexto TEXT NOT NULL DEFAULT ''",))
     connection.executescript(AI_VIEWS_DDL)
     ensure_reading_tables(connection)
     if row is None:

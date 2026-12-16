@@ -225,13 +225,14 @@ CREATE TABLE proposta_ia (
     pack_id TEXT NOT NULL,
     status TEXT NOT NULL,
     answer_json TEXT NOT NULL,
-    quote TEXT NOT NULL,
+    quote TEXT NOT NULL,            -- the proof: copied word for word from quote_page (checked on import)
     quote_page INTEGER NOT NULL,
     reason TEXT NOT NULL,
     id_execucao TEXT NOT NULL,
     promoted_by TEXT NOT NULL,
     promoted_at TEXT NOT NULL,
     desatualizada INTEGER NOT NULL CHECK (desatualizada IN (0, 1)),  -- made on an older version of the document (or, for a dossier, of the builder's logic)
+    contexto TEXT NOT NULL,         -- what the quote shows, in one sentence; empty for an answer made before it was asked
     PRIMARY KEY (id_sei_process, variavel, source_ref, pack_id, id_execucao)  -- two models answering one pack are two rows, to compare
 );
 

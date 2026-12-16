@@ -77,6 +77,7 @@ class ClozeValidationTests(unittest.TestCase):
         verdict = self.validate(answer())
         self.assertEqual((verdict.status, verdict.answer, verdict.page), (VALID, {"animal": "cavalo", "patas": "4"}, 1))
         self.assertEqual(verdict.quote, SEGMENTS[0].text)
+        self.assertEqual(verdict.context, "O cavalo tem 4 patas e é um mamifero.")  # the statement as the picks fill it
 
     def test_not_stated_is_a_normal_answer_that_yields_no_fact(self) -> None:
         verdict = self.validate(answer(patas=NOT_STATED, provas=()))

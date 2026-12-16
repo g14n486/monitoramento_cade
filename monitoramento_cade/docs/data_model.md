@@ -28,7 +28,7 @@ Processos relacionados com link público são registrados em `cases`; `sei-colle
 
 Criadas por `timeline-builder` (não fazem parte de `SCHEMA_VERSION`). todas as tabelas `case_timeline_*` exceto `case_timeline_recorded_values` (documentos, partes, entidades, participações, observações, eventos datados, linhas) são **derivadas** e reconstruídas por `timeline-builder build`; `case_timeline_recorded_values` guarda os valores lidos dos documentos e **nunca** é apagada pelo build; `case_timeline_builds` e `case_timeline_meta` registram versões e execuções. Colunas e papel em [timeline-builder/README.md](timeline-builder/README.md).
 
-Criadas por `ai-reading` (também fora de `SCHEMA_VERSION`): `case_ai_meta` (versão própria, hoje 1) e `case_ai_proposals` (respostas conferidas, uma por processo, variável, documento e pacote; status `valida`, `nome_fora_das_partes`, `rejeitada`, `sem_resposta`, `promovida`). Não têm chave para `case_timeline_entries` (reescrita a cada `build`) e o build não as toca. Veja [ai-reading/README.md](ai-reading/README.md).
+Criadas por `ai-reading` (também fora de `SCHEMA_VERSION`): `case_ai_meta` (versão própria, hoje 7) e `case_ai_proposals` (respostas conferidas, uma por processo, variável, documento e pacote; status `valida`, `nome_fora_das_partes`, `rejeitada`, `sem_resposta`, `promovida`). Não têm chave para `case_timeline_entries` (reescrita a cada `build`) e o build não as toca. Veja [ai-reading/README.md](ai-reading/README.md).
 
 ## Mapeamento para a proposta
 
