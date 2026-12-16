@@ -33,9 +33,7 @@ class SearchTextTests(unittest.TestCase):
 
 
 class ScreenTestCase(ConsolidationTestCase):
-    def setUp(self) -> None:
-        super().setUp()
-        self.rebuild_after(*MOVEMENTS, EXTERNAL_ACCESS)
+    SEED_CHANGES = (*MOVEMENTS, EXTERNAL_ACCESS)
 
     def record(self, number: str) -> dict:
         return json.loads(self.rows("SELECT registro FROM tela_caso WHERE processo = ?", number)[0][0])

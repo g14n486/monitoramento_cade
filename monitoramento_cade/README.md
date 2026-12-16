@@ -142,4 +142,5 @@ Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/arc
 | `ler_documentos.sh` | leitura por documento na ordem certa (âncoras, depois o restante; importação entre as duas), depois consolidado e `ficha.md`. Sem `--executar`, só mostra o que falta; com ele, chama o modelo ([leitura por documento](docs/leitura_por_documento.md)) |
 | `collect_reference_cases.sh` | coleta, um a um e com pausa, os processos de `tools/reference_cases.txt` (um de cada tipo); para no primeiro desafio de acesso. Usa o programa `sqlite3` para ler a suspensão da fonte |
 | `export_case_fixture.py` | exporta um processo da base como fixture anonimizada ([amostras e fixtures](docs/case-timeline-builder/fixtures.md)) |
+| `base_de_exemplo.py` | escreve uma base consolidada pequena (com as `tela_*`) a partir da semente dos testes da consolidação; o `check.sh` roda sobre ela os testes do painel que precisam de base real |
 | `gabarito.py` | gabarito humano: a planilha que uma pessoa preenche (`modelo`) e o acerto do sistema contra ela (`avaliar`), por campo ([validação de padrões](docs/validacao_de_padroes.md)) |

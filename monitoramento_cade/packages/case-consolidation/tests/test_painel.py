@@ -20,9 +20,7 @@ MOVEMENTS = ((_MOVEMENT, (1, 0, "m1", "2026-01-10T09:00:00", "PROT", "Protocolo"
 
 
 class MovementTests(ConsolidationTestCase):
-    def setUp(self) -> None:
-        super().setUp()
-        self.rebuild_after(*MOVEMENTS)
+    SEED_CHANGES = MOVEMENTS
 
     def test_every_movement_of_a_process_is_kept_in_the_portals_order_with_its_unit_and_category(self) -> None:
         self.assertEqual(self.rows("SELECT ordem, ocorrido_em, unidade, categoria FROM processo_andamento WHERE id_sei_process = ? ORDER BY ordem", PROCESS),

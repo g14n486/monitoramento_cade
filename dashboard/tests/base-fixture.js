@@ -17,6 +17,8 @@ CREATE TABLE tela_andamento (processo TEXT NOT NULL, ordem INTEGER, data TEXT, u
 CREATE TABLE tela_etapa (processo TEXT NOT NULL, ordem INTEGER NOT NULL, titulo TEXT, orgao TEXT, descricao TEXT, data TEXT, situacao TEXT NOT NULL,
   base TEXT, unidade TEXT, sei TEXT);
 CREATE TABLE tela_evento (processo TEXT NOT NULL, tipo TEXT, data TEXT, atributo TEXT, valor TEXT, sei TEXT, pagina INTEGER, trecho TEXT, forca TEXT);
+CREATE TABLE tela_custo_ia (execucao TEXT NOT NULL PRIMARY KEY, prompt_version TEXT, modelo TEXT, esforco TEXT, chamadas INTEGER, tokens_entrada INTEGER,
+  tokens_cache_lido INTEGER, tokens_saida INTEGER, custo_usd REAL, acerto_do_cache REAL, afirmacoes_validas INTEGER, custo_por_afirmacao_valida REAL);
 `;
 
 const NAME_FIELDS = { setor: 'setores', escritorio: 'escritorios', consultoria: 'consultorias' };

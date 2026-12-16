@@ -108,15 +108,52 @@ def seed_processing_database(connection: sqlite3.Connection) -> None:
     connection.commit()
 
 
+def _copy_database(source: Path, target: Path) -> None:
+    """A consistent copy (the backup API, so a WAL file is never left behind)."""
+    with closing(sqlite3.connect(source)) as origin, closing(sqlite3.connect(target)) as copy:
+        origin.backup(copy)
+
+
+class _BuiltBases:
+    """The seeded processing base and its consolidated file, built once per set of changes and copied into each test.
+
+    Building takes about 0.3 s; a copy, a few milliseconds. The template is never handed to a test, so no test sees another's changes."""
+
+    def __init__(self) -> None:
+        self._directory = tempfile.TemporaryDirectory()
+        self._built: dict[tuple, tuple[Path, object]] = {}
+
+    def copy_into(self, directory: Path, changes: tuple) -> object:
+        if changes not in self._built:
+            self._built[changes] = self._build(changes)
+        template, summary = self._built[changes]
+        for name in ("cade.sqlite3", "consolidado.sqlite3"):
+            _copy_database(template / name, directory / name)
+        return summary
+
+    def _build(self, changes: tuple) -> tuple[Path, object]:
+        template = Path(self._directory.name) / str(len(self._built))
+        template.mkdir()
+        with closing(open_database(template / "cade.sqlite3")) as source:
+            seed_processing_database(source)
+            for statement in changes:
+                source.execute(*statement)
+            source.commit()
+            return template, write_consolidated(source, template / "consolidado.sqlite3")
+
+
+_BASES = _BuiltBases()
+
+
 class ConsolidationTestCase(unittest.TestCase):
+    # Statements run on the seeded processing base before it is consolidated, for every test of the class.
+    SEED_CHANGES: tuple = ()
+
     def setUp(self) -> None:
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.target = Path(directory.name) / "consolidado.sqlite3"
-        source = open_database(Path(directory.name) / "cade.sqlite3")
-        self.addCleanup(source.close)
-        seed_processing_database(source)
-        self.summary = write_consolidated(source, self.target)
+        self.summary = _BASES.copy_into(Path(directory.name), self.SEED_CHANGES)
         self.consolidated = sqlite3.connect(self.target)
         self.consolidated.row_factory = sqlite3.Row
         self.addCleanup(self.consolidated.close)

@@ -187,7 +187,7 @@ export function findRelatedActiveCases(currentProcessNumber, parsedParties, cand
   return results;
 }
 
-// What the dossier shows comes from the published file (contract 2): stages reached with their date and proof, or without
+// What the dossier shows comes from the screen tables of the consolidated base (tela_*, contract 3): stages reached with their date and proof, or without
 // record; the SEI movements; documents with the category the consolidation gave them. Nothing is estimated from keywords,
 // and what nobody read (the conduct, the arguments of the initial filing) comes empty, so the dossier leaves it out.
 const SUBSTANTIVE_CATEGORIES = new Set(['Peça inicial', 'Parecer econômico', 'Parecer', 'Nota técnica', 'Decisão', 'Acordo']);
