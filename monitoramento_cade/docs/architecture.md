@@ -14,11 +14,11 @@ Oito pacotes (etapas e metodologia em [methodology.md](methodology.md)): quatro 
 | `cade-dictionaries` | biblioteca (depende das três acima) | as tabelas que pessoas editam (`dict/*.csv`) lidas e conferidas, as versões delas na base e as sugestões que uma pessoa aceita ou rejeita |
 | `sei-collector` | etapa 1: coleta | `portal/` fala com o SEI; `collection/` orquestra execuções |
 | `case-timeline-builder` | etapa 2: linha do tempo | regras, eventos, participações, resumo para o painel |
-| `case-timeline-ai-filler` | etapa 4: preenchimento assistido | pacotes de contexto (por documento e dossiês de citação), pacotes de **leitura por documento** (`leitura/`) e respostas por arquivo; sem rede nem modelo |
-| `case-consolidation` | etapa 6: consolidação | lê as tabelas do builder e do filler por SQL e escreve `consolidado.sqlite3` (fichas, evidência, execução, leituras por documento e a ficha do processo que o SQL faz delas); sem importar o código deles |
-| `case-timeline-ai-runner` | etapa 5: execução do modelo | lê os pacotes, chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas, com tudo o que o CLI mede; cada leitura por documento numa pasta própria (`<data>/leituras/`); só arquivos, sem base |
+| `case-ai-packs` | etapa 4: preenchimento assistido | pacotes de contexto (por documento e dossiês de citação), pacotes de **leitura por documento** (`reading/`) e respostas por arquivo; sem rede nem modelo |
+| `case-consolidation` | etapa 6: consolidação | lê as tabelas do builder e do case-ai-packs por SQL e escreve `consolidado.sqlite3` (fichas, evidência, execução, leituras por documento e a ficha do processo que o SQL faz delas); sem importar o código deles |
+| `case-ai-runner` | etapa 5: execução do modelo | lê os pacotes, chama o modelo pelo CLI do Claude Code (`claude -p`, Haiku por padrão) e grava as respostas, com tudo o que o CLI mede; cada leitura por documento numa pasta própria (`<data>/leituras/`); só arquivos, sem base |
 
-A seção `[leitura]` do `config.toml` é lida por três etapas (filler, runner e consolidação), por isso o carregador fica no `run-toolkit` (`reading_settings.py`). Fluxo e tabelas da leitura por documento: [leitura_por_documento.md](leitura_por_documento.md).
+A seção `[leitura]` do `config.toml` é lida por três etapas (case-ai-packs, runner e consolidação), por isso o carregador fica no `run-toolkit` (`reading_settings.py`). Fluxo e tabelas da leitura por documento: [leitura_por_documento.md](leitura_por_documento.md).
 
 ```text
 sei-collector
@@ -36,7 +36,7 @@ sei-collector
     └─ case_reparse.py / progress.py
 ```
 
-Regras (verificadas por `tests/test_package_boundaries.py`): `run-toolkit` e `cade-text` não importam nenhum outro pacote do projeto; `cade-case-store` importa só `run-toolkit`; uma etapa não importa outra (o `case-timeline-ai-filler` usa o `case-timeline-builder` como biblioteca de leitura); `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); `case-timeline-ai-filler` não importa coletor, rede nem cliente de modelo; `case-timeline-ai-runner` não importa nenhum pacote do projeto além de `run-toolkit` (lê `[ai_runner]` do `config.toml`), nem `sqlite3` nem rede (fala com o modelo só pelo processo `claude`); `case-consolidation` não importa nenhuma outra etapa nem rede (as tabelas são o contrato); em `sei-collector`, `portal/` não importa `collection/`. A lista exata de pacotes também é testada.
+Regras (verificadas por `tests/test_package_boundaries.py`): `run-toolkit` e `cade-text` não importam nenhum outro pacote do projeto; `cade-case-store` importa só `run-toolkit`; uma etapa não importa outra (o `case-ai-packs` usa o `case-timeline-builder` como biblioteca de leitura); `case-timeline-builder` não importa coletor nem rede (`requests`, `httpx`, `urllib`, `http`, `socket`); `case-ai-packs` não importa coletor, rede nem cliente de modelo; `case-ai-runner` não importa nenhum pacote do projeto além de `run-toolkit` (lê `[ai_runner]` do `config.toml`), nem `sqlite3` nem rede (fala com o modelo só pelo processo `claude`); `case-consolidation` não importa nenhuma outra etapa nem rede (as tabelas são o contrato); em `sei-collector`, `portal/` não importa `collection/`. A lista exata de pacotes também é testada.
 
 ## Fluxo de uma execução
 
@@ -64,7 +64,7 @@ toda requisição ─► descanso se a sessão gastou o orçamento (traffic_sess
 - **Cache** (`var/cache/sei`): somente HTML útil — formulário, `case_page.html` por processo, `failed_pages/`, `challenges/` (página de desafio recebida) — e o estado da sessão de tráfego (`traffic_session.json`). Cookies só em memória. Escrita sempre atômica (`.part` + `rename`).
 - **Dados** (`var/data`): base SQLite e arquivos originais. A base não tem JSON para entidades relacionáveis; datas são ISO-8601.
 - **Erros**: exceções tipadas: `run_toolkit.exceptions` (base), `cade_case_store.errors` (banco) e `sei_collector.errors` (portal); mensagens de parse citam o HTML guardado em `failed_pages/`. Os parsers validam contagens declaradas pelo portal (resultados da pesquisa, "N registros" das listas) e rejeitam a página se divergirem — mudança de layout vira erro visível, não dado errado.
-- **Esquema**: `PRAGMA user_version` guarda a versão. Uma base de outra versão é recusada com mensagem explícita (não há migração automática; arquive a base antiga ou escreva uma migração dedicada). As tabelas do builder e do filler têm versão própria (`case_timeline_meta`, `case_ai_meta`) e só guardam a migração ainda necessária (hoje, a do filler da 5 para a 6); as anteriores saíram do código depois que a base real passou por elas, e o commit 653ba80 ainda as tem.
+- **Esquema**: `PRAGMA user_version` guarda a versão. Uma base de outra versão é recusada com mensagem explícita (não há migração automática; arquive a base antiga ou escreva uma migração dedicada). As tabelas do builder e do case-ai-packs têm versão própria (`case_timeline_meta`, `case_ai_meta`) e só guardam a migração ainda necessária (hoje, a do case-ai-packs da 5 para a 6); as anteriores saíram do código depois que a base real passou por elas, e o commit 653ba80 ainda as tem.
 
 ## Como acrescentar uma fonte (ex.: DOU)
 

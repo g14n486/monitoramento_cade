@@ -9,7 +9,7 @@ Estado em 15/12/2026 (seção 5.7 acrescentada em 16/12/2026 com otimizações a
 | | **pesquisa_cade/04_fichas** | **monitoramento_cade** |
 |---|---|---|
 | Grão | uma ficha por **processo**, em Markdown: 53 chaves YAML, Síntese, 3 tabelas (partes e representação, documentos, cronologia) e Observações | `ficha_documento`, uma linha por **documento**; o caso é a agregação |
-| Quem extrai | um LLM (Codex, gpt-6-luna e gpt-6.1-terra, esforço alto) lê o processo inteiro numa chamada, até 600 mil caracteres, ou em partes que um consolidador junta | regras do `case-timeline-builder` e perguntas pequenas por documento ao Haiku (`case-timeline-ai-runner`) |
+| Quem extrai | um LLM (Codex, gpt-6-luna e gpt-6.1-terra, esforço alto) lê o processo inteiro numa chamada, até 600 mil caracteres, ou em partes que um consolidador junta | regras do `case-timeline-builder` e perguntas pequenas por documento ao Haiku (`case-ai-runner`) |
 | Prova | SEI e localizador em texto livre na célula | tabela `evidencia`: página, trecho e `id_execucao` |
 | Saída | arquivos `.md`; `03_base_triagem.R` gera parquet e xlsx | `consolidado.sqlite3`, com `CHECK` e vocabulário fechado |
 | Escala | ~8,2 mil pastas de processo | 6 processos, 1.571 documentos |
@@ -64,7 +64,7 @@ Mantém coleta, cache de texto, `consolidado.sqlite3` e painel; troca a extraç�
 | Coleta (`sei-collector`, `var/data/sei/documents/`) | fica | igual |
 | Texto (cache por `sha256` + extrator) | fica | vira o insumo do modelo |
 | `case-timeline-builder` | extrai | só confere: rito, complexidade e desfecho viram alerta quando divergem |
-| `case-timeline-ai-runner` | um pacote por pergunta | leitura por lote de documentos e consolidação por processo, com `claude -p --json-schema` |
+| `case-ai-runner` | um pacote por pergunta | leitura por lote de documentos e consolidação por processo, com `claude -p --json-schema` |
 | `consolidado.sqlite3` | fichas de documento | ficha de processo em tabelas, mais a ficha de documento enriquecida |
 | Painel | `painel_*` | as mesmas views, apontando para as novas tabelas; `resumo` deixa de ser `NULL` |
 
@@ -457,22 +457,22 @@ O detalhe de uso está em [leitura por documento](leitura_por_documento.md). Nen
 
 | Seção do plano | Situação | Onde |
 |---|---|---|
-| 3.1 Leitura por documento (esquema, trechos numerados, pedaços, `motivo`, contexto mínimo) | feito | `case_timeline_ai_filler/leitura/` (`esquema.py`, `pacote.py`, `prompt.py`) |
-| 3.2 Versionamento (pasta por leitura, chave, `[leitura]`, só o novo é chamado) | feito, com `pacote.json` a mais e o `pack_id` no nome da pasta | `case_timeline_ai_runner/reading_files.py`, `run_toolkit/reading_settings.py` |
+| 3.1 Leitura por documento (esquema, trechos numerados, pedaços, `motivo`, contexto mínimo) | feito | `case_ai_packs/reading/` (`schema.py`, `pack.py`, `prompt.py`) |
+| 3.2 Versionamento (pasta por leitura, chave, `[leitura]`, só o novo é chamado) | feito, com `pacote.json` a mais e o `pack_id` no nome da pasta | `case_ai_runner/reading_files.py`, `run_toolkit/reading_settings.py` |
 | 3.3 Consolidação em SQL (tabelas longas, `regra_agregacao.csv`, views) | feito | `case_consolidation/reading_schema.py`, `reading_views.py`, `load_readings.py` |
 | 3.4 Tabelas da ficha do processo | feito; `representacao` e `ficha_vinculo` com uma linha por entidade (escritório é linha, nunca coluna) | `load_ficha_processo.py` |
 | 3.5 Correção humana, dicionários no SQL, regras do builder como conferência | feito (`dict/correcoes.csv`, casamento por chave, `conferencia_regra_leitura`); síntese e `resumo_busca` pendentes | `load_readings.py`, `reading_views.py` |
 | 3.6 `ficha.md` | feito | `case-consolidation fichas` |
 | 3.7 Importar o acervo da pesquisa_cade | pendente (`metodo = 'importado'` já aceito) | |
 | 3.8 Ordem: passos 1 e 3 | feitos; passo 2 (rodar) e passo 4 (`painel_*` nas views novas) esperam o piloto; passo 5 pendente | |
-| 5.1 Triagem por tipo, esquema por nível, ler cada arquivo uma vez, só o novo | feito | `leitura/nivel_por_tipo.csv`, `reading_files.already_read` |
-| 5.2 Prompt enxuto com prefixo estável, listas no `--json-schema`, dicionários fora do prompt, cache de 1 h medido à parte | feito; o ganho só se mede no piloto | `leitura/prompt.py`, `cli_metrics.py` |
-| 5.3 Limpeza do texto e recorte do DOU | feito; vários documentos curtos por chamada, pendente | `leitura/limpeza.py` |
+| 5.1 Triagem por tipo, esquema por nível, ler cada arquivo uma vez, só o novo | feito | `reading/nivel_por_tipo.csv`, `reading_files.already_read` |
+| 5.2 Prompt enxuto com prefixo estável, listas no `--json-schema`, dicionários fora do prompt, cache de 1 h medido à parte | feito; o ganho só se mede no piloto | `reading/prompt.py`, `cli_metrics.py` |
+| 5.3 Limpeza do texto e recorte do DOU | feito; vários documentos curtos por chamada, pendente | `reading/text_cleaning.py` |
 | 5.4 Trechos numerados, `motivo` opcional, listas vazias omitidas | feito; os três braços esperam o piloto | `[leitura] justificativa` |
 | 5.5 Cascata de modelos, teste-reteste e Batch API | pendente (depende do piloto) | |
-| 5.6 Chave sem o que não muda o resultado | feito | `leitura/pacote.py` |
-| 5.7.1 Poda por família do art. 48 e por órgão | feito | `leitura/vocabulario.py` |
-| 5.7.2 Leitura em duas etapas (âncoras, via rápida do AC, art. 66, § 6º, DOU) | feito | `leitura/escopo.py`, `--etapa` |
+| 5.6 Chave sem o que não muda o resultado | feito | `reading/pack.py` |
+| 5.7.1 Poda por família do art. 48 e por órgão | feito | `reading/vocabulary.py` |
+| 5.7.2 Leitura em duas etapas (âncoras, via rápida do AC, art. 66, § 6º, DOU) | feito | `reading/anchor_scope.py`, `--etapa` |
 | 5.7.3 Invariantes legais em SQL e `invariante_desempenho` | feito; sem gabarito, os erros confirmados ficam nulos | `invariantes.csv`, `reading_views.py` |
 | 5.7.4 Coleta priorizada pelos prazos legais | pendente | |
 | 5.8 Métricas por leitura até o SQL e a tela | feito (`case_ai_readings`, `leitura`, `uso_por_*`, `rendimento_por_campo`, `tela_custo_ia`) | |

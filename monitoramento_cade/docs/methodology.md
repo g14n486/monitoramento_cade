@@ -15,12 +15,12 @@ Dado um processo do CADE, responder com **a peça que prova**: qual é a classe 
 | 0. Coleta | `sei-collector` | Lista processos, lê página do caso, baixa as peças públicas. Respeita pausas e **não contorna** CAPTCHA ou bloqueio (suspende a fonte). | sim | tabelas `cases`, `case_protocols`, `case_movements`…, arquivos com SHA-256 ([data_model.md](data_model.md)) |
 | 1. Construção | `case-timeline-builder` | Gatilhos sobre tipo cadastral, títulos e andamentos; leitura do texto das peças (`pdftotext`, sem OCR) por regras e dicionários; cronologia de fatos; papéis das partes. | sim | tabelas `case_timeline_*` e views `v_case_timeline_*` ([case-timeline-builder/README.md](case-timeline-builder/README.md)) |
 | 2. Auditoria | `case-timeline-builder` (`mentions`, `dict/`) | Lista onde os termos aparecem, com contexto, e se alguma regra já os lê. Uma pessoa decide o que vira regra ou dicionário. | sim (a decisão é humana) | CSV editáveis em `dict/`, regras novas com amostra |
-| 3. Preenchimento assistido | `case-timeline-ai-filler` | Para cada linha que as regras não preencheram, monta um pacote de um único documento; confere a resposta em código; promove só com confirmação de pessoa. Não chama modelo nem rede. | a conferência, sim | `case_ai_proposals`; valores em `case_timeline_recorded_values` ([case-timeline-ai-filler/README.md](case-timeline-ai-filler/README.md)) |
-| 4. Execução do modelo | `case-timeline-ai-runner` | Lê os pacotes exportados e os responde com o modelo mais barato (`claude-haiku-5-5`) pelo CLI do Claude Code, na assinatura de quem roda; grava a resposta e o uso medido; retoma de onde parou. As respostas voltam para a etapa 3, que as confere. | não (por isso a etapa 3 confere tudo) | arquivo JSONL de respostas e `*.runner.json` |
+| 3. Preenchimento assistido | `case-ai-packs` | Para cada linha que as regras não preencheram, monta um pacote de um único documento; confere a resposta em código; promove só com confirmação de pessoa. Não chama modelo nem rede. | a conferência, sim | `case_ai_proposals`; valores em `case_timeline_recorded_values` ([case-ai-packs/README.md](case-ai-packs/README.md)) |
+| 4. Execução do modelo | `case-ai-runner` | Lê os pacotes exportados e os responde com o modelo mais barato (`claude-haiku-5-5`) pelo CLI do Claude Code, na assinatura de quem roda; grava a resposta e o uso medido; retoma de onde parou. As respostas voltam para a etapa 3, que as confere. | não (por isso a etapa 3 confere tudo) | arquivo JSONL de respostas e `*.runner.json` |
 
 | 5. Consolidação | `case-consolidation` | Lê as tabelas das etapas 1 a 3 (só por SQL) e escreve `consolidado.sqlite3`: ficha de cada documento, ficha do caso, evidência (página e trecho) e execução (regra num commit, ou modelo numa versão). Com leituras por documento, também a ficha do processo por regra de agregação declarada, os invariantes legais e o uso do modelo. | sim | `consolidado.sqlite3` ([case-consolidation/README.md](case-consolidation/README.md)) |
 
-**Leitura por documento** (construída em 16/12/2026, sem leitura real; [leitura_por_documento.md](leitura_por_documento.md)): o filler exporta um pacote por documento no esquema das fichas, podado pela competência legal do órgão emissor; o runner o responde e grava uma pasta por leitura; o filler confere e importa; a consolidação faz a ficha do processo **em SQL**, nunca por outra chamada ao modelo. O builder continua alimentando o painel e passa a servir também de conferência da leitura.
+**Leitura por documento** (construída em 16/12/2026, sem leitura real; [leitura_por_documento.md](leitura_por_documento.md)): o case-ai-packs exporta um pacote por documento no esquema das fichas, podado pela competência legal do órgão emissor; o runner o responde e grava uma pasta por leitura; o case-ai-packs confere e importa; a consolidação faz a ficha do processo **em SQL**, nunca por outra chamada ao modelo. O builder continua alimentando o painel e passa a servir também de conferência da leitura.
 
 Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependências em [architecture.md](architecture.md), conferida por teste. O `case-timeline-builder` não usa inteligência artificial. Para perguntas de leitura (por exemplo, se um processo citado funciona como precedente), o programa faz o trabalho pesado antes: conta, localiza (corpo ou nota de rodapé), classifica por regra e entrega ao modelo só um dossiê com trechos literais e um molde de resposta fechado ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)). As perguntas por lacunas seguem o mesmo princípio. Seu embasamento teórico e o procedimento de validação com gabarito estão em [metodologia_ia_lacunas.md](metodologia_ia_lacunas.md).
 
@@ -87,10 +87,10 @@ uv run case-timeline-builder chronology 08700.009531/2022-04 --as-of 2023-06-01
 uv run case-timeline-builder party-roles 08700.009531/2022-04
 uv run case-timeline-builder participations 08700.009531/2022-04    # quem representou quem, com o documento
 uv run case-timeline-builder mentions 08700.009531/2022-04 --summary  # etapa 2 (auditoria)
-uv run case-timeline-ai-filler plan                                  # etapa 3, sem custo
-uv run case-timeline-ai-filler export-packs --output var/ai/todos.packs.jsonl
-uv run case-timeline-ai-runner run --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl   # etapa 4, usa a assinatura
-uv run case-timeline-ai-filler import-answers --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl --model claude-haiku-5-5
+uv run case-ai-packs plan                                  # etapa 3, sem custo
+uv run case-ai-packs export-packs --output var/ai/todos.packs.jsonl
+uv run case-ai-runner run --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl   # etapa 4, usa a assinatura
+uv run case-ai-packs import-answers --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl --model claude-haiku-5-5
 uv run case-consolidation build                                      # etapa 5: base consolidada para o painel
 tools/check.sh                          # verificação
 ```

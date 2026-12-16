@@ -1,8 +1,8 @@
-"""The readings by document, from the filler's durable tables to the consolidated base, by SQL plus the name keys in Python.
+"""The readings by document, from case-ai-packs' durable tables to the consolidated base, by SQL plus the name keys in Python.
 
 Every reading is copied (comparing two models is a join); ``vigente`` marks, for each document and piece, the latest reading of the method
 ``[leitura]`` chooses (empty selectors: the latest of any). A person's correction (``dict/correcoes.csv``) becomes an assertion of
-``metodo = 'humano'``, which wins over any reading and survives any reread. Without the filler's tables nothing is loaded.
+``metodo = 'humano'``, which wins over any reading and survives any reread. Without case-ai-packs' tables nothing is loaded.
 """
 
 import csv

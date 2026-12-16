@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS case_timeline_checks (
 
 CHECK_VIEWS_DDL = """
 -- What the next stage confirms by reading the context (a model or a person): what a text rule read, and the owner a CNAE was given.
--- One definition, read by the AI filler (packs, staleness) and by the consolidation. A title or a movement is not here: its proof is the title itself.
+-- One definition, read by case-ai-packs (packs, staleness) and by the consolidation. A title or a movement is not here: its proof is the title itself.
 CREATE VIEW IF NOT EXISTS v_case_timeline_checkable_items AS
 SELECT case_id, 'evento' AS item_kind, event_key AS item_key, document_ref, page, event_type AS item_type, attribute AS field, to_value AS value,
        '' AS subject, excerpt AS passage, trigger_id AS rule, trigger_status AS rule_status

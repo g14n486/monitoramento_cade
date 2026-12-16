@@ -1,4 +1,4 @@
-"""Build ``consolidado.sqlite3`` from the processing base (the builder's and the AI filler's tables), by SQL only, and then
+"""Build ``consolidado.sqlite3`` from the processing base (the builder's and case-ai-packs's tables), by SQL only, and then
 the screen tables the dashboard reads from it (``screen``).
 
 The file is written beside the target and then renamed over it, so a dashboard reading it never sees a half-built base, and

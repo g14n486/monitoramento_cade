@@ -40,5 +40,5 @@ Cada estágio grava o que produziu junto com a chave que diz quando aquilo ficou
 ## Cuidados que valem para todos os estágios
 
 - Um estágio só lê o que o anterior gravou, pelo SQL ou por arquivo. Nenhum lê o código do outro (`tests/test_package_boundaries.py`).
-- Uma versão de esquema nova vem com migração testada em cópia da base real e com cópia de segurança antes de aplicar. Depois que a base real passou por ela, a migração sai do código: uma base mais antiga é recusada antes de qualquer tabela ser criada, e a mensagem aponta o commit que ainda a migra (653ba80 para o builder até a 16 e o filler até a 5).
+- Uma versão de esquema nova vem com migração testada em cópia da base real e com cópia de segurança antes de aplicar. Depois que a base real passou por ela, a migração sai do código: uma base mais antiga é recusada antes de qualquer tabela ser criada, e a mensagem aponta o commit que ainda a migra (653ba80 para o builder até a 16 e o case-ai-packs até a 5).
 - Configuração errada é erro, não resultado vazio: uma pasta de dicionários inexistente agora para o build. Antes, ela produzia um build sem nenhuma participação, que apagaria as linhas da base sem aviso.

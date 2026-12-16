@@ -2,7 +2,7 @@
 
 # Dicionário dinâmico: CSV como fonte, versões na base, sugestões da IA com decisão humana
 
-Estado em 10/12/2026: **implementado** (comandos `dict` do `case-timeline-builder` e `suggest-terms` do `case-timeline-ai-filler`). Nada disso foi aplicado à base real nem rodado com modelo; a seção 6 diz o que isso exige.
+Estado em 10/12/2026: **implementado** (comandos `dict` do `case-timeline-builder` e `suggest-terms` do `case-ai-packs`). Nada disso foi aplicado à base real nem rodado com modelo; a seção 6 diz o que isso exige.
 
 ## 1. O que se quer
 
@@ -52,7 +52,7 @@ Por que assim:
 
 ## 4. Comandos
 
-Detalhes em [case-timeline-builder](case-timeline-builder/README.md#versões-do-dicionário-case-timeline-builder-dict) e [case-timeline-ai-filler](case-timeline-ai-filler/README.md#perguntas-por-lacunas---formato-lacunas-cloze); guia de quem preenche em [dict/README.md](../dict/README.md).
+Detalhes em [case-timeline-builder](case-timeline-builder/README.md#versões-do-dicionário-case-timeline-builder-dict) e [case-ai-packs](case-ai-packs/README.md#perguntas-por-lacunas---formato-lacunas-cloze); guia de quem preenche em [dict/README.md](../dict/README.md).
 
 ## 5. Críticas que continuam valendo
 

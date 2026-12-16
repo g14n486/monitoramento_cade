@@ -1,4 +1,4 @@
-[Documentação](README.md) › [case-timeline-ai-filler](case-timeline-ai-filler/README.md) › Perguntas por lacunas: embasamento e validação
+[Documentação](README.md) › [case-ai-packs](case-ai-packs/README.md) › Perguntas por lacunas: embasamento e validação
 
 # Perguntas por lacunas: embasamento teórico e como validar
 
@@ -10,7 +10,7 @@ A teoria **justifica** as escolhas, mas **não substitui a medição**. Os estud
 
 O código escreve tudo o que já sabe num enunciado com lacunas, como em "O cavalo tem ___ patas", e entrega só os trechos numerados do documento que tratam do item. O modelo escolhe uma opção de uma lista fechada para cada lacuna, sempre com a saída `nao_afirma`, e aponta os números dos trechos que provam a escolha. O código confere a resposta e a transforma na linha da base, ou em "sem fato" com o motivo. Uma pessoa confirma antes de o valor ser usado.
 
-Código: `packages/case-timeline-ai-filler/src/case_timeline_ai_filler/cloze/`. Uso: [case-timeline-ai-filler](case-timeline-ai-filler/README.md#perguntas-por-lacunas---formato-lacunas-cloze).
+Código: `packages/case-ai-packs/src/case_ai_packs/cloze/`. Uso: [case-ai-packs](case-ai-packs/README.md#perguntas-por-lacunas---formato-lacunas-cloze).
 
 ## 2. Em que cada escolha se apoia
 
@@ -24,13 +24,13 @@ A coluna "Força" diz quanto a afirmação é consensual:
 | Rótulo fechado, com saída explícita de "não há informação", e prova apontada por sentença | Verificação de fatos: classificar uma afirmação como sustentada, refutada ou sem informação suficiente, apontando as sentenças de prova (Thorne et al., 2018). Até entre os anotadores humanos do FEVER a concordância foi κ de Fleiss = 0,68, um teto realista para a tarefa | consolidada | `blanks.py` (`nao_afirma`), `validation.py` |
 | Enunciado com lacunas | Procedimento cloze (Taylor, 1953); enunciados cloze como sonda de modelos de linguagem (Petroni et al., 2019). **Diferença:** aqui o modelo lê um trecho dado, não responde de memória | consolidada (o procedimento) | `cloze_pack.py` (`enunciado`) |
 | Lista fechada de categorias, definidas por quem pergunta | Análise de conteúdo com livro de códigos e confiabilidade entre codificadores (Krippendorff, 2018; Artstein & Poesio, 2008); perguntas fechadas em questionários (Schuman & Presser, 1981) | consolidada | `questions/*.py` (opções, dicas e `decided_fields`) |
-| Modelo como anotador de categorias definidas | Modelos de linguagem superaram anotadores de multidão na maioria das tarefas testadas, a cerca de um trigésimo do custo (Gilardi et al., 2023), e, em outra tarefa, também especialistas (Törnberg, 2023; versão ampliada em 2024) | forte, mas varia com a tarefa | todo o filler |
+| Modelo como anotador de categorias definidas | Modelos de linguagem superaram anotadores de multidão na maioria das tarefas testadas, a cerca de um trigésimo do custo (Gilardi et al., 2023), e, em outra tarefa, também especialistas (Törnberg, 2023; versão ampliada em 2024) | forte, mas varia com a tarefa | todo o case-ai-packs |
 | Permitir a abstenção | Avaliações que só premiam acerto incentivam o chute e, com ele, a alucinação (Kalai et al., 2025). **Ressalva** na seção 4: há evidência de que uma opção do tipo "nenhuma das anteriores" piora acurácia e calibração (Kadavath et al., 2022) | forte para a abstenção; a forma de oferecê-la é a medir | `nao_afirma` em toda lacuna; `sem_resposta` não conta como erro na conferência |
 | Contexto curto, só os trechos do item | O desempenho cai quando a informação relevante está no meio de contextos longos, em curva em "U" (Liu et al., 2024) | forte | `segments.py`, `item_packs.py` (página ±1, raio 2) |
 | Uma pergunta pequena por item | Decompor tarefas melhora o desempenho (Zhou et al., 2023; Khot et al., 2023) | forte | uma variável por pergunta, um pacote por item |
 | Saída restrita por esquema (`enum`) | Geração guiada por gramática garante a forma da saída com pouco custo (Willard & Louf, 2023) | consolidada (garante a **forma**, não o conteúdo) | `response_schema` em cada pacote; o runner o repassa |
 | Prova verificável, por ID de trecho | Atribuição: exigir fonte citada permite conferir a afirmação e reduz a que não tem sustentação (Bohnet et al., 2022; Gao et al., 2023) | forte | `provas`; `anchors.py` exige que o trecho citado contenha o item |
-| Regras, modelo e pessoa combinados | Supervisão fraca: várias fontes ruidosas de rótulo, combinadas e conferidas (Ratner et al., 2017) | consolidada | builder (regras) → filler (modelo) → `promote` (pessoa) |
+| Regras, modelo e pessoa combinados | Supervisão fraca: várias fontes ruidosas de rótulo, combinadas e conferidas (Ratner et al., 2017) | consolidada | builder (regras) → case-ai-packs (modelo) → `promote` (pessoa) |
 
 ## 3. Protocolos 1, 2 e 3: uma mudança por vez
 
@@ -65,18 +65,18 @@ Observações:
 1. **Exportar os protocolos** para os mesmos itens:
    ```bash
    for p in 1 2 3; do
-     uv run case-timeline-ai-filler export-packs --variable rito --formato lacunas --protocolo $p --output var/ai/rito.p$p.jsonl
+     uv run case-ai-packs export-packs --variable rito --formato lacunas --protocolo $p --output var/ai/rito.p$p.jsonl
    done
    ```
-2. **Responder com um ou dois modelos** (`case-timeline-ai-runner`) e importar. Isso depende da autorização do dono do projeto. Na primeira execução, confira na saída bruta se `provas` vem antes de `answer` nos protocolos 2 e 3.
+2. **Responder com um ou dois modelos** (`case-ai-runner`) e importar. Isso depende da autorização do dono do projeto. Na primeira execução, confira na saída bruta se `provas` vem antes de `answer` nos protocolos 2 e 3.
 3. **Concordância** entre modelos e protocolos, sem pessoa:
    ```bash
-   uv run case-timeline-ai-filler agreement --variable rito
+   uv run case-ai-packs agreement --variable rito
    ```
    As divergências listadas são os primeiros itens a conferir.
 4. **Gabarito cego.** O `gold-template` sorteia uma amostra fixa entre todos os itens elegíveis: os pacotes e os itens sem pacote por falta de trecho ou de texto.
    ```bash
-   uv run case-timeline-ai-filler gold-template --variable rito --formato lacunas --amostra 60 --semente 1 --output validacao/gabarito_rito.csv
+   uv run case-ai-packs gold-template --variable rito --formato lacunas --amostra 60 --semente 1 --output validacao/gabarito_rito.csv
    ```
    - Para cada linha, uma pessoa abre o documento (`fonte` = `protocol:N`, mais a chave do item) e responde só os campos que a pergunta decide, listados na coluna `campos`. Por exemplo `rito=ordinario`, ou `parte=Empresa A S.A.|papel=principal`, ou `sem_fato`. Maiúsculas, acentos e espaços não contam.
    - A resposta dos modelos **não aparece** no arquivo: quem vê a resposta tende a confirmá-la.
@@ -84,7 +84,7 @@ Observações:
    - **Guarde o gabarito no git** (por exemplo, numa pasta `validacao/`), e não em `var/`. Rótulos humanos são tão caros de refazer quanto as decisões do dicionário.
 5. **Pontuar:**
    ```bash
-   uv run case-timeline-ai-filler score-gold --variable rito --gabarito validacao/gabarito_rito.csv
+   uv run case-ai-packs score-gold --variable rito --gabarito validacao/gabarito_rito.csv
    ```
 
 ### O que se compara

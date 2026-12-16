@@ -37,7 +37,7 @@ Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração
 ### Leitura de documentos
 Ver seção 3.
 
-### IA (`case-timeline-ai-filler` e `case-timeline-ai-runner`)
+### IA (`case-ai-packs` e `case-ai-runner`)
 - **313 respostas do Haiku existem e não foram importadas** (`var/ai/todos.answers.jsonl`; a base tem só 5 propostas). Rendimento medido nesse arquivo: jurisprudência 171 de 235, representadas 30 de 31, rito 4 de 26, complexidade 0 de 21. Custo equivalente US$ 0,30. Esse arquivo foi gerado antes do carimbo de modelo e código, então importado agora entraria como `indefinido`.
 - **Rito e complexidade quase não rendem** por pergunta de documento (por isso as 19 perguntas já provadas por regra deixaram de ser feitas).
 - **Os dossiês de jurisprudência são 92% texto fixo.** O modelo lê a mesma instrução 235 vezes.

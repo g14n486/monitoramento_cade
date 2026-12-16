@@ -35,9 +35,9 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
   - [Amostras reais e fixtures](case-timeline-builder/fixtures.md)
   - [O que ainda falta verificar](case-timeline-builder/pending.md)
 
-### 2 e 3. Preenchimento assistido e execução do modelo (`case-timeline-ai-filler`, `case-timeline-ai-runner`)
+### 2 e 3. Preenchimento assistido e execução do modelo (`case-ai-packs`, `case-ai-runner`)
 
-- [case-timeline-ai-filler](case-timeline-ai-filler/README.md): pacotes de contexto, conferência pelo contexto, conferência das respostas e promoção confirmada por pessoa
+- [case-ai-packs](case-ai-packs/README.md): pacotes de contexto, conferência pelo contexto, conferência das respostas e promoção confirmada por pessoa
   - [Indícios de jurisprudência e o modelo mais barato](resumo_jurisprudencia_ia.md): citações, dossiês e o resultado da execução na base
   - [Perguntas por lacunas: embasamento teórico e como validar](metodologia_ia_lacunas.md): a literatura por trás de cada escolha, os protocolos 1 a 3, as métricas e o gabarito
 - [Leitura por documento](leitura_por_documento.md): o que foi construído do plano das fichas (triagem, esquema por família e órgão, pastas de leitura, métricas, consolidação em SQL, `ficha.md`), como usar e o que espera o piloto

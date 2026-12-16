@@ -24,11 +24,11 @@ class ReadingScriptTests(unittest.TestCase):
             return [" ".join(line.split()[1:3]) for line in log.read_text(encoding="utf-8").splitlines()]
 
     def test_without_executar_nothing_goes_to_the_model(self) -> None:
-        self.assertEqual(self.commands(), ["case-timeline-ai-filler plan-readings", "case-timeline-ai-filler export-readings", "case-timeline-ai-runner pending"])
+        self.assertEqual(self.commands(), ["case-ai-packs plan-readings", "case-ai-packs export-readings", "case-ai-runner pending"])
 
     def test_the_rest_is_exported_only_after_the_anchors_are_imported(self) -> None:
-        expected = ["case-timeline-ai-filler plan-readings", "case-timeline-ai-filler export-readings", "case-timeline-ai-runner pending",
-                    "case-timeline-ai-runner run", "case-timeline-ai-filler import-readings"] * 2 + ["case-consolidation --config", "case-consolidation --config"]
+        expected = ["case-ai-packs plan-readings", "case-ai-packs export-readings", "case-ai-runner pending",
+                    "case-ai-runner run", "case-ai-packs import-readings"] * 2 + ["case-consolidation --config", "case-consolidation --config"]
         self.assertEqual(self.commands("--executar"), expected)
 
     def test_the_dashboard_refresh_never_reads_documents(self) -> None:

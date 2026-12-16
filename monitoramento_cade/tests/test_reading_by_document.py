@@ -11,12 +11,12 @@ from pathlib import Path
 from cade_case_store.database import initialize_schema, open_database
 from case_consolidation.consolidated_build import ReadingInputs, write_consolidated
 from case_consolidation.ficha_markdown import write_fichas
-from case_timeline_ai_filler.leitura.exportacao import build_reading_batch
-from case_timeline_ai_filler.leitura.importacao import import_readings
-from case_timeline_ai_filler.packs.pack_files import write_jsonl
-from case_timeline_ai_filler.storage.proposal_tables import ensure_ai_tables
-from case_timeline_ai_runner.model_call import CallResult
-from case_timeline_ai_runner.run import run_packs
+from case_ai_packs.reading.pack_export import build_reading_batch
+from case_ai_packs.reading.folder_import import import_readings
+from case_ai_packs.storage.pack_files import write_jsonl
+from case_ai_packs.storage.proposal_tables import ensure_ai_tables
+from case_ai_runner.model_call import CallResult
+from case_ai_runner.run import run_packs
 from cade_text.document_text import OK, DocumentText
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from run_toolkit.reading_settings import ReadingSettings

@@ -7,7 +7,7 @@ PACKAGES_ROOT = Path(__file__).resolve().parent.parent / "packages"
 
 class TestPackageBoundaries(unittest.TestCase):
     def test_packages_respect_unidirectional_dependencies(self) -> None:
-        stages = {"sei_collector", "case_timeline_builder", "case_timeline_ai_filler", "case_timeline_ai_runner", "case_consolidation"}
+        stages = {"sei_collector", "case_timeline_builder", "case_ai_packs", "case_ai_runner", "case_consolidation"}
         network = {"requests", "httpx", "urllib", "http", "socket"}
         forbidden_by_package = {
             # The four libraries sit below every stage; run-toolkit and cade-text depend on no other project package.
@@ -17,13 +17,13 @@ class TestPackageBoundaries(unittest.TestCase):
             "cade-dictionaries": stages | network,
             "sei-collector": stages - {"sei_collector"},
             # The timeline builder only reads the database: no collector, no network.
-            "case-timeline-builder": {"sei_collector", "case_timeline_ai_filler"} | network,
+            "case-timeline-builder": {"sei_collector", "case_ai_packs"} | network,
             # The step that prepares questions for a model never talks to one: exchange is by files; no collector, no network.
-            "case-timeline-ai-filler": {"sei_collector"} | network | {"anthropic", "openai"},
-            # The runner only exchanges files with the filler and calls the model through the Claude Code CLI: no database, no stage.
+            "case-ai-packs": {"sei_collector"} | network | {"anthropic", "openai"},
+            # The runner only exchanges files with case-ai-packs and calls the model through the Claude Code CLI: no database, no stage.
             # It may read config.toml through run-toolkit (paths, log, [ai_runner]), which touches no database either.
-            "case-timeline-ai-runner": (stages - {"case_timeline_ai_runner"}) | {"cade_case_store", "cade_text", "sqlite3"} | network,
-            # The consolidation reads the builder's and the filler's tables by SQL, never their code: the tables are the contract between stages.
+            "case-ai-runner": (stages - {"case_ai_runner"}) | {"cade_case_store", "cade_text", "sqlite3"} | network,
+            # The consolidation reads the builder's and case-ai-packs' tables by SQL, never their code: the tables are the contract between stages.
             "case-consolidation": (stages - {"case_consolidation"}) | {"cade_text"} | network,
         }
         for package_dir, forbidden_tops in forbidden_by_package.items():
@@ -41,12 +41,12 @@ class TestPackageBoundaries(unittest.TestCase):
                             self.assertNotIn(top, forbidden_tops, f"{py_file} must not import {alias.name}")
 
     def test_the_filler_uses_the_builder_only_through_its_vocabulary_and_its_tables(self) -> None:
-        """The filler reads the builder's rows and records a value a person confirmed, as the builder's ``record`` does; text and
-        dictionaries come from the libraries. Anything else of the builder (rules, extraction, analysis) stays out of the filler."""
+        """case-ai-packs reads the builder's rows and records a value a person confirmed, as the builder's ``record`` does; text and
+        dictionaries come from the libraries. Anything else of the builder (rules, extraction, analysis) stays out of case-ai-packs."""
         allowed = {"case_timeline_builder.storage.timeline_tables", "case_timeline_builder.storage.entry_storage",
                    "case_timeline_builder.storage.extraction_storage", "case_timeline_builder.events.state_as_of",
                    "case_timeline_builder.extraction.third_parties.mention_roles"}
-        for py_file in (PACKAGES_ROOT / "case-timeline-ai-filler" / "src").rglob("*.py"):
+        for py_file in (PACKAGES_ROOT / "case-ai-packs" / "src").rglob("*.py"):
             for node in ast.walk(ast.parse(py_file.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("case_timeline_builder"):
                     used = node.module
@@ -66,12 +66,12 @@ class TestPackageBoundaries(unittest.TestCase):
 
     def test_ai_filler_folders_only_import_the_ones_below_them(self) -> None:
         tiers = ["answers", "packs", "storage", "reports"]
-        root = PACKAGES_ROOT / "case-timeline-ai-filler" / "src" / "case_timeline_ai_filler"
+        root = PACKAGES_ROOT / "case-ai-packs" / "src" / "case_ai_packs"
         for py_file in root.rglob("*.py"):
             relative = py_file.relative_to(root).parts
             own = tiers.index(relative[0]) if len(relative) > 1 and relative[0] in tiers else len(tiers) + 1  # cli.py sits above every folder
             for node in ast.walk(ast.parse(py_file.read_text(encoding="utf-8"))):
-                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("case_timeline_ai_filler."):
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("case_ai_packs."):
                     folder = node.module.split(".")[1]
                     if folder in tiers and folder != relative[0]:
                         self.assertLess(tiers.index(folder), own, f"{py_file.relative_to(root)} imports upward: {node.module}")
@@ -85,8 +85,8 @@ class TestPackageBoundaries(unittest.TestCase):
 
     def test_no_legacy_generic_or_old_packages_exist(self) -> None:
         existing = {p.name for p in PACKAGES_ROOT.iterdir() if p.is_dir()}
-        self.assertEqual(existing, {"run-toolkit", "cade-text", "cade-case-store", "cade-dictionaries", "sei-collector", "case-timeline-builder", "case-timeline-ai-filler",
-                                    "case-timeline-ai-runner", "case-consolidation"})
+        self.assertEqual(existing, {"run-toolkit", "cade-text", "cade-case-store", "cade-dictionaries", "sei-collector", "case-timeline-builder", "case-ai-packs",
+                                    "case-ai-runner", "case-consolidation"})
 
     def test_modules_stay_concise_and_modular(self) -> None:
         for py_file in PACKAGES_ROOT.glob("*/src/**/*.py"):

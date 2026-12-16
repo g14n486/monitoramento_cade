@@ -17,7 +17,7 @@ from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.triggers import ALL_TRIGGERS
 from sei_collector.portal.movement_analyzer import _CATEGORY_RULES
 from case_consolidation.name_keys import name_key
-from case_timeline_ai_filler.leitura.vocabulario import ALL_DECISIONS, CATEGORIES
+from case_ai_packs.reading.vocabulary import ALL_DECISIONS, CATEGORIES
 from case_timeline_builder.extraction.parties.parties import party_key
 
 

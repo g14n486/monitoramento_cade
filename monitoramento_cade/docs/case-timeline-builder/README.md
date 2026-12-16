@@ -71,7 +71,7 @@ O que uma regra extraiu ganha uma nota ao lado, em `case_timeline_checks`, refei
 | `formato.cnae_divisao_inexistente` | CNAE | só sem a tabela oficial: `alerta` quando a divisão (2 primeiros dígitos) não pertence a nenhuma seção de `dict/setores_cnae.csv` |
 | `contexto.outra_empresa_no_trecho` | CNAE com dono | `alerta` quando o trecho nomeia outra empresa (tabela de CNAEs de um grupo: Oi e Paggo, Seara e Seara Alimentos Norte). Na base real, 18 de 134 |
 
-Nenhuma nota não é "confirmado": só um modelo ou uma pessoa confirmam, na etapa seguinte (pacotes `conferencia` do `case-timeline-ai-filler`). A view `v_case_timeline_checkable_items` diz o que essa etapa confere: eventos lidos do texto e CNAEs com dono. Cada evento e observação tem uma chave que sobrevive aos builds (`event_key`, `observation_key`: regra ou tipo, documento, página, valor e dono), e é por ela que notas e veredictos apontam o item.
+Nenhuma nota não é "confirmado": só um modelo ou uma pessoa confirmam, na etapa seguinte (pacotes `conferencia` do `case-ai-packs`). A view `v_case_timeline_checkable_items` diz o que essa etapa confere: eventos lidos do texto e CNAEs com dono. Cada evento e observação tem uma chave que sobrevive aos builds (`event_key`, `observation_key`: regra ou tipo, documento, página, valor e dono), e é por ela que notas e veredictos apontam o item.
 
 ## Auditar antes de criar regra: `mentions`
 

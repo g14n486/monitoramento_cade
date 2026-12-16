@@ -2,7 +2,7 @@
 
 # case-consolidation
 
-Última etapa do pipeline. Lê a base de processamento (`cade.sqlite3`: tabelas do `case-timeline-builder` e do `case-timeline-ai-filler`) **só por SQL** e escreve `consolidado.sqlite3`: a base que o painel e os modelos consultam. Plano e motivos: [../plano_base_consolidada.md](../plano_base_consolidada.md).
+Última etapa do pipeline. Lê a base de processamento (`cade.sqlite3`: tabelas do `case-timeline-builder` e do `case-ai-packs`) **só por SQL** e escreve `consolidado.sqlite3`: a base que o painel e os modelos consultam. Plano e motivos: [../plano_base_consolidada.md](../plano_base_consolidada.md).
 
 ```bash
 uv run case-consolidation build        # refaz a base consolidada inteira, com as tabelas tela_* do painel, de forma atômica
@@ -65,7 +65,7 @@ Regras da ficha:
 
 ## Leituras por documento e a ficha do processo
 
-Quando a base de processamento tem leituras (`case_ai_readings`, do filler), o `build` copia todas para `leitura` e marca como `vigente` a do método que `[leitura]` escolhe. Também enche `afirmacao`, `ato`, `parte_citada`, `representacao` (uma linha por entidade, casada com o dicionário por chave) e `leitura_processo_citado`, e carrega `regra_agregacao.csv` e `invariantes.csv`. Depois, monta pelas views a ficha do processo: `ficha_processo`, `ficha_lista`, `ficha_vinculo` e `ficha_observacao`. `dict/correcoes.csv` entra como afirmação humana, que vence qualquer leitura. `case-consolidation fichas` escreve um `ficha.md` por processo a partir da base (`[consolidacao] fichas`, padrão `<data>/fichas`). Sem leituras, essas tabelas ficam vazias e nada mais muda. Tabelas e views: [leitura_por_documento.md](../leitura_por_documento.md#o-consolidado).
+Quando a base de processamento tem leituras (`case_ai_readings`, do case-ai-packs), o `build` copia todas para `leitura` e marca como `vigente` a do método que `[leitura]` escolhe. Também enche `afirmacao`, `ato`, `parte_citada`, `representacao` (uma linha por entidade, casada com o dicionário por chave) e `leitura_processo_citado`, e carrega `regra_agregacao.csv` e `invariantes.csv`. Depois, monta pelas views a ficha do processo: `ficha_processo`, `ficha_lista`, `ficha_vinculo` e `ficha_observacao`. `dict/correcoes.csv` entra como afirmação humana, que vence qualquer leitura. `case-consolidation fichas` escreve um `ficha.md` por processo a partir da base (`[consolidacao] fichas`, padrão `<data>/fichas`). Sem leituras, essas tabelas ficam vazias e nada mais muda. Tabelas e views: [leitura_por_documento.md](../leitura_por_documento.md#o-consolidado).
 
 ## Provisório
 
@@ -82,6 +82,6 @@ Quando a base de processamento tem leituras (`case_ai_readings`, do filler), o `
 
 ## Contrato
 
-Antes de ler, `contract.py` confere que `case_timeline_meta` está na versão 16 e `case_ai_meta` (se existir) na 5 ou na 6 (a 6 traz as leituras por documento; na 5 as tabelas de leitura ficam vazias); senão para com a instrução de qual comando rodar (`case-timeline-builder build` ou `case-timeline-ai-filler plan` migram a base). As versões e os tipos de evento copiados aqui são comparados com os do builder e do filler por teste (`tests/test_consolidation.py`), porque a consolidação não importa o código deles.
+Antes de ler, `contract.py` confere que `case_timeline_meta` está na versão 16 e `case_ai_meta` (se existir) na 5 ou na 6 (a 6 traz as leituras por documento; na 5 as tabelas de leitura ficam vazias); senão para com a instrução de qual comando rodar (`case-timeline-builder build` ou `case-ai-packs plan` migram a base). As versões e os tipos de evento copiados aqui são comparados com os do builder e do case-ai-packs por teste (`tests/test_consolidation.py`), porque a consolidação não importa o código deles.
 
-Lê pelo nome: `cases`, `case_protocols`, `case_movements`, `related_cases`, `case_timeline_*`, `case_ai_proposals` e `case_ai_readings` com suas listas (opcionais). Nenhum código do builder ou do filler é importado (conferido por `tests/test_package_boundaries.py`).
+Lê pelo nome: `cases`, `case_protocols`, `case_movements`, `related_cases`, `case_timeline_*`, `case_ai_proposals` e `case_ai_readings` com suas listas (opcionais). Nenhum código do builder ou do case-ai-packs é importado (conferido por `tests/test_package_boundaries.py`).

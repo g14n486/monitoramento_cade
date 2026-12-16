@@ -1,0 +1,20 @@
+[project]
+name = "case-ai-packs"
+version = "0.1.0"
+description = "Prepares small, document-specific context packs for the rows the timeline builder could not fill, checks the answers that come back and records only confirmed ones (no network, no model client)"
+requires-python = ">=3.12,<3.15"
+dependencies = ["cade-case-store", "run-toolkit", "cade-text", "case-timeline-builder"]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+cade-dictionaries = { workspace = true }
+cade-case-store = { workspace = true }
+run-toolkit = { workspace = true }
+cade-text = { workspace = true }
+case-timeline-builder = { workspace = true }
+
+[project.scripts]
+case-ai-packs = "case_ai_packs.cli:main"

@@ -11,7 +11,7 @@ from case_consolidation.consolidated_schema import CONSOLIDATED_DDL, CONSOLIDATE
 from case_consolidation.screen.schema import SCREEN_INDEXES_DDL, SCREEN_TABLES, SCREEN_TABLES_DDL
 from case_consolidation.contract import EXPECTED_AI_SCHEMA, EXPECTED_TIMELINE_SCHEMA, ContractError
 from case_consolidation.evidence_vocabulary import COMPLEXITY_EVENT_TYPES, RITE_EVENT_TYPES
-from case_timeline_ai_filler.storage.proposal_tables import AI_SCHEMA_VERSION, ensure_ai_tables
+from case_ai_packs.storage.proposal_tables import AI_SCHEMA_VERSION, ensure_ai_tables
 from case_timeline_builder.domain.event_vocabulary import CASE_TYPE_AT_COLLECTION, COMPLEXITY_EVIDENCE, RITE_EVIDENCE
 from case_timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
 

@@ -7,9 +7,9 @@ from run_toolkit.exceptions import CadeError
 from case_consolidation.sources import table_exists
 
 EXPECTED_TIMELINE_SCHEMA = "16"  # case_timeline_meta, owned by the builder
-EXPECTED_AI_SCHEMA = "6"  # case_ai_meta, owned by the AI filler (optional: the base may have no proposals yet)
+EXPECTED_AI_SCHEMA = "6"  # case_ai_meta, owned by case-ai-packs (optional: the base may have no proposals yet)
 # 5 is read too: the difference is only the reading tables, which the build loads when they exist. A base refreshed by tools/atualizar_painel.sh
-# never passes through the filler, so refusing 5 would stop the dashboard refresh for nothing.
+# never passes through case-ai-packs, so refusing 5 would stop the dashboard refresh for nothing.
 ACCEPTED_AI_SCHEMAS = ("5", "6")
 
 
@@ -19,7 +19,7 @@ class ContractError(CadeError, ValueError):
 
 def check_contract(source: sqlite3.Connection) -> None:
     _check_version(source, "case_timeline_meta", EXPECTED_TIMELINE_SCHEMA, "case-timeline-builder build", required=True)
-    _check_version(source, "case_ai_meta", ACCEPTED_AI_SCHEMAS, "case-timeline-ai-filler proposals", required=False)
+    _check_version(source, "case_ai_meta", ACCEPTED_AI_SCHEMAS, "case-ai-packs proposals", required=False)
 
 
 def _check_version(source: sqlite3.Connection, table: str, expected: str | tuple[str, ...], fix: str, *, required: bool) -> None:
@@ -32,4 +32,4 @@ def _check_version(source: sqlite3.Connection, table: str, expected: str | tuple
     accepted = (expected,) if isinstance(expected, str) else expected
     if found not in accepted:
         raise ContractError(f"{table} está na versão {found}, esperado {' ou '.join(accepted)}: rode '{fix}' para migrar a base"
-                            " (uma versão mais antiga que 16 no builder ou 5 no filler só migra com o commit 653ba80).")
+                            " (uma versão mais antiga que 16 no builder ou 5 no case-ai-packs só migra com o commit 653ba80).")

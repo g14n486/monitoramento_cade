@@ -7,9 +7,9 @@ members = [
     "cade-case-store",
     "cade-dictionaries",
     "cade-text",
+    "case-ai-packs",
+    "case-ai-runner",
     "case-consolidation",
-    "case-timeline-ai-filler",
-    "case-timeline-ai-runner",
     "case-timeline-builder",
     "run-toolkit",
     "sei-collector",
@@ -55,24 +55,9 @@ dependencies = [
 requires-dist = [{ name = "pypdfium2", specifier = ">=5.15.2" }]
 
 [[package]]
-name = "case-consolidation"
+name = "case-ai-packs"
 version = "0.1.0"
-source = { editable = "packages/case-consolidation" }
-dependencies = [
-    { name = "cade-case-store" },
-    { name = "run-toolkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cade-case-store", editable = "packages/cade-case-store" },
-    { name = "run-toolkit", editable = "packages/run-toolkit" },
-]
-
-[[package]]
-name = "case-timeline-ai-filler"
-version = "0.1.0"
-source = { editable = "packages/case-timeline-ai-filler" }
+source = { editable = "packages/case-ai-packs" }
 dependencies = [
     { name = "cade-case-store" },
     { name = "cade-text" },
@@ -89,15 +74,30 @@ requires-dist = [
 ]
 
 [[package]]
-name = "case-timeline-ai-runner"
+name = "case-ai-runner"
 version = "0.1.0"
-source = { editable = "packages/case-timeline-ai-runner" }
+source = { editable = "packages/case-ai-runner" }
 dependencies = [
     { name = "run-toolkit" },
 ]
 
 [package.metadata]
 requires-dist = [{ name = "run-toolkit", editable = "packages/run-toolkit" }]
+
+[[package]]
+name = "case-consolidation"
+version = "0.1.0"
+source = { editable = "packages/case-consolidation" }
+dependencies = [
+    { name = "cade-case-store" },
+    { name = "run-toolkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "run-toolkit", editable = "packages/run-toolkit" },
+]
 
 [[package]]
 name = "case-timeline-builder"

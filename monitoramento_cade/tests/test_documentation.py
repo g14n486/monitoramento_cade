@@ -57,7 +57,7 @@ class DocumentationTests(unittest.TestCase):
     def test_every_command_of_the_timeline_clis_is_described_in_its_documentation(self) -> None:
         documented = {
             "case-timeline-builder": ROOT / "docs" / "case-timeline-builder" / "README.md",
-            "case-timeline-ai-filler": ROOT / "docs" / "case-timeline-ai-filler" / "README.md",
+            "case-ai-packs": ROOT / "docs" / "case-ai-packs" / "README.md",
         }
         for package, readme in documented.items():
             source = (PACKAGES / package / "src" / package.replace("-", "_") / "cli.py").read_text(encoding="utf-8")

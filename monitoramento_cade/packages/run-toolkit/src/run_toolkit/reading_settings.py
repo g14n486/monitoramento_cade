@@ -1,6 +1,6 @@
 """The ``[leitura]`` section of config.toml: how documents are read by the model and which reading counts in the consolidated base.
 
-Shared by three stages, so it sits here and not in one of them: the filler cuts documents into pieces of ``pedaco_caracteres`` and
+Shared by three stages, so it sits here and not in one of them: case-ai-packs cuts documents into pieces of ``pedaco_caracteres`` and
 asks for a short reason or none (``justificativa``); the runner keeps each reading under ``<data>/<diretorio>``; the consolidation
 marks as current (``vigente``) the readings of ``prompt_version``, ``modelo`` and ``esforco``. An empty selector means "the
 latest reading of each document", so going back to the method of a past date is changing one line here, never rereading.
