@@ -6,12 +6,13 @@ cases or a dossier with one indexed lookup and never computes, redacts or joins 
   per name; ``registro`` is the JSON of what a row of the case table shows;
 - ``tela_relatorio`` holds the counts the charts draw, already computed (JSON per entry);
 - the dossier is four tables keyed by ``processo``: documents with their category label, movements without logins or e-mails
-  (the consolidation tables keep them whole), stages reached or without record, dated events.
+  (the consolidation tables keep them whole), stages reached or without record, dated events;
+- ``tela_custo_ia`` is the use of the model by way of reading (``uso_por_execucao``): additive, so the contract stays; no page shows it yet.
 The indexes are created after the rows are in. Plain SQL, as the rest of the base, so it can move to Postgres.
 """
 
 SCREEN_CONTRACT = "3"
-SCREEN_TABLES = ("tela_meta", "tela_relatorio", "tela_caso", "tela_caso_nome", "tela_documento", "tela_andamento", "tela_etapa", "tela_evento")
+SCREEN_TABLES = ("tela_meta", "tela_relatorio", "tela_caso", "tela_caso_nome", "tela_documento", "tela_andamento", "tela_etapa", "tela_evento", "tela_custo_ia")
 
 SCREEN_TABLES_DDL = """
 CREATE TABLE tela_meta (chave TEXT NOT NULL PRIMARY KEY, valor TEXT NOT NULL);
@@ -56,6 +57,10 @@ CREATE TABLE tela_etapa (
 );
 CREATE TABLE tela_evento (
     processo TEXT NOT NULL, tipo TEXT, data TEXT, atributo TEXT, valor TEXT, sei TEXT, pagina INTEGER, trecho TEXT, forca TEXT
+);
+CREATE TABLE tela_custo_ia (
+    execucao TEXT NOT NULL PRIMARY KEY, prompt_version TEXT, modelo TEXT, esforco TEXT, chamadas INTEGER, tokens_entrada INTEGER, tokens_cache_lido INTEGER,
+    tokens_saida INTEGER, custo_usd REAL, acerto_do_cache REAL, afirmacoes_validas INTEGER, custo_por_afirmacao_valida REAL
 );
 """
 

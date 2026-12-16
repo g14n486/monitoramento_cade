@@ -30,17 +30,6 @@ PAGE_TWO = "Pelo exposto, esta SG entende que a presente Operação deve ser ana
 PAGE_THREE = "Brasília, assinado eletronicamente."
 TOPICS = Dictionaries(topics=(SearchTopic("rito_ordinario", ("rito ordinário",)),))
 # The proposals table as version 3 left it: one answer per pack, whoever produced it (a second model overwrote the first).
-VERSION_3_PROPOSALS_DDL = """
-CREATE TABLE case_ai_proposals (
-    case_id INTEGER NOT NULL REFERENCES cases(case_id) ON DELETE CASCADE, variable TEXT NOT NULL, source_ref TEXT NOT NULL, pack_id TEXT NOT NULL,
-    status TEXT NOT NULL, answer_json TEXT, quote TEXT NOT NULL DEFAULT '', quote_page INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT '',
-    model TEXT NOT NULL, model_id TEXT NOT NULL DEFAULT '', effort TEXT NOT NULL DEFAULT '', runner_version TEXT NOT NULL DEFAULT '',
-    git_commit TEXT NOT NULL DEFAULT '', code_modified INTEGER NOT NULL DEFAULT 0, prompt_version TEXT NOT NULL, document_sha256 TEXT NOT NULL,
-    builder_logic_hash TEXT NOT NULL, imported_at TEXT NOT NULL, promoted_by TEXT NOT NULL DEFAULT '', promoted_at TEXT NOT NULL DEFAULT '',
-    PRIMARY KEY (case_id, variable, source_ref, pack_id)
-) STRICT;
-"""
-
 
 class PageSelectionTests(unittest.TestCase):
     def normalized(self, pages):
@@ -159,20 +148,6 @@ class AiFillerDatabaseTestCase(unittest.TestCase):
     def valid_pack_and_answer(self):
         (pack,) = self.packs().packs
         return pack, {"pack_id": pack["pack_id"], "answer": {"rito": "ordinario"}, "quote": "deve ser analisada sob o rito ordinário", "page": 2}
-
-    def downgrade_proposals_to_version(self, version: str, dropped_columns: tuple[str, ...] = ()) -> None:
-        """Give the proposals table the shape of an older version, keeping its rows."""
-        for view in ("v_case_ai_citation_assessments", "v_case_ai_proposals"):
-            self.connection.execute(f"DROP VIEW {view}")
-        self.connection.execute("ALTER TABLE case_ai_proposals RENAME TO proposals_now")
-        self.connection.executescript(VERSION_3_PROPOSALS_DDL)
-        columns = ", ".join(r[1] for r in self.connection.execute("PRAGMA table_info(case_ai_proposals)"))
-        self.connection.execute(f"INSERT INTO case_ai_proposals ({columns}) SELECT {columns} FROM proposals_now")
-        self.connection.execute("DROP TABLE proposals_now")
-        for column in dropped_columns:
-            self.connection.execute(f"ALTER TABLE case_ai_proposals DROP COLUMN {column}")
-        self.connection.execute("UPDATE case_ai_meta SET value = ? WHERE key = 'schema_version'", (version,))
-
 
 class PackBuildingTests(AiFillerDatabaseTestCase):
     def test_one_pack_per_downloaded_document_and_the_others_say_why_they_have_none(self) -> None:
@@ -335,36 +310,23 @@ class ProposalLifecycleTests(AiFillerDatabaseTestCase):
         self.assertEqual(sorted((p["model"], p["status"]) for p in list_proposals(self.connection)),
                          [("claude-haiku-5-5", "promovida"), ("claude-sonnet-5-5", VALID)])
 
-    def test_a_migration_that_fails_halfway_leaves_the_answers_as_they_were(self) -> None:
+    def test_a_version_5_base_gains_the_reading_tables_and_keeps_its_answers(self) -> None:
         pack, answer = self.valid_pack_and_answer()
-        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("modelo-x"))
-        self.downgrade_proposals_to_version("3")
-        self.connection.execute("UPDATE case_ai_proposals SET status = 'fora_do_vocabulario'")  # the new table's CHECK refuses it
-        self.connection.commit()
-        with self.assertRaises(sqlite3.IntegrityError):
-            ensure_ai_tables(self.connection)
+        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
+        self.connection.execute("DROP TABLE case_ai_reading_citations")
+        self.connection.execute("UPDATE case_ai_meta SET value = '5' WHERE key = 'schema_version'")
+        ensure_ai_tables(self.connection)
+        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
         tables = {r[0] for r in self.connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        rows = self.connection.execute("SELECT model, status FROM case_ai_proposals").fetchall()
-        self.assertEqual((("case_ai_proposals_v4" in tables), [tuple(r) for r in rows]), (False, [("modelo-x", "fora_do_vocabulario")]))
+        self.assertEqual((version, "case_ai_reading_citations" in tables, len(list_proposals(self.connection))), (str(AI_SCHEMA_VERSION), True, 1))
 
-    def test_a_version_3_base_puts_the_producer_in_the_key_and_keeps_its_answers(self) -> None:
-        pack, answer = self.valid_pack_and_answer()
-        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
-        self.downgrade_proposals_to_version("3")
-        ensure_ai_tables(self.connection)
-        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-sonnet-5-5", "claude-sonnet-5-5", "high", "runner 0.2"))
-        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
-        self.assertEqual((sorted(p["model_id"] for p in list_proposals(self.connection)), version), (["claude-haiku-5-5", "claude-sonnet-5-5"], str(AI_SCHEMA_VERSION)))
-
-    def test_a_version_4_base_gains_the_view_that_says_which_answers_are_current(self) -> None:
-        pack, answer = self.valid_pack_and_answer()
-        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
-        self.connection.execute("DROP VIEW v_case_ai_proposals")
-        self.connection.execute("UPDATE case_ai_meta SET value = '4' WHERE key = 'schema_version'")
-        ensure_ai_tables(self.connection)
-        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
-        stale = self.connection.execute("SELECT stale FROM v_case_ai_proposals").fetchall()
-        self.assertEqual((version, [tuple(r) for r in stale]), ("5", [(0,)]))
+    def test_a_base_older_than_version_5_is_refused_before_any_table_is_created(self) -> None:
+        connection = sqlite3.connect(":memory:")
+        connection.execute("CREATE TABLE case_ai_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT")
+        connection.execute("INSERT INTO case_ai_meta VALUES ('schema_version', '4')")
+        with self.assertRaisesRegex(ValueError, "653ba80"):
+            ensure_ai_tables(connection)
+        self.assertEqual([r[0] for r in connection.execute("SELECT name FROM sqlite_master")], ["case_ai_meta", "sqlite_autoindex_case_ai_meta_1"])
 
     def test_the_builder_schema_version_is_not_touched_by_this_package(self) -> None:
         versions = dict(self.connection.execute("SELECT key, value FROM case_timeline_meta").fetchall())
@@ -397,24 +359,6 @@ class ProposalLifecycleTests(AiFillerDatabaseTestCase):
         save_verdict(self.connection, pack, validate_answer(pack, answer), producer_of(answer, "Fulana de Tal"))
         row = self.connection.execute("SELECT model, model_id, effort, runner_version FROM case_ai_proposals").fetchone()
         self.assertEqual(tuple(row), ("Fulana de Tal", "", "", ""))
-
-    def test_a_version_2_base_gains_the_code_columns_and_keeps_its_answers(self) -> None:
-        pack, answer = self.valid_pack_and_answer()
-        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-haiku-5-5", "claude-haiku-5-5", "medium", "runner 0.1.0"))
-        self.downgrade_proposals_to_version("2", ("git_commit", "code_modified"))
-        ensure_ai_tables(self.connection)
-        row = self.connection.execute("SELECT model_id, effort, git_commit, code_modified FROM case_ai_proposals").fetchone()
-        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
-        self.assertEqual((tuple(row), version), (("claude-haiku-5-5", "medium", "", 0), str(AI_SCHEMA_VERSION)))
-
-    def test_a_version_1_base_gains_the_columns_and_keeps_the_free_text_label_of_old_rows(self) -> None:
-        pack, answer = self.valid_pack_and_answer()
-        save_verdict(self.connection, pack, validate_answer(pack, answer), Producer("claude-sonnet-5-5 (nesta sessão)"))
-        self.downgrade_proposals_to_version("1", ("model_id", "effort", "runner_version", "git_commit", "code_modified"))
-        ensure_ai_tables(self.connection)
-        row = self.connection.execute("SELECT model, model_id, effort FROM case_ai_proposals").fetchone()
-        version = self.connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()[0]
-        self.assertEqual((tuple(row), version), (("claude-sonnet-5-5 (nesta sessão)", "", ""), str(AI_SCHEMA_VERSION)))
 
     def test_rebuilding_the_builders_rows_keeps_the_proposals(self) -> None:
         self.import_valid()

@@ -1,4 +1,5 @@
-"""Command line: plan (free), export-packs, import-answers, proposals, promote, suggest-terms, agreement, gold-template, score-gold. No command talks to a model or to the network."""
+"""Command line: plan (free), export-packs, import-answers, proposals, promote, suggest-terms, agreement, gold-template, score-gold, and the readings by document
+(plan-readings, export-readings, import-readings). No command talks to a model or to the network."""
 
 import argparse
 import sqlite3
@@ -15,6 +16,7 @@ from cade_case_store.identifiers import normalize_process_number
 from case_timeline_ai_filler.answers.answer_import import evaluate_answers
 from case_timeline_ai_filler.cloze.protocols import ORIGINAL, PROTOCOLS
 from case_timeline_ai_filler.dictionary_suggestions import suggest_terms
+from case_timeline_ai_filler.leitura.comandos import READING_COMMANDS, add_reading_commands, run_reading_command
 from case_timeline_ai_filler.reports.agreement import pairwise_agreement
 from case_timeline_ai_filler.reports.combined_runs import consolidate_runs
 from case_timeline_ai_filler.reports.gold_file import eligible_items, read_gold, write_gold_template
@@ -75,6 +77,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     confirm.add_argument("--pack-id", required=True)
     confirm.add_argument("--reviewer", required=True, help="Quem conferiu o trecho no documento")
     confirm.add_argument("--model", dest="answered_by", default="", help="De quem é a resposta confirmada, quando mais de um modelo respondeu ao pacote")
+    add_reading_commands(commands)
     return parser.parse_args(argv)
 
 
@@ -86,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
             ensure_timeline_tables(connection)
             ensure_ai_tables(connection)
             number = normalize_process_number(args.case_number) if getattr(args, "case_number", "") else ""
+            if args.command in READING_COMMANDS:
+                return run_reading_command(connection, args, number, config)
             return _COMMANDS[args.command](connection, args, number, config)
     except (CadeError, OSError, ValueError, sqlite3.Error) as exc:
         emit_json({"erro": str(exc)}, sys.stderr)

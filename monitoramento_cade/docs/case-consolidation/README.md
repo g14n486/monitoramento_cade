@@ -63,6 +63,10 @@ Regras da ficha:
 - **Tabelas editáveis** (`etapas_por_classe.csv`, `categoria_por_tipo_de_documento.csv`, no pacote): uma linha inválida é recusada com o número da linha. `tests/test_vocabulary_between_packages.py` confere que cada evento, tipo de peça e papel citado existe no builder, e que todo tipo de peça do builder tem categoria.
 - **URLs** são as que o portal deu na coleta. Não foi verificado se abrem sem o desafio de acesso.
 
+## Leituras por documento e a ficha do processo
+
+Quando a base de processamento tem leituras (`case_ai_readings`, do filler), o `build` copia todas para `leitura` e marca como `vigente` a do método que `[leitura]` escolhe. Também enche `afirmacao`, `ato`, `parte_citada`, `representacao` (uma linha por entidade, casada com o dicionário por chave) e `leitura_processo_citado`, e carrega `regra_agregacao.csv` e `invariantes.csv`. Depois, monta pelas views a ficha do processo: `ficha_processo`, `ficha_lista`, `ficha_vinculo` e `ficha_observacao`. `dict/correcoes.csv` entra como afirmação humana, que vence qualquer leitura. `case-consolidation fichas` escreve um `ficha.md` por processo a partir da base (`[consolidacao] fichas`, padrão `<data>/fichas`). Sem leituras, essas tabelas ficam vazias e nada mais muda. Tabelas e views: [leitura_por_documento.md](../leitura_por_documento.md#o-consolidado).
+
 ## Provisório
 
 - `grouping_rule = anexacao_provisoria` (decidido em 14/12/2026, a princípio): só a **anexação** junta processos. O processo anexado entra no caso do processo que o recebeu, e o recebedor é o principal; numa cadeia, o principal é o primeiro recebedor.
@@ -78,6 +82,6 @@ Regras da ficha:
 
 ## Contrato
 
-Antes de ler, `contract.py` confere que `case_timeline_meta` está na versão 16 e `case_ai_meta` (se existir) na 5; senão para com a instrução de qual comando rodar (`case-timeline-builder build` ou `case-timeline-ai-filler plan` migram a base). As versões e os tipos de evento copiados aqui são comparados com os do builder e do filler por teste (`tests/test_consolidation.py`), porque a consolidação não importa o código deles.
+Antes de ler, `contract.py` confere que `case_timeline_meta` está na versão 16 e `case_ai_meta` (se existir) na 5 ou na 6 (a 6 traz as leituras por documento; na 5 as tabelas de leitura ficam vazias); senão para com a instrução de qual comando rodar (`case-timeline-builder build` ou `case-timeline-ai-filler plan` migram a base). As versões e os tipos de evento copiados aqui são comparados com os do builder e do filler por teste (`tests/test_consolidation.py`), porque a consolidação não importa o código deles.
 
-Lê pelo nome: `cases`, `case_protocols`, `case_movements`, `related_cases`, `case_timeline_*` e `case_ai_proposals` (opcional). Nenhum código do builder ou do filler é importado (conferido por `tests/test_package_boundaries.py`).
+Lê pelo nome: `cases`, `case_protocols`, `case_movements`, `related_cases`, `case_timeline_*`, `case_ai_proposals` e `case_ai_readings` com suas listas (opcionais). Nenhum código do builder ou do filler é importado (conferido por `tests/test_package_boundaries.py`).

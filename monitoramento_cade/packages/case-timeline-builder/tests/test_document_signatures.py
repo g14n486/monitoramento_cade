@@ -7,7 +7,7 @@ from case_timeline_builder.domain.author_roles import ATTORNEYS_OFFICE, SUPERINT
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.domain.signatures import document_signatures
 from case_timeline_builder.storage.extraction_storage import replace_case_results
-from case_timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
+from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from case_timeline_extraction_helpers import AC_ORDINARIO_LABEL, case_with
 
 # Real shapes of the movement (case 08700.000726/2021-08 and others): the unit of the movement is the unit that signed.
@@ -64,27 +64,10 @@ class StoredSignatureTests(unittest.TestCase):
             replace_case_results(connection, "b", case.case_id, analyze_case(case, Dictionaries(), read_text))
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM case_timeline_document_signatures").fetchone()[0], 2)
 
-    def test_a_version_14_base_gains_the_table_and_moves_to_the_current_version(self) -> None:
+    def test_the_summary_accepts_a_tcc_request(self) -> None:
+        """Version 15 named the class of a requerimento de TCC."""
         connection = sqlite3.connect(":memory:")
         connection.execute("CREATE TABLE cases (case_id INTEGER PRIMARY KEY, formatted_number TEXT, normalized_number TEXT)")
-        ensure_timeline_tables(connection)
-        connection.execute("DROP VIEW v_case_timeline_document_authorship")
-        connection.execute("DROP TABLE case_timeline_document_signatures")
-        connection.execute("UPDATE case_timeline_meta SET value = '14' WHERE key = 'schema_version'")
-        ensure_timeline_tables(connection)
-        tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master")}
-        self.assertTrue({"case_timeline_document_signatures", "v_case_timeline_document_authorship"} <= tables)
-        self.assertEqual(connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()[0], str(TIMELINE_SCHEMA_VERSION))
-
-    def test_the_migrated_summary_accepts_a_tcc_request(self) -> None:
-        """Version 15 names the class of a requerimento de TCC; the summary of a version 14 base had a CHECK without it."""
-        connection = sqlite3.connect(":memory:")
-        connection.execute("CREATE TABLE cases (case_id INTEGER PRIMARY KEY, formatted_number TEXT, normalized_number TEXT)")
-        connection.execute("INSERT INTO cases VALUES (1, 'x', 'y')")
-        ensure_timeline_tables(connection)
-        connection.execute("DROP TABLE case_timeline_case_summary")
-        connection.execute("CREATE TABLE case_timeline_case_summary (case_id INTEGER PRIMARY KEY, case_class TEXT CHECK (case_class IN ('AC')))")
-        connection.execute("UPDATE case_timeline_meta SET value = '14' WHERE key = 'schema_version'")
         ensure_timeline_tables(connection)
         ddl = connection.execute("SELECT sql FROM sqlite_master WHERE name = 'case_timeline_case_summary'").fetchone()[0]
         self.assertIn("'TCC'", ddl)

@@ -13,7 +13,7 @@ Medido em 10/12/2026 na base real: 10 processos, 1.810 peças listadas e 1.443 b
 | Coleta, orçamento atual | 100 requisições **ou** 100 MiB por sessão, depois 90 min de descanso; 5 s entre requisições | `config.toml` |
 | Tamanho das peças | 2,4 GB para 1.443 arquivos (1,7 MB em média) | `var/data/sei/documents` |
 | Extração de texto | ~20 ms por PDF, ~3 ms por HTML; tudo de novo em ~16 s; 0 s com o texto guardado | perfil do build |
-| Texto guardado | 47 MB (2.071 arquivos, ~23 KB cada) | `var/cache/text` |
+| Texto guardado | 47 MB (2.071 arquivos, ~23 KB cada) | `var/cache/text` na medição; hoje `var/data/textos` |
 | Build por regra | 8,4 a 10,7 s para 10 processos (~0,85 a 1,1 s por processo, conforme a carga da máquina) | perfil, 10/12/2026 |
 | Consolidado | 0,35 s; 2,6 MB | [estagios_da_base.md](estagios_da_base.md) |
 | Banco de processamento | 8,6 MB | `var/data/cade.sqlite3` |

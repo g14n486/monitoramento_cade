@@ -1,0 +1,9 @@
+id_regra;tipo;artigo;descricao
+sg_decide_o_que_cabe_ao_tribunal;rejeicao;Arts. 57, I e II, e 61 da Lei 12.529/2011;restrição, reprovação ou ACC atribuída a peça da SG: só o Plenário do Tribunal decide assim
+condenacao_em_pp_ou_ia;rejeicao;Arts. 48, I a III, e 66;condenação em procedimento preparatório ou inquérito, que são fases sem julgamento
+complexidade_fora_da_sg_em_ac;rejeicao;Art. 56;operação declarada complexa fora de AC ou por quem não é a SG
+tcc_em_ac;rejeicao;Art. 85, caput;TCC homologado em AC: o compromisso de cessação só existe nos incisos I a III do art. 48
+acc_fora_de_ac;rejeicao;Art. 9º, V e X;ACC em processo de conduta: o acordo em controle de concentrações só existe em AC
+emenda_determinada_mais_de_uma_vez;alerta;Art. 53, § 1º;a SG determina a emenda da notificação uma única vez: duas determinações pedem conferência
+tribunal_sem_peca_de_transicao;lacuna;Arts. 57, II, e 65;AC distribuído ou julgado no Tribunal sem impugnação, recurso ou avocação nos autos coletados: peça ausente ou restrita
+pa_julgado_sem_peca_inaugural_ou_relatorio;lacuna;Arts. 69 e 74;PA julgado sem a instauração ou sem o relatório da SG nos autos: lacuna de coleta ou sigilo, não erro do modelo

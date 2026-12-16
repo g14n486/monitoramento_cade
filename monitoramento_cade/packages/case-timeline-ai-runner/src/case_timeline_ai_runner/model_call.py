@@ -10,6 +10,8 @@ import json
 import subprocess
 from dataclasses import dataclass, field
 
+from case_timeline_ai_runner.cli_metrics import call_metrics, raw_output
+
 DEFAULT_MODEL = "claude-haiku-5-5"  # the cheapest current model
 DEFAULT_TIMEOUT_SECONDS = 180
 DEFAULT_EFFORT = "medium"  # the model default; "low" saved ~20% of output tokens in a trial and answered fewer dossiers
@@ -26,6 +28,8 @@ class CallResult:
     usage: dict[str, object] = field(default_factory=dict)
     cost_usd: float = 0.0
     error: str = ""  # non-empty: the call failed (a usage limit or any other error stops the whole run)
+    metrics: dict[str, object] = field(default_factory=dict)  # everything the CLI measured (cli_metrics.call_metrics)
+    raw: dict[str, object] = field(default_factory=dict)  # the CLI's whole output without the answer, kept beside a reading
 
 
 def answer_json_schema(answer_schema: dict[str, object]) -> dict[str, object]:
@@ -38,6 +42,9 @@ def answer_json_schema(answer_schema: dict[str, object]) -> dict[str, object]:
 
 
 def prompt_for(pack: dict[str, object]) -> str:
+    if "para_o_modelo" in pack:  # a reading by document names what the model sees; the rest of the pack is for the check in code
+        body = {key: pack[key] for key in pack["para_o_modelo"] if key in pack}  # type: ignore[union-attr]
+        return str(pack["introducao"]) + "\n\n" + json.dumps(body, ensure_ascii=False, indent=1)
     cloze = _carries_its_schema(pack)
     body = {key: pack[key] for key in (_CLOZE_KEYS_FOR_MODEL if cloze else _PACK_KEYS_FOR_MODEL) if key in pack}
     opening = (_CLOZE_OPENING if cloze else "Pacote de contexto (JSON). Responda à pergunta 'question' só com base nele, no formato pedido.")
@@ -65,22 +72,23 @@ def call_model(pack: dict[str, object], model: str, workdir: str, effort: str = 
         completed = run(command_for(pack, model, effort), input=prompt_for(pack), capture_output=True, text=True, cwd=workdir, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return CallResult(None, error=f"{type(exc).__name__}: {exc}")
-    return parse_cli_output(completed.returncode, completed.stdout, completed.stderr)
+    return parse_cli_output(completed.returncode, completed.stdout, completed.stderr, model)
 
 
-def parse_cli_output(returncode: int, stdout: str, stderr: str) -> CallResult:
+def parse_cli_output(returncode: int, stdout: str, stderr: str, requested_model: str = "") -> CallResult:
     try:
         payload = json.loads(stdout)
     except json.JSONDecodeError:
         return CallResult(None, error=f"saída não é JSON (código {returncode}): {(stderr or stdout).strip()[:300]}")
     usage = {key: payload.get("usage", {}).get(key, 0) for key in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")}
     cost = float(payload.get("total_cost_usd") or 0.0)
+    measured = {"metrics": call_metrics(payload, requested_model), "raw": raw_output(payload)}
     if returncode != 0 or payload.get("is_error") or payload.get("subtype") != "success":
-        return CallResult(None, usage, cost, f"{payload.get('subtype') or 'erro'}: {str(payload.get('result') or stderr)[:300]}")
+        return CallResult(None, usage, cost, f"{payload.get('subtype') or 'erro'}: {str(payload.get('result') or stderr)[:300]}", **measured)
     structured = payload.get("structured_output")
     if not isinstance(structured, dict):
         try:
             structured = json.loads(str(payload.get("result", "")))
         except json.JSONDecodeError:
-            return CallResult({"answer": None, "reason": "resposta fora do formato pedido"}, usage, cost)
-    return CallResult(structured, usage, cost)
+            return CallResult({"answer": None, "reason": "resposta fora do formato pedido"}, usage, cost, **measured)
+    return CallResult(structured, usage, cost, **measured)

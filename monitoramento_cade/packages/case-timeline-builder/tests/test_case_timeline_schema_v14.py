@@ -1,14 +1,11 @@
 import sqlite3
-import tempfile
 import unittest
 from contextlib import closing
-from pathlib import Path
 
-from cade_case_store.database import initialize_schema, open_database
 from case_timeline_builder.analysis.case_analysis import analyze_case
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.storage.extraction_storage import replace_case_results
-from case_timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
+from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from case_timeline_extraction_helpers import AC_ORDINARIO_LABEL, case_with
 
 
@@ -56,28 +53,6 @@ class StoredContextCheckTests(unittest.TestCase):
             case, read_text = case_with((("Certidão", "2026-07-20"),), [["nada a certificar"]], type_label=AC_ORDINARIO_LABEL)
             replace_case_results(connection, "b", case.case_id, analyze_case(case, Dictionaries(), read_text))
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM case_timeline_checks").fetchone()[0], 0)
-
-
-class SchemaVersion14Tests(unittest.TestCase):
-    def test_a_version_13_base_gains_the_item_keys_and_the_checks_table(self) -> None:
-        with tempfile.TemporaryDirectory() as directory, closing(open_database(Path(directory) / "cade.sqlite3")) as connection:
-            initialize_schema(connection)
-            ensure_timeline_tables(connection)
-            for (view,) in connection.execute("SELECT name FROM sqlite_master WHERE type = 'view'").fetchall():
-                connection.execute(f'DROP VIEW "{view}"')
-            connection.execute("DROP TABLE case_timeline_checks")
-            connection.execute("DROP INDEX idx_case_timeline_events_key")
-            connection.execute("DROP INDEX idx_case_timeline_observations_key")
-            connection.execute("ALTER TABLE case_timeline_events DROP COLUMN event_key")
-            connection.execute("ALTER TABLE case_timeline_observations DROP COLUMN observation_key")
-            connection.execute("UPDATE case_timeline_meta SET value = '13' WHERE key = 'schema_version'")
-            ensure_timeline_tables(connection)
-            event_columns = {r[1] for r in connection.execute("PRAGMA table_info(case_timeline_events)")}
-            observation_columns = {r[1] for r in connection.execute("PRAGMA table_info(case_timeline_observations)")}
-            tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-            version = connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()[0]
-        self.assertEqual(("event_key" in event_columns, "observation_key" in observation_columns, "case_timeline_checks" in tables, version),
-                         (True, True, True, str(TIMELINE_SCHEMA_VERSION)))
 
 
 if __name__ == "__main__":

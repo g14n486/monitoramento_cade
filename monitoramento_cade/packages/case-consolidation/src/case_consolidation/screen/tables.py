@@ -37,6 +37,8 @@ SELECT processo, ordem, etapa, orgao, descricao, alcancada_em, CASE WHEN alcanca
        NULLIF(unidade, ''), NULLIF(id_sei_document, '') FROM painel_etapa;
 INSERT INTO tela_evento (processo, tipo, data, atributo, valor, sei, pagina, trecho, forca)
 SELECT processo, tipo, data, atributo, valor, NULLIF(id_sei_document, ''), pagina, trecho, forca_da_prova FROM painel_evento;
+INSERT INTO tela_custo_ia SELECT id_execucao, prompt_version, modelo_usado, esforco, chamadas, tokens_entrada, tokens_cache_lido, tokens_saida, custo_usd,
+       acerto_do_cache, afirmacoes_validas, custo_por_afirmacao_valida FROM uso_por_execucao;
 """
 
 

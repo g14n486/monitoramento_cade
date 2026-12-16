@@ -2,7 +2,9 @@
 
 import sqlite3
 
-AI_SCHEMA_VERSION = 5
+from case_timeline_ai_filler.storage.reading_tables import ensure_reading_tables
+
+AI_SCHEMA_VERSION = 6  # 6: the readings by document (reading_tables)
 
 # One answer of one producer to one pack. Keyed by case, variable, document and pack (not by the builder's rows, which are rewritten on every
 # build) and by who produced it (model or person, effort, runner, code), so the answers of two models to the same pack sit side by side.
@@ -17,8 +19,8 @@ CREATE TABLE {table} (
     quote TEXT NOT NULL DEFAULT '',
     quote_page INTEGER NOT NULL DEFAULT 0,
     reason TEXT NOT NULL DEFAULT '',
-    model TEXT NOT NULL,  -- the label shown to people; for a model answer it equals model_id, for older rows it is free text
-    model_id TEXT NOT NULL DEFAULT '',  -- exact model id, empty when a person answered or the row predates version 2
+    model TEXT NOT NULL,  -- the label shown to people; for a model answer it equals model_id, for the 5 rows before the producer columns it is free text
+    model_id TEXT NOT NULL DEFAULT '',  -- exact model id, empty when a person answered or the row predates the producer columns
     effort TEXT NOT NULL DEFAULT '',
     runner_version TEXT NOT NULL DEFAULT '',
     git_commit TEXT NOT NULL DEFAULT '',  -- the code that asked the question (empty: unknown); the prompt version alone is a manual constant
@@ -73,52 +75,22 @@ WHERE a.variable = 'jurisprudencia' AND a.status IN ('valida', 'promovida');
 """
 
 
-_PRODUCER_COLUMNS = {  # version 2: the exact model, the effort and the runner apart from the label; version 3: the code that asked
-    "model_id": "TEXT NOT NULL DEFAULT ''", "effort": "TEXT NOT NULL DEFAULT ''", "runner_version": "TEXT NOT NULL DEFAULT ''",
-    "git_commit": "TEXT NOT NULL DEFAULT ''", "code_modified": "INTEGER NOT NULL DEFAULT 0 CHECK (code_modified IN (0, 1))"}
-
-
-def _add_producer_columns(connection: sqlite3.Connection) -> None:
-    """Proposals are durable (an answer cannot be regenerated for free), so a new version alters the table instead of rebuilding it."""
-    columns = {r[1] for r in connection.execute("PRAGMA table_info(case_ai_proposals)")}
-    for column, definition in _PRODUCER_COLUMNS.items():
-        if columns and column not in columns:
-            connection.execute(f"ALTER TABLE case_ai_proposals ADD COLUMN {column} {definition}")
-
-
-def _put_the_producer_in_the_key(connection: sqlite3.Connection) -> None:
-    """Version 4: the table is copied into one keyed by producer too. Every row is kept as it is (none can collide: the old key was narrower)."""
-    key_columns = {r[1] for r in connection.execute("PRAGMA table_info(case_ai_proposals)") if r[5]}
-    if not key_columns or "model" in key_columns:
-        return
-    columns = ", ".join(r[1] for r in connection.execute("PRAGMA table_info(case_ai_proposals)"))
-    connection.commit()
-    connection.execute("BEGIN IMMEDIATE")  # explicit: Python's sqlite3 would run the DDL outside any transaction
-    try:
-        for view in ("v_case_ai_citation_assessments", "v_case_ai_proposals"):  # recreated with the others; a view would block the rename
-            connection.execute(f"DROP VIEW IF EXISTS {view}")
-        connection.execute(_PROPOSALS_TABLE_DDL.format(table="case_ai_proposals_v4"))
-        connection.execute(f"INSERT INTO case_ai_proposals_v4 ({columns}) SELECT {columns} FROM case_ai_proposals")
-        connection.execute("DROP TABLE case_ai_proposals")
-        connection.execute("ALTER TABLE case_ai_proposals_v4 RENAME TO case_ai_proposals")
-    except BaseException:
-        connection.rollback()
-        raise
-    connection.commit()
-
-
 def ensure_ai_tables(connection: sqlite3.Connection) -> None:
-    """Needs the builder's tables first (the assessments view reads its precedent signals)."""
-    _add_producer_columns(connection)
-    _put_the_producer_in_the_key(connection)  # all or nothing: a failed copy leaves the answers as they were
+    """Needs the builder's tables first (the assessments view reads its precedent signals).
+
+    Version 5 moves to 6 by adding the reading tables; every older version is refused before any table is touched (the real base reached 5 on
+    14/12/2026, and the migrations from 1 to 4 left the code; commit 653ba80 still has them).
+    """
+    connection.execute("CREATE TABLE IF NOT EXISTS case_ai_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT")
+    row = connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()
+    if row is not None and row[0] not in ("5", str(AI_SCHEMA_VERSION)):
+        raise ValueError(f"Tabelas de propostas na versão {row[0]}; esperado 5 ou {AI_SCHEMA_VERSION}. As migrações de versões anteriores saíram do código:"
+                         " migre a base com o commit 653ba80 (qualquer comando do case-timeline-ai-filler). As respostas não se refazem de graça: copie a base antes.")
     connection.executescript(AI_DDL)
     connection.executescript(AI_VIEWS_DDL)
-    row = connection.execute("SELECT value FROM case_ai_meta WHERE key = 'schema_version'").fetchone()
-    if row is not None and row[0] in ("1", "2", "3", "4"):  # 2 and 3 add producer columns, 4 puts the producer in the key (both above), 5 adds v_case_ai_proposals
-        connection.execute("UPDATE case_ai_meta SET value = ? WHERE key = 'schema_version'", (str(AI_SCHEMA_VERSION),))
-        connection.commit()
-    elif row is None:
+    ensure_reading_tables(connection)
+    if row is None:
         connection.execute("INSERT INTO case_ai_meta (key, value) VALUES ('schema_version', ?)", (str(AI_SCHEMA_VERSION),))
-        connection.commit()
     elif row[0] != str(AI_SCHEMA_VERSION):
-        raise ValueError(f"Tabelas de propostas na versão {row[0]}; esperado {AI_SCHEMA_VERSION}.")
+        connection.execute("UPDATE case_ai_meta SET value = ? WHERE key = 'schema_version'", (str(AI_SCHEMA_VERSION),))
+    connection.commit()

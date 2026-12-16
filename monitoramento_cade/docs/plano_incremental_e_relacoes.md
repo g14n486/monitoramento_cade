@@ -52,6 +52,8 @@ Cada etapa grava, ao lado do que produziu, a chave que diz quando aquilo ficou v
   | menos de 1 ano | 7 dias |
   | mais de 1 ano | 30 dias |
 
+  **Refinamento por prazos da Lei nº 12.529/2011 (16/12/2026):** em vez de espaçar apenas pela data do último andamento, a fila de consulta e a ordem de download de PDFs podem ser priorizadas pelos marcos legais de transição — em especial a janela de 15 dias para recurso/avocação após aprovação de AC pela SG (art. 65), os 30 dias de manifestação pós-impugnação (art. 58), os tetos de 240/300/330 dias em AC (art. 88, §§ 2º e 9º), os 30 dias do PP (art. 66, § 3º), os 10 dias úteis pós-encerramento do IA (art. 67) e a janela pós-instrução do PA (arts. 73–77). O detalhamento completo e os limites legais (como o veto ao art. 64 e a proibição de presumir arquivamento por decurso de prazo) estão em [plano_fichas_leitura_por_documento.md](plano_fichas_leitura_por_documento.md#574-priorização-da-coleta-no-sei-pelos-prazos-legais).
+
 - **Peças:** já não são baixadas de novo (`_is_already_stored`). A mudança é não gravar outra vez um arquivo idêntico a outro já guardado: confere o `sha256` antes de mover para o lugar final.
 
 ## Passo 4. Busca de texto mais rápida

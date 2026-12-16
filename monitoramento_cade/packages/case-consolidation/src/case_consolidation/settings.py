@@ -13,12 +13,14 @@ from run_toolkit.exceptions import ConfigurationError
 SECTION = "consolidacao"
 DEFAULT_BASE = "consolidado.sqlite3"
 DEFAULT_SNAPSHOTS = "consolidados_anteriores"  # one copy of every replaced base, to compare methods (about 1 MB each)
+DEFAULT_FICHAS = "fichas"  # one ficha.md per process, written by ``case-consolidation fichas``
 
 
 @dataclass(frozen=True, slots=True)
 class ConsolidationPaths:
     base: Path
     snapshots: Path
+    fichas: Path
 
 
 def consolidation_paths(config_file: Path, config: AppConfig) -> ConsolidationPaths:
@@ -30,7 +32,8 @@ def consolidation_paths(config_file: Path, config: AppConfig) -> ConsolidationPa
     if base.suffix != ".sqlite3":
         raise ConfigurationError(f"{SECTION}.base deve ser o caminho de um arquivo .sqlite3.")
     snapshots = _path(section, "retratos", root) or config.paths.data / DEFAULT_SNAPSHOTS
-    return ConsolidationPaths(base=base, snapshots=snapshots)
+    fichas = _path(section, "fichas", root) or config.paths.data / DEFAULT_FICHAS
+    return ConsolidationPaths(base=base, snapshots=snapshots, fichas=fichas)
 
 
 def _path(section: dict, key: str, root: Path) -> Path | None:

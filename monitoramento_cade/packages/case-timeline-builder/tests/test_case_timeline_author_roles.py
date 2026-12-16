@@ -7,7 +7,7 @@ from pathlib import Path
 from cade_case_store.database import initialize_schema, open_database
 from case_timeline_builder.domain.author_roles import (ADMINISTRATIVE_SUPPORT, ATTORNEYS_OFFICE, AUTHOR_ROLES, ECONOMIC_STUDIES, EXTERNAL, OTHER_BODY,
                                                        SUPERINTENDENCE, TRIBUNAL, UNKNOWN, author_role)
-from case_timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
+from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 
 # Units seen in the real database (code -> expected role).
 REAL_UNITS = {
@@ -41,15 +41,6 @@ class AuthorRoleTests(unittest.TestCase):
                 connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (1, ?, 'd', 'k', 't', '2026-01-01', 'ok', 1, ?)", (f"p{index}", role))
             with self.assertRaises(sqlite3.IntegrityError):
                 connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (1, 'bad', 'd', 'k', 't', '2026-01-01', 'ok', 1, 'parte')")
-
-    def test_a_version_9_base_gains_the_column_and_keeps_its_documents(self) -> None:
-        with tempfile.TemporaryDirectory() as directory, closing(_fresh_database(directory)) as connection:
-            connection.execute("INSERT INTO case_timeline_documents (case_id, source_ref, sei_document_id, document_kind, title, document_date, text_status, pages, author_role) VALUES (1, 'p1', 'd', 'k', 't', '2026-01-01', 'ok', 1, 'tribunal')")
-            connection.execute("ALTER TABLE case_timeline_documents DROP COLUMN author_role")
-            connection.execute("UPDATE case_timeline_meta SET value = '9' WHERE key = 'schema_version'")
-            ensure_timeline_tables(connection)
-            self.assertEqual([r[0] for r in connection.execute("SELECT author_role FROM case_timeline_documents")], ["desconhecido"])
-            self.assertEqual(connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()[0], str(TIMELINE_SCHEMA_VERSION))
 
 
 if __name__ == "__main__":

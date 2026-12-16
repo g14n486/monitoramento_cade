@@ -29,10 +29,10 @@ Instalar o extra: `uv sync --locked --all-packages --extra ocr`. Só a importaç
 
 ## Desenho proposto (respeitar o que já existe)
 
-1. **Onde:** `packages/case-timeline-builder/src/case_timeline_builder/extraction/document_text.py`. O cache fica em `var/cache/text/<sha256>.<hash do extrator>.json`, e o extrator (programa, versão, opções) é gravado em cada documento (`text_extractor`).
+1. **Onde:** `packages/case-timeline-builder/src/case_timeline_builder/extraction/document_text.py`. O texto fica em `var/data/textos/<sha256>.<hash do extrator>.json` (`extraction/text_store.py`), e o extrator (programa, versão, opções) é gravado em cada documento (`text_extractor`).
 2. **Por página, não por documento:** cada página com texto abaixo de um limite é renderizada pelo `pypdfium2` (300 dpi) e lida pelo `rapidocr` com os modelos embutidos.
 3. **Proveniência:** o extrator passa a nomear o OCR e as versões (ex.: `...; ocr: rapidocr 3.10.1 PP-OCRv6 small 300dpi`). Isso muda a chave do cache, o que é o comportamento certo: o texto é refeito uma vez.
-4. **Marcar o que veio de OCR:** guardar quais páginas vieram de OCR (no JSON do cache e numa coluna nova de `case_timeline_documents`, por exemplo `ocr_pages`, com migração de esquema 16 → 17 e teste de migração, no padrão de `_add_version_14_columns`; a versão 15 já foi usada pelas assinaturas).
+4. **Marcar o que veio de OCR:** guardar quais páginas vieram de OCR (no JSON do cache e numa coluna nova de `case_timeline_documents`, por exemplo `ocr_pages`, com migração de esquema 16 → 17 em `ensure_timeline_tables`: aceitar a 16, acrescentar a coluna com `ALTER TABLE` e gravar 17, com teste; hoje ali só há a recusa de outra versão).
 5. **Conferência e alertas:** um valor lido de página de OCR aparece como sinal na conferência automática (`checks/context_checks.py`) ou como código novo em `alerta_tipo` (`texto_de_ocr`, severidade baixa), para os agentes de auditoria.
 6. **Sem o extra instalado:** o build não pode falhar nem fingir. Se `rapidocr` não importar, a página continua vazia e o extrator não menciona OCR.
 7. **Custo:** OCR é lento (segundos por página). Só páginas vazias, só documentos de tipos lidos pelo perfil, e o cache por sha256 garante que roda uma vez. Medir o tempo antes e depois e anotar em [estagios_da_base.md](estagios_da_base.md).
@@ -42,7 +42,7 @@ Instalar o extra: `uv sync --locked --all-packages --extra ocr`. Só a importaç
 - Página com texto não passa por OCR; página vazia passa.
 - O extrator gravado nomeia o OCR só quando ele foi usado; sem o extra, nada muda.
 - Nenhum download: com a rede indisponível, o OCR roda com os modelos da wheel.
-- Migração 14 → 15 mantém as linhas.
+- Migração 16 → 17 mantém as linhas.
 - Teste com OCR real é pulado quando o extra não está instalado (`skipUnless(importlib.util.find_spec("rapidocr"))`) e usa uma imagem pequena gerada no próprio teste, nunca um documento da base.
 
 ## Tarefa vizinha: trocar o `pdftotext` pelo `pypdfium2`

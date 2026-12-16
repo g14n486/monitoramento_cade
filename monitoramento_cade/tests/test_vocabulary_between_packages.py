@@ -16,6 +16,9 @@ from case_timeline_builder.domain.source_records import SourceKind
 from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.triggers import ALL_TRIGGERS
 from sei_collector.portal.movement_analyzer import _CATEGORY_RULES
+from case_consolidation.name_keys import name_key
+from case_timeline_ai_filler.leitura.vocabulario import ALL_DECISIONS, CATEGORIES
+from case_timeline_builder.extraction.parties.parties import party_key
 
 
 def _allowed_values(column: str) -> tuple[str, ...]:
@@ -35,6 +38,20 @@ class VocabularyBetweenPackagesTests(unittest.TestCase):
 
     def test_the_outcomes_the_consolidated_base_accepts_are_the_builders_closed_list(self) -> None:
         self.assertEqual(_allowed_values("resultado"), ("", *builder.OUTCOMES))
+
+
+class ReadingVocabularyTests(unittest.TestCase):
+    """The reading by document speaks the consolidation's categories and keeps every outcome the builder writes."""
+
+    def test_the_categories_a_reading_may_give_are_the_consolidations(self) -> None:
+        self.assertEqual(set(CATEGORIES), set(read_document_categories().values()))
+
+    def test_every_outcome_of_the_builder_can_be_read(self) -> None:
+        self.assertEqual(set(builder.OUTCOMES) - set(ALL_DECISIONS), set())
+
+    def test_the_consolidations_name_key_is_the_builders(self) -> None:
+        for name in ("TIM S A", "Tim S.A.", "TIM S/A", "Ação Comércio Ltda.", "Clube SAF", "  Banca   Exemplo  ", "Ébano-Ímpar EIRELI", "ME", "Beta ME"):
+            self.assertEqual(name_key(name), party_key(name), name)
 
 
 class EditedTablesTests(unittest.TestCase):

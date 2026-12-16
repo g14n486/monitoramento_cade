@@ -81,16 +81,7 @@ O painel (`../dashboard/`) lê a base pelo seu servidor (`../dashboard/server/`)
 
 Em `dashboard/`, `CONSOLIDADO=../data/consolidado.sqlite3 npm test` roda todas as rotas sobre a base real.
 
-### O arquivo publicado (contrato 2, superado em 15/12/2026)
-
-`case-consolidation publish` gravava uma cópia redigida (`archive.db`) e um arquivo de dossiê por caso, que o navegador baixava
-e consultava com sql.js. Saiu porque o painel deve ler a base consolidada, e porque baixar a base inteira não escala (4 MB com
-10 casos; perto de 1 GB com alguns milhares).
-
-### Superado
-
-As views `v_dash_*` do builder e `export_dashboard_data` foram a primeira tentativa, sobre a base de processamento. Saíram
-em 14/12/2026: o builder apaga qualquer `v_dash_%` que encontre numa base antiga.
+O painel lê a base consolidada no servidor, sem cópia publicada nem base baixada pelo navegador. As tentativas anteriores (views na base de processamento, em 14/12/2026, e um arquivo publicado, até 15/12/2026) estão registradas no [plano da base consolidada](plano_base_consolidada.md).
 
 ## Decisões de modelagem e desempenho (camada do builder)
 

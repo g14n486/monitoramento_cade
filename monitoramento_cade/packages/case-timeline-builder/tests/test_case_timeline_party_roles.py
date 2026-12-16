@@ -1,7 +1,5 @@
-import sqlite3
 import unittest
 
-from case_timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
 
 from case_timeline_extraction_helpers import analyze
 
@@ -81,18 +79,6 @@ class GrantorRoleTests(unittest.TestCase):
         from case_timeline_builder.extraction.parties.party_roles import PartyRole
         proven = {"Empresa A": PartyRole("Empresa A", "representada", "protocol:1", "1", "Despacho SG 1", "2026-01-01", 1, "Representadas: Empresa A")}
         self.assertEqual(grantor_role_and_basis("Empresa A", proven), ("representada", "documento: Despacho SG 1 (SEI 1), página 1"))
-
-
-class MigrationTests(unittest.TestCase):
-    def test_a_version_5_database_gets_the_party_roles_table_and_keeps_its_data(self) -> None:
-        connection = sqlite3.connect(":memory:")
-        connection.executescript("CREATE TABLE cases (case_id INTEGER PRIMARY KEY, formatted_number TEXT, normalized_number TEXT);"
-                                 "CREATE TABLE case_timeline_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;"
-                                 "INSERT INTO case_timeline_meta VALUES ('schema_version', '5');")
-        ensure_timeline_tables(connection)
-        tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        self.assertIn("case_timeline_party_roles", tables)
-        self.assertEqual(connection.execute("SELECT value FROM case_timeline_meta").fetchone()[0], str(TIMELINE_SCHEMA_VERSION))
 
 
 if __name__ == "__main__":

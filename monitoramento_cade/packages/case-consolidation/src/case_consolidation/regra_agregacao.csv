@@ -1,0 +1,16 @@
+campo;regra;ato_exigido;observacao
+data_autuacao;primeira;;a primeira afirmação por data
+origem_processo;primeira;;quem deu início ao processo, pela peça inicial
+objeto;primeira;;o objeto como a peça inicial o descreve
+natureza_operacao;primeira;;a operação como notificada (edital, formulário)
+setor;primeira;;o setor como notificado ou representado
+rito;ultima;;o rito mais recente afirmado, e a mudança aparece em caso_campo_historico
+fase_atual;ultima;;a mais recente por data, empate pelo SEI
+situacao;ultima;;a mais recente por data, empate pelo SEI
+decisao_resultado;decisoria;;a última decisão de mérito, Tribunal acima da SG, embargos à parte (generaliza caso_resultado)
+recomendacao_sg;decisoria;;a opinião da SG no art. 74, separada da decisão do Tribunal
+prorrogacao_prazo_ac;ultima;;art. 88, § 9º: 60 dias a pedido das partes ou 90 por decisão do Tribunal
+rito_convertido;qualquer_ato;conversao_rito;sim só com ato de conversão: corrige por construção o erro da linha 118 do prompt-fichas.md
+declarado_complexo;qualquer_ato;declaracao_complexidade;sim só com a decisão fundamentada da SG (art. 56)
+medida_preventiva;qualquer_ato;medida_preventiva_adotada;sim só com o ato da SG ou do Conselheiro-Relator (art. 84), e pedido de parte não basta
+conduta;uniao;;todas as condutas afirmadas, sem repetição (ficha_lista)

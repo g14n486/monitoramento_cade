@@ -1,36 +1,27 @@
 """Where extracted texts are kept: with the data (``<data>/textos``), as durable as the downloaded files they come from.
 
 A file is named by the sha256 of the document and the extractor that read it, so a stored text is valid for as long as
-both stay the same. Texts extracted before the store existed sit in the old cache (``<cache>/text``): the first time one
-is asked for, it is copied into the store, never extracted again.
+both stay the same. (Until 16/12/2026 a text missing here was copied from the old cache, ``<cache>/text``. That path left the code:
+a text that only the old cache has, of a type no build read since 10/12/2026, is extracted again the first time it is needed, which for
+the whole base takes about 16 s.)
 """
 
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
 from run_toolkit.config import PathsConfig
 
 TEXT_STORE_DIR = "textos"
-LEGACY_CACHE_DIR = "text"
 
 
 @dataclass(frozen=True, slots=True)
 class TextStore:
     directory: Path
-    legacy_directory: Path | None = None
 
     def stored(self, name: str) -> Path | None:
-        """The stored file of this name, adopting it from the old cache when only that has it; None if neither does."""
+        """The stored file of this name, or None."""
         path = self.directory / name
-        if path.is_file():
-            return path
-        legacy = self.legacy_directory / name if self.legacy_directory is not None else None
-        if legacy is None or not legacy.is_file():
-            return None
-        self.directory.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(legacy, path)
-        return path
+        return path if path.is_file() else None
 
     def write(self, name: str, content: str) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)
@@ -38,4 +29,4 @@ class TextStore:
 
 
 def text_store_of(paths: PathsConfig) -> TextStore:
-    return TextStore(paths.data / TEXT_STORE_DIR, paths.cache / LEGACY_CACHE_DIR)
+    return TextStore(paths.data / TEXT_STORE_DIR)

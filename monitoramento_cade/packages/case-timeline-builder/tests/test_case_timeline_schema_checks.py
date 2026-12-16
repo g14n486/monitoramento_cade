@@ -1,9 +1,10 @@
 import sqlite3
 import unittest
 
+from cade_case_store.errors import DatabaseSchemaError
 from case_timeline_builder.domain.case_profiles import CLASS_TO_PROFILE
 from case_timeline_builder.domain.event_vocabulary import CLOSING_BASES, RITES
-from case_timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
+from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 
 COLUMNS = ("case_id, case_class, rite, class_change_count, rite_change_count, opened_on, closing_basis, protocol_count, movement_count, meeting_document_count,"
            " dee_involved, economic_advisor_count, law_firm_count, interested_party_count, state_as_of")
@@ -52,17 +53,14 @@ class StateIntervalQueryTests(unittest.TestCase):
             connection.execute("INSERT INTO case_timeline_state_intervals VALUES (1, 'rito', 'sumario', '2024-02-01', '2024-01-01', 'rito_adotado', '1')")
 
 
-class UpgradeFromVersionEightTests(unittest.TestCase):
-    def test_an_older_summary_table_without_the_checks_is_replaced_and_the_version_moves_on(self) -> None:
+class OlderBaseTests(unittest.TestCase):
+    def test_a_base_of_an_older_version_is_refused_before_any_table_is_created(self) -> None:
         connection = sqlite3.connect(":memory:")
         connection.execute("CREATE TABLE case_timeline_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT")
-        connection.execute("INSERT INTO case_timeline_meta VALUES ('schema_version', '8')")
-        connection.execute("CREATE TABLE case_timeline_case_summary (case_id INTEGER PRIMARY KEY, rite TEXT) STRICT")
-        connection.execute("CREATE TABLE cases (case_id INTEGER PRIMARY KEY, formatted_number TEXT, normalized_number TEXT, public_url TEXT)")
-        ensure_timeline_tables(connection)
-        self.assertEqual(connection.execute("SELECT value FROM case_timeline_meta WHERE key = 'schema_version'").fetchone()[0], str(TIMELINE_SCHEMA_VERSION))
-        with self.assertRaises(sqlite3.IntegrityError):
-            insert_summary(connection, 1, rite="rapido")
+        connection.execute("INSERT INTO case_timeline_meta VALUES ('schema_version', '15')")
+        with self.assertRaisesRegex(DatabaseSchemaError, "653ba80"):
+            ensure_timeline_tables(connection)
+        self.assertEqual([r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")], ["case_timeline_meta"])
 
 
 if __name__ == "__main__":
@@ -92,13 +90,3 @@ class ForeignKeyIndexTests(unittest.TestCase):
                     missing.append(f"{table}({', '.join(columns)})")
         self.assertEqual(missing, [])
 
-
-class DashboardViewsTests(unittest.TestCase):
-    """The dashboard reads the consolidated base (case-consolidation publish); the processing base keeps no view for it."""
-
-    def test_the_views_once_made_for_the_dashboard_are_dropped_from_an_existing_base(self) -> None:
-        connection = a_database()
-        connection.execute("CREATE VIEW v_dash_case_header AS SELECT 1 AS x")
-        ensure_timeline_tables(connection)
-        views = [row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'view' AND name LIKE 'v_dash_%'")]
-        self.assertEqual(views, [])

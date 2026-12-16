@@ -6,7 +6,7 @@ only what it shows. ECharts renders interactive plots.
 
 ## Run and build
 
-With Node 22.13 or newer and npm, from `painel/`:
+With Node 22.13 or newer and npm, from `dashboard/`:
 
 ```sh
 npm install

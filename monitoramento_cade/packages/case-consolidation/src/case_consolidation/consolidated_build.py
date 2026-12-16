@@ -23,13 +23,17 @@ from case_consolidation.load_conferences import load_conferences, mark_checked_e
 from case_consolidation.load_evidence import load_evidence
 from case_consolidation.load_executions import load_model_answers, load_rule_executions
 from case_consolidation.load_fichas import load_fichas
+from case_consolidation.load_ficha_processo import load_ficha_processo
 from case_consolidation.load_participations import load_participations
+from case_consolidation.load_readings import load_readings
 from case_consolidation.load_parties import load_parties
 from case_consolidation.load_relations import load_relations
 from case_consolidation.load_timeline import load_events, load_movements
 from case_consolidation.reference_tables import load_reference_tables
 from case_consolidation.load_sector import load_sector
 from case_consolidation.screen.tables import write_screen_tables
+from case_consolidation.ficha_markdown import ficha_path
+from run_toolkit.reading_settings import DEFAULT_READING_SETTINGS, ReadingSettings
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,10 +46,22 @@ class ConsolidatedSummary:
     proposals: int
     readings: int
     audit_flags: int
+    document_readings: int
+    process_fichas: int
     screen_report_entries: int
 
 
-def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseGrouping = BY_ANNEXATION, snapshots: Path | None = None) -> ConsolidatedSummary:
+@dataclass(frozen=True, slots=True)
+class ReadingInputs:
+    """What the readings by document need beyond the processing base: the method that counts, people's corrections, where fichas.md go."""
+
+    settings: ReadingSettings = DEFAULT_READING_SETTINGS
+    corrections: Path | None = None
+    fichas: Path | None = None
+
+
+def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseGrouping = BY_ANNEXATION, snapshots: Path | None = None,
+                       readings: ReadingInputs | None = None) -> ConsolidatedSummary:
     check_contract(source)
     temporary = target.with_name(target.name + ".tmp")
     temporary.parent.mkdir(parents=True, exist_ok=True)
@@ -54,7 +70,7 @@ def write_consolidated(source: sqlite3.Connection, target: Path, grouping: CaseG
     source.commit()  # ATTACH cannot run inside a transaction
     source.execute("ATTACH DATABASE ? AS consolidado", (str(temporary),))
     try:
-        counts = _load(source, grouping)
+        counts = _load(source, grouping, readings or ReadingInputs())
         source.commit()
     except BaseException:
         source.rollback()
@@ -91,7 +107,7 @@ def _create_empty(path: Path) -> None:
         connection.close()
 
 
-def _load(source: sqlite3.Connection, grouping: CaseGrouping) -> tuple[int, ...]:
+def _load(source: sqlite3.Connection, grouping: CaseGrouping, readings: ReadingInputs) -> tuple[int, ...]:
     source.row_factory = sqlite3.Row
     executions = load_rule_executions(source)
     case_of_process = load_processes(source, grouping)
@@ -109,8 +125,14 @@ def _load(source: sqlite3.Connection, grouping: CaseGrouping) -> tuple[int, ...]
     mark_checked_evidence(source)
     load_cases(source, grouping.rule)
     flags = load_audit_flags(source)
+    read = load_readings(source, readings.settings, readings.corrections)
+    process_fichas = load_ficha_processo(source)
+    if readings.fichas is not None:
+        for (process,) in source.execute("SELECT id_sei_process FROM consolidado.ficha_processo").fetchall():
+            source.execute("UPDATE consolidado.ficha_processo SET arquivo_md = ? WHERE id_sei_process = ?", (str(ficha_path(readings.fichas, process)), process))
+    executions = _count(source, "execucao")
     return (_count(source, "caso"), _count(source, "processo"), fichas, evidence, executions, _count(source, "proposta_ia"),
-            _count(source, "conferencia"), flags)
+            _count(source, "conferencia"), flags, read, process_fichas)
 
 
 def _count(source: sqlite3.Connection, table: str) -> int:

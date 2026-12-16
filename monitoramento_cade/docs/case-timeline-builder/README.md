@@ -97,7 +97,7 @@ case_timeline_builder/        (cada pasta só importa as de cima da lista; um te
     third_parties/ escritórios, consultorias, procuração e substabelecimento
   events/       fatos datados: de títulos, de texto e derivados; estado numa data
   analysis/     análise de um processo (o que ler, o que extrair) reunindo tudo acima
-  storage/      tabelas, views, migração e gravação
+  storage/      tabelas, views e gravação; recusa uma base de outra versão
   audit/        menções dos dicionários de termos, para conferência humana
   pattern_validation/  hipóteses de leitura medidas na divisão desenvolvimento/teste (comando patterns)
   pattern_cli.py  proof_cli.py   comandos que só leem a base (patterns; extract e mostrar)
@@ -130,7 +130,7 @@ Um processo com a mesma marca é pulado e conta em `cases_unchanged`. Código co
 
 Dois CSV em `dict/` (caminho em `config.toml`, `[paths] dict`), preenchíveis em planilha por quem não é técnico: `escritorios_de_direito.csv` e `consultorias_economicas.csv` (nome, apelidos, domínios de e-mail e pessoas conhecidas de cada um). Empresas e CNAEs **não** têm dicionário: as partes vêm da base (interessados do processo) e os CNAEs dos documentos. O carregador está em `case_timeline_builder.domain.dictionaries`, para qualquer etapa usar. Guia para quem preenche: [`dict/README.md`](../../dict/README.md). `case-timeline-builder dictionaries` confere os arquivos (erro com arquivo e linha) e um erro para o `build`.
 
-O `build` também **lê o texto** dos documentos baixados (camada de texto do PDF com `pdftotext`, ou HTML; sem OCR e sem IA; cache por hash em `paths.cache/text`). Só são lidos os tipos de documento que fazem sentido para o perfil do caso e para o tipo de entidade: [extraction.md](extraction.md). Duas saídas:
+O `build` também **lê o texto** dos documentos baixados (camada de texto do PDF com `pdftotext`, ou HTML; sem OCR e sem IA; textos guardados por hash em `<data>/textos`). Só são lidos os tipos de documento que fazem sentido para o perfil do caso e para o tipo de entidade: [extraction.md](extraction.md). Duas saídas:
 
 - **Participações** (`participations`): onde uma entidade aparece (nome, apelido, pessoa do dicionário ou domínio de e-mail) em títulos, andamentos ou texto de peças. Cada linha traz o documento SEI, a página, o trecho, a força da evidência (`direto`; `indicio` para domínio ou andamento) e a **parte beneficiada**, ligada pelo menor trecho compartilhado (`mesmo_paragrafo`, `titulo`, `mesmo_documento`) ou `indeterminado`. "LCA com a FFU, com a Sports Media ou com ambas" é uma linha por parte. Filtros: `--entity` (nome ou apelido), `--party`, `--sei-document`, processo.
 - **Observações** (`observations`): CNPJ (com dígito verificador), CNAE, OAB, valores em reais, processos e documentos SEI citados. Um valor **nunca é descartado por falta de dono**: sem parte provada, `subject` fica vazio e `candidates` lista as partes do menor trecho que cita alguma (linha, parágrafo, documento, ou as do processo). `--unattributed` lista só esses, para uma etapa posterior consolidar sem reler o documento.
@@ -159,7 +159,7 @@ Os CSV de `dict/` continuam sendo a única fonte que alguém edita. A base guard
 
 ## Texto, posições e prova: `extract` e `mostrar`
 
-Os textos extraídos ficam com os dados, em `<data>/textos` (`var/data/textos`). Cada arquivo tem no nome o sha256 da peça e o extrator que a leu, e vale enquanto os dois forem os mesmos. Um texto que ainda está no cache antigo (`var/cache/text`) é copiado na primeira leitura, sem ser extraído de novo.
+Os textos extraídos ficam com os dados, em `<data>/textos` (`var/data/textos`). Cada arquivo tem no nome o sha256 da peça e o extrator que a leu, e vale enquanto os dois forem os mesmos.
 
 Cada PDF tem duas camadas:
 - **texto** (`pdftotext -layout`): é o que o build lê;

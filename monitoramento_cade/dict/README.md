@@ -14,6 +14,7 @@ Regras gerais: a primeira linha é o cabeçalho e **não pode mudar**; vários v
 | `prazos_legais.csv` | prazos fixados em lei, em dias, **com a base legal**; sem base legal a linha é recusada | `chave;dias;base_legal` |
 | `termos_de_analise.csv` | tópicos analíticos a acompanhar ao longo do processo (hoje `mercado_relevante`); só localizam passagens, nunca decidem regra nem alimentam pacotes de IA | `assunto;termos;tipos_de_documento` |
 | `termos_de_fases.csv` | palavras que sugerem instauração, arquivamento, TCC, condenação etc. | `assunto;termos;tipos_de_documento` |
+| `correcoes.csv` (opcional, ainda não existe) | correções de uma pessoa a um campo da ficha do processo; vencem qualquer leitura do modelo e sobrevivem a qualquer releitura ([leitura por documento](../docs/leitura_por_documento.md#correções-humanas-dictcorrecoescsv)) | `processo;campo;valor;autor;data;motivo` |
 
 - **`nome`:** o nome pelo qual a entidade será chamada nas consultas; um nome vale uma única linha, em um único arquivo.
 - **`apelidos`:** outras grafias (`LCA`, `FFU`). Ajudam a achar a entidade no texto e a ligar uma consultoria à parte que ela atende.

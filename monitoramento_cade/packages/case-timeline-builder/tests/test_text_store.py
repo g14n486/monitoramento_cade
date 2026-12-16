@@ -1,4 +1,4 @@
-"""The text store: extracted texts kept with the data, and a text already extracted is never extracted again when the store moves."""
+"""The text store: extracted texts kept with the data, and a text already stored is never extracted again."""
 
 import tempfile
 import unittest
@@ -19,23 +19,20 @@ class TextStoreTests(unittest.TestCase):
         self.page = self.root / "peca.html"
         self.page.write_text(PAGE, encoding="utf-8")
 
-    def test_the_store_lives_with_the_data_and_remembers_the_old_cache(self) -> None:
+    def test_the_store_lives_with_the_data(self) -> None:
         paths = PathsConfig(data=self.root / "data", cache=self.root / "cache", logs=self.root / "logs", dict_dir=self.root / "dict")
-        self.assertEqual(text_store_of(paths), TextStore(self.root / "data/textos", self.root / "cache/text"))
+        self.assertEqual(text_store_of(paths), TextStore(self.root / "data/textos"))
 
-    def test_a_text_extracted_into_the_old_cache_is_moved_without_extracting_again(self) -> None:
-        old = TextStore(self.root / "cache/text")
-        first = read_document_text(self.page, "html", "abc", old)
-        new = TextStore(self.root / "data/textos", self.root / "cache/text")
+    def test_a_stored_text_is_read_without_extracting_again(self) -> None:
+        store = TextStore(self.root / "data/textos")
+        first = read_document_text(self.page, "html", "abc", store)
         with mock.patch.object(document_text, "_extract", side_effect=AssertionError("extraído de novo")):
-            again = read_document_text(self.page, "html", "abc", new)
+            again = read_document_text(self.page, "html", "abc", store)
         self.assertEqual(again, first)
-        self.assertEqual([p.parent for p in (self.root / "data/textos").iterdir()], [self.root / "data/textos"])
-
-    def test_a_text_never_extracted_is_written_only_to_the_new_store(self) -> None:
-        store = TextStore(self.root / "data/textos", self.root / "cache/text")
-        read_document_text(self.page, "html", "def", store)
         self.assertEqual(len(list((self.root / "data/textos").iterdir())), 1)
+
+    def test_the_old_cache_is_never_written(self) -> None:
+        read_document_text(self.page, "html", "def", TextStore(self.root / "data/textos"))
         self.assertFalse((self.root / "cache/text").exists())
 
 

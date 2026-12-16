@@ -80,6 +80,9 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Esquemas de resposta | `rito`, `complexidade`, `representadas`, `jurisprudencia` (função `precedente_de_merito`…, assunto, uso `segue`/`distingue`/`apenas_menciona`), `conferencia` | `answers/answer_schemas.py` |
 | Lacunas (cloze) | autor `superintendencia_geral`/`tribunal` (os que decidem)/`parte`/`outro`; papel da consultoria `autor_do_parecer`/`citada_pela_parte`/`citada_pelo_cade`/`outra_mencao`; dono do CNAE `principal`/`secundaria`/`do_grupo_economico`/`mercado_relevante`; quem assina `advogado_de_terceiro`… | `cloze/questions/*.py` |
 | Estado da proposta | `valida`, `nome_fora_das_partes`, `rejeitada`, `sem_resposta`, `promovida` | `storage/proposal_tables.py` |
+| Leitura por documento: família e órgão | família `ac`, `condutas`, `apac_consulta`, `geral` (art. 48); órgão `sg`, `tribunal`, `procade`, `dee`, `parte`, `outro` (do papel do autor) | `leitura/vocabulario.py` |
+| Leitura por documento: nível | `completo`, `partes`, `atos`, `curto`, `metadados` (este não vai ao modelo) | `leitura/nivel_por_tipo.csv` |
+| Leitura por documento: campos e atos | campos `objeto`, `rito`, `rito_convertido`, `declarado_complexo`, `decisao_resultado`, `recomendacao_sg`, `medida_preventiva`, `prorrogacao_prazo_ac`, `conduta`…; desfechos = os do builder mais `aprovado_com_restricoes`, `reprovado`, `arquivado`, `instaurado_ia`, `instaurado_pa`, `consulta_respondida`…; atos `edital_publicado`, `aprovacao_sem_restricoes_sg`, `impugnacao_sg`, `avocacao`, `julgamento_tribunal`, `transito_em_julgado`… | `leitura/vocabulario.py` |
 
 ## 4. Base consolidada (`case-consolidation`)
 
@@ -96,6 +99,10 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Conferência | estado `nao_conferida`, `sem_alerta`, `com_alerta`, `confirmada`, `contestada`, `incerta`; método `contexto`, `modelo`, `pessoa`; resultado `apoia`, `alerta`, `confirma`, `contesta`, `incerto` | `evidencia.conferencia`, `conferencia` |
 | Alerta | `documento_sem_arquivo`, `texto_nao_extraido`, `regra_hipotese`, `contexto_alerta`, `conferencia_contestada`, `conferencia_incerta`, `modelos_divergem`, `proposta_desatualizada`, `oab_incompleta`, `rito_adotado_diferente_do_pedido` | `alerta_tipo` (`load_audit_flags.py`) |
 | CNAE do processo | `dono_provado`, `declarado_no_edital` | `processo_cnae.origem` |
+| Regra de agregação | `primeira`, `ultima`, `decisoria`, `qualquer_ato`, `uniao` | `regra_agregacao.csv`, `regra_agregacao.regra` |
+| Invariante legal | tipo `rejeicao`, `lacuna`, `alerta`; uma regra por linha, com o artigo da Lei 12.529/2011 | `invariantes.csv`, `invariante` |
+| Método da afirmação | `llm`, `humano` (de `dict/correcoes.csv`), `importado` (reservado ao acervo da pesquisa_cade) | `afirmacao.metodo` |
+| Entidade da representação | `escritorio_de_direito`, `consultoria_economica`; origem `documento` ou `dicionario` | `representacao.entidade_tipo`, `representacao.origem` |
 
 ## Achados (14/12/2026)
 

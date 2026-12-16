@@ -65,11 +65,24 @@ model = "claude-haiku-5-5"
 effort = "medium"
 workers = 3
 
+# Leitura por documento (docs/leitura_por_documento.md). O modelo e o esforço da chamada ficam em [ai_runner]; aqui fica qual leitura
+# conta no consolidado (vazio: a mais recente de cada documento), o tamanho do pedaço de documento por chamada, se o modelo dá um
+# motivo curto ("motivo") ou nenhum ("nenhuma"), e a pasta das leituras, relativa a [paths] data. Voltar ao método de uma data passada
+# é mudar prompt_version/modelo/esforco e rodar case-consolidation build: nada é relido.
+[leitura]
+prompt_version = ""
+modelo = ""
+esforco = ""
+pedaco_caracteres = 24000
+justificativa = "motivo"
+diretorio = "leituras"
+
 [consolidacao]
 # A base consolidada, com as tabelas tela_* que o painel lê ali mesmo (sem cópia), e uma cópia de cada base substituída.
-# Caminhos relativos a este arquivo. Sem esta seção, ambos ficam em <data>.
+# Caminhos relativos a este arquivo. Sem esta seção, todos ficam em <data>. `fichas`: um ficha.md por processo (case-consolidation fichas).
 base = "../data/consolidado.sqlite3"
 retratos = "../data/retratos"
+fichas = "../data/fichas"
 
 [painel]
 # O painel (pasta ../dashboard/) lê a base de [consolidacao] base. Porta ocupada é erro: o servidor não muda de porta sozinho.

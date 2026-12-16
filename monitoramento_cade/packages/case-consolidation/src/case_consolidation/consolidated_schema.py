@@ -8,7 +8,8 @@ Three levels, caso -> processo -> documento, and two tables of provenance:
 - ``processo_relacao``: links between processes, from the portal and from citations in the text, never interpreted beyond what the source says;
 - ``participacao`` and ``caso_participacao``: who (a law firm, a lawyer, an economic consultancy) acts for whom, or was only mentioned. A firm is a row, never a column;
 - ``evidencia`` (the page and the quote that prove each value) and ``execucao`` (what produced it: rules at a commit, or a model at a version);
-- the movements, events and stages of each case (in ``timeline_schema``) and the ``painel_*`` views a dashboard reads (in ``panel_schema``).
+- the movements, events and stages of each case (in ``timeline_schema``) and the ``painel_*`` views a dashboard reads (in ``panel_schema``);
+- the readings by document and the process ficha SQL makes of them (in ``reading_schema`` and ``reading_views``).
 
 Nothing here is a processing table: it is dropped and rebuilt whole by every run, so it needs no migrations.
 """
@@ -17,10 +18,12 @@ from case_consolidation.audit_schema import AUDIT_DDL, AUDIT_TABLES
 from case_consolidation.case_schema import CASE_DDL
 from case_consolidation.outcome_schema import OUTCOME_DDL
 from case_consolidation.panel_schema import PANEL_DDL
+from case_consolidation.reading_schema import READING_TABLES, READING_TABLES_DDL
+from case_consolidation.reading_views import READING_VIEWS_DDL, USE_VIEWS_DDL
 from case_consolidation.timeline_schema import TIMELINE_DDL, TIMELINE_TABLES
 
 CONSOLIDATED_TABLES = ("caso", "caso_participacao", "processo", "processo_cnae", "processo_relacao", "parte", "ficha_documento", "ficha_documento_processo_citado",
-                       "participacao", "evidencia", "execucao", "proposta_ia", *AUDIT_TABLES, *TIMELINE_TABLES)
+                       "participacao", "evidencia", "execucao", "proposta_ia", *AUDIT_TABLES, *TIMELINE_TABLES, *READING_TABLES)
 
 _CORE_DDL = """
 CREATE TABLE execucao (
@@ -35,7 +38,9 @@ CREATE TABLE execucao (
     effort TEXT NOT NULL,
     runner_version TEXT NOT NULL,
     prompt_version TEXT NOT NULL,
-    executed_at TEXT NOT NULL
+    executed_at TEXT NOT NULL,
+    schema_version TEXT NOT NULL DEFAULT '',  -- a reading by document: its schemas vary by family, so each reading row keeps its own
+    modelo_usado TEXT NOT NULL DEFAULT ''     -- the model the CLI says answered, which may differ from the one asked
 );
 
 CREATE TABLE processo (
@@ -240,4 +245,4 @@ CREATE INDEX idx_parte_key ON parte (party_key);
 CREATE INDEX idx_processo_cnae_division ON processo_cnae (cnae_divisao);
 """
 
-CONSOLIDATED_DDL = _CORE_DDL + CASE_DDL + OUTCOME_DDL + AUDIT_DDL + TIMELINE_DDL + PANEL_DDL
+CONSOLIDATED_DDL = _CORE_DDL + CASE_DDL + OUTCOME_DDL + AUDIT_DDL + TIMELINE_DDL + PANEL_DDL + READING_TABLES_DDL + READING_VIEWS_DDL + USE_VIEWS_DDL
