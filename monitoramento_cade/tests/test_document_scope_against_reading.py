@@ -3,9 +3,9 @@
 import unittest
 from pathlib import Path
 
-from case_timeline_builder.analysis.reading_scope import document_kinds_to_read
-from case_timeline_builder.extraction.case_documents import document_kind_of_title
-from case_timeline_builder.extraction.search_scope import OBSERVATION_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
+from timeline_builder.analysis.reading_scope import document_kinds_to_read
+from timeline_builder.extraction.case_documents import document_kind_of_title
+from timeline_builder.extraction.search_scope import OBSERVATION_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
 from sei_collector.settings import load_collector_config
 
 CONFIG = Path(__file__).resolve().parent.parent / "config.toml"

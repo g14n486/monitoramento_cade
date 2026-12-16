@@ -1,6 +1,6 @@
 import unittest
 
-from cade_case_store.models import ParsedMovement
+from case_store.models import ParsedMovement
 from sei_collector.portal.movement_analyzer import analyze_movements
 
 

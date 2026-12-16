@@ -6,19 +6,19 @@ docs/vocabulario.md lists the words; this file is what keeps the two packages sa
 import re
 import unittest
 
-from case_consolidation import evidence_vocabulary as consolidation
-from case_consolidation.consolidated_schema import CONSOLIDATED_DDL
-from case_timeline_builder.domain import event_vocabulary as builder
-from case_consolidation.reference_tables import read_document_categories, read_stages
-from case_timeline_builder.analysis.case_summary import DEE_UNIT
-from case_timeline_builder.domain.author_roles import AUTHOR_ROLES, SUPERINTENDENCE, TRIBUNAL
-from case_timeline_builder.domain.source_records import SourceKind
-from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
-from case_timeline_builder.triggers import ALL_TRIGGERS
+from consolidation import evidence_vocabulary as consolidation
+from consolidation.consolidated_schema import CONSOLIDATED_DDL
+from timeline_builder.domain import event_vocabulary as builder
+from consolidation.reference_tables import read_document_categories, read_stages
+from timeline_builder.analysis.case_summary import DEE_UNIT
+from timeline_builder.domain.author_roles import AUTHOR_ROLES, SUPERINTENDENCE, TRIBUNAL
+from timeline_builder.domain.source_records import SourceKind
+from timeline_builder.events.text_rules import TEXT_EVENT_RULES
+from timeline_builder.triggers import ALL_TRIGGERS
 from sei_collector.portal.movement_analyzer import _CATEGORY_RULES
-from case_consolidation.name_keys import name_key
-from case_ai_packs.reading.vocabulary import ALL_DECISIONS, CATEGORIES
-from case_timeline_builder.extraction.parties.parties import party_key
+from consolidation.name_keys import name_key
+from ai_reading.reading.vocabulary import ALL_DECISIONS, CATEGORIES
+from timeline_builder.extraction.parties.parties import party_key
 
 
 def _allowed_values(column: str) -> tuple[str, ...]:

@@ -3,13 +3,13 @@
 import logging
 from datetime import date
 
-from cade_case_store.case_repository import CaseRepository
+from case_store.case_repository import CaseRepository
 from sei_collector.settings import CollectorConfig
-from cade_case_store.models import DiscoveredCase
+from case_store.models import DiscoveredCase
 from sei_collector.errors import SourcePausedError
 from sei_collector.collection.progress import ProgressReporter, record_run_failure
 from run_toolkit.run_logger import CollectionSummary
-from cade_case_store.run_repository import RunRepository
+from case_store.run_repository import RunRepository
 from sei_collector.collection.case_collection import CasePageCollector
 from sei_collector.collection.discovery import SeiDiscovery
 from sei_collector.collection.document_scope import DocumentScope

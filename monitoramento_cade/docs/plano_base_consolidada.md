@@ -2,7 +2,7 @@
 
 # Plano: base consolidada por fichas
 
-> **Registro de 10/12/2026, superado em parte.** O painel lê a base consolidada pelas tabelas `tela_*`, na própria base, sem passo de publicação (15/12/2026). O estado atual está na [arquitetura](architecture.md) e em [case-consolidation](case-consolidation/README.md).
+> **Registro de 10/12/2026, superado em parte.** O painel lê a base consolidada pelas tabelas `tela_*`, na própria base, sem passo de publicação (15/12/2026). O estado atual está na [arquitetura](architecture.md) e em [consolidation](consolidation/README.md).
 
 Estado em 10/12/2026, **passos 1, 2, 4 (parcial) e 6 executados** (veja a seção 7). Responde às críticas: a base não se navega, a coleta suja a visão, as colunas internas (`attribute`, `to_value`) não dizem nada a quem lê, falta registrar como cada valor foi obtido (código, modelo) e o produto deve ser uma **ficha do caso consolidada pelas fichas dos documentos**, não uma linha do tempo. Nada foi mudado ainda.
 
@@ -91,9 +91,9 @@ Um único `excerpt` não prova ao mesmo tempo rito, CNAE e LCA. Por isso a ficha
 | Passo | Estado |
 |---|---|
 | 1. Proveniência e `[ai_runner]` | **feito**: `case_timeline_builds.git_commit` e `code_modified` (esquema 12); `case_ai_proposals.model_id`, `effort`, `runner_version`, `git_commit`, `code_modified` (versão 3); `run_toolkit.code_version` compartilhado; `[ai_runner]` no `config.toml`; o runner carimba modelo, esforço e versão em cada resposta. Migrações provadas numa cópia da base real (nenhuma linha perdida) |
-| 2. `consolidado.sqlite3` | **feito** como pacote `case-consolidation` ([docs](case-consolidation/README.md)): 6 casos, 1.571 fichas de documento, 2.055 evidências, 38 execuções na base real; LCA em 10 documentos (6 com parecer) e mercado relevante em 43, iguais à base de processamento |
+| 2. `consolidado.sqlite3` | **feito** como pacote `consolidation` ([docs](consolidation/README.md)): 6 casos, 1.571 fichas de documento, 2.055 evidências, 38 execuções na base real; LCA em 10 documentos (6 com parecer) e mercado relevante em 43, iguais à base de processamento |
 | 3. Painel lê o consolidado | **feito** (14/12/2026): views `painel_*` e `tools/atualizar_painel.sh`; as `v_dash_*` e o `export_dashboard_data` saíram. Em 15/12/2026 o painel passou a ler a própria base (tabelas `tela_*`, gravadas pelo `build`), sem a cópia de `publish`. Ver [dashboard_data_model.md](dashboard_data_model.md) |
-| 4. Renomear e hierarquizar | **parcial**: `case-ai-packs` dividido em `answers/ < packs/ < storage/ < reports/` (ordem testada em `tests/test_package_boundaries.py`) e `consolidation.py` do case-ai-packs renomeado para `reports/combined_runs.py` (não confundir com o pacote `case-consolidation`). O `case-timeline-builder` já tinha a hierarquia e manteve nomes. **Falta**: renomear tabelas e views `case_timeline_*` e `v_case_timeline_*` cujo nome mente (ex.: `rite_history`), o que só vale junto com o passo 3 |
+| 4. Renomear e hierarquizar | **parcial**: `ai-reading` dividido em `answers/ < packs/ < storage/ < reports/` (ordem testada em `tests/test_package_boundaries.py`) e `consolidation.py` do ai-reading renomeado para `reports/combined_runs.py` (não confundir com o pacote `consolidation`). O `timeline-builder` já tinha a hierarquia e manteve nomes. **Falta**: renomear tabelas e views `case_timeline_*` e `v_case_timeline_*` cujo nome mente (ex.: `rite_history`), o que só vale junto com o passo 3 |
 | 5. Separar a coleta | **não feito**: mexe em tabelas duráveis e na versão do esquema da coleta; só com migração provada e cópia (backup em `var/backups/cade_before_consolidado_20261210.sqlite3`) |
 | 6. IA mais barata | **metade feita**: rito e complexidade não são mais perguntados quando uma regra já provou o valor em documento anterior (`caso_ja_provado_por_regra`; rito só pedido não conta). Na base real: pacotes de rito 26→14 e de complexidade 21→14. **Falta**: enxugar o texto fixo dos dossiês de jurisprudência (92% do que se envia) e juntá-los por processo citante, que muda o contrato de `import-answers` |
 

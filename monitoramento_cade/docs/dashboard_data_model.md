@@ -1,4 +1,4 @@
-[Documentação](README.md) › [case-consolidation](case-consolidation/README.md) › Base para o painel
+[Documentação](README.md) › [consolidation](consolidation/README.md) › Base para o painel
 
 # Base de dados para o painel
 
@@ -27,7 +27,7 @@ Regras:
 ## As tabelas da tela (contrato 3, desde 15/12/2026)
 
 O painel lê a **própria base consolidada**, sem cópia. O servidor do painel abre `consolidado.sqlite3` só para leitura e responde
-às consultas da tela em JSON; o navegador recebe só as linhas que mostra. Para isso, `case-consolidation build` grava, no fim e
+às consultas da tela em JSON; o navegador recebe só as linhas que mostra. Para isso, `consolidation build` grava, no fim e
 no mesmo arquivo, as tabelas `tela_*`: o que a tela mostra, pronto para ler, com índice por caso.
 
 O caminho da base é `[consolidacao] base` no `config.toml`, relativo ao próprio arquivo (hoje `../data/consolidado.sqlite3`,
@@ -109,7 +109,7 @@ Correção: as views de requerentes somavam linhas duplicadas pelo join com part
 ### Debate do mercado relevante e jurisprudência
 
 - **Feito**: as âncoras acima (onde, quando, em que tipo de peça). Já respondem "a discussão se concentra em quais peças e quando".
-- **Não feito, de propósito**: a tese (dimensão de produto e geográfica, quem a defende, mudança de posição). É leitura: o caminho é uma variável nova no `case-ai-packs` com campos de texto livre (a conferência continuaria exigindo o trecho literal, e nada seria promovido sem pessoa). Os trechos reais são argumentos de autores diferentes (parte, terceiro, SG, voto): não cabem em lista fechada, e isso pede estender a validação de respostas. Falta também saber o autor de cada peça; hoje só há o tipo do documento.
-- **Jurisprudência, por indícios**: `v_case_timeline_precedent_signals` reúne o que uma regra prova sobre cada citação (frequência, nota de rodapé de nota técnica, tipo do documento, classes, relação). O `case-ai-packs` monta um dossiê por citação e o modelo (via `case-ai-runner`) classifica a função (precedente de mérito ou procedimental, processo conexo, referência factual), a matéria e o uso; o resultado fica em `v_case_ai_citation_assessments`, como proposta conferida em código. As decisões do Tribunal como acervo próprio (outra coleta, com rede) continuam fora.
+- **Não feito, de propósito**: a tese (dimensão de produto e geográfica, quem a defende, mudança de posição). É leitura: o caminho é uma variável nova no `ai-reading` com campos de texto livre (a conferência continuaria exigindo o trecho literal, e nada seria promovido sem pessoa). Os trechos reais são argumentos de autores diferentes (parte, terceiro, SG, voto): não cabem em lista fechada, e isso pede estender a validação de respostas. Falta também saber o autor de cada peça; hoje só há o tipo do documento.
+- **Jurisprudência, por indícios**: `v_case_timeline_precedent_signals` reúne o que uma regra prova sobre cada citação (frequência, nota de rodapé de nota técnica, tipo do documento, classes, relação). O `ai-reading` monta um dossiê por citação e o modelo (via `ai-reading`) classifica a função (precedente de mérito ou procedimental, processo conexo, referência factual), a matéria e o uso; o resultado fica em `v_case_ai_citation_assessments`, como proposta conferida em código. As decisões do Tribunal como acervo próprio (outra coleta, com rede) continuam fora.
 - **Adiados**: `build` incremental por `sha256`/`logic_hash` (só compensa com milhares de processos) e base de leitura separada (as tabelas `tela_*` são o contrato).
 

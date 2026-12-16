@@ -4,11 +4,11 @@ import logging
 from contextlib import closing
 from urllib.error import HTTPError
 
-from cade_case_store.case_repository import CaseRepository
+from case_store.case_repository import CaseRepository
 from sei_collector.settings import CollectorConfig
 from sei_collector.errors import CasePageMismatchError, HtmlParseError, SourcePausedError
 from sei_collector.portal.http_models import HttpRequest
-from cade_case_store.models import DiscoveredCase, ParsedCasePage, StoredCase
+from case_store.models import DiscoveredCase, ParsedCasePage, StoredCase
 from run_toolkit.run_logger import CollectionSummary
 from sei_collector.portal.case_page_parser import parse_case_page
 from sei_collector.collection.discovery import SeiDiscovery

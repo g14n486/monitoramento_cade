@@ -6,9 +6,9 @@ from urllib.parse import urljoin
 from xml.etree.ElementTree import Element
 
 from sei_collector.errors import HtmlParseError
-from cade_text.html_tree import HtmlTree, element_text, elements_with_class
-from cade_case_store.identifiers import normalize_process_number
-from cade_case_store.models import DiscoveredCase
+from document_text.html_tree import HtmlTree, element_text, elements_with_class
+from case_store.identifiers import normalize_process_number
+from case_store.models import DiscoveredCase
 from sei_collector.portal.sei_dates import parse_br_date
 
 

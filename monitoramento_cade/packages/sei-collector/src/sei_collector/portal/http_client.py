@@ -17,7 +17,7 @@ from sei_collector.settings import SeiSourceConfig
 from sei_collector.errors import SourceCooldownError, SourceSuspendedError, TransportError
 from sei_collector.portal.http_models import HttpRequest, HttpResponse
 from sei_collector.portal.traffic import TrafficMeter, classify_request
-from cade_case_store.run_repository import RunRepository
+from case_store.run_repository import RunRepository
 
 
 class _CheckedRedirectHandler(HTTPRedirectHandler):

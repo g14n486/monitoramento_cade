@@ -21,5 +21,5 @@ trap 'rm -rf "$example_base"' EXIT
 uv run python tools/base_de_exemplo.py "$example_base/consolidado.sqlite3"
 painel_output=$(cd ../dashboard && CONSOLIDADO="$example_base/consolidado.sqlite3" npm test 2>&1) || status=1
 echo "painel: $(echo "$painel_output" | grep -E '^ℹ (tests|pass|fail|skipped)' | tr '\n' ' ')"
-uv run case-timeline-builder docs --check
+uv run timeline-builder docs --check
 exit $status

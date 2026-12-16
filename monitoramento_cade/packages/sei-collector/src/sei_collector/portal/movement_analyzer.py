@@ -11,8 +11,8 @@ architecture proposal and have no sample yet.
 import re
 from dataclasses import dataclass, replace
 
-from cade_case_store.identifiers import format_process_number, normalize_process_number
-from cade_case_store.models import ExternalAccessRecord, ParsedMovement, RelatedCaseRef
+from case_store.identifiers import format_process_number, normalize_process_number
+from case_store.models import ExternalAccessRecord, ParsedMovement, RelatedCaseRef
 
 ACCESS_GRANTED = "granted"
 ACCESS_REVOKED = "revoked"

@@ -10,10 +10,10 @@ from urllib.error import HTTPError
 from urllib.request import Request as UrllibRequest
 
 from sei_collector.settings import SeiSourceConfig, SessionBudget
-from cade_case_store.database import initialize_schema, open_database
+from case_store.database import initialize_schema, open_database
 from sei_collector.errors import SourceCooldownError, SourceSuspendedError
 from sei_collector.portal.http_models import HttpRequest, HttpResponse
-from cade_case_store.run_repository import RunRepository
+from case_store.run_repository import RunRepository
 from sei_collector.collection.document_storage import SeiDocumentStore
 from sei_collector.portal.http_client import CHALLENGE_BLOCK_PAGE, SeiHttpClient, classify_access_challenge
 from sei_collector.portal.page_cache import SeiPageCache

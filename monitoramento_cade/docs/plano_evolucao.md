@@ -23,12 +23,12 @@ Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resu
 | Mercado relevante (âncoras) | `dict/termos_de_analise.csv`, `case_timeline_topic_passages` | localiza onde e quando se discute; não lê autor nem posição |
 | Setor e prazos | `dict/setores_cnae.csv` (IBGE, 21 seções, 87 divisões), setor declarado no Edital, `dict/prazos_legais.csv` (240 e 330 dias, com base legal) | prazo do rito sumário (30 dias) **não confirmado**, fora |
 | Correções | views de requerentes contavam linhas duplicadas (um processo aparecia com 12 casos); `main_cnae` usava a moda dos CNAEs do grupo | com testes de regressão |
-| Estrutura | `cade-core` dissolvido em `run-toolkit`, `cade-text` e `cade-case-store`; `sei-collector` em `portal/` e `collection/`; testes por pacote; `tools/check.sh` | `run_toolkit.config` guarda só caminhos e log; `[collection]` e `[sources.sei]` são lidos por `sei_collector/settings.py` do mesmo `config.toml`, sem mudar o formato |
+| Estrutura | `cade-core` dissolvido em `run-toolkit`, `document-text` e `case-store`; `sei-collector` em `portal/` e `collection/`; testes por pacote; `tools/check.sh` | `run_toolkit.config` guarda só caminhos e log; `[collection]` e `[sources.sei]` são lidos por `sei_collector/settings.py` do mesmo `config.toml`, sem mudar o formato |
 | Autor da peça | `case_timeline_documents.author_role` (8 valores, `CHECK` e teste), derivado da unidade; migração da versão 9 sem apagar dados; na base real nenhum documento ficou `desconhecido` | não separa parte de terceiro dentro do protocolo (761 documentos) |
 | Setor do Edital | o extrator aceita "Setores econômicos" no plural e CNAE pontuado (`93.19-1-01`); o Edital 487 do processo 08700.003978/2026-95 agora rende setor (R, esporte) | só um CNAE por edital; vários setores sob o mesmo CNAE são aceitos |
 | Pacote de IA menor | a lista de partes só viaja quando a pergunta pede nomes (`PROMPT_VERSION` 2); no caso 08700.005422/2019-12 a entrada caiu de ~4.880 para ~3.520 tokens estimados (−28%), e instrução e esquema de 72% para 61% | o rendimento (0%) não foi medido de novo: ninguém respondeu os pacotes novos |
-| Indícios de jurisprudência | cada menção a outro processo (`case_timeline_citation_mentions`), com nota de rodapé e classe pelo rótulo do texto; `v_case_timeline_precedent_signals`; um dossiê por citação no case-ai-packs; `v_case_ai_citation_assessments` ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)) | a função da citação é proposta do modelo; só vira fato com confirmação humana |
-| Modelo no pipeline | `case-ai-runner`: `claude-haiku-5-5` pelo CLI do Claude Code, retomável, com uso medido | depende do limite diário da assinatura de quem roda |
+| Indícios de jurisprudência | cada menção a outro processo (`case_timeline_citation_mentions`), com nota de rodapé e classe pelo rótulo do texto; `v_case_timeline_precedent_signals`; um dossiê por citação no ai-reading; `v_case_ai_citation_assessments` ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)) | a função da citação é proposta do modelo; só vira fato com confirmação humana |
+| Modelo no pipeline | `ai-reading`: `claude-haiku-5-5` pelo CLI do Claude Code, retomável, com uso medido | depende do limite diário da assinatura de quem roda |
 | Etapa de IA | `export-packs` e `import-answers` devolvem o registro padronizado `case-timeline-ai-filler.run/1`; `report` consolida em relatório | todos os números de tokens são estimados (caracteres ÷ 4) |
 
 ## 3. Adiado de propósito
@@ -37,7 +37,7 @@ Estado em 10/12/2026, atualizado após a execução dos passos 2, 3, 4 e 7. Resu
 |---|---|
 | `build` incremental (por `sha256` e `logic_hash`) | só compensa com milhares de processos |
 | Base de leitura separada | não há vários usuários; o arquivo publicado é o contrato |
-| Posições no debate (tese, autor, mudança de posição) | é leitura de argumento; pede variável nova no `case-ai-packs` com texto livre e trecho literal obrigatório, e extensão da validação de respostas |
+| Posições no debate (tese, autor, mudança de posição) | é leitura de argumento; pede variável nova no `ai-reading` com texto livre e trecho literal obrigatório, e extensão da validação de respostas |
 | Jurisprudência como acervo (decisões do Tribunal) | outra coleta, com rede; os indícios nas peças já coletadas foram feitos (veja a seção 2) |
 | Tempestividade, fatores de alongamento, resultado da decisão | sem fonte coletada (suspensões de prazo, emenda, terceiro interessado) |
 
@@ -49,7 +49,7 @@ Feitos nesta rodada: passos 2 (cobertura de CNPJ e setor), 4 (autor da peça, s�
 2. **Cobertura de CNPJ, o que sobrou.** Dos 153 nomes, 125 seguem sem raiz: pessoas físicas não têm CNPJ; clubes aparecem com grafia diferente da cadastrada ("Sociedade Anônima **do** Futebol" × "**de** Futebol"), e tabelas achatadas pelo PDF misturam nome e número. Resolver os dois últimos pede casamento aproximado de nomes, que arrisca juntar duas empresas; precisa de decisão sua e de mais amostras.
 3. **Seleção de documentos da IA, o que sobrou.** Agrupar variáveis do mesmo documento num só pacote muda o contrato de `import-answers` e do registro `case-timeline-ai-filler.run/1`, e escolher melhor os documentos exige respostas de verdade para comparar (hoje 0% de rendimento, 5 `sem_resposta`). Fica para quando houver respostas.
 4. **Autor da peça, o que sobrou.** Separar parte de terceiro dentro do protocolo, ligando a peça a uma parte (procuração, assinatura, cabeçalho). Pré-requisito para qualquer análise de posições.
-5. **Proposições do mercado relevante.** Só depois dos itens 3 e 4: variável nova no case-ai-packs (produto, geografia, autor), validação de texto livre com trecho literal, promoção sempre por pessoa. Antes de enviar documentos reais a um modelo, decidir privacidade e custo.
+5. **Proposições do mercado relevante.** Só depois dos itens 3 e 4: variável nova no ai-reading (produto, geografia, autor), validação de texto livre com trecho literal, promoção sempre por pessoa. Antes de enviar documentos reais a um modelo, decidir privacidade e custo.
 6. **Coleta de decisões do Tribunal** para jurisprudência (os indícios nas peças coletadas já existem: citações, notas de rodapé, dossiês classificados pelo modelo), como pacote próprio e com a política de coleta educada do `sei-collector`. **Não feito**: outra coleta, com rede.
 
 ## 5. Riscos e decisões que são suas

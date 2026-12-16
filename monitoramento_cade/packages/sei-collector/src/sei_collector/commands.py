@@ -9,14 +9,14 @@ from pathlib import Path
 from typing import TextIO
 from urllib.parse import urlencode, urljoin
 
-from cade_case_store.case_repository import CaseRepository
+from case_store.case_repository import CaseRepository
 from sei_collector.settings import CollectorConfig, load_collector_config
-from cade_case_store.database import acquire_database_lock, checkpoint_database, initialize_schema, open_database
+from case_store.database import acquire_database_lock, checkpoint_database, initialize_schema, open_database
 from run_toolkit.exceptions import CadeError
-from cade_case_store.identifiers import normalize_process_number
+from case_store.identifiers import normalize_process_number
 from sei_collector.collection.progress import ProgressReporter
 from run_toolkit.run_logger import open_run_log
-from cade_case_store.run_repository import RunRepository
+from case_store.run_repository import RunRepository
 from sei_collector.collection.case_reparse import reparse_cached_cases
 from sei_collector.cli import CliCommand
 from sei_collector.collection.collector import SeiCollector

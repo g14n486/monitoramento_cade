@@ -2,7 +2,7 @@
 
 # Crítica do projeto, por camada
 
-> **Registro de 10/12/2026, superado em parte.** O painel deixou de ser uma maquete: lê a base consolidada pelas tabelas `tela_*` (15/12/2026). O build é incremental, e o texto das peças e os dicionários viraram as bibliotecas `cade-text` e `cade-dictionaries` (16/12/2026). O estado atual está na [arquitetura](architecture.md) e nos [estágios da base](estagios_da_base.md).
+> **Registro de 10/12/2026, superado em parte.** O painel deixou de ser uma maquete: lê a base consolidada pelas tabelas `tela_*` (15/12/2026). O build é incremental, e o texto das peças e os dicionários viraram as bibliotecas `document-text` e `dictionaries` (16/12/2026). O estado atual está na [arquitetura](architecture.md) e nos [estágios da base](estagios_da_base.md).
 
 Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração, um PP, um IA, um PA; 1.571 documentos). Cada número abaixo foi consultado na base ou no código, não estimado. O que não pude verificar está dito como tal.
 
@@ -27,9 +27,9 @@ Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração
 - **Um instantâneo por processo.** Não se guarda como a página do caso mudou entre coletas, então não dá para saber quando algo apareceu no portal. *(Resolvido em 14/12/2026: cada versão distinta fica em `historico/`; ver seção 6.)*
 - Os testes de fronteira citam `dou_collector` e `cade_collector`, pacotes que não existem.
 
-### Construção (`case-timeline-builder`)
+### Construção (`timeline-builder`)
 - **Leitura de só 20% dos documentos** (307 de 1.571). O resto é descartado por tipo (e-mails 495, certidões 259, ofícios 142, questionários 57…) antes de ser lido. Um ofício ou questionário pode conter informação relevante e nunca é aberto.
-- **Regras nascem de poucos casos.** O catálogo de gatilhos ([triggers.md](case-timeline-builder/triggers.md)) tem 146 linhas `observado` e 47 `hipotese`, todas calibradas nos mesmos 6 processos. O teste de casos reais só trava a saída atual; não mede acerto contra um gabarito humano.
+- **Regras nascem de poucos casos.** O catálogo de gatilhos ([triggers.md](timeline-builder/triggers.md)) tem 146 linhas `observado` e 47 `hipotese`, todas calibradas nos mesmos 6 processos. O teste de casos reais só trava a saída atual; não mede acerto contra um gabarito humano.
 - **Dicionário de entidades com 3 linhas** (LCA, Eduardo Pontual, Magalhães e Dias). Toda "participação" só existe para quem já está no CSV. Os outros escritórios e consultorias, e os advogados deles, são invisíveis. Não há descoberta de entidades.
 - **Dono do CNAE:** 421 de 555 CNAEs lidos sem dono provado.
 - **Resultado da decisão não é lido** (293 linhas `resultado` a preencher): falta justamente o desfecho (aprovado, com restrições, ACC). *(14/12/2026: lido do dispositivo para os formatos vistos; ver seção 6.)*
@@ -39,14 +39,14 @@ Estado em 10/12/2026, medido na base real (6 processos: 3 atos de concentração
 ### Leitura de documentos
 Ver seção 3.
 
-### IA (`case-ai-packs` e `case-ai-runner`)
+### IA (`ai-reading`)
 - **313 respostas do Haiku existem e não foram importadas** (`var/ai/todos.answers.jsonl`; a base tem só 5 propostas). Rendimento medido nesse arquivo: jurisprudência 171 de 235, representadas 30 de 31, rito 4 de 26, complexidade 0 de 21. Custo equivalente US$ 0,30. Esse arquivo foi gerado antes do carimbo de modelo e código, então importado agora entraria como `indefinido`.
 - **Rito e complexidade quase não rendem** por pergunta de documento (por isso as 19 perguntas já provadas por regra deixaram de ser feitas).
 - **Os dossiês de jurisprudência são 92% texto fixo.** O modelo lê a mesma instrução 235 vezes.
 - **Não há gabarito.** Sem exemplos rotulados por pessoa, não se mede nem a regra nem o modelo. A conferência garante só que o trecho existe, não que prova a resposta.
 - Subjetivo como "mercado relevante adotado pelo CADE" não tem variável: hoje só se sabe em que páginas o tema aparece.
 
-### Consolidação (`case-consolidation`)
+### Consolidação (`consolidation`)
 - **Refazer tudo apaga a versão anterior.** `consolidado.sqlite3` é reescrito inteiro. Você quer poder validar a metodologia do passado e trocar de modelo, mas hoje só dá para ver o resultado **atual** e o que o produziu; não dá para comparar dois métodos lado a lado.
 - **Omissões que bloqueiam o painel:** URLs, partes, advogados, natureza da operação, relação entre processos, setor por seção ou divisão.
 - `caso` é montado do processo principal; com vários processos por caso, as regras de agregação (rito, situação) ainda não foram pensadas. A regra de agrupamento é provisória (um processo por caso).

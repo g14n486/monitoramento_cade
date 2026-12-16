@@ -5,15 +5,15 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import date
 
-from cade_case_store.case_repository import CaseRepository
+from case_store.case_repository import CaseRepository
 from sei_collector.settings import CollectorConfig
 from sei_collector.errors import HtmlParseError, SourcePausedError
 from sei_collector.portal.http_models import HttpRequest
-from cade_case_store.identifiers import format_process_number, normalize_process_number
-from cade_case_store.models import DiscoveredCase
+from case_store.identifiers import format_process_number, normalize_process_number
+from case_store.models import DiscoveredCase
 from sei_collector.collection.progress import ProgressReporter, record_run_failure
 from run_toolkit.run_logger import CollectionSummary
-from cade_case_store.run_repository import RunRepository
+from case_store.run_repository import RunRepository
 from sei_collector.errors import RECOVERABLE_ERRORS
 from sei_collector.portal.http_client import SeiHttpClient
 from sei_collector.portal.page_cache import SeiPageCache

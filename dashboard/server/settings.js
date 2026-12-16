@@ -1,5 +1,5 @@
 // The dashboard's settings come from monitoramento_cade/config.toml, the same file the collector reads:
-//   [consolidacao] base   the consolidated base (relative to the config file), shared with case-consolidation
+//   [consolidacao] base   the consolidated base (relative to the config file), shared with consolidation
 //   [painel] porta        the production server's port (server/start.js)
 //   [painel] porta_dev    the dev server's port (npm run dev); a taken port is an error, never a silent switch
 // CONSOLIDADO and PORT in the environment win; with CONSOLIDADO set the file may be missing (the Docker image).

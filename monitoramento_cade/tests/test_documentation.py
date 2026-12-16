@@ -13,7 +13,7 @@ def markdown_files() -> list[Path]:
     return [ROOT / "README.md", ROOT / "dict" / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
 
 
-LIBRARIES = {"run-toolkit", "cade-text", "cade-case-store", "cade-dictionaries"}  # below every stage; architecture.md describes them
+LIBRARIES = {"run-toolkit", "document-text", "case-store", "dictionaries"}  # below every stage; architecture.md describes them
 
 DOCS = ROOT / "docs"
 DOCS_INDEX = DOCS / "README.md"
@@ -58,8 +58,8 @@ class DocumentationTests(unittest.TestCase):
 
     def test_every_command_of_the_timeline_clis_is_described_in_its_documentation(self) -> None:
         documented = {
-            "case-timeline-builder": ROOT / "docs" / "case-timeline-builder" / "README.md",
-            "case-ai-packs": ROOT / "docs" / "case-ai-packs" / "README.md",
+            "timeline-builder": ROOT / "docs" / "timeline-builder" / "README.md",
+            "ai-reading": ROOT / "docs" / "ai-reading" / "README.md",
         }
         for package, readme in documented.items():
             source = (PACKAGES / package / "src" / package.replace("-", "_") / "cli.py").read_text(encoding="utf-8")

@@ -1,5 +1,5 @@
-// A consolidated base in memory with the screen tables (tela_*) as `case-consolidation build` writes them
-// (monitoramento_cade, packages/case-consolidation/src/case_consolidation/screen/schema.py). The test over the real base
+// A consolidated base in memory with the screen tables (tela_*) as `consolidation build` writes them
+// (monitoramento_cade, packages/consolidation/src/consolidation/screen/schema.py). The test over the real base
 // (consolidated-base.test.js) catches any drift between this copy and the schema.
 import { DatabaseSync } from 'node:sqlite';
 import { baseFromDatabase } from '../server/consolidated-base.js';

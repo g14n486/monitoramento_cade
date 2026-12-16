@@ -4,7 +4,7 @@
 
 Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o sistema usa para dar um tipo a um documento, a um trecho, a um fato ou a uma pessoa. Para cada conjunto, diz onde o termo nasce no código, onde fica gravado e em que língua está escrito. Os achados estão na seção final.
 
-- A lista completa de tipos de documento, gatilhos e eventos não está repetida aqui. Ela sai do código pelo `case-timeline-builder docs`: [gatilhos](case-timeline-builder/triggers.md), [eventos](case-timeline-builder/events.md), [variáveis e perfis](case-timeline-builder/variables.md).
+- A lista completa de tipos de documento, gatilhos e eventos não está repetida aqui. Ela sai do código pelo `timeline-builder docs`: [gatilhos](timeline-builder/triggers.md), [eventos](timeline-builder/events.md), [variáveis e perfis](timeline-builder/variables.md).
 - **Convenção (decidida em 14/12/2026):** os valores gravados do builder em diante (builder, IA, consolidado) são em português, e uma coisa tem um nome só em todos os pacotes. A coleta fica em inglês, como as suas tabelas e colunas: ela registra a página do SEI, e traduzi-la seria migrar dados duráveis. Nomes de código (identificadores, ids de gatilho como `movement.*`) continuam em inglês.
 - `tests/test_vocabulary_between_packages.py` confere as palavras que a consolidação copia do builder (ela não pode importá-lo).
 - As contagens são da base viva de 14/12/2026: 10 processos e 1.810 documentos. Um termo com zero ocorrências em 10 processos não está morto: pode faltar só o caso que o usa.
@@ -19,13 +19,13 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Acesso externo | `granted`, `revoked` | `portal/movement_analyzer.py` | `case_external_accesses.access_status` |
 | Situação do processo | `active`, `archived` (pela regex de arquivamento, ainda sem amostra real; uma "Reabertura do processo" depois a desfaz) | `portal/movement_analyzer.py` (`_final_case_status`) | `cases.case_status` |
 
-## 1. Builder (`case-timeline-builder`), em português e inglês
+## 1. Builder (`timeline-builder`), em português e inglês
 
 ### O documento
 
 | Conjunto | Termos | Onde nasce | Onde fica |
 |---|---|---|---|
-| Tipo de documento (`document_kind`) | 62 tipos. Vêm **só do título**, pelo primeiro gatilho de título que casa: `email`, `certidao`, `oficio`, `despacho_sg`, `nota_tecnica`, `voto`, `certidao_julgamento`… | `triggers/documents.py`; lista em [gatilhos](case-timeline-builder/triggers.md) | `case_timeline_documents.document_kind`, `case_timeline_entries.document_kind` |
+| Tipo de documento (`document_kind`) | 62 tipos. Vêm **só do título**, pelo primeiro gatilho de título que casa: `email`, `certidao`, `oficio`, `despacho_sg`, `nota_tecnica`, `voto`, `certidao_julgamento`… | `triggers/documents.py`; lista em [gatilhos](timeline-builder/triggers.md) | `case_timeline_documents.document_kind`, `case_timeline_entries.document_kind` |
 | Estado do texto | `ok`, `sem_camada_de_texto`, `formato_nao_suportado`, `ilegivel`, `nao_lido` | `extraction/document_text.py`, `storage/extraction_storage.py` | `case_timeline_documents.text_status` |
 | Prova por página | `encontrado`, `nao_encontrado`, `sem_camada_de_texto` (a mesma constante do estado do texto), `pagina_inexistente`, `sem_pagina` | `extraction/document_proof.py` | saída do `proof` |
 | Papel do autor (pela unidade) | `externo`, `superintendencia_geral`, `tribunal`, `dee`, `procuradoria`, `apoio_administrativo`, `outro_orgao`, `desconhecido` | `domain/author_roles.py` (prefixo da unidade) | `case_timeline_documents.author_role`, `case_timeline_document_signatures.role`, view `v_case_timeline_document_authorship` |
@@ -38,7 +38,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Classe e perfil | `AC`, `PP`, `IA`, `PA`, `APAC`, `CONSULTA`, `TCC` → perfis `ac`, `pp`, `ia`, `pa`, `apac`, `consulta`, `desconhecido` | `triggers/case_type.py` (tipo cadastral), `domain/case_profiles.py` | `case_timeline_case_summary.case_class` |
 | Rito, complexidade, fase | `sumario`, `ordinario`, `sem_prova` (rito não provado); `classe`, `rito`, `complexidade`, `fase` como atributos | `domain/event_vocabulary.py` | eventos |
 | Fundamento do encerramento | `arquivamento`, `encerramento`, `transito_em_julgado` | `domain/event_vocabulary.py` (`CLOSING_BASES`) | `case_timeline_case_summary.closing_basis` |
-| Variável | 20 variáveis (`classe_processual`, `rito`, `resultado`, `processos_vinculados`…) | `domain/variables.py`; ver [variáveis](case-timeline-builder/variables.md) | `case_timeline_entries.variable` |
+| Variável | 20 variáveis (`classe_processual`, `rito`, `resultado`, `processos_vinculados`…) | `domain/variables.py`; ver [variáveis](timeline-builder/variables.md) | `case_timeline_entries.variable` |
 
 ### O fato
 
@@ -73,7 +73,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Origem e papel da parte | origem `interessado`, `outorgante`. Papel `requerente`, `denunciante`, `representada`, `denunciante_ou_representada`, `advogado`, `a_classificar` | `extraction/parties/parties.py`, `interested_parties.py` (`ROLE_BY_PROFILE`), `party_roles.py` (legenda do despacho) | `case_timeline_parties.role` e `role_basis`; `case_timeline_party_roles.role` |
 | Tipo de terceiro (dicionário) | `escritorio_de_direito`, `consultoria_economica` | `domain/dictionaries.py` | `dict/*.csv` |
 
-## 2 e 3. Preenchimento por IA (`case-ai-packs`)
+## 2 e 3. Preenchimento por IA (`ai-reading`)
 
 | Conjunto | Termos | Onde nasce |
 |---|---|---|
@@ -84,7 +84,7 @@ Este é o levantamento de 14/12/2026. Ele lista cada conjunto de termos que o si
 | Leitura por documento: nível | `completo`, `partes`, `atos`, `curto`, `metadados` (este não vai ao modelo) | `reading/nivel_por_tipo.csv` |
 | Leitura por documento: campos e atos | campos `objeto`, `rito`, `rito_convertido`, `declarado_complexo`, `decisao_resultado`, `recomendacao_sg`, `medida_preventiva`, `prorrogacao_prazo_ac`, `conduta`…; desfechos = os do builder mais `aprovado_com_restricoes`, `reprovado`, `arquivado`, `instaurado_ia`, `instaurado_pa`, `consulta_respondida`…; atos `edital_publicado`, `aprovacao_sem_restricoes_sg`, `impugnacao_sg`, `avocacao`, `julgamento_tribunal`, `transito_em_julgado`… | `reading/vocabulary.py` |
 
-## 4. Base consolidada (`case-consolidation`)
+## 4. Base consolidada (`consolidation`)
 
 | Conjunto | Termos | Onde fica |
 |---|---|---|

@@ -23,9 +23,9 @@ production entry (`start.js`, `static-files.js`). `tests/` uses an in-memory bas
 ## The data source
 
 The base is the path `[consolidacao] base` names in `monitoramento_cade/config.toml` (relative to that file; today
-`../data/consolidado.sqlite3`, outside the repository), the same setting case-consolidation writes to, or the path in
+`../data/consolidado.sqlite3`, outside the repository), the same setting consolidation writes to, or the path in
 `CONSOLIDADO`. `[painel] porta` and `porta_dev` set the production and dev ports (`PORT` overrides the first); a taken port
-is an error, never a silent move to the next one. `case-consolidation build` replaces the file whole (a rename); the server reopens the base when the file on
+is an error, never a silent move to the next one. `consolidation build` replaces the file whole (a rename); the server reopens the base when the file on
 disk is no longer the one it opened, so the next request reads the new base. There is no copy to publish.
 
 | Request | Answer |
@@ -47,7 +47,7 @@ Collection coverage and historical analytical indicators can have different date
 
 ## Read contract (contract 3)
 
-The screen tables are written by `case-consolidation build` in monitoramento_cade, into the consolidated base itself
+The screen tables are written by `consolidation build` in monitoramento_cade, into the consolidated base itself
 (`tools/atualizar_painel.sh` rebuilds without collecting). `tela_meta.contrato` is `3`.
 
 | Table | Columns | Payload |

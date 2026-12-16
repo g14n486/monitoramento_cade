@@ -22,29 +22,29 @@ O [`README` do repositório](../README.md) traz a instalação e a coleta (etapa
 - [A Pesquisa Pública do SEI na prática](sei_portal.md): como o portal se comporta (verificado em dez/2026) e o que ainda não tem amostra; o bloqueio por volume e como a coleta o evita
 - [Modelo de dados da coleta](data_model.md): tabelas, chaves naturais, `first_seen_at` e consultas de exemplo
 
-### 1 e 2. Construção da linha do tempo, por regra, e auditoria (`case-timeline-builder`)
+### 1 e 2. Construção da linha do tempo, por regra, e auditoria (`timeline-builder`)
 
-- [case-timeline-builder](case-timeline-builder/README.md): variáveis no tempo, cronologia de fatos, partes, advogados e consultorias, cada fato com o documento que o prova
-  - [Verificações por tipo de caso](case-timeline-builder/verificacoes_por_tipo.md): do geral ao AC sumário e ordinário, com regras, variáveis e testes de cada nível
-  - [Gatilhos](case-timeline-builder/triggers.md): o que cada título, andamento e tipo cadastral dispara
-  - [Eventos](case-timeline-builder/events.md): a cronologia de fatos e as regras lidas do texto
-  - [Variáveis e perfis](case-timeline-builder/variables.md)
-  - [Extração de valores e participações](case-timeline-builder/extraction.md)
-  - [Premissas](case-timeline-builder/premises.md)
-  - [Decisões](case-timeline-builder/decisions.md)
-  - [Amostras reais e fixtures](case-timeline-builder/fixtures.md)
-  - [O que ainda falta verificar](case-timeline-builder/pending.md)
+- [timeline-builder](timeline-builder/README.md): variáveis no tempo, cronologia de fatos, partes, advogados e consultorias, cada fato com o documento que o prova
+  - [Verificações por tipo de caso](timeline-builder/verificacoes_por_tipo.md): do geral ao AC sumário e ordinário, com regras, variáveis e testes de cada nível
+  - [Gatilhos](timeline-builder/triggers.md): o que cada título, andamento e tipo cadastral dispara
+  - [Eventos](timeline-builder/events.md): a cronologia de fatos e as regras lidas do texto
+  - [Variáveis e perfis](timeline-builder/variables.md)
+  - [Extração de valores e participações](timeline-builder/extraction.md)
+  - [Premissas](timeline-builder/premises.md)
+  - [Decisões](timeline-builder/decisions.md)
+  - [Amostras reais e fixtures](timeline-builder/fixtures.md)
+  - [O que ainda falta verificar](timeline-builder/pending.md)
 
-### 3 e 4. Preenchimento assistido e execução do modelo (`case-ai-packs`, `case-ai-runner`)
+### 3 e 4. Preenchimento assistido e execução do modelo (`ai-reading`)
 
-- [case-ai-packs](case-ai-packs/README.md): pacotes de contexto, conferência pelo contexto, conferência das respostas e promoção confirmada por pessoa
+- [ai-reading](ai-reading/README.md): pacotes de contexto, conferência pelo contexto, conferência das respostas e promoção confirmada por pessoa
   - [Indícios de jurisprudência e o modelo mais barato](resumo_jurisprudencia_ia.md): citações, dossiês e o resultado da execução na base
   - [Perguntas por lacunas: embasamento teórico e como validar](metodologia_ia_lacunas.md): a literatura por trás de cada escolha, os protocolos 1 a 3, as métricas e o gabarito
 - [Leitura por documento](leitura_por_documento.md): o que foi construído do plano das fichas (triagem, esquema por família e órgão, pastas de leitura, métricas, consolidação em SQL, `ficha.md`), como usar e o que espera o piloto
 
-### 5. Base consolidada (`case-consolidation`)
+### 5. Base consolidada (`consolidation`)
 
-- [case-consolidation](case-consolidation/README.md): `consolidado.sqlite3`, com fichas, evidências e seu estado de conferência, e alertas para auditoria
+- [consolidation](consolidation/README.md): `consolidado.sqlite3`, com fichas, evidências e seu estado de conferência, e alertas para auditoria
   - [Base de dados para o painel](dashboard_data_model.md)
   - [Levantamento: base consolidada, cobertura e a linha do tempo do painel](levantamento_painel_e_base.md): registro de 14/12/2026, superado em parte (o `publish` proposto ali deu lugar às tabelas `tela_*`): o que o painel pedia e de onde vinha cada dado. O estado atual está na [base de dados para o painel](dashboard_data_model.md)
 
@@ -61,4 +61,4 @@ Cada página abre dizendo a data e o que já mudou. O estado atual está na [arq
 - [Crítica do projeto, por camada](critica_do_projeto.md): medida na base real em 10/12/2026, com o andamento de cada ponto
 - [Plano de evolução](plano_evolucao.md): diagnóstico do modelo de dados de 10/12/2026, o que foi feito e o que foi adiado
 - [Plano da base consolidada](plano_base_consolidada.md): três bases, fichas, proveniência e decisões
-- [Dicionário dinâmico](plano_dicionario_dinamico.md): CSV como fonte, versões na base, sugestões da IA decididas por pessoa (implementado em 10/12/2026; o código está em `cade-dictionaries`)
+- [Dicionário dinâmico](plano_dicionario_dinamico.md): CSV como fonte, versões na base, sugestões da IA decididas por pessoa (implementado em 10/12/2026; o código está em `dictionaries`)

@@ -1,8 +1,8 @@
-[Documentação](README.md) › [case-ai-packs](case-ai-packs/README.md) › Indícios de jurisprudência
+[Documentação](README.md) › [ai-reading](ai-reading/README.md) › Indícios de jurisprudência
 
 # Resumo: indícios de jurisprudência e a etapa de IA com o modelo mais barato
 
-Estado em 10/12/2026 (schema 11 da linha do tempo, 400 testes). Detalhes: [case-ai-packs/README.md](case-ai-packs/README.md), [dashboard_data_model.md](dashboard_data_model.md), [architecture.md](architecture.md).
+Estado em 10/12/2026 (schema 11 da linha do tempo, 400 testes). Detalhes: [ai-reading/README.md](ai-reading/README.md), [dashboard_data_model.md](dashboard_data_model.md), [architecture.md](architecture.md).
 
 ## 1. A ideia: o programa prepara, o modelo só lê e classifica
 
@@ -28,8 +28,8 @@ Mais o trecho literal e a página. A resposta é conferida em código: cada valo
 | | `extraction/values/citation_mentions.py`: **cada** menção a outro processo, com corpo ou nota, a classe pelo rótulo que a antecede ("Ato de Concentração nº", "Processo Administrativo nº", APAC, IA, PP, TCC, Consulta, ou herdada numa enumeração "atos de concentração nº A; nº B") e o trecho literal |
 | | notas técnicas, votos, pareceres e despachos decisórios passam a ser lidos em todo perfil de caso (é onde a autoridade cita precedentes) |
 | | tabela `case_timeline_citation_mentions` e view `v_case_timeline_precedent_signals` (schema 11, migração da 10 sem apagar dados) |
-| `case-ai-packs` (sem modelo) | `packs/citation_packs.py`: um dossiê por par (citante, citado), variável `jurisprudencia`, incluído em todo `export-packs`; view `v_case_ai_citation_assessments` (leitura do modelo ao lado dos sinais) |
-| Runner (novo pacote) | `case-ai-runner`: chama `claude -p --model claude-haiku-5-5` pelo CLI do Claude Code, na assinatura de quem roda (sem chave de API), sem ferramentas, configurações, MCP nem sessão salva, com saída estruturada derivada do molde. Grava cada resposta assim que chega, com o uso **medido**, e retoma de onde parou. No primeiro erro (por exemplo, o limite diário) para e registra o motivo. |
+| `ai-reading` (sem modelo) | `packs/citation_packs.py`: um dossiê por par (citante, citado), variável `jurisprudencia`, incluído em todo `export-packs`; view `v_case_ai_citation_assessments` (leitura do modelo ao lado dos sinais) |
+| Runner (novo pacote) | `ai-reading`: chama `claude -p --model claude-haiku-5-5` pelo CLI do Claude Code, na assinatura de quem roda (sem chave de API), sem ferramentas, configurações, MCP nem sessão salva, com saída estruturada derivada do molde. Grava cada resposta assim que chega, com o uso **medido**, e retoma de onde parou. No primeiro erro (por exemplo, o limite diário) para e registra o motivo. |
 
 Correção que o exemplo pedia: a tabela antiga `case_timeline_case_citations` contava "menções" por página, e quase todo documento do SEI é HTML de uma página só. Por isso dizia 1 onde havia várias citações. As contagens novas são por ocorrência.
 
@@ -67,7 +67,7 @@ Teste antes da rodada completa, com 4 pacotes:
 
 ## 6. Limites e próximos passos
 
-- **Indício não é conclusão.** "Precedente" é proposta do modelo, conferida só quanto à forma e ao trecho. Uma pessoa confirma com `case-ai-packs promote … --reviewer`.
+- **Indício não é conclusão.** "Precedente" é proposta do modelo, conferida só quanto à forma e ao trecho. Uma pessoa confirma com `ai-reading promote … --reviewer`.
 - A classe do processo citado fica desconhecida quando o texto não a rotula (78 pares). Com mais processos coletados, a classe virá da própria base.
 - Documentos cujo texto perdeu as notas de rodapé (6 notas técnicas) não dão o sinal de rodapé.
 - As respostas antigas em `var/ai/caso_005422_2019.*` são da versão 1 do prompt e ficaram desatualizadas.

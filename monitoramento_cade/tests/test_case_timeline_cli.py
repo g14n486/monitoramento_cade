@@ -10,7 +10,7 @@ PACKAGES = Path(__file__).resolve().parent.parent / "packages"
 # An integration test: it runs the collector against the fake portal and then the builder, so it borrows the collector's test support on purpose.
 sys.path.insert(0, str(PACKAGES / "sei-collector" / "tests"))
 
-from case_timeline_builder.cli import main as builder_main  # noqa: E402
+from timeline_builder.cli import main as builder_main  # noqa: E402
 from support import WorkspaceTestCase  # noqa: E402
 
 AS_OF = "2026-12-31"

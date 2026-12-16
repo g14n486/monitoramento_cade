@@ -1,7 +1,7 @@
-// The consolidated base (consolidado.sqlite3), opened read-only where monitoramento_cade writes it. `case-consolidation build`
+// The consolidated base (consolidado.sqlite3), opened read-only where monitoramento_cade writes it. `consolidation build`
 // replaces the file whole (a rename), so the base is reopened whenever the file on disk is no longer the one opened: a request
 // never reads a base that was replaced, and never a half-written one. A base written under another screen contract
-// (tela_meta, set by case-consolidation's screen/schema.py) is refused: its columns would not mean what the queries expect.
+// (tela_meta, set by consolidation's screen/schema.py) is refused: its columns would not mean what the queries expect.
 import { statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 

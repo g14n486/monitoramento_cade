@@ -18,16 +18,16 @@ mkdir -p "$pacotes"
 
 for etapa in ancoras restante; do
   arquivo="$pacotes/leituras-$etapa.jsonl"
-  uv run case-ai-packs plan-readings --config "$config" --etapa "$etapa" "${processo[@]}"
-  uv run case-ai-packs export-readings --config "$config" --etapa "$etapa" --output "$arquivo" "${processo[@]}"
-  uv run case-ai-runner pending --config "$config" --packs "$arquivo" --answers "$arquivo.respostas"
+  uv run ai-reading plan-readings --config "$config" --etapa "$etapa" "${processo[@]}"
+  uv run ai-reading export-readings --config "$config" --etapa "$etapa" --output "$arquivo" "${processo[@]}"
+  uv run ai-reading pending --config "$config" --packs "$arquivo" --answers "$arquivo.respostas"
   if [[ "$run" -eq 0 ]]; then
     echo "Sem --executar: nada foi enviado ao modelo. A etapa restante depende da importação das âncoras e não é mostrada." >&2
     exit 0
   fi
-  uv run case-ai-runner run --config "$config" --packs "$arquivo" --answers "$arquivo.respostas"
-  uv run case-ai-packs import-readings --config "$config"
+  uv run ai-reading run --config "$config" --packs "$arquivo" --answers "$arquivo.respostas"
+  uv run ai-reading import-readings --config "$config"
 done
 
-uv run case-consolidation --config "$config" build
-uv run case-consolidation --config "$config" fichas
+uv run consolidation --config "$config" build
+uv run consolidation --config "$config" fichas

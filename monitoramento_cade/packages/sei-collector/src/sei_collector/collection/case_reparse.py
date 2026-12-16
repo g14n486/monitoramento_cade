@@ -4,9 +4,9 @@ import hashlib
 import logging
 from dataclasses import dataclass, field
 
-from cade_case_store.case_repository import CaseRepository
+from case_store.case_repository import CaseRepository
 from sei_collector.errors import HtmlParseError
-from cade_case_store.models import StoredCase
+from case_store.models import StoredCase
 from sei_collector.portal.case_page_parser import parse_case_page
 from sei_collector.portal.page_cache import SeiPageCache
 

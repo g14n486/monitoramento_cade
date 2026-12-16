@@ -3,11 +3,11 @@
 Pipeline descrito em `proposta_de_arquitetura_pipeline_cade.md` (documento de proposta, mantido fora deste repositório), em etapas (veja [`docs/methodology.md`](docs/methodology.md)):
 
 0. **Coleta** (`sei-collector`): coletar, de forma determinística e retomável, tudo o que a Pesquisa Pública do SEI/CADE expõe sobre cada processo, em uma base SQLite única. Sem LLM e sem OCR.
-1. **Construção** (`case-timeline-builder`): a partir da base e das peças baixadas (texto por `pdftotext`), monta a linha do tempo, a cronologia de fatos (mudança de rito e de classe), os papéis das partes e a atuação de advogados e consultorias, cada fato com o documento que o prova. Sem IA.
+1. **Construção** (`timeline-builder`): a partir da base e das peças baixadas (texto por `pdftotext`), monta a linha do tempo, a cronologia de fatos (mudança de rito e de classe), os papéis das partes e a atuação de advogados e consultorias, cada fato com o documento que o prova. Sem IA.
 2. **Auditoria**: `mentions` e os dicionários de `dict/` para conferir o que as regras leem.
-3. **Preenchimento assistido** (`case-ai-packs`): pacotes de um documento por pergunta, dossiês de citação (indícios de jurisprudência) e pacotes de **leitura por documento** no esquema das fichas; conferência das respostas e promoção confirmada por pessoa; não chama modelo nem rede.
-4. **Execução do modelo** (`case-ai-runner`): responde os pacotes com `claude-haiku-5-5` pelo CLI do Claude Code e grava as respostas, com tudo o que o CLI mede, para a etapa 3 conferir; cada leitura por documento numa pasta própria. Resumo: [`docs/resumo_jurisprudencia_ia.md`](docs/resumo_jurisprudencia_ia.md).
-5. **Consolidação** (`case-consolidation`): escreve a base que o painel lê, com fichas de documento e de caso, evidência e execução e, a partir das leituras por documento, a ficha do processo em SQL. Leitura por documento (construída em 16/12/2026, ainda sem leitura real): [`docs/leitura_por_documento.md`](docs/leitura_por_documento.md).
+3. **Preenchimento assistido** (`ai-reading`): pacotes de um documento por pergunta, dossiês de citação (indícios de jurisprudência) e pacotes de **leitura por documento** no esquema das fichas; conferência das respostas e promoção confirmada por pessoa; não chama modelo nem rede.
+4. **Execução do modelo** (`ai-reading`): responde os pacotes com `claude-haiku-5-5` pelo CLI do Claude Code e grava as respostas, com tudo o que o CLI mede, para a etapa 3 conferir; cada leitura por documento numa pasta própria. Resumo: [`docs/resumo_jurisprudencia_ia.md`](docs/resumo_jurisprudencia_ia.md).
+5. **Consolidação** (`consolidation`): escreve a base que o painel lê, com fichas de documento e de caso, evidência e execução e, a partir das leituras por documento, a ficha do processo em SQL. Leitura por documento (construída em 16/12/2026, ainda sem leitura real): [`docs/leitura_por_documento.md`](docs/leitura_por_documento.md).
 
 **Documentação:** comece por [`docs/README.md`](docs/README.md), a árvore de todas as páginas, da visão geral a cada etapa.
 
@@ -43,7 +43,7 @@ Programas fora do Python que o código chama, cada um com o motivo (o teste `tes
 | Programa | Por quê | Sem ele |
 |---|---|---|
 | `git` | proveniência: o commit que gerou cada linha | a versão do código fica desconhecida; nada quebra |
-| `claude` | o acesso ao modelo, só no `case-ai-runner`; rodar é decisão do dono do projeto | a etapa do modelo não roda; as demais, sim |
+| `claude` | o acesso ao modelo, só no `ai-reading`; rodar é decisão do dono do projeto | a etapa do modelo não roda; as demais, sim |
 | `pdftotext` | **dívida**: a leitura de PDF ainda usa o poppler do sistema; a troca pelo `pypdfium2`, já declarado, está pendente de medir que não muda o que se extrai | o PDF fica sem texto, marcado como ilegível, e nada é inventado |
 
 Os testes ficam em cada pacote (`packages/<pacote>/tests/`), mais os de integração e de fronteira em `tests/`; `tools/check.sh` roda tudo. Eles não acessam a rede: usam trechos reais (anonimizados) do portal em `packages/sei-collector/tests/fixtures/sei/` e um portal falso (`packages/sei-collector/tests/support.py`).
@@ -119,19 +119,18 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 | Pacote | Papel |
 |---|---|
 | `packages/run-toolkit` | base de toda etapa: configuração (`config.toml`), erros-base, gravação atômica de arquivos, log da execução |
-| `packages/cade-text` | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de cada PDF ou HTML e o depósito `<data>/textos` |
-| `packages/cade-dictionaries` | os dicionários editáveis de `dict/` (escritórios, consultorias, termos) lidos e conferidos, suas versões na base e as sugestões que uma pessoa decide |
-| `packages/cade-case-store` | a base SQLite única: esquema, modelos, repositórios, consultas e identificadores de processo |
+| `packages/document-text` | texto do portal e das peças: decodificação dos bytes, comparação sem acento, árvore HTML tolerante, texto e posições de cada PDF ou HTML e o depósito `<data>/textos` |
+| `packages/dictionaries` | os dicionários editáveis de `dict/` (escritórios, consultorias, termos) lidos e conferidos, suas versões na base e as sugestões que uma pessoa decide |
+| `packages/case-store` | a base SQLite única: esquema, modelos, repositórios, consultas e identificadores de processo |
 | `packages/sei-collector` | tudo que é específico do SEI: `portal/` (cliente HTTP, consulta, parsers, análise de andamentos, cache) e `collection/` (descoberta, coleta, progresso), CLI `sei-collector` |
-| `packages/case-ai-packs` | preenchimento assistido: pacotes de contexto por documento (JSONL) para as linhas que as regras não preencheram, conferência das respostas e promoção confirmada por pessoa; CLI `case-ai-packs`; veja [`docs/case-ai-packs/README.md`](docs/case-ai-packs/README.md) |
-| `packages/case-consolidation` | consolidação: lê as tabelas do builder e do case-ai-packs por SQL e escreve `../data/consolidado.sqlite3`, pasta comum com o painel, que a lê ali mesmo (fichas de documento e de caso, evidência, execução, leituras por documento e a ficha do processo); CLI `case-consolidation build` e `fichas` ([docs](docs/case-consolidation/README.md)) |
-| `packages/case-ai-runner` | execução do modelo: lê os pacotes JSONL, chama `claude -p` (Haiku, sem ferramentas) e grava as respostas e o uso medido; retomável; CLI `case-ai-runner` |
+| `packages/ai-reading` | etapa de IA: pacotes de contexto por documento (JSONL) para as linhas que as regras não preencheram; `run` os responde com `claude -p` (Haiku, sem ferramentas), retomável, gravando as respostas e o uso medido; depois a conferência das respostas e a promoção confirmada por pessoa; CLI `ai-reading`; veja [`docs/ai-reading/README.md`](docs/ai-reading/README.md) |
+| `packages/consolidation` | consolidação: lê as tabelas do builder e do ai-reading por SQL e escreve `../data/consolidado.sqlite3`, pasta comum com o painel, que a lê ali mesmo (fichas de documento e de caso, evidência, execução, leituras por documento e a ficha do processo); CLI `consolidation build` e `fichas` ([docs](docs/consolidation/README.md)) |
 | `../dashboard` | o painel web (Vue, ECharts e um servidor node): lê a base consolidada onde `[consolidacao] base` diz e responde à tela; portas em `[painel]`; `npm run dev` dentro de `../dashboard/` ([README](../dashboard/README.md)) |
-| `packages/case-timeline-builder` | linha do tempo do processo: variáveis que mudam no tempo, preenchidas pelos metadados e a partir de documentos específicos; CLI `case-timeline-builder` |
+| `packages/timeline-builder` | linha do tempo do processo: variáveis que mudam no tempo, preenchidas pelos metadados e a partir de documentos específicos; CLI `timeline-builder` |
 
-Linha do tempo (`case-timeline-builder`): [`docs/case-timeline-builder/README.md`](docs/case-timeline-builder/README.md). Resumo: `uv run case-timeline-builder build` · `to-fill --variable <v> --document-kind <tipo>` · `record …` · `show <processo> --as-of <data>` · `participations --entity "LCA Consultores"` · `observations --unattributed` · `dictionaries` · `docs --check`. Dicionários editáveis: [`dict/README.md`](dict/README.md) (usados por qualquer etapa).
+Linha do tempo (`timeline-builder`): [`docs/timeline-builder/README.md`](docs/timeline-builder/README.md). Resumo: `uv run timeline-builder build` · `to-fill --variable <v> --document-kind <tipo>` · `record …` · `show <processo> --as-of <data>` · `participations --entity "LCA Consultores"` · `observations --unattributed` · `dictionaries` · `docs --check`. Dicionários editáveis: [`dict/README.md`](dict/README.md) (usados por qualquer etapa).
 
-Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem das bibliotecas (`run-toolkit`, `cade-text`, `cade-case-store` e, se lerem dicionários, `cade-dictionaries`) e escrevem na mesma base.
+Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem das bibliotecas (`run-toolkit`, `document-text`, `case-store` e, se lerem dicionários, `dictionaries`) e escrevem na mesma base.
 Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/architecture.md). Metodologia, premissas e etapas: [`docs/methodology.md`](docs/methodology.md). Próximas etapas (triagem, extração com LLM): proposta de arquitetura, seções 4 e 5.
 
 ## Scripts em `tools/`
@@ -142,6 +141,6 @@ Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/arc
 | `atualizar_painel.sh` | refaz o que o painel lê a partir do que já foi coletado (builder, consolidado e `ficha.md`); nunca coleta |
 | `ler_documentos.sh` | leitura por documento na ordem certa (âncoras, depois o restante; importação entre as duas), depois consolidado e `ficha.md`. Sem `--executar`, só mostra o que falta; com ele, chama o modelo ([leitura por documento](docs/leitura_por_documento.md)) |
 | `collect_reference_cases.sh` | coleta, um a um e com pausa, os processos de `tools/reference_cases.txt` (um de cada tipo); para no primeiro desafio de acesso. Usa o programa `sqlite3` para ler a suspensão da fonte |
-| `export_case_fixture.py` | exporta um processo da base como fixture anonimizada ([amostras e fixtures](docs/case-timeline-builder/fixtures.md)) |
+| `export_case_fixture.py` | exporta um processo da base como fixture anonimizada ([amostras e fixtures](docs/timeline-builder/fixtures.md)) |
 | `base_de_exemplo.py` | escreve uma base consolidada pequena (com as `tela_*`) a partir da semente dos testes da consolidação; o `check.sh` roda sobre ela os testes do painel que precisam de base real |
 | `gabarito.py` | gabarito humano: a planilha que uma pessoa preenche (`modelo`) e o acerto do sistema contra ela (`avaliar`), por campo ([validação de padrões](docs/validacao_de_padroes.md)) |

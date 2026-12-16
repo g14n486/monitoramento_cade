@@ -9,7 +9,7 @@ Estado em 15/12/2026 (seção 5.7 acrescentada em 16/12/2026 com otimizações a
 | | **pesquisa_cade/04_fichas** | **monitoramento_cade** |
 |---|---|---|
 | Grão | uma ficha por **processo**, em Markdown: 53 chaves YAML, Síntese, 3 tabelas (partes e representação, documentos, cronologia) e Observações | `ficha_documento`, uma linha por **documento**; o caso é a agregação |
-| Quem extrai | um LLM (Codex, gpt-6-luna e gpt-6.1-terra, esforço alto) lê o processo inteiro numa chamada, até 600 mil caracteres, ou em partes que um consolidador junta | regras do `case-timeline-builder` e perguntas pequenas por documento ao Haiku (`case-ai-runner`) |
+| Quem extrai | um LLM (Codex, gpt-6-luna e gpt-6.1-terra, esforço alto) lê o processo inteiro numa chamada, até 600 mil caracteres, ou em partes que um consolidador junta | regras do `timeline-builder` e perguntas pequenas por documento ao Haiku (`ai-reading`) |
 | Prova | SEI e localizador em texto livre na célula | tabela `evidencia`: página, trecho e `id_execucao` |
 | Saída | arquivos `.md`; `03_base_triagem.R` gera parquet e xlsx | `consolidado.sqlite3`, com `CHECK` e vocabulário fechado |
 | Escala | ~8,2 mil pastas de processo | 6 processos, 1.571 documentos |
@@ -63,8 +63,8 @@ Mantém coleta, cache de texto, `consolidado.sqlite3` e painel; troca a extraç�
 |---|---|---|
 | Coleta (`sei-collector`, `var/data/sei/documents/`) | fica | igual |
 | Texto (cache por `sha256` + extrator) | fica | vira o insumo do modelo |
-| `case-timeline-builder` | extrai | só confere: rito, complexidade e desfecho viram alerta quando divergem |
-| `case-ai-runner` | um pacote por pergunta | leitura por lote de documentos e consolidação por processo, com `claude -p --json-schema` |
+| `timeline-builder` | extrai | só confere: rito, complexidade e desfecho viram alerta quando divergem |
+| `ai-reading` | um pacote por pergunta | leitura por lote de documentos e consolidação por processo, com `claude -p --json-schema` |
 | `consolidado.sqlite3` | fichas de documento | ficha de processo em tabelas, mais a ficha de documento enriquecida |
 | Painel | `painel_*` | as mesmas views, apontando para as novas tabelas; `resumo` deixa de ser `NULL` |
 
@@ -376,7 +376,7 @@ Para evitar viés na medição econômica ([guia_redacao_economista.md](guia_red
 
 1. **Sem aprovação tácita por decurso de prazo em AC:** o **Art. 64 foi vetado** no texto sancionado, e emendas reiniciam a contagem do prazo (**Art. 53, § 1º**; **Art. 88, § 2º**). O pipeline nunca pode inferir aprovação ou encerramento pelo calendário sem peça comprobatória.
 2. **Prazos de PP e IA não provam arquivamento:** embora o **Art. 66, § 3º** (30 dias para PP) e o **Art. 66, § 9º** (180 dias para IA) fixem prazos legais, prorrogações sucessivas são rotineiras na prática do CADE. Os prazos servem apenas para priorizar coleta, jamais para encerrar estado.
-3. **Rito sumário depende de norma infralegal:** o **Art. 54, I** apenas refere "casos de menor potencial ofensivo à concorrência, assim definidos em resolução do Cade". Os critérios objetivos de enquadramento no rito sumário e o procedimento de conversão vêm de Resoluções do CADE e do Regimento Interno (RICADE), que seguem governando as regras em [verificacoes_por_tipo.md](case-timeline-builder/verificacoes_por_tipo.md#ac).
+3. **Rito sumário depende de norma infralegal:** o **Art. 54, I** apenas refere "casos de menor potencial ofensivo à concorrência, assim definidos em resolução do Cade". Os critérios objetivos de enquadramento no rito sumário e o procedimento de conversão vêm de Resoluções do CADE e do Regimento Interno (RICADE), que seguem governando as regras em [verificacoes_por_tipo.md](timeline-builder/verificacoes_por_tipo.md#ac).
 4. **Representação jurídica e consultorias (Tabela 1) não sofrem poda por competência decisória:** advogados, escritórios e consultorias econômicas atuam em petições, procurações, listas de presença e anexos em qualquer etapa e espécie; a poda da seção 5.7.1 vale para campos de rito, fase e decisão, nunca para extração de atores e representação.
 5. **Ausência de peça legal pode ser sigilo, não erro do extrator:** a lei prevê sigilo para inquéritos administrativos no interesse das investigações (**Art. 67, § 3º**) e para propostas de acordo de leniência (**Art. 86, § 9º**). Quando uma peça obrigatória não aparece nos autos públicos, o consolidado deve manter o estado distinto de *acesso restrito / lacuna de coleta*, sem imputar falha ao modelo nem presumir inexistência do ato.
 
@@ -426,7 +426,7 @@ Para evitar viés na medição econômica ([guia_redacao_economista.md](guia_red
 3. Piloto nos 6 processos, com cada alavanca ligada e desligada (incluindo a poda por espécie/órgão e a leitura em duas etapas da seção 5.7.2); métrica: tokens e US$ por documento e por processo, taxa de rejeição pelos invariantes da Lei nº 12.529/2011, mais o acerto contra o gabarito (5.9). Corte de custo que derruba o acerto não vale. Inclui os três braços da justificativa (5.4) e o tamanho do pedaço (3.1).
 4. Escalonamento de modelo, priorização da coleta por prazos legais (seção 5.7.4) e Batch API por último.
 
-Não há número de "antes e depois" sem o piloto: o tamanho do texto enviado depende da limpeza e da seleção de páginas, que não foram medidas. Objeções sobre o alcance de qualquer poda legal desta seção devem ser registradas em [O que falta verificar](case-timeline-builder/pending.md), e decisões que alterem o esquema ou a precedência em [Decisões](case-timeline-builder/decisions.md).
+Não há número de "antes e depois" sem o piloto: o tamanho do texto enviado depende da limpeza e da seleção de páginas, que não foram medidas. Objeções sobre o alcance de qualquer poda legal desta seção devem ser registradas em [O que falta verificar](timeline-builder/pending.md), e decisões que alterem o esquema ou a precedência em [Decisões](timeline-builder/decisions.md).
 
 ### 5.9 Gabarito e avaliação
 
@@ -457,12 +457,12 @@ O detalhe de uso está em [leitura por documento](leitura_por_documento.md). Nen
 
 | Seção do plano | Situação | Onde |
 |---|---|---|
-| 3.1 Leitura por documento (esquema, trechos numerados, pedaços, `motivo`, contexto mínimo) | feito | `case_ai_packs/reading/` (`schema.py`, `pack.py`, `prompt.py`) |
-| 3.2 Versionamento (pasta por leitura, chave, `[leitura]`, só o novo é chamado) | feito, com `pacote.json` a mais e o `pack_id` no nome da pasta | `case_ai_runner/reading_files.py`, `run_toolkit/reading_settings.py` |
-| 3.3 Consolidação em SQL (tabelas longas, `regra_agregacao.csv`, views) | feito | `case_consolidation/reading_schema.py`, `reading_views.py`, `load_readings.py` |
+| 3.1 Leitura por documento (esquema, trechos numerados, pedaços, `motivo`, contexto mínimo) | feito | `ai_reading/reading/` (`schema.py`, `pack.py`, `prompt.py`) |
+| 3.2 Versionamento (pasta por leitura, chave, `[leitura]`, só o novo é chamado) | feito, com `pacote.json` a mais e o `pack_id` no nome da pasta | `ai_reading.runner/reading_files.py`, `run_toolkit/reading_settings.py` |
+| 3.3 Consolidação em SQL (tabelas longas, `regra_agregacao.csv`, views) | feito | `consolidation/reading_schema.py`, `reading_views.py`, `load_readings.py` |
 | 3.4 Tabelas da ficha do processo | feito; `representacao` e `ficha_vinculo` com uma linha por entidade (escritório é linha, nunca coluna) | `load_ficha_processo.py` |
 | 3.5 Correção humana, dicionários no SQL, regras do builder como conferência | feito (`dict/correcoes.csv`, casamento por chave, `conferencia_regra_leitura`); síntese e `resumo_busca` pendentes | `load_readings.py`, `reading_views.py` |
-| 3.6 `ficha.md` | feito | `case-consolidation fichas` |
+| 3.6 `ficha.md` | feito | `consolidation fichas` |
 | 3.7 Importar o acervo da pesquisa_cade | pendente (`metodo = 'importado'` já aceito) | |
 | 3.8 Ordem: passos 1 e 3 | feitos; passo 2 (rodar) e passo 4 (`painel_*` nas views novas) esperam o piloto; passo 5 pendente | |
 | 5.1 Triagem por tipo, esquema por nível, ler cada arquivo uma vez, só o novo | feito | `reading/nivel_por_tipo.csv`, `reading_files.already_read` |

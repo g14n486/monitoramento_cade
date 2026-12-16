@@ -1,0 +1,19 @@
+[project]
+name = "dictionaries"
+version = "0.1.0"
+description = "The tables people edit (dict/*.csv): law firms, economic consultancies and terms, read and checked; their versions in the base; suggestions for a person to accept or reject"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "case-store",
+    "document-text",
+    "run-toolkit",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+case-store = { workspace = true }
+document-text = { workspace = true }
+run-toolkit = { workspace = true }

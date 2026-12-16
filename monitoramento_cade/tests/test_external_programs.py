@@ -14,7 +14,7 @@ SUBPROCESS_CALLS = {"run", "Popen", "check_output", "check_call", "call"}
 
 ALLOWED_PROGRAMS = {
     "git": "proveniência: o commit que gerou cada linha; sem git, a versão fica desconhecida e nada quebra",
-    "claude": "o acesso ao modelo é externo por natureza; só o case-ai-runner o chama, e rodar é decisão do dono",
+    "claude": "o acesso ao modelo é externo por natureza; só o ai-reading o chama, e rodar é decisão do dono",
     "pdftotext": "dívida: leitura de PDF fora do Python, a substituir pelo pypdfium2 (já declarado)",
 }
 

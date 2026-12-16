@@ -1,4 +1,4 @@
-// Runs every route the dashboard uses against the real consolidated base, as `case-consolidation build` writes it:
+// Runs every route the dashboard uses against the real consolidated base, as `consolidation build` writes it:
 //   CONSOLIDADO=../data/consolidado.sqlite3 npm test
 // Without CONSOLIDADO (or without the file) the test is skipped. It prints the time of each route.
 import test from 'node:test';

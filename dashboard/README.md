@@ -20,7 +20,7 @@ O painel lê a configuração do coletor, `../monitoramento_cade/config.toml`, a
 
 ```toml
 [consolidacao]
-base = "../data/consolidado.sqlite3"   # relativo ao config.toml; o case-consolidation grava aqui
+base = "../data/consolidado.sqlite3"   # relativo ao config.toml; o consolidation grava aqui
 
 [painel]
 porta = 4173       # npm start (produção)

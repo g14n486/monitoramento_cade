@@ -13,15 +13,15 @@ Dado um processo do CADE, responder com **a peça que prova**: qual é a classe 
 | Etapa | Pacote | O que faz | Determinística? | Saída |
 |---|---|---|---|---|
 | 0. Coleta | `sei-collector` | Lista processos, lê página do caso, baixa as peças públicas. Respeita pausas e **não contorna** CAPTCHA ou bloqueio (suspende a fonte). | sim | tabelas `cases`, `case_protocols`, `case_movements`…, arquivos com SHA-256 ([data_model.md](data_model.md)) |
-| 1. Construção | `case-timeline-builder` | Gatilhos sobre tipo cadastral, títulos e andamentos; leitura do texto das peças (`pdftotext`, sem OCR) por regras e dicionários; cronologia de fatos; papéis das partes. | sim | tabelas `case_timeline_*` e views `v_case_timeline_*` ([case-timeline-builder/README.md](case-timeline-builder/README.md)) |
-| 2. Auditoria | `case-timeline-builder` (`mentions`, `dict/`) | Lista onde os termos aparecem, com contexto, e se alguma regra já os lê. Uma pessoa decide o que vira regra ou dicionário. | sim (a decisão é humana) | CSV editáveis em `dict/`, regras novas com amostra |
-| 3. Preenchimento assistido | `case-ai-packs` | Para cada linha que as regras não preencheram, monta um pacote de um único documento; confere a resposta em código; promove só com confirmação de pessoa. Não chama modelo nem rede. | a conferência, sim | `case_ai_proposals`; valores em `case_timeline_recorded_values` ([case-ai-packs/README.md](case-ai-packs/README.md)) |
-| 4. Execução do modelo | `case-ai-runner` | Lê os pacotes exportados e os responde com o modelo mais barato (`claude-haiku-5-5`) pelo CLI do Claude Code, na assinatura de quem roda; grava a resposta e o uso medido; retoma de onde parou. As respostas voltam para a etapa 3, que as confere. | não (por isso a etapa 3 confere tudo) | arquivo JSONL de respostas e `*.runner.json` |
-| 5. Consolidação | `case-consolidation` | Lê as tabelas das etapas 1 a 3 (só por SQL) e escreve `consolidado.sqlite3`: ficha de cada documento, ficha do caso, evidência (página e trecho) e execução (regra num commit, ou modelo numa versão). Com leituras por documento, também a ficha do processo por regra de agregação declarada, os invariantes legais e o uso do modelo. | sim | `consolidado.sqlite3` ([case-consolidation/README.md](case-consolidation/README.md)) |
+| 1. Construção | `timeline-builder` | Gatilhos sobre tipo cadastral, títulos e andamentos; leitura do texto das peças (`pdftotext`, sem OCR) por regras e dicionários; cronologia de fatos; papéis das partes. | sim | tabelas `case_timeline_*` e views `v_case_timeline_*` ([timeline-builder/README.md](timeline-builder/README.md)) |
+| 2. Auditoria | `timeline-builder` (`mentions`, `dict/`) | Lista onde os termos aparecem, com contexto, e se alguma regra já os lê. Uma pessoa decide o que vira regra ou dicionário. | sim (a decisão é humana) | CSV editáveis em `dict/`, regras novas com amostra |
+| 3. Preenchimento assistido | `ai-reading` | Para cada linha que as regras não preencheram, monta um pacote de um único documento; confere a resposta em código; promove só com confirmação de pessoa. Sem rede; o modelo só na etapa 4. | a conferência, sim | `case_ai_proposals`; valores em `case_timeline_recorded_values` ([ai-reading/README.md](ai-reading/README.md)) |
+| 4. Execução do modelo | `ai-reading` (`runner/`: `pending`, `run`) | Lê os pacotes exportados e os responde com o modelo mais barato (`claude-haiku-5-5`) pelo CLI do Claude Code, na assinatura de quem roda; grava a resposta e o uso medido; retoma de onde parou. As respostas voltam para a etapa 3, que as confere. | não (por isso a etapa 3 confere tudo) | arquivo JSONL de respostas e `*.runner.json` |
+| 5. Consolidação | `consolidation` | Lê as tabelas das etapas 1 a 3 (só por SQL) e escreve `consolidado.sqlite3`: ficha de cada documento, ficha do caso, evidência (página e trecho) e execução (regra num commit, ou modelo numa versão). Com leituras por documento, também a ficha do processo por regra de agregação declarada, os invariantes legais e o uso do modelo. | sim | `consolidado.sqlite3` ([consolidation/README.md](consolidation/README.md)) |
 
-**Leitura por documento** (construída em 16/12/2026, sem leitura real; [leitura_por_documento.md](leitura_por_documento.md)): o case-ai-packs exporta um pacote por documento no esquema das fichas, podado pela competência legal do órgão emissor; o runner o responde e grava uma pasta por leitura; o case-ai-packs confere e importa; a consolidação faz a ficha do processo **em SQL**, nunca por outra chamada ao modelo. O builder continua alimentando o painel e passa a servir também de conferência da leitura.
+**Leitura por documento** (construída em 16/12/2026, sem leitura real; [leitura_por_documento.md](leitura_por_documento.md)): o ai-reading exporta um pacote por documento no esquema das fichas, podado pela competência legal do órgão emissor; o runner o responde e grava uma pasta por leitura; o ai-reading confere e importa; a consolidação faz a ficha do processo **em SQL**, nunca por outra chamada ao modelo. O builder continua alimentando o painel e passa a servir também de conferência da leitura.
 
-Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependências em [architecture.md](architecture.md), conferida por teste. O `case-timeline-builder` não usa inteligência artificial. Para perguntas de leitura (por exemplo, se um processo citado funciona como precedente), o programa faz o trabalho pesado antes: conta, localiza (corpo ou nota de rodapé), classifica por regra e entrega ao modelo só um dossiê com trechos literais e um molde de resposta fechado ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)). As perguntas por lacunas seguem o mesmo princípio. Seu embasamento teórico e o procedimento de validação com gabarito estão em [metodologia_ia_lacunas.md](metodologia_ia_lacunas.md).
+Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependências em [architecture.md](architecture.md), conferida por teste. O `timeline-builder` não usa inteligência artificial. Para perguntas de leitura (por exemplo, se um processo citado funciona como precedente), o programa faz o trabalho pesado antes: conta, localiza (corpo ou nota de rodapé), classifica por regra e entrega ao modelo só um dossiê com trechos literais e um molde de resposta fechado ([resumo_jurisprudencia_ia.md](resumo_jurisprudencia_ia.md)). As perguntas por lacunas seguem o mesmo princípio. Seu embasamento teórico e o procedimento de validação com gabarito estão em [metodologia_ia_lacunas.md](metodologia_ia_lacunas.md).
 
 ## 3. Princípios de evidência
 
@@ -36,7 +36,7 @@ Cada etapa só depende das anteriores. Os pacotes seguem a regra de dependência
 9. **Nada é descartado em silêncio**: valores sem dono provado ficam com a lista de candidatos; registros não reconhecidos são contados; documentos sem texto aparecem com o motivo.
 10. **Valor registrado nunca é apagado pelo `build`** (P-26). As tabelas derivadas são refeitas por processo, em uma transação.
 
-As premissas P-01 a P-35 estão em [case-timeline-builder/premises.md](case-timeline-builder/premises.md), com a cobertura (gatilhos, variáveis, desenho) e as lacunas.
+As premissas P-01 a P-35 estão em [timeline-builder/premises.md](timeline-builder/premises.md), com a cobertura (gatilhos, variáveis, desenho) e as lacunas.
 
 ## 4. Como o texto é lido
 
@@ -49,12 +49,12 @@ As premissas P-01 a P-35 estão em [case-timeline-builder/premises.md](case-time
 
 Cada regra nasce de poucos casos reais, então a metodologia desconfia dela:
 
-1. **Auditar antes de criar regra**: `case-timeline-builder mentions <processo> [--topic …] [--uncovered]` mostra cada menção dos dicionários de termos (`dict/termos_*.csv`) com contexto e a regra que a cobre. O que não é coberto é candidato a regra ou ruído (P-33).
+1. **Auditar antes de criar regra**: `timeline-builder mentions <processo> [--topic …] [--uncovered]` mostra cada menção dos dicionários de termos (`dict/termos_*.csv`) com contexto e a regra que a cobre. O que não é coberto é candidato a regra ou ruído (P-33).
 2. **Amostra real e negativos em cada regra**: uma regra só é `observado` com trecho real, e traz exemplos que não deve casar (citações, trechos de outro autor). Testes conferem as duas listas.
-3. **Casos reais travados**: `packages/case-timeline-builder/tests/test_case_timeline_real_cases.py` fixa a cronologia dos processos coletados. Se um ajuste muda um fato, falha.
+3. **Casos reais travados**: `packages/timeline-builder/tests/test_case_timeline_real_cases.py` fixa a cronologia dos processos coletados. Se um ajuste muda um fato, falha.
 4. **Casos de reserva**: processos ainda não coletados servem de teste cego: congelam-se as regras e mede-se quanto elas acham.
 5. **Cada estado confere seus nomes**: o vocabulário de eventos é único (`domain/event_vocabulary.py`) e um teste confere que cada nome é produzido.
-6. **Pendências à vista**: o que não foi verificado está em [case-timeline-builder/pending.md](case-timeline-builder/pending.md).
+6. **Pendências à vista**: o que não foi verificado está em [timeline-builder/pending.md](timeline-builder/pending.md).
 
 Limite conhecido: a auditoria mede o que a base **achou**, não o que escapou. Para o que escapou, leia documentos sem nenhuma menção.
 
@@ -66,13 +66,13 @@ Limite conhecido: a auditoria mede o que a base **achou**, não o que escapou. P
 
 | Quero… | Faça | Confira |
 |---|---|---|
-| Incluir um escritório ou consultoria | linha em `dict/*.csv` | `case-timeline-builder dictionaries`, depois `build` |
+| Incluir um escritório ou consultoria | linha em `dict/*.csv` | `timeline-builder dictionaries`, depois `build` |
 | Incluir termos de busca | linha em `dict/termos_*.csv` | `mentions --summary` |
-| Reconhecer um novo título ou andamento | gatilho em `triggers/` com amostra real e negativos | testes; `docs` regenera [triggers.md](case-timeline-builder/triggers.md) |
+| Reconhecer um novo título ou andamento | gatilho em `triggers/` com amostra real e negativos | testes; `docs` regenera [triggers.md](timeline-builder/triggers.md) |
 | Ler um novo fato do texto | regra em `events/text_rules.py` com amostra e negativos | `mentions --uncovered` antes; testes e o teste dos casos reais depois |
-| Nova variável | `domain/variables.py` com tipos de documento, perfis e premissas | `docs`, [variables.md](case-timeline-builder/variables.md) |
-| Nova premissa | `domain/premises.py` com a cobertura | `docs`, [premises.md](case-timeline-builder/premises.md) |
-| Mudar a lógica | acrescente a decisão em [decisions.md](case-timeline-builder/decisions.md) | o `logic_hash` muda e as linhas antigas ficam reconhecíveis como desatualizadas |
+| Nova variável | `domain/variables.py` com tipos de documento, perfis e premissas | `docs`, [variables.md](timeline-builder/variables.md) |
+| Nova premissa | `domain/premises.py` com a cobertura | `docs`, [premises.md](timeline-builder/premises.md) |
+| Mudar a lógica | acrescente a decisão em [decisions.md](timeline-builder/decisions.md) | o `logic_hash` muda e as linhas antigas ficam reconhecíveis como desatualizadas |
 
 Regras do código (conferidas por teste): módulos de até 260 linhas; pastas do builder só importam as de cima da lista `domain < triggers < entries < extraction < events < analysis < storage < audit`; nenhum pacote do builder importa rede.
 
@@ -81,22 +81,22 @@ Regras do código (conferidas por teste): módulos de até 260 linhas; pastas do
 ```bash
 uv sync --locked --all-packages
 uv run sei-collector collect 08700.009531/2022-04                   # etapa 0
-uv run case-timeline-builder build                                  # etapa 1
-uv run case-timeline-builder chronology 08700.009531/2022-04 --as-of 2023-06-01
-uv run case-timeline-builder party-roles 08700.009531/2022-04
-uv run case-timeline-builder participations 08700.009531/2022-04    # quem representou quem, com o documento
-uv run case-timeline-builder mentions 08700.009531/2022-04 --summary  # etapa 2 (auditoria)
-uv run case-ai-packs plan                                  # etapa 3, sem custo
-uv run case-ai-packs export-packs --output var/ai/todos.packs.jsonl
-uv run case-ai-runner run --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl   # etapa 4, usa a assinatura
-uv run case-ai-packs import-answers --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl --model claude-haiku-5-5
-uv run case-consolidation build                                      # etapa 5: base consolidada para o painel
+uv run timeline-builder build                                  # etapa 1
+uv run timeline-builder chronology 08700.009531/2022-04 --as-of 2023-06-01
+uv run timeline-builder party-roles 08700.009531/2022-04
+uv run timeline-builder participations 08700.009531/2022-04    # quem representou quem, com o documento
+uv run timeline-builder mentions 08700.009531/2022-04 --summary  # etapa 2 (auditoria)
+uv run ai-reading plan                                  # etapa 3, sem custo
+uv run ai-reading export-packs --output var/ai/todos.packs.jsonl
+uv run ai-reading run --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl   # etapa 4, usa a assinatura
+uv run ai-reading import-answers --packs var/ai/todos.packs.jsonl --answers var/ai/todos.answers.jsonl --model claude-haiku-5-5
+uv run consolidation build                                      # etapa 5: base consolidada para o painel
 tools/check.sh                          # verificação
 ```
 
 ## 9. Verificação do projeto
 
-`tools/check.sh` (testes sem rede), `uvx ruff check packages tests --select F,E4,E7,E9,B,C4`, `uv run case-timeline-builder docs --check` (documentação gerada em dia) e, na base real, `PRAGMA foreign_key_check` e `integrity_check`. Os testes de casos reais só rodam com a base local.
+`tools/check.sh` (testes sem rede), `uvx ruff check packages tests --select F,E4,E7,E9,B,C4`, `uv run timeline-builder docs --check` (documentação gerada em dia) e, na base real, `PRAGMA foreign_key_check` e `integrity_check`. Os testes de casos reais só rodam com a base local.
 
 ## 10. Glossário
 

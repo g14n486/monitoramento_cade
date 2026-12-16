@@ -4,7 +4,7 @@ Usage: uv run python tools/export_case_fixture.py CONFIG NORMALIZED_NUMBER OUTPU
 
 Personal data is replaced consistently: e-mail addresses become ``pessoa-N@exemplo.adv.br`` and the
 names of external users become ``Pessoa Exemplo N``. Company names in titles and in the parties list
-are public and kept. See docs/case-timeline-builder/fixtures.md for the procedure and what to review.
+are public and kept. See docs/timeline-builder/fixtures.md for the procedure and what to review.
 """
 
 import json
@@ -13,9 +13,9 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from cade_case_store.case_repository import CaseRepository
+from case_store.case_repository import CaseRepository
 from run_toolkit.config import load_config
-from cade_case_store.database import open_database
+from case_store.database import open_database
 
 _E_MAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")
 _ACCESS_NAME = re.compile(r"(acesso externo para )(.+?)( \()")

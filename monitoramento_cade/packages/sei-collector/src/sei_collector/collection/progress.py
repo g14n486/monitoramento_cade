@@ -4,7 +4,7 @@ import logging
 from typing import TextIO
 
 from run_toolkit.run_logger import CollectionSummary
-from cade_case_store.run_repository import RunRepository
+from case_store.run_repository import RunRepository
 
 
 LOG = logging.getLogger(__name__)

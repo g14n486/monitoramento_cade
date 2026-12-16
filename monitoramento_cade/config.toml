@@ -58,7 +58,7 @@ summary_merger = "100000513"
 User-Agent = "SeiCollector/0.1"
 Accept-Language = "pt-BR,pt;q=0.9"
 
-# Quem responde os pacotes de IA (case-ai-runner). Só a escolha de implantação (custo, limite da assinatura) fica aqui:
+# Quem responde os pacotes de IA (ai-reading). Só a escolha de implantação (custo, limite da assinatura) fica aqui:
 # prompt, esquemas e regras são código e ficam no git. O valor efetivo é gravado em cada resposta e proposta.
 [ai_runner]
 model = "claude-haiku-5-5"
@@ -68,7 +68,7 @@ workers = 3
 # Leitura por documento (docs/leitura_por_documento.md). O modelo e o esforço da chamada ficam em [ai_runner]; aqui fica qual leitura
 # conta no consolidado (vazio: a mais recente de cada documento), o tamanho do pedaço de documento por chamada, se o modelo dá um
 # motivo curto ("motivo") ou nenhum ("nenhuma"), e a pasta das leituras, relativa a [paths] data. Voltar ao método de uma data passada
-# é mudar prompt_version/modelo/esforco e rodar case-consolidation build: nada é relido.
+# é mudar prompt_version/modelo/esforco e rodar consolidation build: nada é relido.
 [leitura]
 prompt_version = ""
 modelo = ""
@@ -79,7 +79,7 @@ diretorio = "leituras"
 
 [consolidacao]
 # A base consolidada, com as tabelas tela_* que o painel lê ali mesmo (sem cópia), e uma cópia de cada base substituída.
-# Caminhos relativos a este arquivo. Sem esta seção, todos ficam em <data>. `fichas`: um ficha.md por processo (case-consolidation fichas).
+# Caminhos relativos a este arquivo. Sem esta seção, todos ficam em <data>. `fichas`: um ficha.md por processo (consolidation fichas).
 base = "../data/consolidado.sqlite3"
 retratos = "../data/retratos"
 fichas = "../data/fichas"

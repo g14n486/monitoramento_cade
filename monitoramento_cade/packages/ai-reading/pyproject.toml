@@ -1,0 +1,20 @@
+[project]
+name = "ai-reading"
+version = "0.1.0"
+description = "The AI stage: packs of one document for a model (questions, citation dossiers, reading by document), the runner that sends them through the Claude Code CLI, and the check, import and confirmation of what comes back"
+requires-python = ">=3.12,<3.15"
+dependencies = ["case-store", "dictionaries", "document-text", "run-toolkit", "timeline-builder"]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+dictionaries = { workspace = true }
+case-store = { workspace = true }
+run-toolkit = { workspace = true }
+document-text = { workspace = true }
+timeline-builder = { workspace = true }
+
+[project.scripts]
+ai-reading = "ai_reading.cli:main"

@@ -1,0 +1,31 @@
+[project]
+name = "timeline-builder"
+version = "0.1.0"
+description = "Builds the documentary timeline of CADE cases: variables that change over time, filled from specific source documents (no AI)"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "dictionaries",
+    "case-store",
+    "pypdfium2>=5.15.2",
+    "run-toolkit",
+    "document-text",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+dictionaries = { workspace = true }
+case-store = { workspace = true }
+run-toolkit = { workspace = true }
+document-text = { workspace = true }
+
+[project.scripts]
+timeline-builder = "timeline_builder.cli:main"
+
+[project.optional-dependencies]
+ocr = [
+    "onnxruntime>=1.32.0",
+    "rapidocr>=3.10.1",
+]

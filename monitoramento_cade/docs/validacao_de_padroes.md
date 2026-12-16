@@ -46,7 +46,7 @@ Objetivo: aprender a ler **tipos** de processo e de peça, não um processo. Uma
 
 ## O comando (fase 0, 10/12/2026)
 
-`case-timeline-builder patterns` repete esta medição ([README do builder](case-timeline-builder/README.md#validar-padrões-de-leitura-patterns)):
+`timeline-builder patterns` repete esta medição ([README do builder](timeline-builder/README.md#validar-padrões-de-leitura-patterns)):
 - só lê a base;
 - a divisão fica em `validacao/padroes/divisao.csv`;
 - as hipóteses e os limiares estão no código;

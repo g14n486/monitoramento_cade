@@ -11,11 +11,11 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-TESTS = Path(__file__).resolve().parents[1] / "packages/case-consolidation/tests"
+TESTS = Path(__file__).resolve().parents[1] / "packages/consolidation/tests"
 sys.path.insert(0, str(TESTS))
 
-from cade_case_store.database import open_database  # noqa: E402
-from case_consolidation.consolidated_build import write_consolidated  # noqa: E402
+from case_store.database import open_database  # noqa: E402
+from consolidation.consolidated_build import write_consolidated  # noqa: E402
 from test_consolidation import seed_processing_database  # noqa: E402
 from test_screen import EXTERNAL_ACCESS  # noqa: E402
 from test_painel import MOVEMENTS  # noqa: E402

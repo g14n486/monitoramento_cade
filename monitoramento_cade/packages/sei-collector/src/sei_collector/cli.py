@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from uuid import uuid4
 
-from cade_case_store.identifiers import format_process_number
+from case_store.identifiers import format_process_number
 
 
 @dataclass(frozen=True, slots=True)

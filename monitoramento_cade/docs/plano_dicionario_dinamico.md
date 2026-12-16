@@ -2,9 +2,9 @@
 
 # Dicionário dinâmico: CSV como fonte, versões na base, sugestões da IA com decisão humana
 
-> **Implementado em 10/12/2026.** O código saiu do `case-timeline-builder` para a biblioteca `cade-dictionaries` em 16/12/2026; os comandos (`case-timeline-builder dict`, `case-ai-packs suggest-terms`) continuam os mesmos.
+> **Implementado em 10/12/2026.** O código saiu do `timeline-builder` para a biblioteca `dictionaries` em 16/12/2026; os comandos (`timeline-builder dict`, `ai-reading suggest-terms`) continuam os mesmos.
 
-Estado em 10/12/2026: **implementado** (comandos `dict` do `case-timeline-builder` e `suggest-terms` do `case-ai-packs`). Nada disso foi aplicado à base real nem rodado com modelo; a seção 6 diz o que isso exige.
+Estado em 10/12/2026: **implementado** (comandos `dict` do `timeline-builder` e `suggest-terms` do `ai-reading`). Nada disso foi aplicado à base real nem rodado com modelo; a seção 6 diz o que isso exige.
 
 ## 1. O que se quer
 
@@ -46,15 +46,15 @@ Por que assim:
 
 | Perdeu | Como recuperar |
 |---|---|
-| os CSV (apagados ou estragados) | `case-timeline-builder dict restore [--versao N]`: reescreve byte a byte e confere o hash; edições não versionadas só são sobrescritas com `--sobrescrever` |
-| a base | `case-timeline-builder dict rebuild-history`: numa base sem versões, cada commit do git que tocou `dict/` vira uma versão (autor, data e mensagem do commit), do mais antigo ao mais novo |
+| os CSV (apagados ou estragados) | `timeline-builder dict restore [--versao N]`: reescreve byte a byte e confere o hash; edições não versionadas só são sobrescritas com `--sobrescrever` |
+| a base | `timeline-builder dict rebuild-history`: numa base sem versões, cada commit do git que tocou `dict/` vira uma versão (autor, data e mensagem do commit), do mais antigo ao mais novo |
 | os dois | o git tem os CSV e as sugestões decididas; sem remoto, não há como recuperar |
 
 `sugestoes.csv` entra nas versões e nos commits, então as decisões também são reconstruídas.
 
 ## 4. Comandos
 
-Detalhes em [case-timeline-builder](case-timeline-builder/README.md#versões-do-dicionário-case-timeline-builder-dict) e [case-ai-packs](case-ai-packs/README.md#perguntas-por-lacunas---formato-lacunas-cloze); guia de quem preenche em [dict/README.md](../dict/README.md).
+Detalhes em [timeline-builder](timeline-builder/README.md#versões-do-dicionário-timeline-builder-dict) e [ai-reading](ai-reading/README.md#perguntas-por-lacunas---formato-lacunas-cloze); guia de quem preenche em [dict/README.md](../dict/README.md).
 
 ## 5. Críticas que continuam valendo
 
@@ -67,5 +67,5 @@ Detalhes em [case-timeline-builder](case-timeline-builder/README.md#versões-do-
 ## 6. Para usar na base real
 
 - As tabelas `dictionary_*` são **novas**, não migram nada. São criadas só por `dict version`, `dict rebuild-history` ou `build --dictionary-version`; `status`, `versions` e `restore` não criam nada. Mesmo assim, faça backup de `var/data/cade.sqlite3` antes, como em toda escrita durável.
-- Primeira versão: `uv run case-timeline-builder dict version --autor <nome> --mensagem "versão inicial"`.
+- Primeira versão: `uv run timeline-builder dict version --autor <nome> --mensagem "versão inicial"`.
 - Rodar `dicionario_termo` com modelo sobre o texto das peças é decisão do dono do projeto, como as demais perguntas.

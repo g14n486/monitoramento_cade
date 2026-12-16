@@ -17,16 +17,16 @@ tools/ler_documentos.sh --executar 08700.000001/2026-01   # só um processo (um 
 Parar no meio (o limite diário da assinatura) não perde nada: rodar de novo pula as pastas já lidas e retoma. Os passos, um a um:
 
 ```sh
-uv run case-ai-packs plan-readings                 # sem custo: o que seria lido, por nível e família, e por que o resto fica de fora
-uv run case-ai-packs export-readings --etapa ancoras --output var/ai/leituras-ancoras.jsonl
-uv run case-ai-runner pending --packs var/ai/leituras-ancoras.jsonl --answers var/ai/leituras-ancoras.jsonl.respostas   # sem custo
-uv run case-ai-runner run --packs var/ai/leituras-ancoras.jsonl --answers var/ai/leituras-ancoras.jsonl.respostas
-uv run case-ai-packs import-readings               # confere e guarda na base as pastas que o runner gravou
-uv run case-ai-packs export-readings --etapa restante --output var/ai/leituras-restante.jsonl   # com o escopo que as âncoras permitem
-uv run case-ai-runner run --packs var/ai/leituras-restante.jsonl --answers var/ai/leituras-restante.jsonl.respostas
-uv run case-ai-packs import-readings
-uv run case-consolidation build                              # leitura, afirmacao, ato, ..., ficha_processo e as views
-uv run case-consolidation fichas                             # um ficha.md por processo, gerado da base
+uv run ai-reading plan-readings                 # sem custo: o que seria lido, por nível e família, e por que o resto fica de fora
+uv run ai-reading export-readings --etapa ancoras --output var/ai/leituras-ancoras.jsonl
+uv run ai-reading pending --packs var/ai/leituras-ancoras.jsonl --answers var/ai/leituras-ancoras.jsonl.respostas   # sem custo
+uv run ai-reading run --packs var/ai/leituras-ancoras.jsonl --answers var/ai/leituras-ancoras.jsonl.respostas
+uv run ai-reading import-readings               # confere e guarda na base as pastas que o runner gravou
+uv run ai-reading export-readings --etapa restante --output var/ai/leituras-restante.jsonl   # com o escopo que as âncoras permitem
+uv run ai-reading run --packs var/ai/leituras-restante.jsonl --answers var/ai/leituras-restante.jsonl.respostas
+uv run ai-reading import-readings
+uv run consolidation build                              # leitura, afirmacao, ato, ..., ficha_processo e as views
+uv run consolidation fichas                             # um ficha.md por processo, gerado da base
 ```
 
 `--etapa todas` (o padrão) exporta tudo de uma vez, sem a leitura em duas etapas. Os comandos `plan-readings`, `export-readings`, `import-readings` e `fichas` não chamam modelo nem rede. Só o `run` do runner chama o modelo, e rodá-lo é decisão do dono do projeto.
@@ -35,15 +35,15 @@ A pasta da leitura é o único registro dela. O runner não escreve uma leitura 
 
 | Etapa | Pacote e módulo | O que faz |
 |---|---|---|
-| Triagem | `case-ai-packs`, `reading/schema.py` e `reading/nivel_por_tipo.csv` | o tipo do documento dá o nível: `completo`, `partes`, `atos`, `curto` ou `metadados`. Metadados (e-mails, recibos, certidões simples) não vão ao modelo |
+| Triagem | `ai-reading`, `reading/schema.py` e `reading/nivel_por_tipo.csv` | o tipo do documento dá o nível: `completo`, `partes`, `atos`, `curto` ou `metadados`. Metadados (e-mails, recibos, certidões simples) não vão ao modelo |
 | Esquema | `reading/vocabulary.py` e `reading/schema.py` | um esquema JSON por família do art. 48 × órgão emissor × nível, com a poda por competência legal (plano, 5.7.1) |
 | Texto | `reading/text_cleaning.py` | tira o carimbo de assinatura, os códigos verificadores, as URLs e as linhas repetidas em toda página. Na página do DOU, fica só o bloco do processo |
 | Pacote | `reading/pack.py` | trechos numerados; um documento longo vira pedaços, cortados entre trechos; a chave da leitura |
 | Duas etapas | `reading/anchor_scope.py` | âncoras legais primeiro; depois, a via rápida do AC aprovado sem restrições e a dispensa do PP do art. 66, § 6º |
-| Chamada | `case-ai-runner`, `reading_files.py` e `cli_metrics.py` | uma pasta por leitura, com tudo o que o CLI mediu; uma leitura já feita não volta ao modelo |
+| Chamada | `ai-reading`, `reading_files.py` e `cli_metrics.py` | uma pasta por leitura, com tudo o que o CLI mediu; uma leitura já feita não volta ao modelo |
 | Conferência | `reading/answer_check.py` | a resposta tem a forma do esquema, e cada `trecho_id` existe no pacote |
 | Importação | `reading/folder_import.py` e `storage/reading_tables.py` | tabelas duráveis `case_ai_readings` e listas, refeitas a partir das pastas quando preciso |
-| Consolidação | `case-consolidation`: `load_readings.py`, `reading_schema.py`, `reading_views.py` e `load_ficha_processo.py` | as tabelas longas, as regras de agregação, os invariantes legais, as views de uso e a ficha do processo |
+| Consolidação | `consolidation`: `load_readings.py`, `reading_schema.py`, `reading_views.py` e `load_ficha_processo.py` | as tabelas longas, as regras de agregação, os invariantes legais, as views de uso e a ficha do processo |
 | Leitura humana | `ficha_markdown.py` | `ficha.md` no layout das fichas da pesquisa_cade, nunca editado à mão |
 
 ## Configuração: `[leitura]`
@@ -58,7 +58,7 @@ justificativa = "motivo"     # "motivo": campo curto, de até 25 palavras; "nenh
 diretorio = "leituras"       # relativo a [paths] data: var/data/leituras/
 ```
 
-O modelo e o esforço da chamada continuam em `[ai_runner]`. `[leitura]` diz só **qual leitura conta** no consolidado. Voltar ao método de uma data passada é mudar uma linha e rodar `case-consolidation build`. Nada é relido. O carregador (`run_toolkit/reading_settings.py`) recusa chave desconhecida e valor fora do previsto, como o de `[ai_runner]`.
+O modelo e o esforço da chamada continuam em `[ai_runner]`. `[leitura]` diz só **qual leitura conta** no consolidado. Voltar ao método de uma data passada é mudar uma linha e rodar `consolidation build`. Nada é relido. O carregador (`run_toolkit/reading_settings.py`) recusa chave desconhecida e valor fora do previsto, como o de `[ai_runner]`.
 
 ## A pasta de cada leitura
 
@@ -97,9 +97,9 @@ O esquema depende só de (família, órgão, nível, justificativa, escopo). As 
 
 O pacote leva o esquema duas vezes. `response_schema` vai ao modelo e não tem `minimum`, `maximum`, `minLength` nem `maxLength`, que a saída estruturada recusa (erro 400). O limite passa para a `description` do campo, como fazem os SDKs. `esquema_conferencia` é o esquema inteiro, com esses limites, e é contra ele que `answer_check.py` confere a resposta. O `anyOf` das afirmações fica sozinho dentro de `items`, e o `pattern` da data é simples. A retirada é **precaução**: a referência é a documentação de structured outputs da API (16/12/2026), e o runner chama o CLI (`claude -p --json-schema`), cujo comportamento não foi verificado sem uma chamada real. A primeira chamada do piloto confirma. Um esquema recusado não custa nada: o runner para no primeiro erro. Contados sem chamada, os esquemas enviados ficam dentro dos limites da API: no máximo 16 propriedades opcionais (limite 24) e 1 união (limite 16).
 
-## Tabelas na base de processamento (case-ai-packs, esquema 6)
+## Tabelas na base de processamento (ai-reading, esquema 6)
 
-`case_ai_readings` guarda uma linha por chamada ou pedaço. Ela traz a chave, o modelo pedido e o **usado**, os tokens separados (entrada, cache de 5 min e de 1 h, cache lido, saída e raciocínio), o custo equivalente e a base do preço, as durações (total, da API e até o primeiro token), os turnos, o `stop_reason`, a conferência e o commit. As listas ficam em `case_ai_reading_assertions`, `_acts`, `_parties`, `_representation` e `_citations`. Cada item leva `trecho_id`, página, trecho e `verificado`, que diz se o trecho existe no pacote. O `ensure_ai_tables` (qualquer comando do case-ai-packs) passa a base da versão 5 para a 6 sem tocar nas propostas. A consolidação aceita a 5 e a 6 (`contract.py`): na 5 não há leituras e as tabelas delas ficam vazias. Assim, `tools/atualizar_painel.sh`, que não passa pelo case-ai-packs, continua funcionando numa base antiga.
+`case_ai_readings` guarda uma linha por chamada ou pedaço. Ela traz a chave, o modelo pedido e o **usado**, os tokens separados (entrada, cache de 5 min e de 1 h, cache lido, saída e raciocínio), o custo equivalente e a base do preço, as durações (total, da API e até o primeiro token), os turnos, o `stop_reason`, a conferência e o commit. As listas ficam em `case_ai_reading_assertions`, `_acts`, `_parties`, `_representation` e `_citations`. Cada item leva `trecho_id`, página, trecho e `verificado`, que diz se o trecho existe no pacote. O `ensure_ai_tables` (qualquer comando do ai-reading) passa a base da versão 5 para a 6 sem tocar nas propostas. A consolidação aceita a 5 e a 6 (`contract.py`): na 5 não há leituras e as tabelas delas ficam vazias. Assim, `tools/atualizar_painel.sh`, que não passa pelo ai-reading, continua funcionando numa base antiga.
 
 ## O consolidado
 
@@ -162,7 +162,7 @@ Todos usam dados sintéticos e um CLI falso, sem rede e sem documento real:
 
 - `tests/test_reading_by_document.py`: de ponta a ponta, do export à importação, à consolidação e ao `ficha.md`; também dois modelos lado a lado em `uso_por_execucao`, a correção humana num campo `qualquer_ato`, a nova tentativa depois de uma resposta nula e uma base na versão 5;
 - `tests/test_reading_script.py`: `tools/ler_documentos.sh` com um `uv` falso: sem `--executar` nada vai ao modelo, e o restante só é exportado depois da importação das âncoras;
-- `packages/case-ai-packs/tests/test_reading_packs.py`: triagem, poda, limpeza, pedaços, conferência e escopo;
-- `packages/case-ai-runner/tests/test_reading_files.py`: métricas do CLI e pastas;
+- `packages/ai-reading/tests/test_reading_packs.py`: triagem, poda, limpeza, pedaços, conferência e escopo;
+- `packages/ai-reading/tests/test_reading_files.py`: métricas do CLI e pastas;
 - `packages/run-toolkit/tests/test_reading_settings.py`: a seção `[leitura]`;
 - `tests/test_vocabulary_between_packages.py`: as categorias, os desfechos e a chave de nome iguais entre os pacotes.
