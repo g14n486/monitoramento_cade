@@ -47,7 +47,7 @@ Instalar o extra: `uv sync --locked --all-packages --extra ocr`. Só a importaç
 
 ## Tarefa vizinha: trocar o `pdftotext` pelo `pypdfium2`
 
-O `pdftotext` é hoje o único programa do sistema que o construtor chama (dívida registrada no [README](../README.md#instalação-e-testes)). Trocar muda o texto de todos os PDFs: as tabelas de CNAE (Oi e Paggo, Seara) dependem do `-layout`. Antes de trocar, medir numa cópia: os eventos das regras de texto (comparar com a linha de base), as observações, os CNAEs com dono e as participações. Só trocar se nada se perder.
+O `pdftotext` é hoje o único programa do sistema que a leitura de texto chama (`cade-text`, `document_text.py`) (dívida registrada no [README](../README.md#instalação-e-testes)). Trocar muda o texto de todos os PDFs: as tabelas de CNAE (Oi e Paggo, Seara) dependem do `-layout`. Antes de trocar, medir numa cópia: os eventos das regras de texto (comparar com a linha de base), as observações, os CNAEs com dono e as participações. Só trocar se nada se perder.
 
 ## Regras do projeto que valem aqui
 
