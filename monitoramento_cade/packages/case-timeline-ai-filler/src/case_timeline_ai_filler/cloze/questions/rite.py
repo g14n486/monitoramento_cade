@@ -10,7 +10,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.domain.author_roles import SUPERINTENDENCE, TRIBUNAL
 from case_timeline_ai_filler.cloze.blanks import NOT_STATED, Blank, ClozeSpec, Derivation
 from case_timeline_ai_filler.cloze.segments import Segment, segment_pages, segments_around

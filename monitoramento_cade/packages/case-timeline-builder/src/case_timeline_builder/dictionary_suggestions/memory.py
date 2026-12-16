@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.dictionary_suggestions.suggestion import NEW_ENTITY, Suggestion
 from case_timeline_builder.domain.dictionaries import Dictionaries
 

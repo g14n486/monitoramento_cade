@@ -13,7 +13,7 @@ from pathlib import Path
 
 from case_timeline_builder.cli import main
 
-from case_timeline_builder.extraction.running_lines import line_key, running_lines
+from cade_text.running_lines import line_key, running_lines
 from case_timeline_builder.pattern_validation.corpus import CorpusDocument
 from case_timeline_builder.pattern_validation.hypotheses import (dictionary_terms_in_running_lines, mention_multiplication, running_line_coverage,
                                                                  signature_zone)

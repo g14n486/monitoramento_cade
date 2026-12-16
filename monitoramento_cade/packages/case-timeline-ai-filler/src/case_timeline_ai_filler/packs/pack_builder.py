@@ -11,7 +11,7 @@ from cade_case_store.case_repository import CaseRepository
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from cade_case_store.identifiers import normalize_process_number
 from cade_case_store.models import StoredCase, StoredProtocol
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_ai_filler.answers.answer_schemas import CHECK_VARIABLE, CITATION_VARIABLE, SCHEMAS, AnswerSchema, schema_for
 from case_timeline_ai_filler.cloze.blanks import PackTarget
 from case_timeline_ai_filler.cloze.cloze_pack import build_cloze_pack
@@ -23,10 +23,10 @@ from case_timeline_ai_filler.packs.check_packs import build_check_packs
 from case_timeline_ai_filler.packs.citation_packs import build_citation_packs
 from case_timeline_ai_filler.packs.context_pack import PackSource, build_pack
 from case_timeline_ai_filler.packs.page_selection import DEFAULT_BUDGET_CHARS
-from case_timeline_builder.extraction.term_pattern import term_pattern
+from cade_text.term_pattern import term_pattern
 from case_timeline_builder.events.state_as_of import state_as_of
-from case_timeline_builder.extraction.case_documents import TextReader
-from case_timeline_builder.extraction.document_text import OK
+from cade_text.document_text import TextReader
+from cade_text.document_text import OK
 from case_timeline_builder.storage.entry_storage import list_rows
 from case_timeline_builder.storage.extraction_storage import list_events
 from case_timeline_builder.domain.timeline_entry import TO_FILL

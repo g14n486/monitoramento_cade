@@ -14,7 +14,7 @@ from case_timeline_ai_filler.leitura.escopo import ALL, case_scope, in_stage
 from case_timeline_ai_filler.leitura.esquema import METADATA, level_of
 from case_timeline_ai_filler.leitura.pacote import ReadingDocument, ReadingScope, build_reading_packs
 from case_timeline_ai_filler.leitura.vocabulario import family_of
-from case_timeline_builder.extraction.document_text import OK, DocumentText
+from cade_text.document_text import OK, DocumentText
 
 TextOf = Callable[[Path, str, str], DocumentText]  # (file path, format, sha256) -> text, from the store when already read
 

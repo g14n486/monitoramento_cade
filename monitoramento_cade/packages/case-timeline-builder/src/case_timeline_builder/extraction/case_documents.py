@@ -1,25 +1,13 @@
 """The documents of a case that are worth reading: their kind, their text, ready to be searched."""
 
-from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 
-from cade_case_store.models import StoredCase, StoredProtocol
-from text_tools.text_matching import normalize_for_matching
-from case_timeline_builder.extraction.document_text import OK, DocumentText, read_document_text
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_case_store.models import StoredCase
+from cade_text.document_text import OK, DocumentText, TextReader
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.entries.entry_builder import firing_triggers
 from case_timeline_builder.domain.source_records import SourceKind, SourceRecord
 from case_timeline_builder.triggers import ALL_TRIGGERS
-
-TextReader = Callable[[StoredProtocol], DocumentText]
-
-
-def text_reader(files_root: Path, store: TextStore) -> TextReader:
-    """Reads (and keeps in the store, by file hash) the text of a downloaded protocol; ``files_root`` is where ``current_file_path`` starts."""
-    def read_text(protocol: StoredProtocol) -> DocumentText:
-        return read_document_text(files_root / protocol.current_file_path, protocol.current_file_format, protocol.current_file_sha256, store)
-    return read_text
 
 
 @dataclass(frozen=True, slots=True)

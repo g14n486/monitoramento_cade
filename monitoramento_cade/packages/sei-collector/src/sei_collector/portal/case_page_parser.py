@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from xml.etree.ElementTree import Element
 
 from sei_collector.errors import CasePageMismatchError, HtmlParseError, InvalidDocumentError
-from text_tools.html_tree import COMMENT_ID_ATTRIBUTE, HtmlTree, element_text, elements_with_class
+from cade_text.html_tree import COMMENT_ID_ATTRIBUTE, HtmlTree, element_text, elements_with_class
 from sei_collector.portal.http_models import HttpResponse
 from cade_case_store.identifiers import format_process_number, normalize_process_number
 from cade_case_store.models import ParsedCasePage, ParsedMovement, ParsedProtocol, RelatedCaseRef

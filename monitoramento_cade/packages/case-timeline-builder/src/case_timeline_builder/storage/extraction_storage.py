@@ -3,7 +3,7 @@
 import dataclasses
 import sqlite3
 
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.redaction import redact_email_users
 
 from case_timeline_builder.domain.author_roles import author_role
 from cade_case_store.database import database_transaction

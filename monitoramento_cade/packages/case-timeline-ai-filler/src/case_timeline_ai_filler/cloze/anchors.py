@@ -7,7 +7,7 @@ holds the item (a CNAE "47.11-3-02" and "4711-3/02" are the same code; "LCA" mat
 import re
 from collections.abc import Sequence
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 
 _NON_DIGITS = re.compile(r"\D")
 

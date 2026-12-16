@@ -10,12 +10,14 @@ import html
 import json
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from typing import Protocol
 
-from text_tools.text_decoding import decode_portal_bytes
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_text.text_decoding import decode_portal_bytes
+from cade_text.text_store import TextStore
 
 OK, NO_TEXT_LAYER, UNSUPPORTED_FORMAT, UNREADABLE = "ok", "sem_camada_de_texto", "formato_nao_suportado", "ilegivel"  # stored as text_status
 # Texts stored before the builder wrote its values in Portuguese (schema 16) keep the English word; the store is durable, so it is read as today's.
@@ -109,3 +111,24 @@ def _from_html(file_path: Path) -> DocumentText:
     text = html.unescape(_TAGS.sub("", _BLOCK_TAGS.sub("\n", raw)))
     text = re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n\n", text)).strip()
     return DocumentText(OK, (text,), HTML_EXTRACTOR) if len(text) >= MIN_CHARS_FOR_TEXT_LAYER else DocumentText(NO_TEXT_LAYER, (), HTML_EXTRACTOR)
+
+
+class DownloadedFile(Protocol):
+    """What a reader needs of a downloaded document: where the file is (relative to the files root), its format and hash."""
+
+    @property
+    def current_file_path(self) -> str: ...
+    @property
+    def current_file_format(self) -> str: ...
+    @property
+    def current_file_sha256(self) -> str: ...
+
+
+TextReader = Callable[[DownloadedFile], DocumentText]
+
+
+def text_reader(files_root: Path, store: TextStore) -> TextReader:
+    """Reads (and keeps in the store, by file hash) the text of a downloaded file; ``files_root`` is where ``current_file_path`` starts."""
+    def read_text(document: DownloadedFile) -> DocumentText:
+        return read_document_text(files_root / document.current_file_path, document.current_file_format, document.current_file_sha256, store)
+    return read_text

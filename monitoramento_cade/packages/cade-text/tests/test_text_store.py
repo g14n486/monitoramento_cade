@@ -5,10 +5,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from run_toolkit.config import PathsConfig
-from case_timeline_builder.extraction import document_text
-from case_timeline_builder.extraction.document_text import read_document_text
-from case_timeline_builder.extraction.text_store import TextStore, text_store_of
+from cade_text import document_text
+from cade_text.document_text import read_document_text
+from cade_text.text_store import TextStore, text_store_in
 
 PAGE = "<html><body><p>Despacho de instauração do inquérito administrativo</p></body></html>"
 
@@ -20,8 +19,7 @@ class TextStoreTests(unittest.TestCase):
         self.page.write_text(PAGE, encoding="utf-8")
 
     def test_the_store_lives_with_the_data(self) -> None:
-        paths = PathsConfig(data=self.root / "data", cache=self.root / "cache", logs=self.root / "logs", dict_dir=self.root / "dict")
-        self.assertEqual(text_store_of(paths), TextStore(self.root / "data/textos"))
+        self.assertEqual(text_store_in(self.root / "data"), TextStore(self.root / "data/textos"))
 
     def test_a_stored_text_is_read_without_extracting_again(self) -> None:
         store = TextStore(self.root / "data/textos")

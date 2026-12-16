@@ -24,13 +24,13 @@ from case_timeline_builder.domain.dictionaries import load_dictionaries
 from case_timeline_builder.docs_generator import DOCS_DIR_DEFAULT, check_docs, write_docs
 from case_timeline_builder.storage.entry_storage import list_rows, record_value
 from case_timeline_builder.events.state_as_of import state_as_of
-from case_timeline_builder.extraction.case_documents import text_reader
+from cade_text.document_text import text_reader
 from case_timeline_builder.audit.mention_report import MentionFilter, mentions_of_case, summarize
 from case_timeline_builder.storage.extraction_storage import list_events, list_observations, list_participations
 from case_timeline_builder.pipeline import build_case_timelines
 from case_timeline_builder.domain.timeline_entry import TO_FILL
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
-from case_timeline_builder.extraction.text_store import text_store_of
+from cade_text.text_store import text_store_in
 from run_toolkit.json_output import emit_json
 
 _LISTING_FIELDS = ("case_number", "variable", "document_kind", "source_document_id", "source_title", "effective_date", "date_basis", "public_url", "local_file", "access_status", "trigger_status")
@@ -135,7 +135,7 @@ def _build(connection: sqlite3.Connection, config: AppConfig, number: str, args:
     else:
         dictionaries = load_dictionaries(config.paths.dict_dir)
     with acquire_database_lock(config.paths.data / ".cade.lock"):
-        summary = build_case_timelines(connection, dictionaries, config.paths.data, text_store_of(config.paths), number, full=args.full)
+        summary = build_case_timelines(connection, dictionaries, config.paths.data, text_store_in(config.paths.data), number, full=args.full)
         optimize_database(connection)
         checkpoint_database(connection)
     emit_json(summary.to_dict())
@@ -206,7 +206,7 @@ def _mentions(connection: sqlite3.Connection, args: argparse.Namespace, number: 
     if case is None or not case.is_case_page_collected:
         raise ValueError(f"Processo {args.case_number} não coletado.")
     selection = MentionFilter(tuple(args.topic), args.kind, args.sei_document, args.uncovered, args.context)
-    found = mentions_of_case(case, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths)), selection)
+    found = mentions_of_case(case, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_in(config.paths.data)), selection)
     emit_json(summarize(found) if args.summary else [{"processo": case.formatted_number, **asdict(m)} for m in found])
     return 0
 

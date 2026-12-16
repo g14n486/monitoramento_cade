@@ -71,7 +71,7 @@ FROM collection_errors WHERE run_id = (SELECT run_id FROM collection_runs ORDER 
 
 ## Texto lido do portal
 
-O portal declara `iso-8859-1`, mas títulos digitados por usuários trazem sequências UTF-8 na mesma linha. `text_tools.text_decoding.decode_portal_bytes` lê Windows-1252 e trata como UTF-8 as sequências bem formadas; bytes indefinidos são preservados. Para reaplicar o parser às páginas já em cache, sem rede: `sei-collector reparse [numero]`.
+O portal declara `iso-8859-1`, mas títulos digitados por usuários trazem sequências UTF-8 na mesma linha. `cade_text.text_decoding.decode_portal_bytes` lê Windows-1252 e trata como UTF-8 as sequências bem formadas; bytes indefinidos são preservados. Para reaplicar o parser às páginas já em cache, sem rede: `sei-collector reparse [numero]`.
 
 ## Evolução do esquema
 

@@ -17,7 +17,7 @@ from case_timeline_ai_filler.packs.pack_files import write_jsonl
 from case_timeline_ai_filler.storage.proposal_tables import ensure_ai_tables
 from case_timeline_ai_runner.model_call import CallResult
 from case_timeline_ai_runner.run import run_packs
-from case_timeline_builder.extraction.document_text import OK, DocumentText
+from cade_text.document_text import OK, DocumentText
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
 from run_toolkit.reading_settings import ReadingSettings
 

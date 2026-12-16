@@ -11,7 +11,7 @@ from case_timeline_builder.domain.source_records import SourceKind
 from case_timeline_builder.events.timeline_event import TimelineEvent
 from case_timeline_builder.domain.evidence_strength import DIRECT
 from case_timeline_builder.extraction.case_documents import CaseDocument
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.redaction import redact_email_users
 from case_timeline_builder.extraction.text_blocks import context_around
 
 

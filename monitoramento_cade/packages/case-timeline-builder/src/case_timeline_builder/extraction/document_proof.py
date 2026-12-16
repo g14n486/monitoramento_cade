@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 
-from case_timeline_builder.extraction.document_text import MIN_CHARS_FOR_TEXT_LAYER, NO_TEXT_LAYER
-from case_timeline_builder.extraction.pdf_geometry import Box, box_from_top, merge_into_lines
+from cade_text.document_text import MIN_CHARS_FOR_TEXT_LAYER, NO_TEXT_LAYER
+from cade_text.pdf_geometry import Box, box_from_top, merge_into_lines
 
 FOUND = "encontrado"
 NOT_FOUND = "nao_encontrado"  # usually a passage split across lines or table cells

@@ -5,13 +5,13 @@ requires-python = ">=3.12, <3.15"
 [manifest]
 members = [
     "cade-case-store",
+    "cade-text",
     "case-consolidation",
     "case-timeline-ai-filler",
     "case-timeline-ai-runner",
     "case-timeline-builder",
     "run-toolkit",
     "sei-collector",
-    "text-tools",
 ]
 
 [[package]]
@@ -24,6 +24,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "run-toolkit", editable = "packages/run-toolkit" }]
+
+[[package]]
+name = "cade-text"
+version = "0.1.0"
+source = { editable = "packages/cade-text" }
+dependencies = [
+    { name = "pypdfium2" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pypdfium2", specifier = ">=5.15.2" }]
 
 [[package]]
 name = "case-consolidation"
@@ -46,17 +57,17 @@ version = "0.1.0"
 source = { editable = "packages/case-timeline-ai-filler" }
 dependencies = [
     { name = "cade-case-store" },
+    { name = "cade-text" },
     { name = "case-timeline-builder" },
     { name = "run-toolkit" },
-    { name = "text-tools" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "cade-text", editable = "packages/cade-text" },
     { name = "case-timeline-builder", editable = "packages/case-timeline-builder" },
     { name = "run-toolkit", editable = "packages/run-toolkit" },
-    { name = "text-tools", editable = "packages/text-tools" },
 ]
 
 [[package]]
@@ -76,9 +87,9 @@ version = "0.1.0"
 source = { editable = "packages/case-timeline-builder" }
 dependencies = [
     { name = "cade-case-store" },
+    { name = "cade-text" },
     { name = "pypdfium2" },
     { name = "run-toolkit" },
-    { name = "text-tools" },
 ]
 
 [package.optional-dependencies]
@@ -90,11 +101,11 @@ ocr = [
 [package.metadata]
 requires-dist = [
     { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "cade-text", editable = "packages/cade-text" },
     { name = "onnxruntime", marker = "extra == 'ocr'", specifier = ">=1.32.0" },
     { name = "pypdfium2", specifier = ">=5.15.2" },
     { name = "rapidocr", marker = "extra == 'ocr'", specifier = ">=3.10.1" },
     { name = "run-toolkit", editable = "packages/run-toolkit" },
-    { name = "text-tools", editable = "packages/text-tools" },
 ]
 provides-extras = ["ocr"]
 
@@ -591,15 +602,15 @@ version = "0.1.0"
 source = { editable = "packages/sei-collector" }
 dependencies = [
     { name = "cade-case-store" },
+    { name = "cade-text" },
     { name = "run-toolkit" },
-    { name = "text-tools" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "cade-case-store", editable = "packages/cade-case-store" },
+    { name = "cade-text", editable = "packages/cade-text" },
     { name = "run-toolkit", editable = "packages/run-toolkit" },
-    { name = "text-tools", editable = "packages/text-tools" },
 ]
 
 [[package]]
@@ -657,11 +668,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
 ]
-
-[[package]]
-name = "text-tools"
-version = "0.1.0"
-source = { editable = "packages/text-tools" }
 
 [[package]]
 name = "tqdm"

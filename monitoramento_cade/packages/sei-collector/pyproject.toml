@@ -3,7 +3,7 @@ name = "sei-collector"
 version = "0.1.0"
 description = "Public SEI/CADE case discovery, case-page caching, and resilient document collection"
 requires-python = ">=3.12,<3.15"
-dependencies = ["cade-case-store", "run-toolkit", "text-tools"]
+dependencies = ["cade-case-store", "run-toolkit", "cade-text"]
 
 [build-system]
 requires = ["uv_build>=0.13.11,<0.14"]
@@ -12,7 +12,7 @@ build-backend = "uv_build"
 [tool.uv.sources]
 cade-case-store = { workspace = true }
 run-toolkit = { workspace = true }
-text-tools = { workspace = true }
+cade-text = { workspace = true }
 
 [project.scripts]
 sei-collector = "sei_collector.cli:main"

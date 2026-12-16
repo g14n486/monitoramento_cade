@@ -9,7 +9,7 @@ import re
 from collections.abc import Sequence
 
 from case_timeline_ai_filler.cloze.segments import Segment, segment_pages, segments_around
-from case_timeline_builder.extraction.running_lines import edge_lines, line_key, running_lines
+from cade_text.running_lines import edge_lines, line_key, running_lines
 
 _BOILERPLATE = re.compile(
     r"documento assinado eletronicamente por.*?$|a autenticidade (?:deste|do) documento pode ser conferida.*?$|c[óo]digo verificador\s*\S+|"

@@ -11,9 +11,9 @@ from case_timeline_builder.analysis.case_analysis import CaseAnalysis, analyze_c
 from case_timeline_builder.analysis.case_summary import summarize_case
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.domain.timeline_entry import FILLED, TO_FILL
-from case_timeline_builder.extraction.document_text import OK
-from case_timeline_builder.extraction.case_documents import text_reader
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_text.document_text import OK
+from cade_text.document_text import text_reader
+from cade_text.text_store import TextStore
 from case_timeline_builder.storage.entry_storage import finish_build, start_build
 from case_timeline_builder.storage.reference_storage import write_reference_tables
 from case_timeline_builder.storage.extraction_storage import replace_case_results, write_entities

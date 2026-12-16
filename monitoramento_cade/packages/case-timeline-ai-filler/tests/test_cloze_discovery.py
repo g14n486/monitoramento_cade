@@ -12,7 +12,7 @@ from case_timeline_ai_filler.packs.pack_builder import build_packs
 from case_timeline_ai_filler.storage.proposal_storage import save_verdict
 from case_timeline_builder.dictionary_suggestions.suggestion_file import read_suggestions
 from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, Dictionaries, Entity
-from case_timeline_builder.extraction.document_text import OK, DocumentText
+from cade_text.document_text import OK, DocumentText
 from test_cloze_items import NUMBER, PAGES, ItemQuestionTestCase
 
 LCA = Entity("LCA Consultores", KIND_ECONOMIC_CONSULTANCY, aliases=("LCA",), domains=("lcaconsultores.com.br",))

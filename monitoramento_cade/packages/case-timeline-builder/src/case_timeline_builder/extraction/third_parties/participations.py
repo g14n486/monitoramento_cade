@@ -14,11 +14,11 @@ from case_timeline_builder.domain.source_records import SourceKind
 from case_timeline_builder.domain.evidence_strength import DIRECT, INDICATION
 from case_timeline_builder.domain.dictionaries import KIND_ECONOMIC_CONSULTANCY, KIND_LAW_FIRM, Dictionaries, Entity
 from cade_case_store.models import StoredCase
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.extraction.case_documents import CaseDocument
 from case_timeline_builder.extraction.third_parties.mention_roles import AUTHOR, CITED, role_of_mention
 from case_timeline_builder.extraction.parties.parties import Party, name_pattern, parties_named_in, parties_named_or_grouped_in, parties_named_or_grouped_in_text
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.redaction import redact_email_users
 from case_timeline_builder.extraction.search_scope import FILING_DOCUMENT_KINDS, PARTICIPATION_DOCUMENT_KINDS
 from case_timeline_builder.extraction.text_blocks import context_around, paragraph_around
 

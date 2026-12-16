@@ -9,8 +9,6 @@ the whole base takes about 16 s.)
 from dataclasses import dataclass
 from pathlib import Path
 
-from run_toolkit.config import PathsConfig
-
 TEXT_STORE_DIR = "textos"
 
 
@@ -28,5 +26,6 @@ class TextStore:
         (self.directory / name).write_text(content, encoding="utf-8")
 
 
-def text_store_of(paths: PathsConfig) -> TextStore:
-    return TextStore(paths.data / TEXT_STORE_DIR)
+def text_store_in(data_dir: Path) -> TextStore:
+    """The store of the data directory (``[paths] data``)."""
+    return TextStore(data_dir / TEXT_STORE_DIR)

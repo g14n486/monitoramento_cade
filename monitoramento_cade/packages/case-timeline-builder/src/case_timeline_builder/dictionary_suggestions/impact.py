@@ -11,12 +11,12 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from cade_case_store.models import StoredCase
 from case_timeline_builder.analysis.case_analysis import analyze_case
 from case_timeline_builder.dictionary_suggestions.suggestion import NEW_ENTITY, Suggestion
 from case_timeline_builder.domain.dictionaries import Dictionaries, Entity
-from case_timeline_builder.extraction.case_documents import TextReader
+from cade_text.document_text import TextReader
 
 MAX_EXAMPLES = 3
 _ENTITY_FIELD = {"apelido": "aliases", "dominio": "domains", "pessoa": "people"}

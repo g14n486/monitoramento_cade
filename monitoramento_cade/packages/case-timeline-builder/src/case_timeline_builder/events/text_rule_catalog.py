@@ -13,7 +13,7 @@ from case_timeline_builder.domain.case_profiles import PROFILES
 from case_timeline_builder.domain.editable_tables import EditableTableError, cell_values, read_rows, require
 from case_timeline_builder.domain.event_vocabulary import OUTCOMES_OF_EVENT, RITE_STAGES, TEXT_RULE_ATTRIBUTES, TEXT_RULE_EVENT_TYPES
 from case_timeline_builder.events.text_rule import TextEventRule
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 
 RULE_COLUMNS = ("regra", "evento", "atributo", "perfis", "rito_vigente", "tipos_de_documento", "padrao", "grupo_do_valor", "valor", "valor_anterior", "premissas", "justificativa")
 SAMPLE_COLUMNS = ("regra", "tipo", "texto")

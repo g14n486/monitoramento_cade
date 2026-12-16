@@ -10,10 +10,10 @@ class TestPackageBoundaries(unittest.TestCase):
         stages = {"sei_collector", "case_timeline_builder", "case_timeline_ai_filler", "case_timeline_ai_runner", "case_consolidation"}
         network = {"requests", "httpx", "urllib", "http", "socket"}
         forbidden_by_package = {
-            # The three libraries sit below every stage; run-toolkit and text-tools depend on no other project package.
-            "run-toolkit": stages | {"cade_case_store", "text_tools"},
-            "text-tools": stages | {"cade_case_store", "run_toolkit"},
-            "cade-case-store": stages | {"text_tools"},
+            # The three libraries sit below every stage; run-toolkit and cade-text depend on no other project package.
+            "run-toolkit": stages | {"cade_case_store", "cade_text"},
+            "cade-text": stages | {"cade_case_store", "run_toolkit"},
+            "cade-case-store": stages | {"cade_text"},
             "sei-collector": stages - {"sei_collector"},
             # The timeline builder only reads the database: no collector, no network.
             "case-timeline-builder": {"sei_collector", "case_timeline_ai_filler"} | network,
@@ -21,9 +21,9 @@ class TestPackageBoundaries(unittest.TestCase):
             "case-timeline-ai-filler": {"sei_collector"} | network | {"anthropic", "openai"},
             # The runner only exchanges files with the filler and calls the model through the Claude Code CLI: no database, no stage.
             # It may read config.toml through run-toolkit (paths, log, [ai_runner]), which touches no database either.
-            "case-timeline-ai-runner": (stages - {"case_timeline_ai_runner"}) | {"cade_case_store", "text_tools", "sqlite3"} | network,
+            "case-timeline-ai-runner": (stages - {"case_timeline_ai_runner"}) | {"cade_case_store", "cade_text", "sqlite3"} | network,
             # The consolidation reads the builder's and the filler's tables by SQL, never their code: the tables are the contract between stages.
-            "case-consolidation": (stages - {"case_consolidation"}) | {"text_tools"} | network,
+            "case-consolidation": (stages - {"case_consolidation"}) | {"cade_text"} | network,
         }
         for package_dir, forbidden_tops in forbidden_by_package.items():
             src_dir = PACKAGES_ROOT / package_dir / "src"
@@ -72,7 +72,7 @@ class TestPackageBoundaries(unittest.TestCase):
 
     def test_no_legacy_generic_or_old_packages_exist(self) -> None:
         existing = {p.name for p in PACKAGES_ROOT.iterdir() if p.is_dir()}
-        self.assertEqual(existing, {"run-toolkit", "text-tools", "cade-case-store", "sei-collector", "case-timeline-builder", "case-timeline-ai-filler",
+        self.assertEqual(existing, {"run-toolkit", "cade-text", "cade-case-store", "sei-collector", "case-timeline-builder", "case-timeline-ai-filler",
                                     "case-timeline-ai-runner", "case-consolidation"})
 
     def test_modules_stay_concise_and_modular(self) -> None:

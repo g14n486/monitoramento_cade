@@ -8,7 +8,7 @@ from case_timeline_builder.domain.dictionaries import Dictionaries
 from case_timeline_builder.pattern_validation.corpus import corpus
 from case_timeline_builder.pattern_validation.hypotheses import (HYPOTHESES, dictionary_terms_in_running_lines, letterheads, mention_multiplication,
                                                                  running_line_coverage, signature_zone)
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_text.text_store import TextStore
 from case_timeline_builder.pattern_validation.split import SPLITS, CaseSplit
 
 SIGNATURE_KINDS = {"peticao": ("peticao",), "procuracao_e_substabelecimento": ("procuracao", "substabelecimento"),

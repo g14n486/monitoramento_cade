@@ -18,7 +18,7 @@ from case_timeline_ai_filler.answers.producer import RUNNER_BEFORE_STAMP, Produc
 from case_timeline_ai_filler.storage.proposal_storage import list_proposals, promote, save_verdict
 from case_timeline_ai_filler.storage.proposal_tables import AI_SCHEMA_VERSION, ensure_ai_tables
 from case_timeline_builder.entries.entry_builder import build_timeline_entries
-from case_timeline_builder.extraction.document_text import OK, DocumentText
+from cade_text.document_text import OK, DocumentText
 from case_timeline_builder.storage.entry_storage import list_rows, replace_case_entries, start_build
 from case_timeline_builder.storage.timeline_tables import TIMELINE_SCHEMA_VERSION, ensure_timeline_tables
 from case_timeline_builder.testing import synthetic_case
@@ -33,18 +33,18 @@ TOPICS = Dictionaries(topics=(SearchTopic("rito_ordinario", ("rito ordinário",)
 
 class PageSelectionTests(unittest.TestCase):
     def normalized(self, pages):
-        from text_tools.text_matching import normalize_for_matching
+        from cade_text.text_matching import normalize_for_matching
         return tuple(normalize_for_matching(p) for p in pages)
 
     def test_the_first_and_last_pages_and_those_with_the_topic_are_kept_in_order(self) -> None:
-        from case_timeline_builder.extraction.term_pattern import term_pattern
+        from cade_text.term_pattern import term_pattern
         pages = ("capa", "nada", "rito ordinário aqui", "nada", "assinatura")
         selected = select_pages(pages, self.normalized(pages), term_pattern(("rito ordinário",)))
         self.assertEqual([n for n, _ in selected.pages], [1, 3, 5])
         self.assertFalse(selected.truncated)
 
     def test_pages_beyond_the_budget_are_dropped_and_the_pack_says_it_was_cut(self) -> None:
-        from case_timeline_builder.extraction.term_pattern import term_pattern
+        from cade_text.term_pattern import term_pattern
         pages = ("a" * 50, "rito ordinário " + "b" * 100, "rito ordinário " + "c" * 100, "z" * 50)
         selected = select_pages(pages, self.normalized(pages), term_pattern(("rito ordinário",)), budget_chars=220)
         self.assertEqual([n for n, _ in selected.pages], [1, 2, 4])

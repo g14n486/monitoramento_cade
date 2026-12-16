@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from case_timeline_ai_filler.cloze.blanks import NOT_STATED, Blank, ClozeQuestion, ClozeSpec, PackTarget
 from case_timeline_ai_filler.cloze.protocols import ORIGINAL, ClozeProtocol
 from case_timeline_ai_filler.cloze.segments import Segment
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.redaction import redact_email_users
 
 CLOZE_FORMAT = "lacunas"
 MAX_EVIDENCE = 3

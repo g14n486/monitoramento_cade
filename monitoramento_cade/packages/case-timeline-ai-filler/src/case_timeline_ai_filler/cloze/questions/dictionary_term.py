@@ -14,8 +14,8 @@ from case_timeline_ai_filler.cloze.item_variables import DICTIONARY_TERM_VARIABL
 from case_timeline_ai_filler.cloze.term_candidates import NAME, TermCandidate, term_candidates
 from case_timeline_ai_filler.packs.case_protocols import ProtocolsByCase
 from case_timeline_builder.domain.dictionaries import Dictionaries, Entity
-from case_timeline_builder.extraction.case_documents import TextReader
-from case_timeline_builder.extraction.document_text import OK
+from cade_text.document_text import TextReader
+from cade_text.document_text import OK
 
 ANOTHER_NAME, ITS_DOMAIN = "outro_nome_da_entidade", "dominio_da_entidade"
 _RELATIONS = {NAME: (ANOTHER_NAME, "nome_de_outra_organizacao"), "dominio": (ITS_DOMAIN, "dominio_de_outra_organizacao")}

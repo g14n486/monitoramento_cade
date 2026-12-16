@@ -119,7 +119,7 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 | Pacote | Papel |
 |---|---|
 | `packages/run-toolkit` | base de toda etapa: configuração (`config.toml`), erros-base, gravação atômica de arquivos, log da execução |
-| `packages/text-tools` | texto e HTML: decodificação dos bytes do portal, comparação sem acento, árvore HTML tolerante |
+| `packages/cade-text` | texto e HTML: decodificação dos bytes do portal, comparação sem acento, árvore HTML tolerante |
 | `packages/cade-case-store` | a base SQLite única: esquema, modelos, repositórios, consultas e identificadores de processo |
 | `packages/sei-collector` | tudo que é específico do SEI: `portal/` (cliente HTTP, consulta, parsers, análise de andamentos, cache) e `collection/` (descoberta, coleta, progresso), CLI `sei-collector` |
 | `packages/case-timeline-ai-filler` | segunda etapa, separada: pacotes de contexto por documento (JSONL) para as linhas que as regras não preencheram, conferência das respostas e promoção confirmada por pessoa; CLI `case-timeline-ai-filler`; veja [`docs/case-timeline-ai-filler/README.md`](docs/case-timeline-ai-filler/README.md) |
@@ -130,7 +130,7 @@ Como o portal funciona (filtro `partialfields`, codificação, estrutura das pá
 
 Linha do tempo (`case-timeline-builder`): [`docs/case-timeline-builder/README.md`](docs/case-timeline-builder/README.md). Resumo: `uv run case-timeline-builder build` · `to-fill --variable <v> --document-kind <tipo>` · `record …` · `show <processo> --as-of <data>` · `participations --entity "LCA Consultores"` · `observations --unattributed` · `dictionaries` · `docs --check`. Dicionários editáveis: [`dict/README.md`](dict/README.md) (usados por qualquer etapa).
 
-Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem das três bibliotecas (`run-toolkit`, `text-tools`, `cade-case-store`) e escrevem na mesma base.
+Novas fontes (por exemplo `dou-collector`) entram como pacotes próprios que dependem das três bibliotecas (`run-toolkit`, `cade-text`, `cade-case-store`) e escrevem na mesma base.
 Arquitetura, fluxo e fronteiras entre pacotes: [`docs/architecture.md`](docs/architecture.md). Metodologia, premissas e etapas: [`docs/methodology.md`](docs/methodology.md). Próximas etapas (triagem, extração com LLM): proposta de arquitetura, seções 4 e 5.
 
 ## Scripts em `tools/`

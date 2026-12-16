@@ -29,9 +29,9 @@ from case_timeline_ai_filler.storage.proposal_storage import list_proposals, pro
 from case_timeline_ai_filler.storage.proposal_tables import ensure_ai_tables
 from case_timeline_ai_filler.reports.report_files import write_report
 from case_timeline_ai_filler.reports.run_record import answer_run_record, export_run_record, read_run_record, write_run_record
-from case_timeline_builder.extraction.case_documents import text_reader
+from cade_text.document_text import text_reader
 from case_timeline_builder.storage.timeline_tables import ensure_timeline_tables
-from case_timeline_builder.extraction.text_store import text_store_of
+from cade_text.text_store import text_store_in
 from run_toolkit.clock import utc_now_iso
 from run_toolkit.json_output import emit_json
 
@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _batch(connection: sqlite3.Connection, args: argparse.Namespace, number: str, config: AppConfig):
-    return build_packs(connection, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths)),
+    return build_packs(connection, load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_in(config.paths.data)),
                        normalized_number=number, variable=args.variable, pack_format=args.pack_format,
                        cloze_protocol=PROTOCOLS[args.cloze_protocol])
 

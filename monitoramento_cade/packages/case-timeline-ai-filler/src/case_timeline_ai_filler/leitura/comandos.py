@@ -14,8 +14,8 @@ from case_timeline_ai_filler.leitura.escopo import ALL, STAGES
 from case_timeline_ai_filler.leitura.exportacao import build_reading_batch
 from case_timeline_ai_filler.leitura.importacao import import_readings
 from case_timeline_ai_filler.packs.pack_files import write_jsonl
-from case_timeline_builder.extraction.document_text import read_document_text
-from case_timeline_builder.extraction.text_store import text_store_of
+from cade_text.document_text import read_document_text
+from cade_text.text_store import text_store_in
 from run_toolkit.clock import utc_now_iso
 from run_toolkit.config import AppConfig
 from run_toolkit.json_output import emit_json
@@ -45,7 +45,7 @@ def run_reading_command(connection: sqlite3.Connection, args: argparse.Namespace
             emit_json({"pasta": str(root), **import_readings(connection, root).as_dict()})
         return 0
     started_at, clock = utc_now_iso(), time.perf_counter()
-    store = text_store_of(config.paths)
+    store = text_store_in(config.paths.data)
     batch = build_reading_batch(connection, lambda path, file_format, sha256: read_document_text(path, file_format, sha256, store), config.paths.data,
                                 normalized_number=number, stage=args.etapa, justification=settings.justification, piece_chars=settings.piece_chars)
     record = {"etapa": args.etapa, "pedaco_caracteres": settings.piece_chars, "justificativa": settings.justification, **batch.summary()}

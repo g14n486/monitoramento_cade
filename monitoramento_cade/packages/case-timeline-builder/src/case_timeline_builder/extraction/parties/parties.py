@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 
 _LEGAL_SUFFIX = re.compile(r"[\s,]+(?:s\.?\s?/?a\.?|ltda\.?|eireli|me|epp)\s*$", re.IGNORECASE)
 ORIGIN_INTERESTED, ORIGIN_GRANTOR = "interessado", "outorgante"

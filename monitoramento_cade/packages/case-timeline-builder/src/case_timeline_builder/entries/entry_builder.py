@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from cade_case_store.models import StoredCase
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.domain.case_profiles import profile_for_class
 from case_timeline_builder.entries.entry_invalidation import invalidate_cancelled_documents
 from case_timeline_builder.domain.source_records import SourceKind, SourceRecord, collect_source_records

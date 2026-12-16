@@ -14,9 +14,9 @@ from cade_case_store.case_repository import CaseRepository
 from case_timeline_ai_filler.answers.answer_schemas import CHECK_SCHEMA, CHECK_VARIABLE
 from case_timeline_ai_filler.packs.case_protocols import ProtocolsByCase
 from case_timeline_ai_filler.packs.page_selection import DEFAULT_BUDGET_CHARS
-from case_timeline_builder.extraction.case_documents import TextReader
-from case_timeline_builder.extraction.document_text import OK
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.document_text import TextReader
+from cade_text.document_text import OK
+from cade_text.redaction import redact_email_users
 
 CHECK_PROMPT_VERSION = "k1"
 CHECK_INSTRUCTIONS = (

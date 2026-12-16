@@ -13,8 +13,8 @@ from case_timeline_builder.domain.dictionaries import SearchTopic
 from case_timeline_builder.events.text_rule import TextEventRule
 from case_timeline_builder.events.text_rules import TEXT_EVENT_RULES
 from case_timeline_builder.extraction.case_documents import CaseDocument
-from case_timeline_builder.extraction.redaction import redact_email_users
-from case_timeline_builder.extraction.term_pattern import term_pattern
+from cade_text.redaction import redact_email_users
+from cade_text.term_pattern import term_pattern
 
 
 @dataclass(frozen=True, slots=True)

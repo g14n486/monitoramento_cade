@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 
-from case_timeline_builder.extraction.document_text import short_id
-from case_timeline_builder.extraction.pdf_geometry import Box, box_from_top
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_text.document_text import short_id
+from cade_text.pdf_geometry import Box, box_from_top
+from cade_text.text_store import TextStore
 
 
 @dataclass(frozen=True, slots=True)

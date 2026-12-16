@@ -20,8 +20,8 @@ from case_timeline_builder.dictionary_versions.version_store import changes_of_v
 from case_timeline_builder.dictionary_versions.versioning import (DictionaryVersionError, dictionary_status, rebuild_history_from_git, restore_dictionary,
                                                                  version_dictionary)
 from case_timeline_builder.domain.dictionaries import load_dictionaries
-from case_timeline_builder.extraction.case_documents import text_reader
-from case_timeline_builder.extraction.text_store import text_store_of
+from cade_text.document_text import text_reader
+from cade_text.text_store import text_store_in
 from case_timeline_builder.dictionary_suggestions.last_build import found_by_last_build
 
 DEFAULT_IMPACT_CASES = 200
@@ -87,7 +87,7 @@ def _measure_pending(connection: sqlite3.Connection, config: AppConfig, max_case
         return {"pendentes": 0, "processos_analisados": 0, "processos_coletados": 0}
     collected = [case for case in CaseRepository(connection).query_cases() if case.is_case_page_collected]
     cases = collected[:max_cases]
-    dictionaries, read_text = load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_of(config.paths))
+    dictionaries, read_text = load_dictionaries(config.paths.dict_dir), text_reader(config.paths.data, text_store_in(config.paths.data))
     already_found, reused = found_by_last_build(connection, dictionaries, found_by_analysis(dictionaries, read_text))
     impacts = suggestion_impacts(cases, dictionaries, read_text, pending, already_found=already_found)
     write_suggestions(config.paths.dict_dir, [with_impact(s, impacts[s.suggestion_id]) if s.decision == PENDING else s for s in suggestions])

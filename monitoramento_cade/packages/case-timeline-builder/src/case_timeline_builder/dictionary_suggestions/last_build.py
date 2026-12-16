@@ -6,7 +6,7 @@ from datetime import date
 
 from cade_case_store.models import StoredCase
 from run_toolkit.code_version import current_code_version
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.build_inputs import build_context, case_input_hash, is_unchanged
 from case_timeline_builder.dictionary_suggestions.impact import Place
 from case_timeline_builder.domain.dictionaries import Dictionaries

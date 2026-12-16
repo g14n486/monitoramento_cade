@@ -17,7 +17,7 @@ from case_timeline_ai_filler.leitura.esquema import reading_schema, schema_versi
 from case_timeline_ai_filler.leitura.limpeza import reading_segments
 from case_timeline_ai_filler.leitura.prompt import INSTRUCTIONS, INTRODUCTION, PROMPT_VERSION
 from case_timeline_ai_filler.leitura.vocabulario import body_of, family_of
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.redaction import redact_email_users
 
 READING_VARIABLE = "leitura_documento"
 MODEL_KEYS = ("contexto", "documento", "pedaco", "trechos")  # what the runner sends after the instructions; the rest is for the check in code

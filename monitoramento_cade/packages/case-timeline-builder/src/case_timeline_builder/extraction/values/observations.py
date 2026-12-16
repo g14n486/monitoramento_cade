@@ -6,7 +6,7 @@ from case_timeline_builder.extraction.values.attribution import attribute_value
 from case_timeline_builder.extraction.parties.parties import Party, parties_named_in
 from case_timeline_builder.extraction.case_documents import CaseDocument
 from case_timeline_builder.extraction.values.extractors import EXTRACTORS, Extractor
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.redaction import redact_email_users
 from case_timeline_builder.extraction.text_blocks import context_around
 
 

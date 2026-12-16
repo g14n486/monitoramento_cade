@@ -1,6 +1,6 @@
 import unittest
 
-from text_tools.html_tree import COMMENT_ID_ATTRIBUTE, HtmlTree, element_text, elements_with_class
+from cade_text.html_tree import COMMENT_ID_ATTRIBUTE, HtmlTree, element_text, elements_with_class
 
 
 class HtmlTreeTests(unittest.TestCase):

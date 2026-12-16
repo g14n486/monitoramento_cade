@@ -10,9 +10,9 @@ from pathlib import Path
 
 from run_toolkit.config import AppConfig
 from case_timeline_builder.extraction.document_proof import FOUND, NO_TEXT_LAYER, NOT_A_PDF, PAGE_OUT_OF_RANGE, locate_passage
-from case_timeline_builder.extraction.document_text import read_document_text
-from case_timeline_builder.extraction.text_positions import read_text_runs
-from case_timeline_builder.extraction.text_store import text_store_of
+from cade_text.document_text import read_document_text
+from cade_text.text_positions import read_text_runs
+from cade_text.text_store import text_store_in
 from case_timeline_builder.storage.read_only_base import open_read_only
 
 _FILES_SQL = """
@@ -54,7 +54,7 @@ def run_proof_command(args: argparse.Namespace, config: AppConfig) -> dict[str, 
     return _show(args, config)
 
 def _extract(case_number: str, config: AppConfig) -> dict[str, object]:
-    store = text_store_of(config.paths)
+    store = text_store_in(config.paths.data)
     statuses, with_positions = Counter(), 0
     with closing(open_read_only(_database(config), ("cases", "case_protocols"))) as connection:
         files = connection.execute(_FILES_SQL, (case_number, case_number)).fetchall()

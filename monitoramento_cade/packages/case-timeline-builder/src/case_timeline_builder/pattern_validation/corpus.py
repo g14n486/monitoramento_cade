@@ -5,8 +5,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from case_timeline_builder.extraction.document_text import read_document_text
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_text.document_text import read_document_text
+from cade_text.text_store import TextStore
 from case_timeline_builder.pattern_validation.split import CaseSplit
 
 _DOCUMENTS_SQL = """

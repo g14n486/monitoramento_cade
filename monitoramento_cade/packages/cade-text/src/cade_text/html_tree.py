@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from html.parser import HTMLParser
 from xml.etree.ElementTree import Element, SubElement
 
-from text_tools.text_decoding import LATIN1_FAMILY, decode_portal_bytes
+from cade_text.text_decoding import LATIN1_FAMILY, decode_portal_bytes
 
 VOID_TAGS = frozenset("area base br col embed hr img input link meta param source track wbr".split())
 COMMENT_ID_ATTRIBUTE = "data-comment-id"

@@ -12,7 +12,7 @@ def markdown_files() -> list[Path]:
     return [ROOT / "README.md", ROOT / "dict" / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
 
 
-LIBRARIES = {"run-toolkit", "text-tools", "cade-case-store"}  # below every stage; architecture.md describes them
+LIBRARIES = {"run-toolkit", "cade-text", "cade-case-store"}  # below every stage; architecture.md describes them
 
 DOCS = ROOT / "docs"
 DOCS_INDEX = DOCS / "README.md"

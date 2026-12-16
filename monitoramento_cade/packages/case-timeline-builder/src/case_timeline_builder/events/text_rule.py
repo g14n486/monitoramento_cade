@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 
 from case_timeline_builder.domain.trigger import TriggerStatus
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 
 
 @dataclass(frozen=True, slots=True)

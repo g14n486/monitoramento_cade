@@ -11,8 +11,8 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from text_tools.text_matching import normalize_for_matching
-from case_timeline_builder.extraction.running_lines import MIN_PAGES, line_key, running_lines
+from cade_text.text_matching import normalize_for_matching
+from cade_text.running_lines import MIN_PAGES, line_key, running_lines
 from case_timeline_builder.pattern_validation.corpus import CorpusDocument
 from case_timeline_builder.pattern_validation.split import SPLITS, CaseSplit
 

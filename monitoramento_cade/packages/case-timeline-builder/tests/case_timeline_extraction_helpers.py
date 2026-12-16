@@ -5,7 +5,7 @@ from dataclasses import replace
 from case_timeline_builder.domain.dictionaries import Dictionaries
 from cade_case_store.models import StoredProtocol
 from case_timeline_builder.analysis.case_analysis import analyze_case
-from case_timeline_builder.extraction.document_text import NO_TEXT_LAYER, OK, DocumentText
+from cade_text.document_text import NO_TEXT_LAYER, OK, DocumentText
 from case_timeline_fixtures import AC_ORDINARIO_LABEL, synthetic_case
 
 FFU = "Futebol Forte União"

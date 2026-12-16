@@ -19,8 +19,8 @@ from case_timeline_ai_filler.cloze.protocols import ORIGINAL, ClozeProtocol
 from case_timeline_ai_filler.cloze.segments import Segment, segment_pages, segments_around
 from case_timeline_ai_filler.packs.case_protocols import ProtocolsByCase
 from case_timeline_ai_filler.packs.check_packs import UnreadItem
-from case_timeline_builder.extraction.case_documents import TextReader
-from case_timeline_builder.extraction.document_text import OK
+from cade_text.document_text import TextReader
+from cade_text.document_text import OK
 
 ITEM_SEPARATOR = "#"
 MAX_SEGMENTS = 20

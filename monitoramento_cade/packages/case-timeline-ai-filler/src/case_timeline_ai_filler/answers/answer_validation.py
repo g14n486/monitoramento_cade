@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_ai_filler.answers.answer_schemas import SCHEMAS_BY_VARIABLE, AnswerField
 
 MIN_QUOTE_CHARS = 20

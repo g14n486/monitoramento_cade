@@ -8,7 +8,7 @@
 import hashlib
 from dataclasses import dataclass
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 
 NEW_ENTITY = "entidade"
 TERM_FIELDS = ("apelido", "dominio", "pessoa")

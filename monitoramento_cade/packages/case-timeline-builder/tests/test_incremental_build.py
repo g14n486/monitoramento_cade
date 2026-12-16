@@ -13,7 +13,7 @@ from case_timeline_builder import pipeline
 from case_timeline_builder.build_inputs import valid_until
 from case_timeline_builder.dictionary_suggestions import last_build
 from case_timeline_builder.domain.dictionaries import Dictionaries
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_text.text_store import TextStore
 from case_timeline_builder.testing import synthetic_case
 
 CLEAN = CodeVersion("abc123", False)

@@ -2,7 +2,7 @@ import sys
 import unicodedata
 import unittest
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 
 
 def _reference_normalization(character: str) -> str:

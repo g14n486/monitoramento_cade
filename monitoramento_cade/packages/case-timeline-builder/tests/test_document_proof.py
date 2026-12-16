@@ -6,10 +6,10 @@ from pathlib import Path
 from unittest import mock
 
 from synthetic_pdf import LEFT_MARGIN, PAGE_HEIGHT, PAGE_WIDTH, write_pdf
-from case_timeline_builder.extraction import text_positions
+from cade_text import text_positions
 from case_timeline_builder.extraction.document_proof import FOUND, NOT_FOUND, NOT_A_PDF, PAGE_OUT_OF_RANGE, locate_passage
-from case_timeline_builder.extraction.text_positions import read_text_runs
-from case_timeline_builder.extraction.text_store import TextStore
+from cade_text.text_positions import read_text_runs
+from cade_text.text_store import TextStore
 
 PAGES = [[(100, "Despacho SG"), (700, "Advogado OAB/SP 123.456")], [(100, "Advogado OAB/RJ 9.999")]]
 

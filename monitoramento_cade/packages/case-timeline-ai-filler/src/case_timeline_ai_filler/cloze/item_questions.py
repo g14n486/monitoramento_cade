@@ -12,7 +12,7 @@ from case_timeline_ai_filler.cloze.questions.dictionary_term import DictionaryTe
 from case_timeline_ai_filler.cloze.questions.consultancy_role import ConsultancyRoleQuestion, weak_consultancy_mentions
 from case_timeline_ai_filler.cloze.questions.law_firm_signature import LawFirmSignatureQuestion, unowned_oabs
 from case_timeline_builder.domain.dictionaries import Dictionaries
-from case_timeline_builder.extraction.case_documents import TextReader
+from cade_text.document_text import TextReader
 
 # (connection, dictionaries, case number or "" for all, text reader): most finders read only the database.
 ItemFinder = Callable[[sqlite3.Connection, Dictionaries, str, TextReader], list[ItemToAsk]]

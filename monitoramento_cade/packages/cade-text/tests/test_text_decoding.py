@@ -1,7 +1,7 @@
 import unittest
 
-from text_tools.html_tree import HtmlTree, element_text
-from text_tools.text_decoding import decode_portal_bytes
+from cade_text.html_tree import HtmlTree, element_text
+from cade_text.text_decoding import decode_portal_bytes
 
 # Real bytes from the portal: the page is served as iso-8859-1, but titles typed by users
 # carry UTF-8 sequences inside the same line ("\xe1" is latin-1, "\xc3\x81" is UTF-8).

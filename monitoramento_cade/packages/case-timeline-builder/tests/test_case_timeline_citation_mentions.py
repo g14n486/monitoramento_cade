@@ -1,7 +1,7 @@
 import unittest
 
 from case_timeline_builder.extraction.case_documents import CaseDocument
-from case_timeline_builder.extraction.document_text import OK, DocumentText
+from cade_text.document_text import OK, DocumentText
 from case_timeline_builder.extraction.footnotes import find_footnotes
 from case_timeline_builder.extraction.values.citation_mentions import UNKNOWN_CLASS, class_from_label, find_citation_mentions
 from case_timeline_extraction_helpers import analyze

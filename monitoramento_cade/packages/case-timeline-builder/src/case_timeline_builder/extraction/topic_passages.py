@@ -7,7 +7,7 @@ does not read an argument, an author or a stance. That is a reading, left to a p
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from case_timeline_builder.extraction.term_pattern import term_pattern
+from cade_text.term_pattern import term_pattern
 from case_timeline_builder.domain.dictionaries import SearchTopic
 from case_timeline_builder.extraction.case_documents import CaseDocument
 

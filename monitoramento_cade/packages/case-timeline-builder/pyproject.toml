@@ -7,7 +7,7 @@ dependencies = [
     "cade-case-store",
     "pypdfium2>=5.15.2",
     "run-toolkit",
-    "text-tools",
+    "cade-text",
 ]
 
 [build-system]
@@ -17,7 +17,7 @@ build-backend = "uv_build"
 [tool.uv.sources]
 cade-case-store = { workspace = true }
 run-toolkit = { workspace = true }
-text-tools = { workspace = true }
+cade-text = { workspace = true }
 
 [project.scripts]
 case-timeline-builder = "case_timeline_builder.cli:main"

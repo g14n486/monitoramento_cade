@@ -1,0 +1,12 @@
+[project]
+name = "cade-text"
+version = "0.1.0"
+description = "Text of the portal and of the downloaded documents: byte decoding, accent-insensitive matching, a tolerant HTML tree, the text and positions of a PDF or HTML file and the store that keeps them"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "pypdfium2>=5.15.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14"]
+build-backend = "uv_build"

@@ -8,10 +8,10 @@ import hashlib
 import re
 from dataclasses import dataclass
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_ai_filler.answers.answer_schemas import AnswerSchema
 from case_timeline_ai_filler.packs.page_selection import DEFAULT_BUDGET_CHARS, select_pages
-from case_timeline_builder.extraction.redaction import redact_email_users
+from cade_text.redaction import redact_email_users
 
 PROMPT_VERSION = "2"  # 2: the party list travels only for questions whose answer names parties
 INSTRUCTIONS = (

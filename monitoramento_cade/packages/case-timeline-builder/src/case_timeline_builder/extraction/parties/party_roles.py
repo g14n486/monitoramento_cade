@@ -10,7 +10,7 @@ first words of the body. Only page 1 is read: a label in the body of a later pag
 import re
 from dataclasses import dataclass
 
-from text_tools.text_matching import normalize_for_matching
+from cade_text.text_matching import normalize_for_matching
 from case_timeline_builder.extraction.case_documents import CaseDocument
 from case_timeline_builder.extraction.parties.parties import Party, parties_named_in
 
